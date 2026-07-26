@@ -379,7 +379,7 @@ trials yielded a six-disease taxonomy---verdict conflation (exception
 paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
-(supplementary). The audit is adversarial and it finds things. Reviewing the
+(supplementary). Adversarial review of the
 \NtasksControl{}-task control set alone returned defects on 8 of 11
 tasks: four oracles that labelled a crash on the measurement path as a
 regression, one that keyed on a literal prompt string so a legitimate
@@ -397,9 +397,8 @@ Three further filters matter for interpreting the numbers.
 models are excluded---if every model passes, the constraint was not
 hidden---seven built tasks were retired on this ground alone, a
 rejection reason we distinguish from instrument defects because the two
-say opposite things about a task. The gate is applied at admission; the oracle repair later moved three
-headline tasks across it, and we keep them rather than re-filter after
-seeing the scores. Thirteen tasks is small by
+say opposite things about a task. The gate is applied at admission; three headline tasks later crossed
+it and are kept rather than re-filtered. Thirteen tasks is small by
 construction: we trade quantity for quality, and we spend the resulting
 budget on depth rather than breadth. No claim in this paper rests on a
 task-level ranking, and the causal claim
@@ -417,10 +416,8 @@ recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
 using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
-solutions. That last figure is the thinnest number doing the most
-anti-contamination work and we flag it as such: two of the five clean
-tasks are never rotted by anyone and a third contributes two
-regressions in 29 trials, so the 38\% rests on the remaining two. The post-cutoff control set, not
+solutions. Two of the five clean tasks are never rotted and a third contributes
+two regressions in 29 trials, so that 38\% rests on two tasks. The post-cutoff control set, not
 this split, is what carries the contamination argument. A verbatim-overlap
 audit of passing solutions over-reports memorization on its own: 11 of 81
 audited passing headline trials reproduce more than 90\% of the
@@ -484,7 +481,7 @@ under a shared scaffold. An early pooled leaderboard that mixed the two
 put that model first; holding the scaffold fixed puts it last.
 
 \paragraph{Which trials are in which pool.}
-Three pools appear here and they are not nested, so we name them. \emph{Table~\ref{tab:main}} reports one verdict per
+Three pools appear here and are not nested. \emph{Table~\ref{tab:main}} reports one verdict per
 model--tier--task cell (\Ntrials{} cells above the rule, plus the 36
 reported separately); where a cell was run twice
 the two runs are collapsed by pass@any. \emph{Per-task and
@@ -570,8 +567,7 @@ could not be re-adjudicated---3\% of its headline trials fall in the
 repaired epoch, against 85--91\% for every other model---so it sits
 below the rule and
 is excluded from \Ntrials{} and from every range quoted in this paper.
-Its numbers appear because omitting a model we ran would be worse, not
-because they are comparable. Grok-4.5's effort setting also does not
+Grok-4.5's effort setting also does not
 reach the model in our configuration---the request carries it, the
 trial artifacts show no corresponding change---so its tiers are pooled
 into a single point rather than reported as an effort trend.
@@ -640,11 +636,11 @@ therefore our measured run-to-run noise floor, and it is exactly the
 size of the largest tier effect in Table~\ref{tab:main}. Every
 per-tier ordering there should be read as undetermined, and we report
 them only because suppressing them would hide the instability rather
-than fix it. Propagating it through the leaderboard by resampling each
-cell from the observed swings puts four of the \Nmodels{} models in
-contention for first place, while the top and bottom of the table stay
-separated. The ordering within the leading group is not supportable;
-the spread across the table is. What survives that noise floor is the direction and the
+than fix it. Resampling each of the 21 model--tier configurations from
+the observed swings, only four are ever ranked first and the median
+configuration's 95\% rank interval spans 16 of 21 positions. One model
+occupies both 4th and 21st place depending on its effort setting. The
+top of the table is real; the middle is not an ordering. What survives that noise floor is the direction and the
 level: across \Nmodels{} models and every tier we ran, no
 configuration with a majority pass rate rots less than a third of its
 correct solutions, and the intervention of

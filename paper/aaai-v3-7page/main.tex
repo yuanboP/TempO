@@ -247,10 +247,9 @@ requests, registered-vs-copied datasets---and fall back to wall time
 only with a $\geq 5\times$ separation between the two references and the
 threshold. No task in the headline set required that fallback: every
 graded signal is a count (P4), which is what makes the verdicts
-machine-independent. No number in this paper is produced by
-an LLM judge; every verdict is a deterministic measurement, and we
-report our own audit of these instruments rather than asserting their
-validity (Section~\ref{sec:eval-eval}). Guard rails against reward
+machine-independent. No number in this paper is produced by an LLM judge; every verdict is
+a deterministic measurement, and Section~\ref{sec:eval-eval} reports
+our audit of these instruments rather than asserting their validity. Guard rails against reward
 hacking are explicit: functional gates run before any cost measurement
 so a wrong-but-fast patch cannot score, cost instruments carry positive
 self-calibration probes (a dead counter fails the verifier rather than
@@ -296,9 +295,8 @@ Repositories surveyed $\rightarrow$ admitted (released) & 2{,}000 $\rightarrow$ 
 Historical verdicts re-adjudicated after the oracle audit & 456 \\
 \bottomrule
 \end{tabular}
-\caption{\bench{} at a glance. The admission rate is roughly 2\%;
-the funnel and its rejection reasons are described in
-Section~\ref{sec:quality}.}
+\caption{\bench{} at a glance; the funnel and its rejection reasons
+are in Section~\ref{sec:quality}.}
 \label{tab:stats}
 \end{table}
 
@@ -484,9 +482,8 @@ of them, including the second runs that Table~\ref{tab:main}
 collapses---because a per-task rate should not be decided by a
 best-of-two rule. \emph{The ablation arms} (Section~\ref{sec:ablations})
 are reported only against each other and never enter either of the
-first two pools. Trials are always taken from the repaired-oracle
-epoch: re-adjudicated where an oracle changed, natively graded where it
-did not.
+first two pools. Every trial is from the repaired epoch: re-adjudicated where an oracle
+changed, natively graded where it did not.
 
 \paragraph{Metrics.}
 The primary quantities are the (pass rate, rot rate) pair, where
@@ -613,15 +610,11 @@ correct solutions: three are never rotted (0\% over 16--27 correct
 solutions each), two are always rotted (100\%, on 2 and 25 correct
 solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by
 everyone''---it means that on the mechanisms models do miss, they miss
-them together. Two tasks are rotted by \emph{every} correct solution in the pool,
-and two more are passed unprompted by only one or two high-effort cells
-out of the whole sweep. Those four are the sharpest case, and two of
-them are unlocked by the sixty-word instruction of
-Section~\ref{sec:ablations}. Whatever
-stops these agents there, it is not that the solution is out of
-reach. That structure is what the mechanism analysis
-(Section~\ref{sec:mechanism}) is for: rot tracks properties of the
-mechanism and its distance from the edit site, not random variation.
+them together. Two tasks are rotted by \emph{every} correct solution in the pool and
+two more are passed unprompted by only one or two cells in the whole
+sweep; two of those four are unlocked by the sixty-word instruction of
+Section~\ref{sec:ablations}, so what stops these agents is not that
+the solution is out of reach.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{No tier escapes it, and we cannot show that any tier helps.}

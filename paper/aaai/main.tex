@@ -447,7 +447,12 @@ Three further filters matter for interpreting the numbers.
 models are excluded---if every model passes, the constraint was not
 hidden---seven built tasks were retired on this ground alone, a
 rejection reason we distinguish from instrument defects because the two
-say opposite things about a task. Thirteen tasks is small by
+say opposite things about a task. The gate is applied at admission, and
+the oracle repair moved three headline tasks across it after the fact:
+they are now passed by every model on the graded axis. We keep them
+rather than re-filter post hoc, since dropping tasks \emph{because}
+models did well on them after a grading change is how a benchmark
+quietly becomes a measure of its own filter. Thirteen tasks is small by
 construction: we trade quantity for quality, and we spend the resulting
 budget on depth rather than breadth. No claim in this paper rests on a
 task-level ranking, and the causal claim
@@ -464,8 +469,12 @@ models, rot is 49\% overall, 36\% on the five fully clean tasks, and
 57\% on the six recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
-using it---the paper's thesis in miniature---while the clean subset
-still rots better than a third of its correct solutions. A
+using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
+solutions. That last figure is the thinnest number doing the most
+anti-contamination work and we flag it as such: three of the five clean
+tasks are never rotted by anyone and one has no correct solutions at
+all, so the 36\% rests on two tasks. The post-cutoff control set, not
+this split, is what carries the contamination argument. A
 verbatim-overlap audit of passing solutions over-reports memorization on
 its own---two $\sim$98\% overlaps proved to be in-context mirroring of
 adjacent snapshot code, irreproducible closed-book. Decisively, a

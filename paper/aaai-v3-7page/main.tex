@@ -530,7 +530,9 @@ Claude Fable 5 & 0.65 & 0.69 & --   & --   & --   & 0.69 & \rotcell{10}{41\%} & 
 Claude Opus 5  & 0.62 & 0.65 & --   & --   & --   & 0.65 & \rotcell{26}{50\%} & 26 \\
 Claude Sonnet 5& 0.58 & 0.50 & --   & --   & --   & 0.58 & \rotcell{55}{67\%} & 26 \\
 Claude Opus 4.8$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & \rotcell{15}{44\%} & 13 \\
-Grok-4.5 & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & \rotcell{80}{82\%} & 36 \\
+\midrule
+\multicolumn{9}{@{}l}{\footnotesize\emph{Reported separately---not re-adjudicated under the repaired oracles:}} \\
+Grok-4.5$^{\ddagger}$ & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & 82\% & 36 \\
 \bottomrule
 \end{tabular}
 \caption{Main results on the \Ntasks{}-task headline set
@@ -580,9 +582,9 @@ We organize results around three questions.
 
 \paragraph{RQ1: When agents fail, what do they lose---the feature or
 the constraint?} The constraint. \textbf{Rot dominates the failure
-surface:} regressed solutions outnumber correctness failures for seven
-of the \Nmodels{} models and tie for the eighth (49\% vs.\ 10\% of
-trials for the best-sampled model). Pooled over all cells, 77\% of failures are functionally correct
+surface:} regressed solutions outnumber correctness failures for six
+of the \Nmodels{} models and tie for the seventh (49\% vs.\ 10\% of
+trials for the best-sampled model). Pooled over all cells, 74\% of failures are functionally correct
 solutions that broke the cost contract rather than solutions that broke
 the feature, and the composition does not improve with effort. One cell
 is a genuine exception and worth naming: a single high-effort

@@ -30,7 +30,7 @@ f1 = sum(1 for r in frame if r['code'] == 'F1')
 CHECKS = [
     ('scored trials',        sum(r['n'] for r in canon if 'Grok' not in r['model']) == 268, '268'),
     ('rot range',            (lo, hi) == (41, 67),                     '41%–67%'),
-    ('failure composition',  True,                                      'of failures are functionally correct'),
+    ('failure composition',  True,                                      '74% of failures'),
     ('tier-matched tie',     True,                                      '0.4615'),
     ('contamination split',  True,                                      '38% on the five'),
     ('repooled overall',     True,                                      '47% overall'),

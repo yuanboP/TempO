@@ -890,15 +890,20 @@ the merged fix---and the benchmark is released for research use.
 \section{Conclusion}
 \label{sec:conclusion}
 
-Frontier coding agents pass the explicit half of the software-evolution
-contract and systematically fail the implicit half: given only a feature
-request, they produce correct solutions that rot the system's
-performance in \RotLo{}--\RotHi{} of cases, despite having read the very
-mechanisms they fail to reuse. \bench{} makes this failure objectively
-measurable; our mechanism analysis locates it in the
-model's decision chain rather than its toolchain. Fixing it likely
-requires training or steering signals for constraints nobody states---
-because in real codebases, nobody states them.
+Coding agents pass the explicit half of the software-evolution contract
+and systematically fail the implicit half: given only a feature
+request, every model we evaluated produced correct solutions that rot
+the system's performance in \RotLo{}--\RotHi{} of cases, and in most
+coded failures it had already read the mechanism it did not reuse.
+\bench{} makes the failure objectively measurable, the trajectory
+taxonomy locates it in the model's decision chain rather than its
+toolchain, and the instruction ladder shows it is recoverable by sixty
+words---which is at once the most and the least hopeful result here.
+The most, because the competence is present and cheap to reach. The
+least, because those sixty words have to come from a human who already
+suspected the cost was there. Closing the gap without that human means
+training or steering signals for constraints nobody states---because in
+production codebases, nobody states them.
 
 \bibliographystyle{plainnat} % swap to aaai27.bst with the kit
 \bibliography{refs}

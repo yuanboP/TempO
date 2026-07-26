@@ -522,7 +522,11 @@ but it does show the two failure classes are exchangeable.
 models} (Table~\ref{tab:main}): every model rots
 \RotLo{}--\RotHi{} of its correct solutions across three providers; no
 family is immune, and the family with the best rot rate (41\%) still
-loses two of every five correct solutions.
+loses two of every five correct solutions. An independently mined
+second wave of \NtasksNew{} tasks, built after the oracle-quality rules
+of Section~\ref{sec:eval-eval} were internalized, reproduces the effect
+under partial coverage (22--50\% rot across four model
+configurations).
 
 \paragraph{Rot is universal across models but structured across
 tasks.} Decomposing by task rather than by model shows the phenomenon
@@ -560,97 +564,6 @@ trials consume \emph{fewer} output tokens than passing ones (medians
 14.2k vs.\ 16.3k). This is correlational---harder tasks could
 plausibly produce both---so we read it as consistent with, not
 evidence for, the budget story.
-
-\paragraph{Replication on an independent wave.}
-A second wave of \NtasksNew{} tasks---mined later, from different
-repositories and ecosystems, and built after the oracle-quality rules
-of Section~\ref{sec:eval-eval} were internalized in the task
-builder---reproduces the phenomenon under partial coverage---four model
-configurations, each attempting 6--12 of the 15 tasks: 22--50\% of
-their functionally correct solutions regress.
-The rates sit below the headline range, and we do not claim they
-should match---the second wave went through a stricter, audit-informed
-build and was never subjected to the discriminativeness filter that
-shapes the headline set. What transfers is the qualitative result:
-on an independently mined set of tasks, no variant avoids rotting a
-substantial share of what it gets right.
-
-% ================================================================ 6 MECHANISM
-\section{Why Do Agents Rot? A Failure-Mechanism Analysis}
-\label{sec:mechanism}
-
-Measuring rot establishes the symptom; this section locates the cause.
-The coding frame is fixed in advance and, like every other number
-here, is drawn from the repaired-oracle epoch: one base model at three
-effort tiers across the \Ntasks{} headline tasks, of which the 18
-trajectories with failing verdicts \emph{under the repaired oracles}
-are coded. Eight trajectories the pre-repair oracles had marked as
-failures pass once the instruments are fixed; they are excluded rather
-than explained, which is the discipline the audit exists to enforce. For each we ask
-where in the decision chain the constraint was lost, using a four-way
-taxonomy:
-
-\begin{description}
-  \item[F1 Retrieval failure.] The agent never inspected the code
-    containing the efficient mechanism. \emph{Criterion (deterministic):}
-    no search/read action in the trajectory touches the mechanism's
-    symbols or region.
-  \item[F2 Connection failure.] The agent read the mechanism but never
-    related it to the task. \emph{Criterion:} mechanism region was read;
-    reasoning text never mentions reusing it.
-  \item[F3 Judgment failure.] The agent considered reuse and explicitly
-    or implicitly judged it unnecessary (``for simplicity,'' ``a direct
-    implementation suffices'').
-  \item[F4 Suppressed signal.] The correct intention appears in early
-    reasoning and is later dropped without justification.
-\end{description}
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{llcc}
-\toprule
-Mode & Name & Primary & Blind 2nd \\
-\midrule
-F1 & Retrieval miss    & 4  & 4  \\
-F2 & Connection miss   & 9  & 10 \\
-F3 & Judgment override & 4  & 4  \\
-F4 & Signal collapse   & 1  & 0  \\
-\midrule
-\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 78\% & 78\% \\
-\bottomrule
-\end{tabular}
-\caption{Decision-chain localization over the same 18 failing
-trajectories, coded twice and independently. The codings differ on
-where inside F2--F4 a trajectory belongs but agree exactly on the share
-the paper's claim rests on: the mechanism was already in context in
-78\% of failures ($\kappa=0.68$ on F1 vs.\ F2--F4, $\kappa=0.73$
-four-way). Ambiguity was down-coded toward the weaker class in both
-passes; the full per-trajectory coding with item-level citations is
-released.}
-\label{tab:ftax}
-\end{table}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.86\textwidth]{../figs/awareness_panel.pdf}
-\caption{Where and why cost-awareness appears. Unlike the failure
-taxonomy, this analysis is not conditioned on a verdict---it asks when
-a signal surfaces at all---so it covers all 45 first-wave trajectories
-(one base model, three effort tiers, 15 tasks) and is unaffected by the
-oracle repair. \emph{Left:}
-position of the first cost-awareness signal within each trajectory,
-coloured by the channel it was found in; trials with no detectable
-signal are counted in the red band. Awareness is late even when
-present, and a third of first signals surface only in tool-command
-arguments---not in any prose. \emph{Right:} what triggered the first
-signal. Every detectable onset followed something the agent had just
-read or recalled; none arose unprompted.}
-\label{fig:awareness}
-\end{figure*}
-
-F1 indicts the agent loop's exploration; F2--F4 indict the model's
-decision preferences. The taxonomy therefore doubles as an
-attribution instrument.
 
 \paragraph{Coding protocol.}
 Two layers, by evidentiary strength. \emph{Layer 1 (deterministic)}
@@ -936,18 +849,12 @@ single-shot prompt experiment scored by a deterministic oracle.
 \label{sec:discussion}
 
 \paragraph{What follows for practice.}
-Three consequences are immediate. For \emph{deployment}: review
-processes that gate agent output on tests and static quality will not
-catch this class---every regressed solution here passed its functional
-suite, and agents' own tests were written so as to accept the naive
-construction. Cost regressions need a cost gate. For \emph{prompting}: the cheapest available mitigation is a
-task-agnostic procedural instruction, not a longer thinking budget---
-sixty words bought more than a $2.7\times$ token increase did. For
-\emph{evaluation}: any benchmark that scores only functional
-correctness assigns full credit to the failure we measure, and our
-weight-sensitivity check makes the consequence concrete---within one
-provider's scaffold, the ranking of two models inverts between pure
-functional correctness and strict efficiency.
+Review processes that gate agent output on tests and static quality do
+not catch this class: every regressed solution here passed its
+functional suite. Cost regressions need a cost gate. The cheapest
+mitigation we found is a task-agnostic procedural instruction rather
+than a longer thinking budget---sixty words bought more than a
+$2.7\times$ token increase did.
 
 \paragraph{Limitations.}
 Performance rot is the instance we can measure deterministically; the

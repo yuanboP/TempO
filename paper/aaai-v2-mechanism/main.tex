@@ -595,8 +595,6 @@ what it gets right---holds on both waves.
 \section{Why Do Agents Rot? A Failure-Mechanism Analysis}
 \label{sec:mechanism}
 
-% THE depth contribution (D1-D4). Method text is final; results are TODO.
-
 Measuring rot establishes the symptom; this section locates the cause.
 The coding frame is fixed in advance: one model family run at three
 tiers (medium, xhigh, max) across all fifteen first-wave tasks---45
@@ -624,19 +622,24 @@ taxonomy:
 \centering\small
 \begin{tabular}{llcc}
 \toprule
-Mode & Name & $n$ & Share \\
+Mode & Name & Primary & Blind 2nd \\
 \midrule
-F1 & Retrieval miss   & 9  & 28\% \\
-F2 & Connection miss  & 10 & 31\% \\
-F3 & Judgment override& 11 & 34\% \\
-F4 & Signal collapse  & 2  & 6\%  \\
+F1 & Retrieval miss    & 9  & 7  \\
+F2 & Connection miss   & 10 & 19 \\
+F3 & Judgment override & 11 & 5  \\
+F4 & Signal collapse   & 2  & 1  \\
+\midrule
+\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 72\% & 78\% \\
 \bottomrule
 \end{tabular}
-\caption{Decision-chain localization over 32 coded failing trajectories.
-72\% of failures (F2--F4) occur \emph{after} the mechanism entered the
-agent's context. Ambiguous cases were conservatively down-coded toward
-F1/F2 and flagged (11/32); the full per-trajectory coding with item-level
-citations is released.}
+\caption{Decision-chain localization over the same 32 failing
+trajectories, coded twice and independently. The two codings differ on
+where inside F2--F4 a trajectory belongs, but agree on the claim the
+paper makes---that the mechanism was already in context
+($\kappa=0.67$ on F1 vs.\ F2--F4, versus $\kappa=0.51$ four-way)---and
+the independent coding puts that share \emph{higher} than ours.
+Ambiguity was down-coded toward the weaker class in both passes; the
+full per-trajectory coding with item-level citations is released.}
 \label{tab:ftax}
 \end{table}
 

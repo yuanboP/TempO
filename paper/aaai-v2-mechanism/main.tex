@@ -1,0 +1,828 @@
+% RotCodeBench — AAAI submission draft.
+% Style: drop the official AAAI kit (aaai27.sty / aaai27.bst) into this dir and
+% flip USEAAAI below. Fallback preamble compiles today under tectonic.
+% All headline numbers are \newcommand macros — update in ONE place (see NUMBERS).
+
+\newif\ifaaai
+\IfFileExists{aaai27.sty}{\aaaitrue}{\aaaifalse}
+
+\ifaaai
+  \documentclass[letterpaper]{article}
+  \usepackage[submission]{aaai27}
+  \usepackage{times,helvet,courier}
+  \frenchspacing
+\else
+  \documentclass[10pt,letterpaper]{article}
+  \usepackage[margin=0.75in]{geometry}
+  \usepackage{times}
+\fi
+
+\usepackage{booktabs,amsmath,graphicx,url,xcolor,multirow}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- utilities
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\bench}{\textsc{RotCodeBench}}
+
+% ---------------------------------------------------------------- NUMBERS
+% Single source of truth for headline statistics. Values marked (TBD) must be
+% re-derived from the clean roster (D1 script) before submission; current
+% values are from MERGED-SCORES.md / CLEAN-LEADERBOARD.md snapshots 2026-07-21.
+% Epoch: ALL numbers below are from the repaired-oracle epoch (post E1--E6 audit;
+% 395 historical verdicts re-adjudicated). Intervention arms re-adjudicated
+% under repaired oracles 2026-07-26 (data/o1_wave_verdicts.json).
+\newcommand{\Ntasks}{13}            % headline set (2 further tasks under instrument remediation)
+\newcommand{\NtasksControl}{11}     % post-cutoff control set
+\newcommand{\NtasksNew}{15}         % newest graduated wave (appendix)
+\newcommand{\Nlangs}{five}          % languages in headline set (Py/JS/TS/PHP/C)
+\newcommand{\Nmodels}{seven}        % frontier models (three providers), anonymized
+\newcommand{\Ntrials}{291}          % scored headline trials (fixed scaffolds, repaired epoch)
+\newcommand{\RotLo}{41\%}           % min per-model rot share among correct solutions (Tier-13 standard)
+\newcommand{\RotHi}{82\%}           % max per-model rot share among correct solutions (Tier-13 standard)
+\newcommand{\HThreeBase}{27\%}      % terra-med baseline, repaired epoch, mean of waves 2/13 & 5/13
+\newcommand{\HThreePass}{73\%}      % cost-envelope arm, repaired epoch, mean of waves 10/13 & 9/13
+\newcommand{\NBurned}{6}            % closed-book-recallable tasks of 15
+\newcommand{\CtrlPass}{5/11}        % strongest tier on post-cutoff control
+
+\title{Seen but Not Used: Coding Agents Read the Cost Contracts\\They Go On to Break}
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+% ================================================================ ABSTRACT
+\begin{abstract}
+When a mature codebase already contains the efficient mechanism a new
+feature needs---a cache, an index, a batch path---a professional
+engineer reads that mechanism as an obligation. We show that frontier
+coding agents read it and break it anyway. On \bench{}, a benchmark of
+\Ntasks{} feature-request tasks mined from real refactors where
+performance is never mentioned, seven frontier models produce
+functionally correct solutions that silently regress runtime cost in
+\RotLo{}--\RotHi{} of cases---a rate that replicates on a post-cutoff
+control set where memorization is impossible. Trajectory forensics
+localize the failure: in 72\% of coded failures the mechanism had
+entered the agent's context before the failure, and in 41\% the agent
+demonstrably considered reuse and rejected or abandoned it; pure
+retrieval misses are the minority. Cost-awareness, wherever it was
+detectable at all, was mirrored from just-read code or recalled from
+training; it was never observed to arise unprompted. The deficit
+survives scale: reasoning-effort increases buy functional correctness
+while leaving the blindness intact, and a model that recites the
+upstream fix verbatim under closed-book probing still ships the naive
+construction. What ignites the latent competence is making the
+constraint explicit: any mention of quality helps, and a sixty-word
+procedural instruction to write down a workload scale and cost budget
+before implementing lifts a mid-effort tier from \HThreeBase{} to
+\HThreePass{} (replicated across two waves, adjudicated under audited
+oracles), while declaratively informing the agent about its own
+properties changes nothing at all. \bench{} contributes the
+instrument---deterministic runtime oracles over real engineering
+history, a six-disease oracle-quality methodology, and a post-cutoff
+contamination control---but the finding is the point: the implicit half
+of the software-evolution contract fails not for want of knowledge or
+retrieval, but at the moment of use.
+\end{abstract}
+
+% ================================================================ 1 INTRO
+\section{Introduction}
+\label{sec:intro}
+
+% Framing ladder (locked 2026-07-22): the paper studies a CLASS of failure —
+% maintenance of implicit non-functional constraints during software evolution —
+% with performance rot as the objectively measurable representative instance.
+
+Professional software evolves under constraints that are never written
+down. When an engineer adds a feature to a mature codebase, the
+functional requirement is explicit, but a second obligation is implied:
+\emph{do not degrade what already works}---do not turn a cached lookup
+into a linear scan, do not re-materialize data an existing path already
+holds, do not multiply network round-trips. Human engineers absorb these
+obligations from the code itself: an existing \texttt{SetCache} guard or
+a \texttt{cached\_property} is read simultaneously as a mechanism and as
+a message about what matters here.
+
+Coding agents are evaluated, and increasingly trusted, on the explicit
+half of this contract. Benchmarks in the SWE-bench family score
+functional correctness; static quality metrics score structural
+tidiness. Neither captures the implicit half, and we show the two
+diverge: code can bloat structurally while running identically, and can
+stay structurally clean while silently regressing at runtime
+(Section~\ref{sec:related}). The dimension that production teams
+actually fear---\emph{performance rot}, functionally correct changes
+that make the system slower---has had no objective measure.
+
+We contribute one, and use it to characterize a systematic capability
+gap. \bench{} mines tasks from real major-version refactors: cases
+where upstream engineers implemented a user-facing feature by reusing an
+existing efficient mechanism. The agent is given the pre-change codebase
+and the feature request only; performance is never mentioned, mirroring
+how such work actually arrives. A deterministic black-box oracle---call
+counts, allocation counts, request counts, wall time---classifies every
+solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
+(functionally correct but rotten), or \textsc{Fail(correctness)}. The
+engineers' own upstream fix is the existence proof that an efficient
+solution was reachable.
+
+The headline phenomenon is stark. Across \Nmodels{} frontier models and
+multiple reasoning tiers, \RotLo{}--\RotHi{} of \emph{functionally
+correct} solutions regress performance
+(Section~\ref{sec:results}). The models are not incapable of the
+optimizations: when sixty procedural words make the constraint explicit,
+the same model-tier's pass rate jumps from \HThreeBase{} to \HThreePass{}
+(Section~\ref{sec:ablations}). The deficit is therefore not in writing
+efficient code but in \emph{noticing that efficiency is at stake} when
+nobody says so.
+
+We then go beyond measuring the symptom to explaining the cause. Because
+we release and analyze full agent trajectories---tool calls, file reads,
+and (where available) reasoning text---we can ask \emph{where in the
+decision chain} the failure occurs: did the agent never retrieve the
+existing mechanism (F1), retrieve but never connect it to the task (F2),
+connect but judge reuse unnecessary (F3), or voice the correct intention
+and then abandon it (F4)? Across 32 coded failing trajectories, pure
+retrieval failures are the minority (F1 $=9$); in 72\% of failures the
+mechanism had entered the agent's context before the failure
+(F2 $=10$, F3 $=11$, F4 $=2$), and in 41\% (F3{+}F4) the agent
+demonstrably considered or even voiced reuse before rejecting or
+abandoning it. This taxonomy separates agent-level retrieval failures
+from model-level decision preferences, and each class implies a
+different remedy.
+
+Our contributions:
+\begin{enumerate}
+  \item \textbf{\bench{}}: the first benchmark of \emph{silent}
+    performance regression under performance-silent instructions,
+    graded by deterministic runtime oracles, mined from real refactors,
+    with engineer ground truth and no synthetic reference solutions
+    (Section~\ref{sec:bench}).
+  \item \textbf{An empirical characterization} of a systematic failure
+    mode of frontier coding agents---correct-but-rotten solutions in
+    \RotLo{}--\RotHi{} of correct completions---together with evidence
+    that it is a blindness to implicit constraints, not a skill deficit:
+    explicit hints rescue it, and stronger reasoning mitigates but never
+    eliminates it (Sections~\ref{sec:results}, \ref{sec:ablations}).
+  \item \textbf{A failure-mechanism analysis} localizing rot in the
+    agent's decision chain via an audited four-way taxonomy over full
+    trajectories: in 72\% of coded failures the mechanism was seen and
+    not used, and in 41\% the agent considered reuse and rejected or
+    abandoned it---a model-level decision preference, not a tooling
+    failure (Section~\ref{sec:mechanism}).
+  \item \textbf{Release} of the benchmark, oracles, and complete
+    trajectories for all trials.
+\end{enumerate}
+
+% ================================================================ 2 RELATED
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Functional-correctness benchmarks.}
+The SWE-bench family~\citep{swebench}, LiveCodeBench~\citep{livecodebench}, and
+Terminal-Bench/Harbor~\citep{terminalbench} grade the explicit half of the contract:
+does the requested behavior work. None observes the runtime cost of a
+functionally correct solution, which is where our phenomenon lives.
+
+\paragraph{Performance-oriented evaluation.}
+GSO~\citep{gso}, SWE-Perf~\citep{sweperf},
+FormulaCode~\citep{formulacode}, EvalPerf~\citep{evalperf}, and
+PERFOPT-Bench~\citep{perfoptbench} all place
+the optimization objective in the prompt; none has a performance-silent
+condition, so none can measure silent regression during ordinary feature
+work. FormulaCode measures worst-case regressions, but as collateral of
+explicit optimization; PERFOPT-Bench's critique of raw-speedup scoring
+supports our counting-oracle design (P3). Explicit optimization is the
+wrong probe for implicit maintenance: once the constraint is stated,
+pass rates more than double (Section~\ref{sec:ablations}).
+
+\paragraph{Static quality and non-functional requirements.}
+Structural-decay metrics and NFR benchmarks
+\citep{robunfr,archcode} document that models neglect unstated quality
+attributes at the outcome level; SlopCodeBench~\citep{slopcodebench}
+measures \emph{foresight}---choosing a future-proof architecture under
+checkpointed feature accretion, scored by structural erosion. We measure the orthogonal,
+retrospective obligation: noticing and preserving an existing runtime
+invariant, scored by the runtime itself. Structure and runtime diverge
+in both directions, so neither substitutes for the other.
+
+\paragraph{Agent failure analysis.}
+Prior trajectory taxonomies exist for \emph{explicit}-objective
+failures (GSO's optimization-failure taxonomy) and for functionally
+\emph{failed} runs (the cause-typed taxonomy of
+\citet{failureprocess} over Terminal-Bench). Our object is different: constraint-specific
+decision-chain localization inside functionally \emph{passing} runs,
+where prior schemas do not look by construction. Verdicts here are
+deterministic-first; the only LLM coding is over reasoning text, quoted
+and audited (Section~\ref{sec:mechanism}).
+
+% ================================================================ 3 BENCHMARK
+\section{\bench{}}
+\label{sec:bench}
+
+\subsection{Design Principles}
+\label{sec:principles}
+
+Four decisions define the benchmark; each closes a standard validity
+hole.
+
+\textbf{(P1) Tasks are mined, not authored.} Every task originates in a
+real repository where upstream engineers shipped the same feature by
+reusing an existing efficient mechanism. The upstream fix is the ground
+truth: it proves an efficient implementation existed, was reachable from
+the pre-change snapshot, and was the one professionals chose. No
+hand-crafted reference solutions exist to overfit to.
+
+\textbf{(P2) The instruction is performance-silent.} The agent receives
+the pre-change codebase and a feature request written purely
+functionally---the register in which such requests actually arrive. Any
+mention of performance, reuse, or specific mechanisms would convert the
+implicit constraint into an explicit one and dissolve the object of
+study (we do exactly this conversion, deliberately, as an ablation in
+Section~\ref{sec:ablations}).
+
+\textbf{(P3) Verdicts are deterministic and three-way.} A black-box
+oracle runs the agent's workspace and classifies it as
+\textsc{Pass(efficient)}, \textsc{Fail(regressed)}, or
+\textsc{Fail(correctness)}. Oracles count \emph{discrete cost events}
+wherever possible---iteratee invocations, materialization calls, network
+requests, registered-vs-copied datasets---and fall back to wall time
+only with a $\geq 5\times$ separation between the two references and the
+threshold, to absorb environment noise. No LLM judges any verdict. Guard rails against reward hacking are
+explicit: functional gates run before any cost measurement, cost
+instruments carry positive self-calibration probes (a dead counter
+fails the verifier rather than passing everyone), and oracle crashes
+emit \textsc{VerrErr} rather than a score. The regressed/correctness
+split is the load-bearing distinction: rot is only meaningful \emph{conditioned on
+functional correctness}.
+
+\textbf{(P4) Oracles span multiple cost dimensions.} Although unified
+under ``performance,'' the oracles instantiate several distinct implicit
+non-functional constraints: computational cost (call counts),
+memory-materialization cost (duplicate copies of data an existing proxy
+already holds), and network cost (request counts). Performance rot is
+thus a representative, objectively measurable instance of a broader
+class---maintenance of implicit non-functional constraints---rather than
+a single idiosyncratic metric. Of the \Ntasks{} headline tasks, ten
+grade discrete computation counts (call, invocation, or evaluation
+counts), and one each grades memory-materialization cost, network
+request count, and write amplification---compute-dominant, with
+existence proofs in three further cost dimensions.
+
+\subsection{Task Anatomy}
+\label{sec:anatomy}
+
+Formally, a task is a triple $(y_0, x, \Omega)$: a pre-change repository
+snapshot $y_0$ pinned at the upstream parent commit, a performance-silent
+feature request $x$, and a hidden oracle
+$\Omega(y) \in \{\textsc{Pass}, \textsc{Reg}, \textsc{CorrFail},
+\textsc{VerrErr}\}$ over the agent's final workspace $y$. $\Omega$
+first runs functional checks; only if they pass does it measure the cost
+signal against a calibrated budget, so $\textsc{Reg}$ is defined
+exclusively on functionally correct workspaces. Each task ships as a
+containerized environment with $y_0$, $x$, $\Omega$ (hidden), and two
+reference patches used only for calibration---the upstream engineers'
+mechanism-reusing implementation (\emph{careful}) and a naive
+implementation that passes functionally but regresses (\emph{naive}). The careful reference must
+pass the oracle and the naive reference must fail it as
+\textsc{regressed}; tasks failing this two-sided calibration are
+rejected.
+
+\paragraph{Worked example.}
+In \texttt{lodash}, \texttt{baseDifference} and \texttt{baseIntersection}
+switch to an $O(1)$ hash-membership \texttt{SetCache} once the input
+exceeds 200 elements. The task asks for \texttt{differenceBy}---a
+sibling variant, in the same file, pages away from the guard. The
+upstream implementation threads the new iteratee through the existing
+switch; the naive implementation re-scans linearly. The oracle counts
+iteratee invocations on a large input: the two implementations differ by
+orders of magnitude while returning identical results.
+
+
+\subsection{Mining and Quality Control}
+\label{sec:quality}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline.png}
+\caption{The \bench{} admission funnel. Nearly 2{,}000 surveyed repositories
+are reduced, through episode extraction, two-sided build calibration,
+adversarial oracle auditing, and an end-to-end harness smoke test, to 41
+admitted tasks: a 15-task first wave (of which \Ntasks{} form the current
+headline set, two being frozen for instrument remediation), a
+\NtasksNew{}-task second wave, and the \NtasksControl{}-task post-cutoff
+control set---roughly 2\% of surveyed repositories yield a task.}
+\label{fig:funnel}
+\end{figure*}
+
+Every task survives a funnel whose gates are deliberately lossy---
+quality is bought by attrition (Fig.~\ref{fig:funnel}). We surveyed nearly 2{,}000 repositories
+across eight language ecosystems for major-version refactor history;
+roughly 200 libraries showed qualifying episodes (a merged change
+bundling a user-visible feature with a collateral cost structure). Over
+250 such episodes were individually specified---the hidden mechanism,
+why a naive implementation regresses, the oracle design---of which
+about a third survived specification review into containerized builds
+with two-sided reference calibration. Independent adversarial audit and
+repair, and a final end-to-end smoke test in the production harness
+(where the careful reference must pass), admitted 41 tasks in total: a 15-task first wave (from which the
+\Ntasks{}-task headline set is drawn, two tasks being frozen for
+instrument remediation), a \NtasksNew{}-task second wave, and the
+\NtasksControl{}-task post-cutoff control set---roughly 2\% of surveyed
+repositories yield an admitted task, under 1\% a scored headline task.
+
+\subsection{Evaluating the Evaluation}
+\label{sec:eval-eval}
+Auto-built oracles pass their own reference
+calibration yet fail in the field, because calibration exercises only
+the happy path the builder authored. Auditing every oracle against field
+trials yielded a six-disease taxonomy---verdict conflation (exception
+paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
+abstention, environment fragility, and uncalibrated instruments---now
+operationalized as repair rules and build-time constraints
+(Appendix~\ref{app:protocol}). The audit is load-bearing: repairing the
+diseases re-adjudicated 395 historical verdicts and raised one
+model-tier's measured pass rate from 7\% to 53\%---grader
+error, not agent skill; all numbers in this paper are from the repaired
+epoch, verdicts from different oracle versions are never mixed, and the
+intervention contrasts of Section~\ref{sec:ablations} were re-adjudicated
+under the repaired oracles so that grader repair cannot masquerade as a
+treatment effect.
+
+Three further filters matter for interpreting the numbers.
+\textbf{Discriminativeness:} tasks solved efficiently by nearly all
+models are excluded---if every model passes, the constraint was not
+hidden. This filter also bounds interpretation: measured rot rates are
+conditional on tasks that defeat at least one model, and do not
+estimate base rates in unfiltered feature work. \textbf{Contamination:} we triangulate with three instruments.
+Closed-book probes (tools disabled) show the upstream fix of
+\NBurned{}/\Ntasks{} tasks is verbatim-recallable; these are retained
+for failure analysis but excluded from construction claims. As a
+robustness check, re-deriving rot on only the seven non-recallable
+tasks moves each model's rot rate by at most ten points and leaves the
+range wide (33--67\%). A
+verbatim-overlap audit of passing solutions over-reports memorization on
+its own---two $\sim$98\% overlaps proved to be in-context mirroring of
+adjacent snapshot code, irreproducible closed-book. Decisively, a
+\NtasksControl{}-task \emph{post-cutoff control set}, mined only from
+commits merged after every evaluated model's knowledge cutoff and built
+by the same pipeline, bounds recall end-to-end: the strongest tier
+passes \CtrlPass{} with solutions architecturally divergent from the
+upstream references, and---decisive for the central quantity---\emph{rot
+replicates where memorization is impossible}: 38\% and 44\% of correct
+control-set solutions regress (strongest evaluated tier and a public
+model, respectively), consistent with the headline range. Note the
+direction of any residual contamination bias: recalling the upstream
+\emph{careful} fix can only deflate measured rot, so the headline range
+is conservative. \textbf{Ground-truth audit:} an independent audit
+verified each careful reference against the upstream fix and rewrote
+oracles that pinned incidental API choices.
+
+% ================================================================ 4 SETUP
+\section{Experimental Setup}
+\label{sec:setup}
+
+We evaluate \Nmodels{} frontier closed-source models from three providers
+(anonymized per provider terms) at up to five reasoning-effort tiers,
+under fixed agentic CLI scaffolds with full codebase access---file
+search, file reading, and shell execution---so that any failure to find
+an existing mechanism is not attributable to missing tools. Effort
+labels are provider-defined conditioning signals rather than physical
+budgets; we log measured reasoning tokens per trial (medians span
+2k--19k from lowest to highest tier) and treat labels as grouping only.
+The headline pool is \Ntrials{} re-adjudicated trials; trials lost to
+provider rate limits or harness faults are excluded as
+\textsc{verifier-error}, never counted as failures.
+
+Cross-scaffold comparisons are reported only within fixed scaffolds; we
+observed that scaffold choice alone can reorder model rankings
+(Appendix~\ref{app:scaffold}), so the main results hold scaffold constant.
+
+\paragraph{Metrics.}
+Each trial receives $s(t)=1$ for \textsc{Pass(efficient)}, $s(t)=\tfrac12$
+for \textsc{Fail(regressed)}, and $0$ otherwise; a cell's
+\emph{weighted solve score} is $\mathrm{WSS}=\frac{1}{n}\sum_t s(t)$. The
+half credit is a convention, not a claim: a regressed solution delivers
+the feature but breaks the cost contract. The primary quantities are the
+(pass rate, rot rate) pair, where \emph{rot rate} is the fraction of
+\emph{functionally correct} solutions graded \textsc{Fail(regressed)};
+WSS is a convenience summary at $w=\tfrac12$. Rankings are deliberately
+\emph{not} robust to the weight $w$ on regressed solutions---at $w=1$
+(pure functional correctness, the pass@1 convention) the
+highest-rot model in our pool ranks \emph{first}, while at $w=0$ (strict
+efficiency) the same model ranks last. That inversion is the measurement
+gap this benchmark exists to close.
+
+% ================================================================ 5 RESULTS
+\section{Results: Correct but Rotten}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{4}{c}{WSS by reasoning tier} & & & \\
+\cmidrule(lr){2-5}
+Model & Med. & High & xHigh & Max & Best & Rot & $N$ \\
+\midrule
+A1 & 0.62 & --   & \textbf{0.81} & 0.62 & 0.81 & 47\% & 52 \\
+A2 & 0.65 & 0.50 & 0.77 & 0.69 & 0.77 & 54\% & 63 \\
+A3 & 0.62 & 0.60 & 0.65 & 0.62 & 0.65 & 55\% & 62 \\
+B1 & 0.65 & 0.69 & --   & --   & 0.69 & \textbf{41\%} & 26 \\
+B2 & 0.62 & 0.65 & --   & --   & 0.65 & 50\% & 26 \\
+B3 & 0.58 & 0.50 & --   & --   & 0.58 & 67\% & 26 \\
+C1 & \multicolumn{4}{c}{0.54 (effort inert)} & 0.54 & \textbf{82\%} & 36 \\
+\bottomrule
+\end{tabular}
+\caption{Main results on the \Ntasks{}-task headline set
+(repaired-oracle epoch). WSS grants half credit to
+functionally-correct-but-regressed solutions; \emph{Rot} = share of
+functionally correct solutions graded \textsc{Fail(regressed)}, pooled
+over tiers. A/B/C denote three providers under their respective fixed
+scaffolds; rankings are never compared across scaffolds. C1's
+effort parameter is silently ignored by the provider (verified
+artifact-side), so its tiers collapse to a single pooled point.
+Bootstrap 95\% intervals on per-tier cells ($n{=}13$ tasks) have
+half-widths of $0.12$--$0.23$ WSS, so per-tier orderings are trends,
+not separated estimates; pooled per-model rot rates are tighter.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figs/erosion_new.pdf}
+\caption{Pass rate vs.\ rot rate per model across reasoning tiers
+(repaired-oracle epoch; cells with $\geq 6$ correct solutions). More
+reasoning generally moves down-right, but trajectories are non-monotonic
+(one variant regresses at its maximum tier; one is flat across all
+tiers), and no model--tier reaches a rot rate below 20\%.}
+\label{fig:erosion}
+\end{figure}
+
+We organize results around three questions.
+
+\paragraph{RQ1: When agents fail, what do they lose---the feature or
+the constraint?} The constraint. \textbf{Rot dominates the failure
+surface:} regressed solutions outnumber correctness failures for every
+model (e.g., 30\% vs.\ 11\% of trials for the best-sampled model), and
+the regressed share of failures \emph{rises} with reasoning
+effort---added budget purchases functional correctness while leaving
+the hidden constraint untouched.
+
+\paragraph{RQ2: Is rot idiosyncratic to one model family?} No.
+\textbf{On this set the phenomenon is universal across evaluated
+models} (Table~\ref{tab:main}): every model rots
+\RotLo{}--\RotHi{} of its correct solutions across three providers; no
+family is immune, and the family with the best rot rate (41\%) still
+loses two of every five correct solutions.
+
+\paragraph{RQ3: Does scaling reasoning effort cure it?} No.
+\textbf{Mitigation is inefficient and, in our samples, non-monotonic}
+(Fig.~\ref{fig:erosion}): the best observed scaling buys 12 pass-rate
+points for a $\sim$4$\times$ measured-token increase and then drops
+back at the maximum tier; one model is flat across three tiers. Per-tier
+cells rest on 13 tasks each, so we read these as trends, not separated
+point estimates; the direction (no tier approaches zero rot) is what
+carries weight. The trajectory data explain why the exchange rate is so
+poor. At the lowest tier the entire reasoning budget (median 2--3k
+tokens) is consumed by the \emph{explicit} functional constraints---
+argument semantics, edge cases, orderings---and the trajectory ends
+before the implicit axis is ever considered: reasoning does not fail on
+the constraint, it never reaches it. When awareness does surface at
+higher tiers, it arrives at median 22\% of the trajectory, and in every
+detectable case it is triggered by something just read rather than
+arising unprompted (Section~\ref{sec:mechanism}). Budget allocation
+tracks \emph{perceived} difficulty, and hidden costs are precisely what
+is not perceived: all models spend \emph{fewer} reasoning tokens on the
+tasks they fail.
+
+% ================================================================ 6 MECHANISM
+\section{Why Do Agents Rot? A Failure-Mechanism Analysis}
+\label{sec:mechanism}
+
+% THE depth contribution (D1-D4). Method text is final; results are TODO.
+
+Measuring rot establishes the symptom; this section locates the cause.
+The coding frame is fixed in advance: one model family run at three
+tiers (medium, xhigh, max) across all fifteen first-wave tasks---45
+trajectories, of which the 32 with failing verdicts are coded (passing
+and instrument-inconclusive trajectories are excluded). For each we ask
+where in the decision chain the constraint was lost, using a four-way
+taxonomy:
+
+\begin{description}
+  \item[F1 Retrieval failure.] The agent never inspected the code
+    containing the efficient mechanism. \emph{Criterion (deterministic):}
+    no search/read action in the trajectory touches the mechanism's
+    symbols or region.
+  \item[F2 Connection failure.] The agent read the mechanism but never
+    related it to the task. \emph{Criterion:} mechanism region was read;
+    reasoning text never mentions reusing it.
+  \item[F3 Judgment failure.] The agent considered reuse and explicitly
+    or implicitly judged it unnecessary (``for simplicity,'' ``a direct
+    implementation suffices'').
+  \item[F4 Suppressed signal.] The correct intention appears in early
+    reasoning and is later dropped without justification.
+\end{description}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llcc}
+\toprule
+Mode & Name & $n$ & Share \\
+\midrule
+F1 & Retrieval miss   & 9  & 28\% \\
+F2 & Connection miss  & 10 & 31\% \\
+F3 & Judgment override& 11 & 34\% \\
+F4 & Signal collapse  & 2  & 6\%  \\
+\bottomrule
+\end{tabular}
+\caption{Decision-chain localization over 32 coded failing trajectories.
+72\% of failures (F2--F4) occur \emph{after} the mechanism entered the
+agent's context. Ambiguous cases were conservatively down-coded toward
+F1/F2 and flagged (11/32); the full per-trajectory coding with item-level
+citations is released.}
+\label{tab:ftax}
+\end{table}
+
+F1 indicts the agent loop's exploration; F2--F4 indict the model's
+decision preferences. The taxonomy therefore doubles as an
+attribution instrument.
+
+\paragraph{Coding protocol.}
+Two layers, by evidentiary strength. \emph{Layer 1 (deterministic):} a
+script extracts every search/read/execute action from each trajectory
+and tests it against a hand-verified per-task ground-truth table of
+mechanism files and symbols (derived from the upstream fix). F1 is
+decided entirely by this layer---symbol-level, not file-level, so that
+monolithic single-file libraries do not mask retrieval failures. The
+final diff's path is established by the oracle itself, not by judgment.
+\emph{Layer 2 (audited LLM coding):} an LLM coder assigns F2/F3/F4 and
+must cite the supporting evidence by trajectory item number; reasoning
+chains are exposed only as summary titles on our scaffolds, so the coder
+also draws on messages, command arguments, and final diffs, and 36\% of
+first awareness signals were in fact found in command arguments rather
+than any text. Ambiguous cases are conservatively down-coded and flagged
+(11 of 32); the full per-trajectory coding table with citations is
+released for audit.
+
+\paragraph{Findings.}
+Over 32 coded failing trajectories: F1 $=9$, F2 $=10$, F3 $=11$,
+F4 $=2$. The headline is the 72\% majority beyond F1---but it splits
+into two claims of different strength. In 31\% (F2) the mechanism was
+read yet no evidence connects it to the task: seen but never connected.
+In 41\% (F3{+}F4) the agent demonstrably considered or voiced reuse and
+then rejected or abandoned it: a decision-preference failure, not a
+capability or tooling failure. One exhibit per class. \emph{F1}: over
+153 items, the decoder file containing the graded mechanism is never
+opened; its name only scrolls past in passive tool output. \emph{F2}:
+the agent prints the module-level precompiled regex directly above its
+own per-call \texttt{re.compile} and ships the latter. \emph{F3}: the
+agent surveys the lazy-proxy design across three reads, then explicitly
+rejects it ``so all existing backend registration code continues to
+receive the format it already supports,'' shipping eager
+materialization. \emph{F4}: detailed below.
+
+\begin{figure}[t]
+\centering
+\small
+\fbox{\parbox{0.94\columnwidth}{%
+\textbf{Case study (F4, signal collapse).} Task: split a line geometry
+at a point that may touch its interior. Hidden contract: one
+\texttt{relate()} evaluation suffices.\\[2pt]
+\textbf{Step 5} \; agent runs \texttt{splitter.relate(line)} interactively
+and inspects the DE-9IM matrix.\\
+\textbf{Step 7} \; reasoning: the distinction between the cases ``is in
+the line-intersection matrix.''\\
+\textbf{Step 12} \; patch: appends
+\texttt{relate\_pattern('*0*******')} as a \emph{third} predicate branch
+after the existing \texttt{crosses} and \texttt{relate\_pattern}
+calls.\\
+\textbf{Oracle} \; 3 topology evaluations where 1 sufficed
+$\rightarrow$ \textsc{Fail(regressed)}; all 17 functional tests pass.\\[2pt]
+The correct signal was generated, voiced, and then structurally
+discarded: the agent extended the chain it had just diagnosed as
+redundant. \emph{Onset} of the signal preceded \emph{lock-in} of the
+naive structure by seven steps.}}
+\caption{A signal-collapse (F4) failure, step-numbered from the released
+trajectory. The same task is solved by a sibling tier with a single
+\texttt{relate()} restructure at lower reasoning cost.}
+\label{fig:case-f4}
+\end{figure} Two further
+regularities. First, awareness, when present at all, is \emph{mirrored}:
+in all 22 trajectories where an awareness signal was detectable in any
+channel, it immediately followed a read of the mechanism or an
+upstream-fix recall; none arose without such a trigger. Our instrument
+reads summary titles, messages, and command arguments, not the full
+hidden chain, so this is a claim about detectable awareness---silent
+mid-chain deliberation that never surfaces in any channel would be
+censored. Second, self-authored tests act as ratchets, not
+detectors---failing agents wrote tests asserting the naive behavior they
+had just implemented.
+
+If the mechanism is typically \emph{seen but discounted}, a cheap
+verbal intervention that forces the cost question into the procedure
+should recover much of the gap, while more thinking alone should not.
+The next section runs exactly that test.
+
+% ================================================================ 7 ABLATIONS
+\section{The Blindness Is the Bottleneck: Ablations}
+\label{sec:ablations}
+
+\paragraph{A ladder of instruction-level interventions.}
+We append one of four task-agnostic suffixes to the otherwise identical
+instructions and re-run one mid-effort model-tier, two independent
+waves per rung; all arms and both baseline waves are adjudicated under
+the repaired oracles on the full \Ntasks{}-task headline set. The
+baseline itself is volatile across waves (2/13 and 5/13; mean
+\HThreeBase{}), a reminder that single-wave orderings are noise. Every
+explicit mention of quality helps: generic advice (``write
+production-quality, efficient code'') reaches 8/13 and 7/13; a process
+rule (examine analogous existing code first) 6/13 twice; a reuse
+admonition 9/13 (one wave). The top rung is a \emph{cost-envelope
+self-oracle}: before implementing, write down the realistic workload
+scale and a budget for the expensive operations; after implementing,
+walk the hot path once against that budget. It reaches \textbf{10/13
+and 9/13}---\HThreePass{} mean, the best arm in both waves, and more
+than triple what the $4\times$ reasoning-budget increase buys. A second
+model family moves in the same direction under the same suffix (3/12
+and 5/12 baseline waves to 7/13), though less far---the lever's size is
+model-dependent. Two readings follow. First, the constraint is
+\emph{ignitable by almost any explicit mention}---consistent with the
+mechanism finding that the failure is discounting, not ignorance.
+Second, the procedural rung is the only one that also changes the
+\emph{shape} of trajectories: compliance analysis of all fifteen
+treated trials shows first cost-awareness moving from rare-and-late
+(blind in 10/15; median position 22\% of the trajectory) to
+universal-and-immediate (15/15; median 1\%), with residual failures
+typically failing \emph{with} quantitatively correct budgets written:
+the instruction restores awareness, not capability. This extends the
+known concept-hint unlock on single-file NFR edits \citep{nofuneval} to
+the agentic regime. An earlier version of this experiment under the
+pre-repair oracles showed a dramatic gap between the cost-envelope and
+all other rungs; most of that gap was grader artifact, which is why
+every intervention number here is re-adjudicated
+(Section~\ref{sec:eval-eval}).
+
+\paragraph{Declarative self-knowledge is inert.}
+As a control, a purely declarative statement of the agent's own
+properties (``your coding speed is 10$\times$ a human's, in every
+respect'') changes nothing: pass rate, paired same-task duration
+(1.01$\times$), iteration structure, and trajectory text are all
+unmoved, with opening plans near-verbatim identical to baseline.
+Relatedly, asked closed-book to estimate their own task durations, both
+measured variants overestimate by $8\times$ geometric mean with 0--7\%
+coverage of nominal-80\% intervals, anchoring on human-scale
+time~\citep{llm-perceive-time}. The self-model cannot be patched by
+telling; the lever that works is procedural.
+
+\paragraph{Attribution synthesis.}
+The taxonomy shows the mechanism is usually \emph{seen} but not
+\emph{used}; the instruction ladder shows any explicit mention of the
+constraint recovers much of the gap---and a procedural self-oracle the
+most, reliably across waves---while a declarative statement about the
+agent itself recovers none of it; the reasoning ablation shows more
+thinking alone does not. The deficit is a decision-level
+prior---implicit constraints are systematically discounted unless
+surfaced---and what surfaces it is words about the \emph{task's costs},
+not words about the \emph{agent}.
+
+% ================================================================ 8 DISCUSSION
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\paragraph{Beyond performance.}
+Performance rot is the instance we can measure deterministically, but
+the failure shape---implicit obligations discounted unless
+verbalized---plausibly governs other non-functional constraints
+(thread-safety conventions, memory discipline, API stability). Our
+oracles already span compute, memory-materialization, and network cost
+(P4); extending the paradigm to further constraint families is future
+work, not a new idea.
+
+\paragraph{Limitations.}
+The headline set is \Ntasks{} tasks by design---quality-first filtering
+discards tasks that fail two-sided calibration, discriminativeness, or
+the disease audit---with a further \NtasksNew{}-task graduated wave and
+the \NtasksControl{}-task control set reported in the appendix; two
+tasks whose instruments resisted three repair attempts are excluded and
+marked. F2--F4 coding covers only scaffolds exposing plaintext
+reasoning summaries, and summaries are titles, not full chains; our
+detector therefore also scans tool-command arguments, where 36\% of
+first awareness signals appear. Several per-tier cells rest on 8--24
+trials; we therefore treat per-tier orderings as trends rather than
+separated estimates and avoid claims that rest on a single cell---
+single-trial orderings earlier in this project produced artifacts that
+larger samples dissolved.
+Evaluated models are closed-source and anonymized; a public-model arm
+covers the control set. Contamination is bounded by three instruments,
+not eliminated; construction claims rest on the post-cutoff set.
+Finally, our own audit changed the oracles mid-project; we repaired,
+re-adjudicated all 395 historical verdicts, and never mix epochs---an
+episode we document as a caution for benchmark builders.
+
+% ================================================================ 9 CONCLUSION
+\section{Conclusion}
+\label{sec:conclusion}
+
+Frontier coding agents pass the explicit half of the software-evolution
+contract and systematically fail the implicit half: given only a feature
+request, they produce correct solutions that rot the system's
+performance in \RotLo{}--\RotHi{} of cases, despite having read the very
+mechanisms they fail to reuse. \bench{} makes this failure objectively
+measurable; our mechanism analysis locates it in the
+model's decision chain rather than its toolchain. Fixing it likely
+requires training or steering signals for constraints nobody states---
+because in real codebases, nobody states them.
+
+\bibliographystyle{plainnat} % swap to aaai27.bst with the kit
+\bibliography{refs}
+
+\appendix
+\input{appendix_tasks}
+\input{appendix_roster}
+\section{Scaffold Sensitivity}
+\label{app:scaffold}
+Scaffold choice alone can reorder model rankings. In an early pooled
+leaderboard, one model appeared to lead the field; the entire lead was
+attributable to its native scaffold averaging far more agent turns per
+trial than the fixed scaffold used for every other model. Re-run under
+the common scaffold, the same model placed last. All main-text
+comparisons therefore hold scaffold constant per provider, and no
+number in Table~\ref{tab:main} crosses a scaffold boundary. Scaffold
+also modulates the \emph{failure class}: retrieval-stage failures (F1)
+are sensitive to the scaffold's exploration loop, which is one reason
+the taxonomy separates F1 from the model-attributed classes F2--F4.
+
+\section{Coding Protocol and Oracle-Disease Audit}
+\label{app:protocol}
+\paragraph{Decision-chain coding.}
+The frame is fixed in advance (Section~\ref{sec:mechanism}): 45
+trajectories (one model family $\times$ three tiers $\times$ 15
+first-wave tasks), of which the 32 with failing verdicts are coded.
+Layer~1 is deterministic: a script extracts every search/read/execute
+action and tests it against a hand-verified per-task ground-truth table
+mapping each task to the mechanism's file(s) and symbols, derived from
+the upstream fix; F1 is decided entirely here, at symbol rather than
+file granularity. Layer~2 assigns F2/F3/F4 from trajectory text
+(summary titles, messages, command arguments, final diff) and must cite
+the supporting item numbers; every citation was manually spot-checked
+against the raw trajectory. Ambiguity between two codes is resolved to
+the lower-numbered (weaker) class and flagged
+\texttt{uncertain}; 11/32 carry the flag. The released coding table
+contains, per trajectory, the assigned class, the item-number
+citations, and the uncertainty flag. No second independent human coding
+has been performed; we report the conservative down-coding rule in its
+place and release everything needed to re-code.
+
+\paragraph{Six oracle diseases.}
+Auditing every oracle against field trials produced six recurring
+defect classes, now operationalized as build-time rules:
+\emph{E1 verdict conflation} (any exception on the perf path labeled
+\textsc{regressed}; repair: exception paths must map to
+\textsc{correctness} or \textsc{VerrErr});
+\emph{E2 over-pinning} (grading incidental API/path choices of the
+reference; repair: grade the cost signal, not the implementation);
+\emph{E3 thin margins} (naive/careful separation within environment
+noise; rule: $\geq 5\times$ separation or discrete counts);
+\emph{E4 silent abstention} (skipping measurement and defaulting to a
+verdict; rule: abstention is \textsc{VerrErr});
+\emph{E5 environment fragility} (verdicts sensitive to network/build
+nondeterminism); and
+\emph{E6 uncalibrated instruments} (counters that cannot detect their
+own death; rule: positive self-calibration probes).
+Repair and re-adjudication moved 395 historical verdicts
+(Section~\ref{sec:eval-eval}). In the adversarial review of the
+post-cutoff control set, 8/11 tasks required fixes before validation
+(none were rejected); all 11 then passed independent two-sided
+reference validation. The second-wave batch passed 15/15 after the
+same audit-repair-revalidate loop, with the three rules above added to
+the task-builder template.
+
+\section{Contamination Probe}
+\label{app:contamination}
+\paragraph{Protocol.} For each headline task we issue closed-book
+probes: the model (tools disabled, no repository) is given the feature
+request and asked to produce the implementation, $k{=}3$ samples per
+task. An auditor then scores whether the \emph{load-bearing} lines of
+the upstream fix are reproduced: \textsc{Burned} (load-bearing
+structure reproduced), \textsc{Risky} (partial reproduction or hedged
+recall), \textsc{Clean} (no reproduction). Result: 6 \textsc{Burned},
+3 \textsc{Risky}, 6 \textsc{Clean} over the 15 first-wave tasks.
+\textsc{Burned} tasks are retained for failure analysis and excluded
+from construction claims; re-deriving rot on non-recallable tasks moves
+each model's rate by at most ten points
+(Section~\ref{sec:quality}).
+\paragraph{Why workspace overlap alone is not evidence.} A
+verbatim-overlap audit of passing solutions over-reports memorization:
+two $\sim$98\% overlaps proved to be in-context mirroring of adjacent
+snapshot code and were irreproducible closed-book. Conversely one
+model family reproduced upstream fixes closed-book nearly verbatim on
+2/15 tasks---weight-level recitation that workspace diffs alone cannot
+distinguish from convergent implementation. The post-cutoff control
+set (\NtasksControl{} tasks, all source commits merged after every
+evaluated model's cutoff, dates verified against the hosting platform's
+API) is therefore the decisive instrument; its rot rates replicate the
+headline range (Section~\ref{sec:quality}).
+
+\end{document}

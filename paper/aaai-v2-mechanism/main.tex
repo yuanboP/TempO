@@ -17,13 +17,14 @@
   \usepackage{times}
 \fi
 
-\usepackage{booktabs,amsmath,graphicx,url,xcolor,multirow}
+\usepackage{booktabs,amsmath,amssymb,graphicx,url,xcolor,multirow}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
 
 % ---------------------------------------------------------------- utilities
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\bench}{\textsc{RotCodeBench}}
+\newcommand{\cmark}{\checkmark}
 
 % ---------------------------------------------------------------- NUMBERS
 % Single source of truth for headline statistics. Values marked (TBD) must be
@@ -157,18 +158,22 @@ Our contributions:
     graded by deterministic runtime oracles, mined from real refactors,
     with engineer ground truth and no synthetic reference solutions
     (Section~\ref{sec:bench}).
-  \item \textbf{An empirical characterization} of a systematic failure
-    mode of frontier coding agents---correct-but-rotten solutions in
-    \RotLo{}--\RotHi{} of correct completions---together with evidence
-    that it is a blindness to implicit constraints, not a skill deficit:
-    explicit hints rescue it, and stronger reasoning mitigates but never
-    eliminates it (Sections~\ref{sec:results}, \ref{sec:ablations}).
-  \item \textbf{A failure-mechanism analysis} localizing rot in the
-    agent's decision chain via an audited four-way taxonomy over full
-    trajectories: in 72\% of coded failures the mechanism was seen and
-    not used, and in 41\% the agent considered reuse and rejected or
-    abandoned it---a model-level decision preference, not a tooling
-    failure (Section~\ref{sec:mechanism}).
+  \item \textbf{An empirical characterization}: every
+    evaluated model produces correct-but-rotten solutions in
+    \RotLo{}--\RotHi{} of correct completions, stronger reasoning
+    mitigates but never eliminates it, and the rate replicates on a
+    post-cutoff control set (Section~\ref{sec:results}).
+  \item \textbf{A failure-mechanism analysis}: an
+    audited four-way taxonomy over full trajectories localizes rot in
+    the decision chain---in 72\% of coded failures the mechanism was
+    seen and not used, and in 41\% the agent considered reuse and
+    rejected or abandoned it (Section~\ref{sec:mechanism}).
+  \item \textbf{A validated intervention}: a
+    task-agnostic sixty-word cost-envelope instruction lifts a
+    mid-effort tier from \HThreeBase{} to \HThreePass{}, replicated,
+    re-adjudicated under audited oracles, and shown by compliance
+    analysis to restore awareness rather than capability
+    (Section~\ref{sec:ablations}).
   \item \textbf{Release} of the benchmark, oracles, and complete
     trajectories for all trials.
 \end{enumerate}
@@ -204,6 +209,32 @@ checkpointed feature accretion, scored by structural erosion. We measure the ort
 retrospective obligation: noticing and preserving an existing runtime
 invariant, scored by the runtime itself. Structure and runtime diverge
 in both directions, so neither substitutes for the other.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
+ & repos & oracle & silent & verdict & control \\
+\midrule
+SWE-bench       & \cmark & --     & --     & --     & -- \\
+SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
+FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
+EvalPerf        & --     & \cmark & --     & --     & -- \\
+NoFunEval       & --     & --     & (\cmark) & --   & -- \\
+SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
+\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}
+\caption{Design-property comparison. \emph{Perf.-silent}: the
+instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
+separate regressed-but-correct from incorrect; parentheses denote
+partial coverage (FormulaCode observes regressions as collateral of
+explicit optimization; NoFunEval hides the NFR in single-file edits,
+not agentic repository work).}
+\label{tab:rivals}
+\end{table}
 
 \paragraph{Agent failure analysis.}
 Prior trajectory taxonomies exist for \emph{explicit}-objective
@@ -303,7 +334,7 @@ orders of magnitude while returning identical results.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline.png}
+\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline_v2.pdf}
 \caption{The \bench{} admission funnel. Nearly 2{,}000 surveyed repositories
 are reduced, through episode extraction, two-sided build calibration,
 adversarial oracle auditing, and an end-to-end harness smoke test, to 41
@@ -645,8 +676,8 @@ scale and a budget for the expensive operations; after implementing,
 walk the hot path once against that budget. It reaches \textbf{10/13
 and 9/13}---\HThreePass{} mean, the best arm in both waves, and more
 than triple what the $4\times$ reasoning-budget increase buys. A second
-model family moves in the same direction under the same suffix (3/12
-and 5/12 baseline waves to 7/13), though less far---the lever's size is
+model family moves in the same direction under the same suffix (3/13
+and 5/13 baseline waves to 7/13), though less far---the lever's size is
 model-dependent. Two readings follow. First, the constraint is
 \emph{ignitable by almost any explicit mention}---consistent with the
 mechanism finding that the failure is discounting, not ignorance.

@@ -17,13 +17,14 @@
   \usepackage{times}
 \fi
 
-\usepackage{booktabs,amsmath,graphicx,url,xcolor,multirow}
+\usepackage{booktabs,amsmath,amssymb,graphicx,url,xcolor,multirow}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
 
 % ---------------------------------------------------------------- utilities
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\bench}{\textsc{RotCodeBench}}
+\newcommand{\cmark}{\checkmark}
 
 % ---------------------------------------------------------------- NUMBERS
 % Single source of truth for headline statistics. Values marked (TBD) must be
@@ -56,34 +57,34 @@
 \begin{abstract}
 When extending a mature software system, the dominant risk is not
 implementing the wrong feature but silently making the system slower.
-This runtime \emph{performance rot} has no objective measure today:
-existing quality metrics capture static structural decay, which we show
-diverges from runtime behavior. We present \bench{}, a benchmark of
-\Ntasks{} tasks mined from real major-version refactors in \Nlangs{}
-languages. Each task asks an agent to implement a user-facing feature
-that the upstream engineers implemented by reusing an existing efficient
-mechanism (a cache, an index, a batch path); the agent receives only the
-pre-change codebase and the functional requirement---performance is
-never mentioned. Grading uses deterministic black-box oracles (call
-counts, allocation counts, request counts, wall time), not LLM judges,
-and ground truth is the engineers' own fix. Across \Nmodels{} frontier
-models at multiple reasoning-effort tiers, the pattern is consistent:
-models frequently implement the feature \emph{correctly} yet degrade
-performance in \RotLo{}--\RotHi{} of their correct solutions; under a
-weighted solve score that grants regressed solutions half credit, the
-best model--tier configuration reaches only 0.81. The
-failure is not a coding-skill deficit---a sixty-word procedural
-instruction that makes the cost constraint explicit lifts a mid-effort
+Existing evaluations leave this risk invisible in three ways: (1)~no
+benchmark measures runtime \emph{performance rot}---functionally
+correct changes that degrade performance---under the
+performance-silent instructions real feature work arrives with;
+(2)~when agents do rot the code, nothing localizes \emph{where} in the
+decision chain the constraint was lost; and (3)~no validated,
+task-agnostic lever is known to recover the behavior. We close all
+three. \bench{} contributes \Ntasks{} tasks mined from real
+major-version refactors in \Nlangs{} languages: the agent receives
+only the pre-change codebase and a functional feature request, while a
+deterministic black-box oracle (call, allocation, and request counts;
+wall time)---never an LLM judge---classifies each solution as
+efficient, regressed-but-correct, or incorrect, with the engineers'
+own upstream fix as ground truth. Across \Nmodels{} frontier models at
+multiple reasoning-effort tiers, \RotLo{}--\RotHi{} of functionally
+correct solutions regress performance, a rate that replicates on a
+post-cutoff control set where memorization is impossible. A
+trajectory-level analysis then localizes the failure: in 72\% of coded
+failures the efficient mechanism had entered the agent's context
+before the failure, and detectable cost-awareness was always triggered
+by just-read code, never observed to arise unprompted. Finally, a
+sixty-word procedural instruction---write down a workload scale and
+cost budget, then walk the hot path against it---lifts a mid-effort
 tier from \HThreeBase{} to \HThreePass{} (replicated across two
-waves)---but a blindness to costs hidden in reused abstractions. A trajectory-level mechanism
-analysis localizes the failure in the decision chain: wherever
-cost-awareness was detectable at all, it was triggered by code the agent
-had just read, never observed to arise unprompted; in the large majority
-of failures the agent had read the very mechanism it failed to use. Stronger reasoning mitigates rot
-inefficiently and no tier eliminates it; declaratively informing the
-model about itself changes nothing, while the procedural instruction
-restores awareness but not capability. We release
-the benchmark, oracles, and full agent trajectories.
+waves), where declarative self-knowledge changes nothing: the deficit
+is a decision-level discounting of unstated constraints, and it is
+ignitable by procedure. We release the benchmark, oracles, and full
+agent trajectories.
 \end{abstract}
 
 % ================================================================ 1 INTRO
@@ -158,18 +159,22 @@ Our contributions:
     graded by deterministic runtime oracles, mined from real refactors,
     with engineer ground truth and no synthetic reference solutions
     (Section~\ref{sec:bench}).
-  \item \textbf{An empirical characterization} of a systematic failure
-    mode of frontier coding agents---correct-but-rotten solutions in
-    \RotLo{}--\RotHi{} of correct completions---together with evidence
-    that it is a blindness to implicit constraints, not a skill deficit:
-    explicit hints rescue it, and stronger reasoning mitigates but never
-    eliminates it (Sections~\ref{sec:results}, \ref{sec:ablations}).
-  \item \textbf{A failure-mechanism analysis} localizing rot in the
-    agent's decision chain via an audited four-way taxonomy over full
-    trajectories: in 72\% of coded failures the mechanism was seen and
-    not used, and in 41\% the agent considered reuse and rejected or
-    abandoned it---a model-level decision preference, not a tooling
-    failure (Section~\ref{sec:mechanism}).
+  \item \textbf{An empirical characterization} closing gap (1): every
+    evaluated model produces correct-but-rotten solutions in
+    \RotLo{}--\RotHi{} of correct completions, stronger reasoning
+    mitigates but never eliminates it, and the rate replicates on a
+    post-cutoff control set (Section~\ref{sec:results}).
+  \item \textbf{A failure-mechanism analysis} closing gap (2): an
+    audited four-way taxonomy over full trajectories localizes rot in
+    the decision chain---in 72\% of coded failures the mechanism was
+    seen and not used, and in 41\% the agent considered reuse and
+    rejected or abandoned it (Section~\ref{sec:mechanism}).
+  \item \textbf{A validated intervention} closing gap (3): a
+    task-agnostic sixty-word cost-envelope instruction lifts a
+    mid-effort tier from \HThreeBase{} to \HThreePass{}, replicated,
+    re-adjudicated under audited oracles, and shown by compliance
+    analysis to restore awareness rather than capability
+    (Section~\ref{sec:ablations}).
   \item \textbf{Release} of the benchmark, oracles, and complete
     trajectories for all trials.
 \end{enumerate}
@@ -205,6 +210,32 @@ checkpointed feature accretion, scored by structural erosion. We measure the ort
 retrospective obligation: noticing and preserving an existing runtime
 invariant, scored by the runtime itself. Structure and runtime diverge
 in both directions, so neither substitutes for the other.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
+ & repos & oracle & silent & verdict & control \\
+\midrule
+SWE-bench       & \cmark & --     & --     & --     & -- \\
+SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
+FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
+EvalPerf        & --     & \cmark & --     & --     & -- \\
+NoFunEval       & --     & --     & (\cmark) & --   & -- \\
+SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
+\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}
+\caption{Design-property comparison. \emph{Perf.-silent}: the
+instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
+separate regressed-but-correct from incorrect; parentheses denote
+partial coverage (FormulaCode observes regressions as collateral of
+explicit optimization; NoFunEval hides the NFR in single-file edits,
+not agentic repository work).}
+\label{tab:rivals}
+\end{table}
 
 \paragraph{Agent failure analysis.}
 Prior trajectory taxonomies exist for \emph{explicit}-objective
@@ -304,7 +335,7 @@ orders of magnitude while returning identical results.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline.png}
+\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline_v2.pdf}
 \caption{The \bench{} admission funnel. Nearly 2{,}000 surveyed repositories
 are reduced, through episode extraction, two-sided build calibration,
 adversarial oracle auditing, and an end-to-end harness smoke test, to 41
@@ -406,7 +437,14 @@ half credit is a convention, not a claim: a regressed solution delivers
 the feature but breaks the cost contract. The primary quantities are the
 (pass rate, rot rate) pair, where \emph{rot rate} is the fraction of
 \emph{functionally correct} solutions graded \textsc{Fail(regressed)};
-WSS is a convenience summary at $w=\tfrac12$. Rankings are deliberately
+WSS is a convenience summary at $w=\tfrac12$. Formally, for a cell
+with verdict multiset $V$,
+\[
+\mathrm{rot} \;=\; \frac{|V_{\textsc{Reg}}|}{|V_{\textsc{Pass}}| + |V_{\textsc{Reg}}|},
+\qquad
+\mathrm{WSS}_w \;=\; \frac{|V_{\textsc{Pass}}| + w\,|V_{\textsc{Reg}}|}{|V|}.
+\]
+Rankings are deliberately
 \emph{not} robust to the weight $w$ on regressed solutions---at $w=1$
 (pure functional correctness, the pass@1 convention) the
 highest-rot model in our pool ranks \emph{first}, while at $w=0$ (strict
@@ -630,6 +668,26 @@ The next section runs exactly that test.
 \section{The Blindness Is the Bottleneck: Ablations}
 \label{sec:ablations}
 
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Arm (suffix appended to instruction) & Wave 1 & Wave 2 \\
+\midrule
+None (baseline)            & 2/13  & 5/13 \\
+Generic quality advice     & 8/13  & 7/13 \\
+Process rule (read analogs)& 6/13  & 6/13 \\
+Reuse admonition           & 9/13  & ---  \\
+\textbf{Cost-envelope self-oracle} & \textbf{10/13} & \textbf{9/13} \\
+\bottomrule
+\end{tabular}
+\caption{Instruction ladder, tasks passed per wave (one mid-effort
+model-tier; all arms adjudicated under repaired oracles). Every
+explicit mention helps; the procedural cost-envelope is best in both
+waves.}
+\label{tab:ladder}
+\end{table}
+
 \paragraph{A ladder of instruction-level interventions.}
 We append one of four task-agnostic suffixes to the otherwise identical
 instructions and re-run one mid-effort model-tier, two independent
@@ -646,8 +704,8 @@ scale and a budget for the expensive operations; after implementing,
 walk the hot path once against that budget. It reaches \textbf{10/13
 and 9/13}---\HThreePass{} mean, the best arm in both waves, and more
 than triple what the $4\times$ reasoning-budget increase buys. A second
-model family moves in the same direction under the same suffix (3/12
-and 5/12 baseline waves to 7/13), though less far---the lever's size is
+model family moves in the same direction under the same suffix (3/13
+and 5/13 baseline waves to 7/13), though less far---the lever's size is
 model-dependent. Two readings follow. First, the constraint is
 \emph{ignitable by almost any explicit mention}---consistent with the
 mechanism finding that the failure is discounting, not ignorance.

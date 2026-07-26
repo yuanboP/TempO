@@ -58,21 +58,29 @@
 - 9 条缺失引用全部核验补入;SlopCodeBench 钉到 v2 并改写为 convergent 定位
 - `scripts/verify_paper_numbers.py`:防漂移守卫,提交前跑一次即可确认表格与规范数据一致
 
-## 三个分支(都 0 error)
+## 四个分支(都 0 error)
 
-| 分支 | 标题 | 页数* | 定位 |
-|---|---|---|---|
-| `paper/aaai/` | Correct but Rotten…(现象优先) | 18 | 完整版 |
-| `paper/aaai-v2-mechanism/` | Seen but Not Used…(机制优先) | 18 | 完整版,机制卖点 |
-| `paper/aaai-v3-7page/` | 同 v1 | 12 | **投稿候选**:删附录/rivals 表/流程图,Related Work 后置 |
+| 分支 | 标题 | 定位 |
+|---|---|---|
+| `paper/aaai/` | Correct but Rotten…(现象优先) | 完整版 |
+| `paper/aaai-v2-mechanism/` | Seen but Not Used…(机制优先) | 完整版,机制卖点 |
+| `paper/aaai-v3-7page/` | 同 v1 | **投稿候选**,5414 正文词 + 5 浮动 ≈ 双栏 7 页 |
+| `paper/aaai-v4-fullframe/` | 同 v1 | **备选编辑决策**:机制章保留 n=32 的旧框架 |
 
-\* 单栏 fallback 排版。v3 正文约 5000 词 + 5 个浮动 ≈ 双栏 7 页,但**必须拿到 aaai27.sty 才能定稿**。
+**v3 vs v4 是你要看的那个取舍**:机制章的分析框到底用哪个?
+
+- **v3(我采用的)**:只保留修复后 oracle 下仍失败的轨迹。n=18,seen-but-unused **78%**,两位编码员完全一致,四分类 κ=0.73。纪元干净,但样本小一半,且失去了 ratchet 例证。
+- **v4(备选)**:保留 n=32(限定到 headline 13 题则 n=26,77%),需要明确承认「编码框来自修复前判定」。样本大、例证多,但要放弃「从不跨纪元」这句方法论卖点。
+
+我倾向 v3——因为论文最强的方法论论点就是纪元纪律,自打嘴巴的代价远大于 n 从 18 涨到 26。但这是编辑判断,留给你定。
+
+页数为单栏 fallback 排版;**必须拿到 aaai27.sty 才能定稿排版**。
 
 ## 需要你拍板
 
 1. **今年还投不投**(摘要已过期)。若投,7/28 前定稿,v3 是唯一可行分支。
 2. **标题**:推荐 v2 的 "Seen but Not Used: Coding Agents Read the Cost Contracts They Go On to Break"——机制是独家卖点。
-3. **模型匿名 vs 实名**:调研的四篇录用论文**全部实名**,匿名是我们唯一低于录用惯例的地方。能公开的必须公开,不能公开的要写「为什么公开替代品不满足科学需要」。
+3. ~~模型匿名 vs 实名~~ → **已按你的指示全部实名**(GPT-5.6 Sol/Terra/Luna、Claude Fable 5/Opus 5/Sonnet 5/Opus 4.8、Grok-4.5;三家 provider 也点名)。Limitations 改为「三个 GPT-5.6 变体在评测时是 private preview」。
 4. **补一个开源权重模型跑 13 题**(约 26 trial):同时修掉「无开源基线」和一半可复现性质疑,是剩余性价比最高的实验。
 
 ## 仍未做完

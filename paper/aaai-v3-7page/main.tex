@@ -146,9 +146,9 @@ connect but judge reuse unnecessary (F3), or voice the correct intention
 and then abandon it (F4)? Across 32 coded failing trajectories, pure
 retrieval failures are the minority (F1 $=9$); in 72\% of failures the
 mechanism had entered the agent's context before the failure
-(F2 $=10$, F3 $=11$, F4 $=2$), and in 41\% (F3{+}F4) the agent
-demonstrably considered or even voiced reuse before rejecting or
-abandoning it. This taxonomy separates agent-level retrieval failures
+(F2 $=10$, F3 $=11$, F4 $=2$),, with a minority of trajectories showing reuse
+visibly considered and then abandoned. This taxonomy separates
+agent-level retrieval failures
 from model-level decision preferences, and each class implies a
 different remedy.
 
@@ -167,8 +167,8 @@ Our contributions:
   \item \textbf{A failure-mechanism analysis} closing gap (2): an
     audited four-way taxonomy over full trajectories localizes rot in
     the decision chain---in 72\% of coded failures the mechanism was
-    seen and not used, and in 41\% the agent considered reuse and
-    rejected or abandoned it (Section~\ref{sec:mechanism}).
+    already in the agent's context and went unused, a figure a blind
+    second coding puts higher still (Section~\ref{sec:mechanism}).
   \item \textbf{A validated intervention} closing gap (3): a
     task-agnostic sixty-word cost-envelope instruction lifts a
     mid-effort tier from \HThreeBase{} to \HThreePass{}, replicated,
@@ -587,16 +587,28 @@ coding)} assigns F2/F3/F4 and must cite evidence by trajectory item
 number, drawing on titles, messages, command arguments (where 36\% of
 first awareness signals appear), and final diffs. Ambiguity is
 down-coded toward the weaker class and flagged (11/32); the full coding
-table with citations is released.
+table with citations is released. A second coder, blind to the first
+coding, independently re-coded 24 of the 32 trajectories from the raw
+artifacts. Agreement is moderate on the four-way scheme
+($\kappa=0.51$) and substantially higher on the distinction the
+paper's claim actually rests on---F1 versus F2--F4---at 88\%
+agreement ($\kappa=0.65$). Every disagreement runs in the same
+direction: the second coder assigns F2 where the first assigned F1 or
+F3. The 72\% figure is therefore conservative (the second coding
+implies 83\%), while the finer split between ``never connected'' and
+``considered and rejected'' is not reliable at this sample size and we
+do not build on it.
 
 \paragraph{Findings.}
 Over 32 coded failing trajectories: F1 $=9$, F2 $=10$, F3 $=11$,
 F4 $=2$. The headline is the 72\% majority beyond F1---but it splits
-into two claims of different strength. In 31\% (F2) the mechanism was
-read yet no evidence connects it to the task: seen but never connected.
-In 41\% (F3{+}F4) the agent demonstrably considered or voiced reuse and
-then rejected or abandoned it: a decision-preference failure, not a
-capability or tooling failure. One exhibit per class. \emph{F1}: over
+is that the mechanism was in the agent's context and went unused---a
+decision-level failure, not a retrieval or tooling one. Within that
+majority we distinguish trajectories with no evidence of connection
+(F2) from those where reuse is visibly considered and then rejected or
+abandoned (F3, F4), but our reliability check (above) supports the
+grouping, not the internal split, and we make no quantitative claim
+about the latter. One exhibit per class. \emph{F1}: over
 153 items, the decoder file containing the graded mechanism is never
 opened; its name only scrolls past in passive tool output. \emph{F2}:
 the agent prints the module-level precompiled regex directly above its

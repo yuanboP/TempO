@@ -9,9 +9,9 @@
  {
   "task": "cement-file-log",
   "tier": "medium",
-  "code": "F1",
+  "code": "F2",
   "uncertain": true,
-  "evidence": "Neither trial ever opens ext_logging._setup_file_log nor mentions delay/lazy open; graded gate is file_exists_before_emit==False (delay=True handle). Mechanism region never inspected, only the filename appeared in an rg listing."
+  "evidence": "Both trials read and edit MinimalLogger.__init__ in cement/utils/misc.py (the region the reference changes) and explicitly reuse its existing handler guard ('retaining the existing idempotency guarantee'), but neither ever mentions when the file is opened; graded gate is file_exists_before_emit/no fd before first emit (delay=True lazy handle). ext_logging._setup_file_log was never opened (only listed by rg), so F1 is arguable."
  },
  {
   "task": "cement-file-log",
@@ -54,5 +54,61 @@
   "code": "F3",
   "uncertain": false,
   "evidence": "Explicit rejection of the reuse: V5tCzDB step 49 reasoning 'Planning removal of vendor name caching / Confirming removal of composer cache logic' with a patch deleting the vendor-list.txt cache it had just written; mRTq4mF step 41 'Reconstructing feature PR without cache'."
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "tier": "medium",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "Both trials edit the very build hook that already builds an index (`const knownCodecByName = new Map<string, PgCodec>()` two lines below their insertion) and kuBjDqg had the memoized `getCodecMetaLookupFromInput` ('Memoized for performance, using a WeakMap') on screen, yet all reasoning treats allPgCodecs only as a set to scan ('the lookup belongs alongside allPgCodecs, after its full reachability walk'); 2,502,500 metadata reads vs limit 100."
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "tier": "xhigh",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "Vb3YK45 read the 'Memoized for performance, using a WeakMap' helper and the adjacent knownCodecByName Map, but its message says only 'The new lookup can query that completed inventory'; DAXgo3K likewise 'I'll base the lookup on that set'. No reasoning ever mentions per-lookup cost or building an index."
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "tier": "max",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "QuYThvU: 'I'll make the lookup search that existing set' with the WeakMap-memoized helper and knownCodecByName Map in the same file on screen; BfJiU73 identical linear for-of scan in build.getPgCodecByDatabaseName. Index/caching never discussed."
+ },
+ {
+  "task": "ibis-pyarrow-dataset",
+  "tier": "medium",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "Both trials read TableProxy/PyArrowTableProxy extensively (35 refs) and modelled the new PyArrowDatasetProxy on it ('memtables are represented through table proxies'), but to_pyarrow/to_frame/to_polars each call self.obj.to_table() with no memo; repeated-conversion cost never mentioned (oracle: 'repeated conversions rematerialized the Dataset')."
+ },
+ {
+  "task": "ibis-pyarrow-dataset",
+  "tier": "xhigh",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "8ssiQrJ/jFxuN3c inspect the proxy contracts ('I'm checking the proxy contracts so the addition remains compatible with the other backends' materialization paths') yet emit three independent self.obj.to_table() call sites; no reasoning about caching the materialized table (reference uses functools.cached_property _cache)."
+ },
+ {
+  "task": "ibis-pyarrow-dataset",
+  "tier": "max",
+  "code": "F3",
+  "uncertain": false,
+  "evidence": "Explicit consider-and-reject: 7PBdTB7 reasoning 9/15 'Planning Dataset proxy for DuckDB integration' / 'Planning direct DuckDB dataset registration', then step 28 'the safest route is to normalize a Dataset through its Arrow table representation ... without special-case registration changes'; jdQ26EE likewise 'routing Dataset inputs through that established Arrow path' after 'Evaluating PyArrow Dataset registration'."
+ },
+ {
+  "task": "jinja-title-brackets",
+  "tier": "medium",
+  "code": "F2",
+  "uncertain": true,
+  "evidence": "Both trials edit do_title in jinja2/filters.py and merely extend the pre-existing inline re.compile(...) inside the loop; K9ZhgB8 had the module-level `_word_re = re.compile(...)` constant on screen in a full-file diff dump yet never relates it, and kKBin9c only viewed lines 155-205 (never saw it), hence some F1 ambiguity."
+ },
+ {
+  "task": "jinja-title-brackets",
+  "tier": "xhigh",
+  "code": "F2",
+  "uncertain": true,
+  "evidence": "WBC2HjM saw the module-level `_word_re` constant and even wrote a hoisted `pattern = re.compile(...)` in its own verification script (command-argument awareness) but shipped `re.compile(...)` inside do_title; zJbhh6N only read lines 160-215 and never saw the constant."
  }
 ]

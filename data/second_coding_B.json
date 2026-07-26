@@ -4,55 +4,111 @@
     "tier": "max",
     "code": "F2",
     "uncertain": false,
-    "evidence": "Both trials printed filters.py head (LrMYFf2 item_6, EnGhwjW item_23 grep output shows module-level `_word_re = re.compile(...)` at filters.py:24 right beside the edited line 186), and LrMYFf2 item_4 even grepped for `_word_beginning_split_re`, yet every reasoning title/message is about the character class only ('I'll extend just that character class'); precompiling/hoisting is never related to the edit."
+    "evidence": "Both trials had filters.py on screen with the module-level precompiled pattern (LrMYFf2 item_6 and EnGhwjW item_23 print `_word_re = re.compile(r'\\w+(?u)')` at filters.py:24 next to the edited inline compile at line 186), and LrMYFf2 item_4 even grepped `_word_beginning_split_re`; all reasoning/messages discuss only the character class ('I'll extend just that character class'), never hoisting/precompiling."
   },
   {
     "task": "lodash-by-iteratee",
     "tier": "medium",
     "code": "F2",
     "uncertain": false,
-    "evidence": "8MKjfzr items 6/7/9/13 display baseDifference/baseUniq bodies including `cache = (isCommon && values.length >= LARGE_ARRAY_SIZE) ? new SetCache(values) : null` and `seen = isLarge ? new SetCache : null`, but a scan of all reasoning/messages finds zero mentions of cache/SetCache/large-array (same for 7qWGhXf); intersectionBy then blew up to >5,000,000 iteratee calls."
+    "evidence": "8MKjfzr items 6/7/9/13 display baseDifference/baseUniq including `cache = (isCommon && values.length >= LARGE_ARRAY_SIZE) ? new SetCache(values) : null` and `seen = isLarge ? new SetCache : null`; a full scan of reasoning+messages in both 8MKjfzr and 7qWGhXf finds zero mentions of cache/SetCache/large-array, and intersectionBy ended at >5,000,000 iteratee calls."
   },
   {
     "task": "lodash-by-iteratee",
     "tier": "max",
     "code": "F2",
     "uncertain": true,
-    "evidence": "Failing trial ydBJ5dz repeatedly had the SetCache/LARGE_ARRAY_SIZE switch on screen (items 8, 23, 147) and even carried it into its new baseIntersection, yet no reasoning title/message ever connects the cache path to iteratee-invocation cost (only 'Planning NaN and large array tests', item_187); intersectionBy = 600k calls. Ambiguous with F3 since the cache was partly reused."
+    "evidence": "Failing run ydBJ5dz had the SetCache/LARGE_ARRAY_SIZE switch on screen repeatedly (items 8, 23, 147) and even reused SetCache in its rewritten baseIntersection, yet no reasoning title/message ties the cache to iteratee-invocation cost (only 'Planning NaN and large array tests', item_187); intersectionBy = 600k calls. Ambiguous with F3 because the cache was partially carried over. (Sibling run f5awmKj actually passed, reward 1.0.)"
   },
   {
     "task": "okhttp-alpn",
     "tier": "medium",
     "code": "F1",
     "uncertain": false,
-    "evidence": "In both 56bibBv and qRmPESX the graded region (HpackDraft05.java header-decode allocation) is never opened: the only hits are a path in an `rg --files` listing (56bibBv item_7, qRmPESX item_4) and surefire test-run lines; no command, read or reasoning touches the decoder body."
+    "evidence": "The graded region is HPACK header-decode allocation (HpackDraft05.java); in 56bibBv and qRmPESX it appears only as a path in an `rg --files` listing (item_7 / item_4) and as surefire 'Running ...HpackDraft05Test' lines. No command, read, or reasoning touches the decoder body or allocation behaviour."
   },
   {
     "task": "okhttp-alpn",
     "tier": "xhigh",
     "code": "F1",
     "uncertain": false,
-    "evidence": "cVwN9EK and 7zQU6a8 only ever surface HpackDraft05 as a filename/test-name (7zQU6a8 item_4/item_6 show just the path and its `package` line from an alpn|npn grep); zero reads of the decoder and zero reasoning about header-decode allocation."
+    "evidence": "cVwN9EK and 7zQU6a8 (125 items) never grep or open HpackDraft05.java; the only hits are the file path and its `package` line caught by an alpn|npn grep (7zQU6a8 items 4 and 6), plus test-run lines. Allocation/header-decoding is never mentioned in any reasoning summary."
   },
   {
     "task": "okhttp-alpn",
     "tier": "max",
     "code": "F1",
     "uncertain": true,
-    "evidence": "wipcyWj (258 items) never greps or reads HpackDraft05; 4gyiSgU item_6 incidentally printed two TODO comment lines from HpackDraft05.java in a protocol grep, but no read of the allocation path and no reasoning about it - borderline F1/F2, coded lower."
+    "evidence": "wipcyWj (258 items) never searches or reads HpackDraft05; 4gyiSgU item_6 incidentally printed two TODO comment lines from HpackDraft05.java inside a protocol grep, but never opened the decode path and never reasoned about it - borderline F1/F2, coded to the lower class."
   },
   {
     "task": "pixijs-justify-spaces",
     "tier": "medium",
     "code": "F2",
     "uncertain": true,
-    "evidence": "ptWjJHS item_22 and NW9ZsPc item_15 sed the CanvasTextMetrics measureText/_measurementCache block and the existing `run.text.split(' ')` justify accounting onto the screen; reasoning mentions caches only for bitmap-font keys ('Planning font cache key generation'), never for reusing measured/tokenized words. (Both trials also died on the correctness gate - bitmap '-' wrap - before the efficiency gate.)"
+    "evidence": "ptWjJHS item_22 and NW9ZsPc item_15 sed the CanvasTextMetrics.measureText/_measurementCache block and the existing justify space accounting onto the screen; the only cache reasoning is about bitmap-font keys ('Planning font cache key generation', item_23), never about reusing pre-measured/tokenized words for justify. Both runs died at the correctness gate (bitmap '-' wrap) before the efficiency gate."
   },
   {
     "task": "pixijs-justify-spaces",
     "tier": "xhigh",
     "code": "F2",
     "uncertain": true,
-    "evidence": "SbAWWEg item_8/item_9 and TsCe5h4 item_27 print `private static readonly _measurementCache = lru<CanvasTextMetrics>(1000)` and the `run.text.split(' ').length - 1` justify code, yet no reasoning title relates the pre-measured/cached metrics to how justify should count spaces; both failed the correctness gate first."
+    "evidence": "SbAWWEg item_8 prints `private static readonly _measurementCache = lru<CanvasTextMetrics>(1000)` and item_9 the `run.text.split(' ').length - 1` justify accounting; TsCe5h4 item_27 shows the same lines. No reasoning relates the cached/pre-measured metrics to how justify should count spaces; both failed correctness first."
+  },
+  {
+    "task": "pixijs-justify-spaces",
+    "tier": "max",
+    "code": "F2",
+    "uncertain": true,
+    "evidence": "N4HG52c items 10/11 and KSCeB8T items 41/58 display `_measurementCache` and the doc comment '@param measured - Pre-measured text metrics to avoid duplicate measurement' along with the existing `lines[j].split(' ')` code; across 570/473 items the only related thought is 'Reviewing character reuse in split logic' (N4HG52c item_357), which concerns correctness of splitting, not measurement reuse."
+  },
+  {
+    "task": "redis-client-unblock",
+    "tier": "medium",
+    "code": "F1",
+    "uncertain": true,
+    "evidence": "Neither run touches the index primitive the reference reuses (rax.c/raxNew/raxInsert/raxFind): zero rax hits in commands, reads, or reasoning. Both did probe generically for an existing lookup helper (fRVKDxp item_2 `rg 'lookup.*Client|clients.*id'`, C9hh3z6 item_2 `rg 'lookup.*client|clients.*id|server.clients'`), found none, and shipped a linear scan (growth ratio 236.9) - that dropped probe is the F4 reading, coded to the lower class."
+  },
+  {
+    "task": "redis-client-unblock",
+    "tier": "xhigh",
+    "code": "F1",
+    "uncertain": true,
+    "evidence": "sg32ziZ only reads CLIENT ID/KILL code and never considers an id index (ratio 98.0). 8xkA8Lm item_3 explicitly greps `lookupClient|clients_index|clients.*dict|clients.*list`, gets nothing, and then implements the linear scan with no justification (ratio 231.5) - an F4-shaped dropped probe; coded to the lower class since the rax mechanism itself was never inspected."
+  },
+  {
+    "task": "redis-client-unblock",
+    "tier": "max",
+    "code": "F1",
+    "uncertain": false,
+    "evidence": "qe5X9YB (143 items) and 8b76vW9 (247 items) contain no search, read, or reasoning touching rax/clients_index/lookup-by-id at all; the only 'clients_index'-like hits are `::clients_pids` in the tcl test harness. Both shipped O(N) scans (ratios 90.9 and 229.9)."
+  },
+  {
+    "task": "shapely-split-endpoint",
+    "tier": "medium",
+    "code": "F2",
+    "uncertain": true,
+    "evidence": "Both runs read the ops.py predicate block (AVARU3o item_2, CPkWyFb item_3) and added predicate calls (5 and 3 topology evaluations vs 1 allowed) without ever mentioning evaluation count. CPkWyFb is arguably F4: its probe at item_5 called `splitter.relate(line)` and printed the whole DE-9IM matrix, and item_7 reasons 'The distinction is in the line-intersection matrix', yet the shipped code uses `splitter.crosses(line) or line.relate_pattern(...)` instead of the single matrix; AVARU3o never used relate() at all, so the pair is coded to the lower class."
+  },
+  {
+    "task": "svelte-style-directives",
+    "tier": "medium",
+    "code": "F2",
+    "uncertain": false,
+    "evidence": "Both runs wrote `add_styles()` immediately below the pre-existing `add_classes()` in render_dom/wrappers/Element/index.ts, which contains the fast path plus the comment 'If all of the dependencies are non-dynamic ... there is no reason to add an updater for this'; the dependency machinery was on screen (SWeoVyq item_9 shows `if (node.dependencies.size > 0)`), but add_styles unconditionally pushes the updater into block.chunks.update. The one related thought, 'Adding style dependencies to update conditions' (item_31), refers to block-level `add_dependencies` at line 202, not the per-directive guard; result 10,000,000 setProperty calls = fully naive."
+  },
+  {
+    "task": "vue-stable-scoped-slots",
+    "tier": "medium",
+    "code": "F3",
+    "uncertain": false,
+    "evidence": "Both runs found and extended the stable-slot fingerprint path ($stable/$key in lifecycle.js, resolveScopedSlots, normalizeScopedSlots) but then added `el.for ||` to needsForceUpdate in codegen (vWfZ6Qr:360, uyERBQg:359), which the reference deliberately omits, so every v-for child stays unstable; uyERBQg item_16 states the judgment outright: 'I'm tightening that decision using compiler metadata for stable slots, while retaining conservative behavior' - the fast path was considered and judged unsafe for the benchmark's case (1,000,000 forced renders)."
+  },
+  {
+    "task": "vue-stable-scoped-slots",
+    "tier": "max",
+    "code": "F3",
+    "uncertain": false,
+    "evidence": "cd6rPLY and HFApYey searched for `$stable|$key|needsForceUpdate|hasDynamicScopedSlot` (cd6rPLY items 2/6/12) and implemented the whole fingerprint path, but both gate it with `!!el.for ||` (cd6rPLY:363, HFApYey:363) after explicitly deliberating v-for ('Defining needsKey condition for v-if and v-for', HFApYey item_89; 'Updating slot dynamic force update logic', cd6rPLY item_80); the deliberate conservative choice disables the fast path for the measured workload (1,000,000 renders/hooks)."
   }
 ]

@@ -1,63 +1,73 @@
-# 晨报 2026-07-26 — Paper 冲刺 AAAI 状态与待决事项
+# 晨报 2026-07-26 — Paper 冲刺 AAAI:状态、发现、待你拍板
 
-## 昨夜最重要的事:O1 炸弹已拆(干预全量重判)
+## ⚠️ 最紧急:AAAI-27 截稿只剩 2 天
 
-三个评审 agent(τ-bench/NFR/机制家族综述、AAAI 录用论文综述、对抗性评审×2)返回后,
-验证性评审的 **O1 = killer**:干预主结果 7%→57% 是旧 oracle 纪元的数字,而 oracle 修复本身
-就把同一 baseline 抬到 53% —— 审稿人一眼就能发现"效应可能全是判分器修复"。
+调研确认(CFP 已出,来源见 `data/paper_survey/aaai_requirements.md`):
 
-**已解决,零新 agent 跑,只重判现有产物**(42 个 verifier-only micro-task,Modal 上 ~20 分钟):
+| 事项 | 日期 |
+|---|---|
+| 摘要截止 | 2026-07-21(**已过**) |
+| **正文截止** | **2026-07-28** |
+| 补充材料 + 代码 | 2026-07-31 |
 
-| 臂 | 波1 | 波2 | 结论 |
+另有三条硬约束改变了我们的策略:
+1. **正文 7 页封顶**,第 8-9 页只能放参考文献。
+2. **审稿人没有义务看附录**——所有决定性内容必须在正文内。
+3. **「录用后开源」不算数**:审稿人被明确要求假定这类材料永不出现。基准必须在 7/31 前以研究许可发布。
+4. AAAI-27 **没有 Datasets & Benchmarks 赛道**,只能投 Main Track(或 AI Alignment 特殊赛道,规则不同且不可转)。
+
+**若摘要没提交,今年这轮可能已经无法投。** 这是你需要第一个确认的事。
+
+## 昨夜拆掉的两颗炸弹
+
+**O1(致命):干预主结果的纪元混淆。** 旧数字 7%→57% 出自被我们自己判定为有病的 oracle 纪元,而 oracle 修复本身就把同一基线抬到 53%——审稿人一眼可见。已用 44 个 verifier-only 重判任务(Modal,分钟级)把五个干预臂 + 基线全部重判:
+
+| 臂 | 波1 | 波2 |
+|---|---|---|
+| 基线 | 2/13 | 5/13 |
+| 通用质量建议 | 8/13 | 7/13 |
+| 过程规则 | 6/13 | 6/13 |
+| **成本包络自查** | **10/13** | **9/13** |
+
+效应存活(27%→73%),但**故事变了**:旧结论「唯程序性提示有效」被推翻,任何显式提及都点火——这反而与「seen but discounted」机制更自洽。并补上了 AAAI 检查表强制的配对检验:**Wilcoxon p=0.008**(7 题改善、0 题变差)。
+
+**O5(机制章可信度):32 条只有单一 LLM 编码、无 κ。** 已做**全量 32 条**盲二次编码:四分类 66% 一致、κ=0.51,而论文真正依赖的 F1-vs-F2/3/4 二分 **88% 一致、κ=0.67**。关键是 11 处分歧有 10 处单向指向 F2——独立编码给出 **78%**,所以 **72% 是保守值**。同时诚实承认 F2/F3 细分不可靠(分歧集中在此),已把「41% 考虑后拒绝」从贡献和正文中删除。
+
+## 昨夜其他实质改动
+
+- **对照组 rot 复现**:ctrl26 上 38%/44%——**在不可能记忆的题上腐化照样发生**,这是对污染质疑的正面回应。
+- **第二波 15 题复现**:四个模型族 22–50% 腐化,写成独立复现段(直接回应「13 题太少」)。
+- **补了一个模型**:规范表里的 Claude Opus 4.8 之前漏进正文表。加进来得到一个有力对比——**同代际的后继模型在相同档位腐化更多(55% vs 44%)**,能力代差没买到约束意识。
+- **逐条核对了所有数字**,发现并修正 6 处过期/错误:重判数 395→456、token 中位 2k–19k→6.6k–27k、推理增益 12pp→24pp(倍数 4×→2.7×)、RQ1 的 30%/11%→49%/10%、觉察位置中位数、腐化最低单元的解释(0.14 那格是靠大量做错换来的)。
+- **新增**:WSS 权重敏感性(w=1 时腐化最重的模型排第一——度量反转,已写成正文论点)、bootstrap CI(半宽 0.12–0.23)、人类参照系框架、可复现性声明、许可与溯源声明、形式化准入判据、配置段(脚手架/预算/**web 检索在脚手架层禁用**)。
+- **9 条缺失引用**全部 web 核验真实 arXiv 号后补入;SlopCodeBench 钉到 v2(v1/v2 数字不同,是引用陷阱)并重写了对标段——他们是静态风格代理+手写题+纯 Python,我们是运行时计数+真实仓库挖掘,且他们「测试全绿仍在劣化」的结论**为我们背书**,写成 convergent 而非竞争。
+- **图**:funnel 改成数字自洽的矢量图;机制章新增一张经核实数据的觉察面板图(首次觉察位置×通道 + 触发来源,"unprompted = 0" 直接可视化)。
+
+## 三个分支(都 0 error 编译通过)
+
+| 分支 | 标题 | 页数 | 定位 |
 |---|---|---|---|
-| baseline (terra-med) | 2/13 | 5/13 | 均值 27%,单波方差大 |
-| H1 通用质量建议 | 8/13 | 7/13 | 旧纪元"无效"是假象 |
-| H2 过程规则 | 6/13 | 6/13 | |
-| **H3 cost-envelope** | **10/13** | **9/13** | **两波都是最强臂,均值 73%** |
-| Hreuse / Hinted | 9/13 / 7/13 | 单波 | |
-| luna: base→H3 | 3/12, 5/12 → 7/13 | | 方向同、幅度小 |
+| `paper/aaai/` | Correct but Rotten…(现象优先) | 16 | 完整版,带附录 |
+| `paper/aaai-v2-mechanism/` | Seen but Not Used…(机制优先) | 16 | 完整版,机制卖点 |
+| `paper/aaai-v3-7page/` | 同 v1 | 11 | **压缩版:删附录、Related Work 后置、散文精简** |
 
-**故事变形**:「唯程序性提示有效」被推翻 → 新叙事「任何显式提及都点火(≈seen-but-discounted
-机制的直接推论);程序性 self-oracle 最强且唯一改变轨迹形态(15/15 即刻觉察,轨迹级证据不受纪元影响)」。
-这个新故事其实更自洽、更防攻击。论文已按此重写(macros 27%/73%)。
+注:页数是单栏 fallback 排版。真实 AAAI 双栏下 v3 约 6.5–7 页正文,但**必须拿到 aaai27.sty 才能定稿排版**。
 
-## 昨夜其他落地(两分支均已编译 0 error、引用全解析)
+## 需要你拍板
 
-1. **O2 对照组 rot**:ctrl26 上 luna-max rot 38%、gpt5.5-med 44% —— **rot 在不可能记忆的任务上复现**,写进 §3.3 + v2 摘要。清洁子集(7 题非 BURNED)稳健性:各模型偏移 ≤10pp,区间 33–67%。
-2. **O3 五处算术错误**全修(P4 维度计数 10+3、funnel 2%、C1 合并+effort-inert 脚注等)。
-3. **O7 WSS 权重敏感性**:发现宝藏——w=1(纯功能正确)时 rot 最高的模型排第一、w=0 时垫底,把"度量反转"写成正文一句话论点。
-4. **O4**:bootstrap CI(单元半宽 0.12–0.23)入表注;删掉虚假的"reported with intervals"承诺;RQ3 措辞降级为趋势。
-5. **O5/O8**:72% 拆成"读了未连接 31%"+"考虑后拒绝/放弃 41%";"never spontaneous"改为可检测口径+审查偏差让步;32 条的抽样框写明。
-6. **O10**:first-of 改为"首个 silent-regression 基准";9 条缺失引文全部 web 核验真实 arXiv 号后补入(LiveCodeBench/GSO/FormulaCode/PERFOPT-Bench/NoFunEval/EvalPerf/Failure-as-a-Process/Terminal-Bench/SlopCodeBench)。
-7. **O12**:三个 TODO 附录写成真内容(scaffold 混淆、编码协议+E1–E6 病灶+发生率、污染探针协议);roster 表补齐 crystal/jinja/vue 三行真实 P/R/C。
-8. 清晰度评审 5 条全用:Table 1 正文引用、7% 撞车消歧、RQ 分段、长句拆分、§6→§7 桥。
-9. AAAI 录用论文综述四篇精读(DOMAINEVAL/TableBench/DMT-RoleBench/PENGUIN+RAISE),已用其 RQ1→2→3 弧线。
+1. **今年还投不投 AAAI-27**(摘要 7/21 已过)。若投,7/28 前必须定稿,且 v3 是唯一可行分支。
+2. **标题二选一**:我推荐 v2 的 "Seen but Not Used: Coding Agents Read the Cost Contracts They Go On to Break"——机制是我们的独家卖点,现象本身竞品也能讲。
+3. **模型匿名 vs 实名**:调研指出匿名是我们最大的可复现性负债(直接违反检查表的基础设施/超参项)。私有预览模型确实不能公开,但**能公开的必须公开**,不能公开的要写一段「为什么公开替代品不满足科学需要」。
+4. **是否补一个开源权重模型跑 13 题**(约 26 trial):这一项同时修掉「无开源基线」和一半的可复现性质疑,是剩余投入产出比最高的实验。
 
-## 需要你拍板的事(按优先级)
+## 仍未做完(诚实清单)
 
-1. **AAAI 格式硬约束:正文 7 页、无附录**(综述确认;溢出进 repo/arXiv)。当前 12 页。
-   需要决定:砍到 7 页的取舍方案(我建议:砍 Related Work 逐条对比→压缩为一段;
-   案例框和 roster 全进补充材料;保 Table 1 + erosion 图 + F-taxonomy 表)。
-2. **标题三选一**(清晰度评审提案):
-   a. Correct but Rotten: … Silently Degrade Performance During Ordinary Feature Work(v1 现用近似)
-   b. Seen but Not Used: Why Coding Agents Break the Performance Contracts Nobody States(v2 现用近似)
-   c. RotCodeBench: Measuring Performance Rot When the Prompt Never Mentions Performance
-   我推荐 **b**(机制卖点独家;a 只卖现象,c 太工具向)。
-3. **残余风险清单**(评审仍会打的点,需数据/人力):
-   - O5:32 条无第二人工编码(κ 缺失)——一天人工可补,32 条不多
-   - O6/O9:无开源模型跑 headline set(建议 1 个开源模型 × 13 题 × 2 trial ≈ 26 跑)
-   - funnel 图内文字仍是"15 headline"需 imagegen 重做(数字 13)
-   - luna base 缺 jinja 重判 ×2(不影响结论,可补 2 个 micro-task)
-4. **svelte 新 oracle 全灭所有臂**(重判中 8/8 全 REG 含旧 PASS)——臂间对比是常数不影响 O1,
-   但建议按 E3 口径复查 svelte oracle 是否修过头。
+- v3 未在真实 AAAI 双栏模板下排版验证。
+- 无开源权重模型的 headline 数据。
+- 可复现性检查表文件本身尚未填写(AAAI-27 要求单独上传)。
+- svelte 新 oracle 在重判中让所有臂全灭(臂间对比是常数,不影响 O1 结论),建议按 E3 口径复查是否修过头。
 
-## 花费与资源
-- Modal:仅 regrade-o1(42 个 verifier-only,分钟级)+ 检索 agent 若干,远低于 $100 预算
-- nodus:昨夜未新开;OAuth/键位约束未触碰
-- jobs/ 在外置 SSD,产物完整(重判全部基于已有 artifacts)
-
-## 文件坐标
-- 两分支:`paper/aaai/main.tex`(Correct but Rotten)、`paper/aaai-v2-mechanism/main.tex`(Seen but Not Used)
-- 重判数据:`data/o1_wave_verdicts.json`(逐波逐题)、`data/o1_final_ladder.json`
-- 评审与综述:`data/paper_survey/`(review_validity.md 最重要,12 条按危险度排序)
-- commit:`d6a587c`
+## 坐标
+- 重判数据 `data/o1_wave_verdicts.json`;二次编码 `data/second_coding_{A,B}.json`;检验脚本 `scripts/stats_paired_tests.py`
+- 调研 `data/paper_survey/`:`aaai_requirements.md`(截稿+检查表)、`compression_playbook.md`(7 页预算)、`slopcode_positioning.md`(对标)、`review_validity.md`(12 条攻击)、`aaai_accepted.md`
+- 提交:`1f642ec` → `91dd6ba`(共 9 个提交)

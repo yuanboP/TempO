@@ -493,6 +493,17 @@ models} (Table~\ref{tab:main}): every model rots
 family is immune, and the family with the best rot rate (41\%) still
 loses two of every five correct solutions.
 
+\paragraph{Rot is universal across models but structured across
+tasks.} Decomposing by task rather than by model shows the phenomenon
+is not diffuse: of the twelve tasks with any correct solutions, three
+are never rotted (0\% over 15--31 correct solutions each), two are
+always rotted (100\% over 25 and 34), and seven fall in between. So
+``every model rots'' does not mean ``every task is rotted by
+everyone''---it means that on the mechanisms models do miss, they miss
+them together. That structure is what the mechanism analysis
+(Section~\ref{sec:mechanism}) is for: rot tracks properties of the
+mechanism and its distance from the edit site, not random variation.
+
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{Mitigation is inefficient and, in our samples, non-monotonic}
 (Fig.~\ref{fig:erosion}): the best observed scaling buys 23 pass-rate

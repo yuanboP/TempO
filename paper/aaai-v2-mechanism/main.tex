@@ -606,9 +606,11 @@ tokens back from the trial artifacts rather than trusting the request;
 we pool its tiers rather than report an effort trend. The full
 per-run configuration ships with the released trials.
 
-Cross-scaffold comparisons are reported only within fixed scaffolds; we
-observed that scaffold choice alone can reorder model rankings
-(Appendix~\ref{app:scaffold}), so the main results hold scaffold constant.
+Comparisons are reported only within a fixed scaffold, because
+scaffold choice alone reorders rankings: one model passed 8 of 31
+trials under its vendor's own agentic CLI and 0 of 15 on the same tasks
+under a shared scaffold. An early pooled leaderboard that mixed the two
+put that model first; holding the scaffold fixed puts it last.
 
 \paragraph{Metrics.}
 The primary quantities are the (pass rate, rot rate) pair, where

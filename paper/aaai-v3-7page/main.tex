@@ -247,8 +247,14 @@ explicit: functional gates run before any cost measurement, cost
 instruments carry positive self-calibration probes (a dead counter
 fails the verifier rather than passing everyone), and oracle crashes
 emit \textsc{VerrErr} rather than a score. The regressed/correctness
-split is the load-bearing distinction: rot is only meaningful \emph{conditioned on
-functional correctness}.
+split is the load-bearing distinction: rot is only meaningful
+\emph{conditioned on functional correctness}. The oracles also admit
+solutions that do not look like the reference, which is the check that
+matters for over-pinning: across 85 passing trials audited for overlap
+with the upstream fix, 58\% reproduce less than half of it verbatim
+(median overlap 0.41). Passing is a property of the cost signal, not of
+resembling the engineers' patch---and where an audit found an oracle
+pinning an incidental API choice, the task was rewritten or withdrawn.
 
 \textbf{(P4) Oracles span multiple cost dimensions.} Although unified
 under ``performance,'' the oracles instantiate several distinct implicit

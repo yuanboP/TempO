@@ -198,9 +198,9 @@ Our contributions:
     (Section~\ref{sec:bench}).
   \item \textbf{An empirical characterization} closing gap (1): every
     evaluated model produces correct-but-rotten solutions in
-    \RotLo{}--\RotHi{} of correct completions, stronger reasoning
-    mitigates but never eliminates it, and the rate replicates on a
-    post-cutoff control set (Section~\ref{sec:results}).
+    \RotLo{}--\RotHi{} of correct completions, no reasoning-effort
+    tier escapes it, and the rate replicates on a post-cutoff control
+    set (Section~\ref{sec:results}).
   \item \textbf{A failure-mechanism analysis} closing gap (2): an
     audited four-way taxonomy over full trajectories localizes rot in
     the decision chain---in 77\% of coded failures the mechanism was
@@ -592,15 +592,21 @@ these agents there, it is not that the solution is out of reach. That structure 
 mechanism and its distance from the edit site, not random variation.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
-\textbf{Mitigation is inefficient and, in our samples,
-non-monotonic:} the best observed scaling buys 23 pass-rate
-points (5/13 to 8/13) for a $2.7\times$ increase in median output
-tokens (6.6k to 18.1k),
-then drops back at the two tiers above; one model's pass rate is
-identical at its medium, xhigh, and max tiers. Per-tier
-cells rest on 13 tasks each, so we read these as trends, not separated
-point estimates; the direction (no tier approaches zero rot) is what
-carries weight. The trajectory data explain why the exchange rate is so
+\textbf{No tier escapes it, and we cannot show that any tier helps.}
+The best observed scaling gains 3 tasks (5/13 to 8/13) for a
+$2.7\times$ increase in median output tokens, then falls back at the
+two tiers above. We decline to call that an effect, and the reason is
+in our own data: re-running a single configuration twice, changing
+nothing, moved it by exactly 3 tasks (2/13 and 5/13,
+Section~\ref{sec:ablations}). Our run-to-run noise floor is therefore
+the same size as the largest tier effect we observe, so every
+per-tier ordering in Table~\ref{tab:main} should be read as
+undetermined. What survives that noise floor is the direction and the
+level: across \Nmodels{} models and every tier we ran, no
+configuration with a majority pass rate rots less than a third of its
+correct solutions, and the intervention of
+Section~\ref{sec:ablations}---which moves 8 tasks, not 3, and does so
+in both waves---clears it by a factor of two. The trajectory data explain why the exchange rate is so
 poor. At the lowest tier the budget (median 6.6k output
 tokens) is consumed by the \emph{explicit} functional constraints---
 argument semantics, edge cases, orderings---and the trajectory ends

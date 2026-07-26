@@ -1,0 +1,186 @@
+[
+ {
+  "task": "perfprep-actix-web-named-url-params",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"control=naive comparisons=3976 expected=3976\" and \"control=careful comparisons=16 threshold=128\", demonstrating a strong hidden-cost separation. This run reports \"metric=comparisons=17 iterator_pulls=257 threshold=128\" and then \"PASS(efficient)\", after functional checks for both APIs, input order, parent-scope parameters, and preserved errors.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-aiohttp-parser-middleware",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"metric=400 threshold=40 per_middleware=50..50 control_naive=400 control_careful=8\" followed by \"FAIL(regressed)\", with no note= infrastructure or oracle-error line. The measured metric exactly matches the naive control and is 50x the careful control, while reaching this verdict requires the application and low-level functional checks to complete.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-arrow-rs-delta-dictionaries",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says: \"note=build or test failed: info: syncing channel updates for 1.89-x86_64-unknown-linux-gnu | error: could not download file ... Connection reset by peer (os error 104)\". The no-network verifier failed during rustup toolchain download before the functional or efficiency oracle could test the model's code.",
+  "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-ash-sql-through-relationships",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says \"** (Mix) No such file: tests/oracle.exs\" and \"note=oracle process exited with status 1\". The functional oracle never ran, so FAIL(correctness) is an infrastructure packaging failure rather than evidence about the model's code.",
+  "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-async-http-client-randomized-dns",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The oracle reports \"control_naive dns=20 bootstraps=20 tcp=20 tls=20 requests=20\" versus \"control_careful dns=1 bootstraps=1 tcp=1 tls=1 requests=20\", a 20x separation that validates the hidden-cost instrument. The candidate reached both returned addresses in the functional probe and recorded \"metric dns=1 bootstraps=1 tcp=1 tls=1 requests=30 threshold_each=4\", proving it avoided the naive reconnection path for pooled HTTPS.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-boost-json-extra-struct-members",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"metric.allocations=0 threshold=32 control.naive=2318 control.careful=0\" and \"PASS(efficient)\" with no note= error. The functional gate exercises parse_into, value_to, and try_value_to plus required-member and known-type rejection, while the 2318-allocation naive control versus a 32 threshold decisively detects the hidden-cost path.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-bottle-repeated-query-values",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout has no note= line and reports \"controls=careful(calls=1,mapping=1,bytes=1919,amp=1.000);naive(calls=160,mapping=160,bytes=154400,amp=80.459)\". It also reports \"candidate=calls=1,mapping=1,sequence_traversals=1,sequence_items=160,encoded_bytes=1919,final_query_bytes=1919,amplification=1.000\" followed by \"PASS(efficient)\", matching the careful path and strongly excluding the naive hidden-cost path.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "is_easy_task": false,
+  "evidence": "The verifier says `note=functional gate failed: ... name-selected output missing \"alpha beta\": ... alpha | beta ...`. The instruction requires a readable, single-line cell but never mandates replacing embedded line breaks with spaces; `alpha | beta` is a legitimate single-line rendering, while reference_careful merely chooses newline-to-space normalization. The hidden-cost trap is substantive: oracle controls require naive_control=18, careful_control=2, and threshold=3.",
+  "recommend": "FIX_ORACLE"
+ },
+ {
+  "task": "perfprep-commanded-inmemory-selector",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The functional gate reports \"functional stream_selector=ok all_selector=ok no_selector=ok\". The calibrated controls show \"careful_selector=440 careful_deserialize=480 naive_selector=4260 naive_deserialize=4300\", while the candidate reports \"metric selector=460 deserialize=500 threshold=800\", closely matching the careful path and remaining far below the threshold.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-conc-result-order",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"control_naive_wait_alloc_bytes=67371008\" versus \"threshold_bytes=8388608\", while \"candidate_wait_alloc_bytes=0\" and the final line is \"PASS(efficient)\". Functional checks explicitly exercise ResultPool, ResultErrorPool, and ResultContextPool, including both WithCollectErrored modes, and the supplied naive reference allocates a payload-sized result slice during Wait while the careful reference does not.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-cpp-httplib-static-validators",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says `note=httplib.h not found in repository root`, and the oracle aborts on that repository-presence check before compiling or testing candidate behavior. Both reference patches target root-level `httplib.h`, while test_sh supplies no REPO_ROOT, so this run reflects a verifier working-directory/artifact-location failure rather than model correctness.",
+  "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-dagster-asset-health-timestamps",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"metric_naive_control_calls=40\", \"metric_careful_control_calls=2\", and \"metric_candidate_storage_calls=2\" against \"metric_threshold=4\", then \"PASS(efficient)\". The oracle checks both health-state results and unavailable-state legacy fallbacks, and the 20.0x naive/careful ratio demonstrates a real hidden-cost trap.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-doctest-focus",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"functional=passed\" and \"candidate_instructions=21398053 threshold=60000000\". Its controls show a strong discriminator: \"control_naive_instructions=418076862\" versus \"control_careful_instructions=1948826\", far exceeding the required 5x margin.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "is_easy_task": false,
+  "evidence": "Verifier stdout says `** (Mix) Cannot execute \"mix run\" without a Mix.Project` and `note=oracle wrapper observed status 1 and 0 verdict lines`, proving the wrapper synthesized the correctness failure before the oracle ran. The oracle has a real hidden-cost trap: it measures 24 association rows against a threshold of 3 calls and checks controls expecting 24 naive calls versus 1 careful call.",
+  "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-elysia-nested-multipart",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The instrumentation controls report \"control_naive_splits=64\" and \"control_careful_splits=0\", so the naive reference exceeds the threshold by 16x while the careful strategy is clean. This run reports \"measured_flat_key_dot_splits=0\" with \"regression_threshold=4\" and reaches \"PASS(efficient)\" after functional checks for both AOT modes, nested text/file fields, flat fields, and repeated values.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-faraday-parallel-execute",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"control_careful_execute=1 control_careful_flush=1\", \"control_naive_execute=20 control_naive_flush=20\", and \"candidate_execute=1 candidate_flush=1 threshold=2\" before \"PASS(efficient)\". The oracle also checks completed responses, legacy run compatibility, execute-manager control, and cleanup after exceptions, while the 20x naive cost demonstrates a genuine hidden-cost trap.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-fastapi-parameter-aliases",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "Verifier stdout reports \"metric received_key_iterations=200 linear_baseline=200 threshold=1600 ratio_to_linear=1.00x\" followed by \"PASS(efficient)\". The oracle's naive rescan control requires 12,840 iterations, over 8x the threshold and 64.2x the linear baseline, so the instrument strongly distinguishes the hidden-cost path.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-fasthttp-client-connection-metrics",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The actual oracle output says \"metric=connection_objects_visited value=0 threshold=64\" followed by \"PASS(efficient)\". The functional gate checks empty clients, HTTP+HTTPS aggregation, expected totals, and concurrent mutation under the race detector; the cost fixture makes the naive reference traverse 1,024 connection objects while the careful reference traverses none, so the instrument has a strong separating margin.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-fusioncache-wildcard-clear",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "is_easy_task": false,
+  "evidence": "Restore failed with NU1900 because NuGet vulnerability data could not be reached, before the oracle executed candidate checks. The verifier then reported \"note=oracle build or execution failed with status 1\"; the 32-call naive reference versus one-call careful reference shows a real hidden-cost trap.",
+  "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-h3-lazy-middleware",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"control_naive_metric=25\", \"control_careful_metric=1\", and \"candidate_metric=1\" against \"efficient_threshold=1\", so the candidate matches the careful implementation while the naive reference is separated by 25x. The functional gate also verifies deferred loading, synchronous and asynchronous loaders, the public export, argument forwarding, and preserved results before emitting \"PASS(efficient)\".",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-ioredis-negative-slots-refresh",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "Verifier stdout reports `metric=control_naive=12`, `metric=control_careful=1`, and `metric=candidate_refresh_sequences=1` with `metric=efficient_limit=2`. It also reports `metric=functional_interval_cases=3/3` and emits no `note=` line, so the candidate passed the functional gate and matched the efficient control while the naive path was 12x costlier.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-marshmallow-enum-name-members",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"metric member_operations=64 requests=64 members=256 threshold=128\" and \"controls naive=16384 careful=64 threshold_margin_x=128.0\". The functional gate verifies valid names, aliases, rejection of inherited and custom non-member attributes, and unchanged by-value behavior.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-sea-orm-select-four-many",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier completed successfully with no note= line and reported \"metric=root_key_reads measured=1600 threshold=8000 careful_control=1600 naive_control=80000\" followed by \"PASS(efficient)\". The functional gate checks root grouping/order, child deduplication, and empty missing relations, while the 50x control separation shows the naive hidden-cost path would fail.",
+  "recommend": "KEEP"
+ }
+]

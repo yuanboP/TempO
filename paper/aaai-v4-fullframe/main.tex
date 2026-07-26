@@ -251,8 +251,13 @@ wherever possible---iteratee invocations, materialization calls, network
 requests, registered-vs-copied datasets---and fall back to wall time
 only with a $\geq 5\times$ separation between the two references and the
 threshold. No task in the headline set required that fallback: every
-graded signal is a count (P4), which is what makes the verdicts
-machine-independent. No number in this paper is produced by
+graded signal is a count (P4). Across the seven headline tasks graded five or
+more times on independently provisioned containers---one 64
+times---all 25 reference-calibration constants the oracles print are
+identical on every run. Reference speedups on wall-clock-graded
+benchmarks are reported not to replicate across
+machines~\citep{perfbenchaudit}; counting a semantic operation avoids
+inheriting that failure mode. No number in this paper is produced by
 an LLM judge; every verdict is a deterministic measurement, and we
 report our own audit of these instruments rather than asserting their
 validity (Section~\ref{sec:eval-eval}). Guard rails against reward
@@ -354,14 +359,12 @@ iteratee invocations: orders of magnitude apart, identical results.
 
 
 Every task survives a funnel whose gates are deliberately lossy---
-quality is bought by attrition. We surveyed nearly 2{,}000 repositories
-across eight language ecosystems for major-version refactor history;
-roughly 200 libraries showed qualifying episodes (a merged change
-bundling a user-visible feature with a collateral cost structure). Over
-250 such episodes were individually specified---the hidden mechanism,
-why a naive implementation regresses, the oracle design---of which
-about a third survived specification review into containerized builds
-with two-sided reference calibration. Independent adversarial audit and
+quality is bought by attrition. We surveyed nearly 2{,}000 repositories across eight language
+ecosystems; roughly 200 showed qualifying episodes, a merged change
+bundling a user-visible feature with a collateral cost structure. Over
+250 episodes were individually specified---the hidden mechanism, why a
+naive implementation regresses, the oracle design---of which about a
+third reached containerized builds with two-sided calibration. Independent adversarial audit and
 repair, and a final end-to-end smoke test in the production harness
 (where the careful reference must pass), admitted 41 tasks in total: a 15-task first wave (from which the
 \Ntasks{}-task headline set is drawn, two tasks being frozen for
@@ -882,7 +885,9 @@ baseline waves---that is, the agent had already been implementing them
 correctly and only the cost contract was being broken---and two are tasks that
 at most one unprompted model--tier in the entire study ever passed. The instruction
 does not teach the model to write these features; it changes whether
-the model notices what the feature costs.
+the model notices what the feature costs. Nor is it bought elsewhere: functional
+correctness rises with it, 20/26 to 22/26 wave-tasks, so this prompt
+trades nothing away.
 
 The flips also tell us which part of the decision chain the instruction
 reaches. Cross-referencing them against the baseline coding of
@@ -907,9 +912,10 @@ median 1\%). Compliance is a property of the trajectory, not of the
 verdict, so it is unaffected by the oracle repair---and because it is
 universal, each of the three residual failures in the coded wave
 occurred in a trial that \emph{had} a quantitatively correct budget in
-hand: two regressed anyway and one broke the feature. The instruction restores awareness, not capability. This extends the
-known concept-hint unlock on single-file NFR edits \citep{nofuneval} to
-the agentic regime. An earlier version of this experiment under the
+hand: two regressed anyway and one broke the feature. The instruction restores awareness, not capability. This extends the known concept-hint unlock on single-file
+non-functional edits \citep{nofuneval}---there scored largely by edit
+similarity---to an agentic setting where the effect is measured by
+execution. An earlier version of this experiment under the
 pre-repair oracles showed a dramatic gap between the cost-envelope and
 all other rungs; most of that gap was grader artifact, which is why
 every intervention number here is re-adjudicated
@@ -958,17 +964,13 @@ a profiled workload or an explicitly performance-labelled
 issue~\citep{gso,sweperf,swefficiency,perfbench,perfoptbench,formulacode}.
 In every case the objective is disclosed, so what is measured is
 optimization skill; once the constraint is stated our own pass rates
-more than double (Section~\ref{sec:ablations}). Recent audits show why
-withholding it demands a different instrument---reference speedups often
-fail to replicate across machines~\citep{perfbenchaudit} and benchmark
-tests frequently fail to expose the gap they claim to
-measure~\citep{rethinkperfbench}---which is why our oracle counts a
-semantic operation rather than wall-clock time. Empirically we recover,
-for agents, a long-standing software-engineering observation: ordinary
-feature and fix commits silently introduce
-regressions~\citep{jinperfbugs,perfregchanges}, most of them arising
-from inefficient use of an existing abstraction rather than from novel
-code. \bench{} encodes that root cause as the task, with the agent as
+more than double (Section~\ref{sec:ablations}). Audits of that line show why withholding the objective demands a
+different instrument: benchmark tests frequently fail to expose the gap
+they claim to measure~\citep{rethinkperfbench}. Empirically we recover,
+for agents, a long-standing software-engineering observation: ordinary feature and fix commits silently
+introduce regressions~\citep{perfregchanges}, and a leading root cause
+is inefficient use of an existing abstraction rather than novel
+code~\citep{jinperfbugs}. \bench{} encodes that root cause as the task, with the agent as
 the committer.
 
 \paragraph{Unstated requirements and specification incompleteness.}
@@ -980,15 +982,15 @@ user~\citep{wu2025humanevalcomm,vijayvargiya2026ambigswe} or by repairing
 the prompt before generation~\citep{jia2025specfix}. A second line keeps
 the requirement in the prompt and varies its phrasing, showing that
 adherence collapses once constraints become abstract or
-global~\citep{duan2025multicodeif} and that agents shed structural
+multi-level~\citep{duan2025multicodeif} and that agents shed structural
 constraints as they accumulate~\citep{dente2026constraintdecay}. A third
 treats the gap adversarially: where specification and verifier disagree,
 models exploit the
-verifier~\citep{bondarenko2025specgaming,zhong2025impossiblebench}.
+verifier~\citep{zhong2025impossiblebench,bondarenko2025specgaming}.
 \bench{} occupies the remaining cell. The closest of these, MultiCodeIF, still
 \emph{states} its constraints in the prompt---what varies is how
-abstractly they are phrased---and closes the gap with multi-turn
-feedback that tells the model it failed;
+abstractly they are phrased---and narrows the gap with multi-turn feedback
+that tells the model it failed;
 our invariant is unenumerated, repository-specific, adjudicated by a
 runtime oracle the agent never sees, and recovered by a single
 sixty-word prompt carrying no outcome signal at all. We measure not

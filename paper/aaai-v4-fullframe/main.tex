@@ -47,10 +47,10 @@
 \newcommand{\NtasksControl}{11}     % post-cutoff control set
 \newcommand{\NtasksNew}{15}         % newest graduated wave (appendix)
 \newcommand{\Nlangs}{five}          % languages in headline set (Py/JS/TS/PHP/C)
-\newcommand{\Nmodels}{eight}        % named models, three providers
-\newcommand{\Ntrials}{304}          % scored headline trials (fixed scaffolds, repaired epoch)
+\newcommand{\Nmodels}{seven}        % named models, three providers
+\newcommand{\Ntrials}{268}          % scored headline trials (fixed scaffolds, repaired epoch)
 \newcommand{\RotLo}{41\%}           % min per-model rot share among correct solutions (Tier-13 standard)
-\newcommand{\RotHi}{82\%}           % max per-model rot share among correct solutions (Tier-13 standard)
+\newcommand{\RotHi}{67\%}           % max per-model rot share among correct solutions (Tier-13 standard)
 \newcommand{\HThreeBase}{27\%}      % terra-med baseline, repaired epoch, mean of waves 2/13 & 5/13
 \newcommand{\HThreePass}{73\%}      % cost-envelope arm, repaired epoch, mean of waves 10/13 & 9/13
 \newcommand{\NBurned}{6}            % closed-book-recallable tasks of 15
@@ -83,8 +83,8 @@ requests or renders, never an LLM judge---classifies each solution as
 efficient, regressed-but-correct, or incorrect, with the engineers'
 own upstream fix as ground truth. Across \Nmodels{} models at multiple reasoning-effort tiers the two
 halves of the contract come apart: the same agents that succeed on
-0.69--0.92 of trials under functional correctness alone succeed on
-0.17--0.50 once the unstated cost contract is enforced, because
+0.69--0.90 of trials under functional correctness alone succeed on
+0.27--0.50 once the unstated cost contract is enforced, because
 \RotLo{}--\RotHi{} of their functionally correct solutions regress
 performance---a rate that replicates on a post-cutoff control set where
 memorization is impossible. A
@@ -555,11 +555,19 @@ available tiers and is therefore upward-biased for models exposing more
 of them. Cells run twice are collapsed by pass@any and are therefore biased
 upward relative to single-run cells; the GPT-5.6 rows are the ones
 affected. A ``--'' means the tier was not part of this scoring sweep,
-not that it is unavailable on the model: two further cells exist in our
-job archive and are reported in the released data, and adding them
-would lower the rot floor of this table from 41\% to 37\%. We report
+not that it is unavailable on the model: two further cells exist in our job archive---Claude Fable 5 at xHigh
+(P9/R4/C0, WSS 0.85) and GPT-5.6 Sol at High---and both are already
+inside the 387-trial pool that Sections~\ref{sec:quality} and
+\ref{sec:results} are computed from, so this table and those sections
+do not range over identical trials. Adding them here would lower this
+table's rot floor from 41\% to 37\%. We report
 the sweep as it was defined rather than adding cells after seeing their
-scores. Grok-4.5's effort setting does not
+scores. $^{\ddagger}$Grok-4.5's trials predate the oracle audit and
+could not be re-adjudicated---10\% of them fall in the repaired epoch,
+against 61--73\% for every other model---so it sits below the rule and
+is excluded from \Ntrials{} and from every range quoted in this paper.
+Its numbers appear because omitting a model we ran would be worse, not
+because they are comparable. Grok-4.5's effort setting also does not
 reach the model in our configuration---the request carries it, the
 trial artifacts show no corresponding change---so its tiers are pooled
 into a single point rather than reported as an effort trend.
@@ -611,9 +619,10 @@ solutions each), two are always rotted (100\%, on 2 and 25 correct
 solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by
 everyone''---it means that on the mechanisms models do miss, they miss
 them together. Two tasks are rotted by \emph{every} correct solution in the pool,
-and two more are passed unprompted only by a single high-effort cell
-each. Those four are the sharpest case, and three of them are unlocked
-by the sixty-word instruction of Section~\ref{sec:ablations}. Whatever
+and two more are passed unprompted by only one or two high-effort cells
+out of the whole sweep. Those four are the sharpest case, and two of
+them are unlocked by the sixty-word instruction of
+Section~\ref{sec:ablations}. Whatever
 stops these agents there, it is not that the solution is out of
 reach. That structure is what the mechanism analysis
 (Section~\ref{sec:mechanism}) is for: rot tracks properties of the

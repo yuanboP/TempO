@@ -20,7 +20,10 @@ for label, model in LABEL.items():
     print(f"{label} {model:18} N={n:3} rot={R/(P+R):.0%} "
           f"best_wss={max(c['wss'] for c in cells.values()):.2f}")
 
-total = sum(r['n'] for r in canon if r['model'] in LABEL.values())
+# Grok-4.5 is reported separately (its trials predate the oracle audit) and is
+# excluded from Ntrials and from the quoted rot range.
+EXCLUDED = {'Grok-4.5'}
+total = sum(r['n'] for r in canon if r['model'] in LABEL.values() and r['model'] not in EXCLUDED)
 tex = open('paper/aaai-v3-7page/main.tex').read()
 claimed = int(re.search(r'\\newcommand\{\\Ntrials\}\{(\d+)\}', tex).group(1))
 if claimed != total:
@@ -28,6 +31,8 @@ if claimed != total:
 
 rot = {}
 for r in canon:
+    if r['model'] in EXCLUDED:
+        continue
     a = rot.setdefault(r['model'], [0, 0]); a[0] += r['P']; a[1] += r['R']
 lo = min(R / (P + R) for P, R in rot.values())
 hi = max(R / (P + R) for P, R in rot.values())

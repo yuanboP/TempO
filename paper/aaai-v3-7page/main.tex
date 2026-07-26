@@ -397,9 +397,11 @@ labels are provider-defined conditioning signals rather than physical
 budgets; we log measured output tokens per trial (medians rise from
 6.6k at the lowest tier to 27k at the highest) and treat labels as
 grouping only.
-The headline pool is \Ntrials{} re-adjudicated trials; trials lost to
-provider rate limits or harness faults are excluded as
-\textsc{verifier-error}, never counted as failures.
+The headline pool is \Ntrials{} scored trials. A further 50 attempts
+(14\% of the total) were lost to provider rate limits or harness
+faults; these are excluded as \textsc{verifier-error} rather than
+counted as failures, since attributing an infrastructure fault to the
+model would inflate exactly the quantity we measure.
 
 \paragraph{Configuration.}
 Each provider's models run under that provider's own agentic CLI, held
@@ -418,15 +420,12 @@ observed that scaffold choice alone can reorder model rankings
 (supplementary), so the main results hold scaffold constant.
 
 \paragraph{Metrics.}
-Each trial receives $s(t)=1$ for \textsc{Pass(efficient)}, $s(t)=\tfrac12$
-for \textsc{Fail(regressed)}, and $0$ otherwise; a cell's
-\emph{weighted solve score} is $\mathrm{WSS}=\frac{1}{n}\sum_t s(t)$. The
-half credit is a convention, not a claim: a regressed solution delivers
-the feature but breaks the cost contract. The primary quantities are the
-(pass rate, rot rate) pair, where \emph{rot rate} is the fraction of
-\emph{functionally correct} solutions graded \textsc{Fail(regressed)};
-WSS is a convenience summary at $w=\tfrac12$. Formally, for a cell
-with verdict multiset $V$,
+The primary quantities are the (pass rate, rot rate) pair, where
+\emph{rot rate} is the fraction of \emph{functionally correct}
+solutions graded \textsc{Fail(regressed)}. A \emph{weighted solve
+score} summarizes a cell in one number by granting a regressed solution
+weight $w$; we report $w=\tfrac12$, a convention rather than a claim.
+Formally, for a cell with verdict multiset $V$,
 \[
 \mathrm{rot} \;=\; \frac{|V_{\textsc{Reg}}|}{|V_{\textsc{Pass}}| + |V_{\textsc{Reg}}|},
 \qquad

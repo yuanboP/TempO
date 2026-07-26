@@ -2,7 +2,9 @@
 arms), so the contamination split and the per-task decomposition cannot be
 contaminated by treatment.
 """
-import json, glob, os, re, collections
+import json, glob, os, re, collections, datetime
+
+EPOCH = datetime.datetime(2026, 7, 24, 21, 17).timestamp()
 
 TIER13 = ['celery-gevent-terminate','cement-file-log','cement-generate-vars',
  'composer-search','crystal-pg-codec-lookup','ibis-pyarrow-dataset',
@@ -52,7 +54,14 @@ for j in SCORING:
         stem = os.path.basename(td).split('__')[0].replace('perfprep-','')
         task = next((t for t in TIER13 if stem.startswith(t[:26])), None)
         if not task: continue
-        v = rv(td) if task in UNMODIFIED else repaired.get(td)
+        # repaired verdict when the trial was re-adjudicated; otherwise the
+        # trial's own verdict, but only if it was graded after the oracle
+        # boundary (2026-07-24 21:17) so no pre-repair verdict can leak in.
+        v = repaired.get(td)
+        if v is None:
+            vp = td + '/verifier/test-stdout.txt'
+            if task in UNMODIFIED or (os.path.exists(vp) and os.path.getmtime(vp) > EPOCH):
+                v = rv(td)
         if v: per[task]['P' if v.startswith('PASS') else 'R' if 'regress' in v else 'C'] += 1
 
 BURNED = {'jinja-title-brackets','lodash-by-iteratee','shapely-split-endpoint',

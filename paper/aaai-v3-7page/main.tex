@@ -293,7 +293,7 @@ Second wave, independently mined               & 15 \\
 Post-cutoff control (all commits after every cutoff) & 11 \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Pipeline}} \\
-Repositories surveyed $\rightarrow$ tasks admitted & 2{,}000 $\rightarrow$ 39 \\
+Repositories surveyed $\rightarrow$ admitted (released) & 2{,}000 $\rightarrow$ 41 (39) \\
 Historical verdicts re-adjudicated after the oracle audit & 456 \\
 \bottomrule
 \end{tabular}
@@ -405,23 +405,25 @@ Closed-book probes (tools disabled) grade each task on three levels:
 the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable,
 two more are partially recallable, and five are clean. Recallable tasks
 are retained for failure analysis but excluded from construction
-claims. Splitting rot by that grading is informative. Pooled per task over
-every scored headline trial---362 trials, the \Ntrials{} of
-Table~\ref{tab:main} plus per-cell refills, and \emph{excluding} the
-ablation arms so that no treated trial can enter---rot is 49\%
-overall, 38\% on the five fully clean tasks, and 56\% on the six
-recallable ones. Recall of the \emph{careful} upstream
+claims. Splitting rot by that grading is informative. Pooled per task over every scored headline trial---387 trials,
+comprising the \Ntrials{} of Table~\ref{tab:main}, per-cell refills,
+and cells graded natively under the repaired oracles, and
+\emph{excluding} every ablation arm so that no treated trial can
+enter---rot is 47\% overall, 38\% on the five fully clean tasks, and
+53\% on the six recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
 using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
 solutions. That last figure is the thinnest number doing the most
-anti-contamination work and we flag it as such: three of the five clean
-tasks are never rotted by anyone and one has no correct solutions at
-all, so the 36\% rests on two tasks. The post-cutoff control set, not
-this split, is what carries the contamination argument. A
-verbatim-overlap audit of passing solutions over-reports memorization on
-its own---two $\sim$98\% overlaps proved to be in-context mirroring of
-adjacent snapshot code, irreproducible closed-book. Decisively, a
+anti-contamination work and we flag it as such: two of the five clean
+tasks are never rotted by anyone and a third contributes two
+regressions in 31 trials, so the 38\% rests on the remaining two. The post-cutoff control set, not
+this split, is what carries the contamination argument. A verbatim-overlap
+audit of passing solutions over-reports memorization on its own: 15 of
+85 audited passing trials reproduce more than 90\% of the upstream fix,
+ten of them exactly, but they concentrate on three tasks and
+spot-checks show in-context mirroring of adjacent snapshot code,
+irreproducible closed-book. Decisively, a
 \NtasksControl{}-task \emph{post-cutoff control set}, mined only from
 commits merged after every evaluated model's knowledge cutoff and built
 by the same pipeline, bounds recall end-to-end. Two configurations---a
@@ -449,8 +451,8 @@ search, file reading, and shell execution---so that any failure to find
 an existing mechanism is not attributable to missing tools. Effort
 labels are provider-defined conditioning signals rather than physical
 budgets; we log measured output tokens per trial, read back from each
-trial's own record rather than from the request (medians rise from 6.6k
-at the lowest tier to 27.2k at the highest; derivation released), and
+trial's own record rather than from the request (medians range from 6.6k at the lowest tier to
+27.2k at the highest, non-monotonically; derivation released), and
 treat effort labels as grouping only.
 The headline pool is \Ntrials{} scored trials. A further 50 attempts
 (14\% of the total) were lost to provider rate limits or harness
@@ -460,8 +462,8 @@ model would inflate exactly the quantity we measure.
 
 \paragraph{Configuration.}
 Each provider's models run under that provider's own agentic CLI, held
-fixed across all of its models and tiers: a single attempt per task, no
-retries, default sampling parameters, a 30-minute agent budget and a
+fixed across all of its models and tiers: one attempt per task per run,
+no retries, default sampling parameters, a 30-minute agent budget and a
 10-minute verifier budget per trial, and \emph{web search disabled at
 the scaffold level} so that no agent can retrieve the upstream fix
 during a trial. Effort is set through each provider's documented
@@ -531,9 +533,13 @@ over tiers; the Rot column is shaded in three coarse bands (below
 60\%, 60--75\%, above 75\%) so that differences inside the sampling
 noise do not read as a ranking. Each provider's models run under that
 provider's own scaffold; rankings are never compared across scaffolds. The three
-GPT-5.6 entries are variants of one base model. \emph{Best} is a
-maximum over each model's available tiers and is therefore
-upward-biased for models exposing more of them. Grok-4.5's effort setting does not
+GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over each model's
+available tiers and is therefore upward-biased for models exposing more
+of them. Where a model--tier cell was run twice we report pass@any over
+the two runs, which biases those cells upward relative to
+single-run cells; the GPT-5.6 cells are the ones affected, and the
+run-to-run spread this reflects is quantified in
+Section~\ref{sec:results}. Grok-4.5's effort setting does not
 reach the model in our configuration---the request carries it, the
 trial artifacts show no corresponding change---so its tiers are pooled
 into a single point rather than reported as an effort trend.
@@ -579,24 +585,26 @@ configurations).
 
 \paragraph{Rot is universal across models but structured across
 tasks.} Decomposing by task rather than by model shows the phenomenon
-is not diffuse. Over the same headline pool, of the twelve tasks with
-any correct solutions three are never rotted (0\% over 14--25 correct
-solutions each), three are always rotted (100\%, on 8--25 correct
-solutions), and six fall in between. So ``every model rots'' does not mean ``every task is rotted by
+is not diffuse. Over the same headline pool, all thirteen tasks have
+correct solutions: three are never rotted (0\% over 16--27 correct
+solutions each), two are always rotted (100\%, on 2 and 25 correct
+solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by
 everyone''---it means that on the mechanisms models do miss, they miss
-them together. The three always-rotted tasks are the sharpest case:
-no model, at any effort tier, ever produced an efficient solution for
-them without being prompted, and two of the three are unlocked by the
-sixty-word instruction of Section~\ref{sec:ablations}. Whatever stops
-these agents there, it is not that the solution is out of reach. That structure is what the mechanism analysis
+them together. Two tasks are rotted by \emph{every} correct solution in the pool,
+and two more are passed unprompted only by a single high-effort cell
+each. Those four are the sharpest case, and three of them are unlocked
+by the sixty-word instruction of Section~\ref{sec:ablations}. Whatever
+stops these agents there, it is not that the solution is out of
+reach. That structure is what the mechanism analysis
 (Section~\ref{sec:mechanism}) is for: rot tracks properties of the
 mechanism and its distance from the edit site, not random variation.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{No tier escapes it, and we cannot show that any tier helps.}
 The best observed scaling gains 3 tasks (5/13 to 8/13) for a
-$2.7\times$ increase in median output tokens, then falls back at the
-two tiers above. We decline to call that an effect, and the reason is
+$2.7\times$ increase in median output tokens, then falls back at the two tiers above---and
+re-running one configuration twice, with nothing changed, moved it by
+the same 3 tasks. We decline to call that an effect, and the reason is
 in our own data. Section~\ref{sec:ablations} contains five pairs of
 runs in which nothing was changed between the two waves; across those
 pairs the pass count moves by $0$--$3$ tasks, with the largest swing
@@ -836,9 +844,8 @@ the gain is the point. Six tasks flip from failure to
 \textsc{Pass(efficient)} and none regresses in the other direction;
 five of the six were graded \textsc{Fail(regressed)} in \emph{both}
 baseline waves---that is, the agent had already been implementing them
-correctly and only the cost contract was being broken---and two are
-tasks that \emph{no} unprompted model--tier in the entire study ever
-passed. The instruction
+correctly and only the cost contract was being broken---and two are tasks that
+at most one unprompted model--tier in the entire study ever passed. The instruction
 does not teach the model to write these features; it changes whether
 the model notices what the feature costs.
 
@@ -865,10 +872,9 @@ cost-awareness moving from rare-and-late (blind in 10/15; median
 position 19\% of the trajectory) to universal-and-immediate (15/15;
 median 1\%). Compliance is a property of the trajectory, not of the
 verdict, so it is unaffected by the oracle repair---and because it is
-universal, every residual failure under the repaired oracles is a trial
-that \emph{had} written a quantitatively correct budget and regressed
-anyway. Across both treated waves only three regressions survive, on
-two tasks. The instruction restores awareness, not capability. This extends the
+universal, each of the three residual failures in the coded wave
+occurred in a trial that \emph{had} a quantitatively correct budget in
+hand: two regressed anyway and one broke the feature. The instruction restores awareness, not capability. This extends the
 known concept-hint unlock on single-file NFR edits \citep{nofuneval} to
 the agentic regime. An earlier version of this experiment under the
 pre-repair oracles showed a dramatic gap between the cost-envelope and

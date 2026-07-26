@@ -48,7 +48,7 @@
 \newcommand{\HThreeBase}{27\%}      % terra-med baseline, repaired epoch, mean of waves 2/13 & 5/13
 \newcommand{\HThreePass}{73\%}      % cost-envelope arm, repaired epoch, mean of waves 10/13 & 9/13
 \newcommand{\NBurned}{6}            % closed-book-recallable tasks of 15
-\newcommand{\CtrlPass}{5/11}        % strongest tier on post-cutoff control
+\newcommand{\CtrlPass}{5/11}        % both control-set configurations pass 5 of 11
 
 \title{Correct but Rotten: Measuring and Explaining Coding Agents'
   Blindness to Implicit Performance Constraints}
@@ -339,12 +339,12 @@ its own---two $\sim$98\% overlaps proved to be in-context mirroring of
 adjacent snapshot code, irreproducible closed-book. Decisively, a
 \NtasksControl{}-task \emph{post-cutoff control set}, mined only from
 commits merged after every evaluated model's knowledge cutoff and built
-by the same pipeline, bounds recall end-to-end: the strongest tier
-passes \CtrlPass{} with solutions architecturally divergent from the
-upstream references, and---decisive for the central quantity---\emph{rot
-replicates where memorization is impossible}: 38\% and 44\% of correct
-control-set solutions regress (strongest evaluated tier and a public
-model, respectively), consistent with the headline range. Note the
+by the same pipeline, bounds recall end-to-end. Two configurations---a
+top-tier private model and a public one---were run on it, and both
+pass \CtrlPass{} with solutions architecturally divergent from the
+upstream references. Decisive for the central quantity, \emph{rot
+replicates where memorization is impossible}: 38\% and 44\% of their
+correct control-set solutions regress, inside the headline range. Note the
 direction of any residual contamination bias: recalling the upstream
 \emph{careful} fix can only deflate measured rot, so the headline range
 is conservative. \textbf{Ground-truth audit:} an independent audit

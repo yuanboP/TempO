@@ -381,7 +381,7 @@ versions are never mixed. Every intervention contrast in
 Section~\ref{sec:ablations} was re-adjudicated under the repaired
 oracles, so grader repair cannot masquerade as a treatment effect.
 
-Three further filters matter for interpreting the numbers.
+Two further filters matter for interpreting the numbers.
 \textbf{Discriminativeness:} tasks solved efficiently by nearly all
 models are excluded---if every model passes, the constraint was not
 hidden---seven built tasks were retired on this ground alone, a
@@ -405,8 +405,8 @@ recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
 using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
-solutions. Two of the five clean tasks are never rotted, so that 38\% rests on
-two tasks. The post-cutoff control set, not
+solutions. Two of the five clean tasks are never rotted and a third contributes
+two regressions in 29 trials, so that 38\% rests on two tasks. The post-cutoff control set, not
 this split, is what carries the contamination argument. A verbatim-overlap
 audit of passing solutions over-reports memorization on its own: 11 of 81
 audited passing headline trials reproduce more than 90\% of the
@@ -849,9 +849,8 @@ baseline waves---that is, the agent had already been implementing them
 correctly and only the cost contract was being broken---and two are tasks that
 at most one unprompted model--tier in the entire study ever passed. The instruction
 does not teach the model to write these features; it changes whether
-the model notices what the feature costs. Nor is it bought elsewhere: functional
-correctness rises with it, 20/26 to 22/26 wave-tasks, so this prompt
-trades nothing away.
+the model notices what the feature costs. Nor is it bought elsewhere: functional correctness does not fall
+(20/26 to 22/26 wave-tasks, inside the noise floor).
 
 The flips also tell us which part of the decision chain the instruction
 reaches. Cross-referencing them against the baseline coding of

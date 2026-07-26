@@ -25,9 +25,13 @@
   \usepackage{times,helvet,courier}
   \frenchspacing
 \else
-  \documentclass[10pt,letterpaper]{article}
-  \usepackage[margin=0.75in]{geometry}
+  % AAAI-27 geometry stand-in: two columns, 10pt Times, 3.35in columns,
+  % 0.3in gutter, 9in text height. Page counts under this preamble track the
+  % official kit closely; the single-column fallback did not.
+  \documentclass[10pt,twocolumn,letterpaper]{article}
+  \usepackage[letterpaper,top=0.75in,bottom=1.25in,left=0.75in,right=0.75in,columnsep=0.3in]{geometry}
   \usepackage{times}
+  \setlength{\parindent}{0.2in}
 \fi
 
 \usepackage{booktabs,amsmath,amssymb,graphicx,url,xcolor,multirow}
@@ -219,6 +223,18 @@ Our contributions:
 \end{enumerate}
 
 % ================================================================ 3 BENCHMARK
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{../figs/schematic.pdf}
+\caption{A task and its grading. The agent receives a real repository
+at its parent commit and a feature request that never mentions
+performance. A hidden oracle counts one cost event and is calibrated so
+the engineers' own merged fix clears it with margin, which makes
+\textsc{Fail(regressed)}---working code that made the system
+slower---the object of study.}
+\label{fig:schematic}
+\end{figure*}
+
 \section{\bench{}}
 \label{sec:bench}
 
@@ -534,30 +550,15 @@ taxonomy:
     reasoning and is later dropped without justification.
 \end{description}
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{llcc}
-\toprule
-Mode & Name & Primary & Blind 2nd \\
-\midrule
-F1 & Retrieval miss    & 4  & 4  \\
-F2 & Connection miss   & 9  & 10 \\
-F3 & Judgment override & 4  & 4  \\
-F4 & Signal collapse   & 1  & 0  \\
-\midrule
-\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 78\% & 78\% \\
-\bottomrule
-\end{tabular}
-\caption{Decision-chain localization over the same 18 failing
-trajectories, coded twice and independently. The codings differ on
-where inside F2--F4 a trajectory belongs but agree exactly on the share
-the paper's claim rests on: the mechanism was already in context in
-78\% of failures ($\kappa=0.68$ on F1 vs.\ F2--F4, $\kappa=0.73$
-four-way). Ambiguity was down-coded toward the weaker class in both
-passes; the full per-trajectory coding with item-level citations is
-released.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figs/taxonomy.pdf}
+\caption{Where in the decision chain the constraint is lost, over the
+18 failing trajectories, coded twice and independently. The dashed line
+separates never-retrieved from already-in-context; both codings place
+78\% of failures to its right.}
 \label{tab:ftax}
-\end{table}
+\end{figure}
 
 \begin{figure*}[t]
 \centering
@@ -625,25 +626,15 @@ not. The next section runs that test.
 \section{The Blindness Is the Bottleneck: Ablations}
 \label{sec:ablations}
 
-\begin{table}[t]
-\centering\small
-\begin{tabular}{lcc}
-\toprule
-Arm (suffix appended to instruction) & Wave 1 & Wave 2 \\
-\midrule
-None (baseline)            & 2/13  & 5/13 \\
-Generic quality advice     & 8/13  & 7/13 \\
-Process rule (read analogs)& 6/13  & 6/13 \\
-Reuse admonition           & ---   & 9/13 \\
-\textbf{Cost-envelope self-oracle} & \textbf{10/13} & \textbf{9/13} \\
-\bottomrule
-\end{tabular}
-\caption{Instruction ladder, tasks passed per wave (one mid-effort
-model-tier; all arms adjudicated under repaired oracles). Every
-explicit mention helps; the procedural cost-envelope is best in both
-waves.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figs/ladder.pdf}
+\caption{The instruction ladder, one point per wave. Shading marks the
+run-to-run noise floor measured from repeated runs of an unchanged
+configuration. Every explicit mention of quality helps; only the
+procedural cost-envelope clears the floor by more than double.}
 \label{tab:ladder}
-\end{table}
+\end{figure}
 
 \paragraph{An instruction ladder.}
 We append one of four task-agnostic suffixes to otherwise identical

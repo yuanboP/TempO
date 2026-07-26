@@ -12,9 +12,13 @@
   \usepackage{times,helvet,courier}
   \frenchspacing
 \else
-  \documentclass[10pt,letterpaper]{article}
-  \usepackage[margin=0.75in]{geometry}
+  % AAAI-27 geometry stand-in: two columns, 10pt Times, 3.35in columns,
+  % 0.3in gutter, 9in text height. Page counts under this preamble track the
+  % official kit closely; the single-column fallback did not.
+  \documentclass[10pt,twocolumn,letterpaper]{article}
+  \usepackage[letterpaper,top=0.75in,bottom=1.25in,left=0.75in,right=0.75in,columnsep=0.3in]{geometry}
   \usepackage{times}
+  \setlength{\parindent}{0.2in}
 \fi
 
 \usepackage{booktabs,amsmath,amssymb,graphicx,url,xcolor,multirow}

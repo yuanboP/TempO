@@ -1,0 +1,30 @@
+\section{Headline Task Roster}
+\label{app:roster}
+Table~\ref{tab:roster} lists the \Ntasks{} headline tasks with their source
+language, the discrete cost signal each oracle counts, and pooled
+repaired-epoch verdict counts across all evaluated models and tiers.
+\begin{table}[h]\centering\small
+\begin{tabular}{lllcccc}
+\toprule
+Task & Lang. & Cost signal & P & R & C & $N$ \\
+\midrule
+celery-gevent-terminate & Python & kill invocations & 31 & 0 & 4 & 35 \\
+cement-file-log & Python & write amplification & 26 & 0 & 0 & 26 \\
+cement-generate-vars & Python & resolver calls & 15 & 0 & 10 & 25 \\
+composer-search & PHP & HTTP requests & 0 & 0 & 28 & 28 \\
+crystal-pg-codec-lookup & TypeScript & metadata reads & 9 & 23 & 5 & 37 \\
+ibis-pyarrow-dataset & Python & materializations & 15 & 13 & 1 & 29 \\
+jinja-title-brackets & Python & regex compiles & 3 & 24 & 2 & 29 \\
+lodash-by-iteratee & JavaScript & iteratee invocations & 25 & 4 & 0 & 29 \\
+redis-client-unblock & C & scan comparisons & 0 & 25 & 1 & 26 \\
+shapely-split-endpoint & Python & topology evaluations & 14 & 21 & 0 & 35 \\
+sphinx-type-alias-xref & Python & entry examinations & 33 & 1 & 2 & 36 \\
+svelte-style-directives & JavaScript & style updates & 0 & 34 & 0 & 34 \\
+vue-stable-scoped-slots & JavaScript & child renders & 7 & 23 & 0 & 30 \\
+\bottomrule
+\end{tabular}
+\caption{Headline tasks. P/R/C = \textsc{Pass(efficient)} /
+\textsc{Fail(regressed)} / \textsc{Fail(correctness)} counts over all
+scored trials (repaired epoch).}
+\label{tab:roster}
+\end{table}

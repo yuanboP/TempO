@@ -5,13 +5,13 @@ import re, glob, os, collections
 
 PATTERNS = {
     'rot range macros':     r'\\newcommand\{\\RotLo\}\{(\d+)\\%\}',
-    'seen-but-unused':      r'in (\d+)\\% of (?:coded )?failures',
-    'coding frame n':       r'(?:the |Over the |Across )(\d+) coded failing',
-    'kappa binary':         r'F1 versus F2--F4 \(\$\\kappa=0\.(\d+)\$',
+    'seen-but-unused':      r'in (\d+)\\% of (?:coded )?(?:failures|regressions)',
+    'coding frame n':       r'(?:Across the |the |Over the |Across )(\d+) coded (?:failing|regressions)',
+    'kappa binary':         r'F1[- ]versus[- ]F2--F4(?: split)? \(\$\\kappa=0\.(\d+)\$',
     'baseline mean':        r'\\newcommand\{\\HThreeBase\}\{(\d+)\\%\}',
     'envelope mean':        r'\\newcommand\{\\HThreePass\}\{(\d+)\\%\}',
     'trials':               r'\\newcommand\{\\Ntrials\}\{(\d+)\}',
-    'contamination split':  r'(\d+)\\% on the five fully clean',
+    'contamination split':  r'(\d+)\\%\s+on\s+the\s+five\s+(?:fully\s+)?clean',
     'noise floor':          r'\$0\$--\$(\d+)\$ tasks',
 }
 vals = collections.defaultdict(dict)

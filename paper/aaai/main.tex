@@ -107,11 +107,8 @@ hatched band---functionally correct code that made the system
 slower---is the object of this paper. It is wider than the
 functionally-incorrect band for six of the \Nmodels{} models and ties
 for the seventh, and it is at least as wide as either other band for four of
-them. Each bar pools 13--63 trials across that model's effort
-tiers, so unlike the per-tier cells of Table~\ref{tab:main} these
-proportions sit above the run-to-run noise floor
-(Section~\ref{sec:results}); the ordering of the bars is not a
-ranking, since the models do not share a scaffold.}
+them. Each bar pools 13--63 trials; the ordering is not a ranking, since
+the models do not share a scaffold.}
 \label{fig:divergence}
 \end{figure}
 
@@ -367,12 +364,11 @@ Section~\ref{sec:ablations}).
 \textbf{(P3) Verdicts are deterministic and three-way.} A black-box
 oracle runs the agent's workspace and classifies it as
 \textsc{Pass(efficient)}, \textsc{Fail(regressed)}, or
-\textsc{Fail(correctness)}. Oracles count \emph{discrete cost events}
-wherever possible---iteratee invocations, materialization calls, network
-requests, registered-vs-copied datasets---and fall back to wall time
-only with a $\geq 5\times$ separation between the two references and the
-threshold. No task in the headline set required that fallback: every
-graded signal is a count (P4). We check that this buys what it should.
+\textsc{Fail(correctness)}. Oracles count \emph{discrete cost events}---iteratee invocations,
+materialization calls, network requests, registered-vs-copied
+datasets---with a wall-time fallback, gated at $\geq 5\times$
+separation, that no headline task required: every graded signal is a
+count (P4). We check that this buys what it should.
 Across the seven headline tasks graded five or more times on
 independently provisioned containers---one of them 64 times---all 25
 reference-calibration constants the oracles print are identical on
@@ -524,13 +520,10 @@ trials yielded a six-disease taxonomy---verdict conflation (exception
 paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
-(Appendix~\ref{app:protocol}). Adversarial review of the
-\NtasksControl{}-task control set alone returned defects on 8 of 11
-tasks: four oracles that labelled a crash on the measurement path as a
-regression, one that keyed on a literal prompt string so a legitimate
-rewording would fail, one gate stricter than its own instruction, and
-one over-pinned reference---all repaired before any trial was scored.
-Repairing the diseases re-adjudicated 456 historical verdicts and raised one model-tier's measured pass rate from
+(Appendix~\ref{app:protocol}). Adversarial review of the \NtasksControl{}-task control set alone
+returned defects on 8 of 11 tasks---mislabelled crashes, a prompt-string
+pin, an over-pinned reference---all repaired before any trial was
+scored. Repairing the diseases re-adjudicated 456 historical verdicts and raised one model-tier's measured pass rate from
 7\% to 53\%---grader error, not agent skill. All numbers in this paper
 come from the repaired epoch, and verdicts from different oracle
 versions are never mixed. Every intervention contrast in
@@ -577,11 +570,10 @@ and spot-checks show in-context mirroring of adjacent snapshot code,
 irreproducible closed-book. Decisively, a
 \NtasksControl{}-task \emph{post-cutoff control set}, mined only from
 commits merged after every evaluated model's knowledge cutoff and built
-by the same pipeline, bounds recall end-to-end. Two configurations---a
-top-tier private model and a public one---were run on it, and both
-pass \CtrlPass{} with solutions architecturally divergent from the
-upstream references. Decisive for the central quantity, \emph{rot
-replicates where memorization is impossible}: 38\% and 44\% of their
+by the same pipeline, bounds recall end-to-end. Two configurations were run on it, both
+passing \CtrlPass{} with solutions architecturally divergent from the
+references, and \emph{rot replicates where memorization is
+impossible}: 38\% and 44\% of their
 correct control-set solutions regress---straddling the low end of the
 headline range, but unmistakably the same phenomenon. Note the
 direction of any residual contamination bias: recalling the upstream
@@ -707,23 +699,14 @@ GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over ea
 for the row below the rule---and is upward-biased for models exposing
 more tiers. Cells run twice are collapsed by pass@any and are therefore biased
 upward relative to single-run cells; the GPT-5.6 rows are the ones
-affected. A ``--'' means the tier was not part of this scoring sweep,
-not that it is unavailable on the model: two further cells exist in our job archive---Claude Fable 5 at xHigh
-(P9/R4/C0, WSS 0.85) and GPT-5.6 Sol at High---and both are already
-inside the 358-trial pool that Sections~\ref{sec:quality} and
-\ref{sec:results} are computed from, so this table and those sections
-do not range over identical trials. Adding them here would lower this
-table's rot floor from 41\% to 37\%. We report
-the sweep as it was defined rather than adding cells after seeing their
-scores. $^{\ddagger}$Grok-4.5's trials predate the oracle audit and
-could not be re-adjudicated---3\% of its headline trials fall in the
-repaired epoch, against 85--91\% for every other model---so it sits
-below the rule and
-is excluded from \Ntrials{} and from every range quoted in this paper.
-Grok-4.5's effort setting also does not
-reach the model in our configuration---the request carries it, the
-trial artifacts show no corresponding change---so its tiers are pooled
-into a single point rather than reported as an effort trend.
+affected. A ``--'' marks a tier outside this scoring sweep, not one the model
+lacks; two further cells sit in the released archive (Claude Fable 5 at
+xHigh, P9/R4/C0) and would lower this table's rot floor from 41\% to
+37\%. $^{\ddagger}$Grok-4.5 predates the oracle audit---3\% of its
+headline trials fall in the repaired epoch, against 85--91\% for every
+other model---so it is excluded from \Ntrials{} and from every range
+quoted here; its effort setting also does not reach the model in our
+configuration, so its tiers are pooled.
 $^\dagger$Claude Opus 4.8 is the previous generation of Claude Opus 5.
 At the matched medium tier the two have \emph{identical} pass rates
 (5/13); what the newer generation changed is the composition of its failures, converting
@@ -746,12 +729,11 @@ surface:} regressed solutions outnumber correctness failures for six
 of the \Nmodels{} models and tie for the seventh (49\% vs.\ 10\% of
 trials for the best-sampled model). Pooled over all cells, 74\% of failures are functionally correct
 solutions that broke the cost contract rather than solutions that broke
-the feature, and the composition does not improve with effort. One cell
-is a genuine exception and worth naming: a single high-effort
-configuration drives its rot down to 14\% of failures---by failing
-functionally on nearly half the tasks instead. Trading a silent
-regression for a visible breakage is not the fix we are looking for,
-but it does show the two failure classes are exchangeable.
+the feature, and the composition does not improve with effort. One cell is
+the exception: a high-effort configuration drives rot to 14\% of
+failures by failing functionally on nearly half the tasks
+instead---not the fix we want, but evidence that the two failure
+classes are exchangeable.
 
 \paragraph{RQ2: Is rot idiosyncratic to one model family?} No.
 \textbf{On this set the phenomenon is universal across evaluated
@@ -761,8 +743,8 @@ family is immune, and the family with the best rot rate (41\%) still
 loses two of every five correct solutions.
 
 \paragraph{Rot is universal across models but structured across
-tasks.} Decomposing by task rather than by model shows the phenomenon
-is not diffuse. All thirteen tasks have
+tasks.} Decomposed by task, the phenomenon is not diffuse: all thirteen tasks
+have
 correct solutions: three are never rotted (0\% over 16--27 correct
 solutions each), two are always rotted (100\%, on 2 and 25 correct
 solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by
@@ -782,16 +764,14 @@ mechanism and its distance from the edit site, not random variation.
 The best observed scaling gains 3 tasks (5/13 to 8/13) for a
 $2.7\times$ increase in median output tokens, then falls back at the two tiers above---and
 re-running one configuration twice, with nothing changed, moved it by
-the same 3 tasks. We decline to call that an effect, and the reason is
-in our own data. Section~\ref{sec:ablations} contains five pairs of
-runs in which nothing was changed between the two waves; across those
-pairs the pass count moves by $0$--$3$ tasks, with the largest swing
-($2/13$ vs.\ $5/13$) in the untreated baseline itself. Three tasks is
-therefore our measured run-to-run noise floor, and it is exactly the
-size of the largest tier effect in Table~\ref{tab:main}. Every
-per-tier ordering there should be read as undetermined, and we report
-them only because suppressing them would hide the instability rather
-than fix it. Resampling each of the 21 model--tier configurations from
+the same 3 tasks. We decline to call that an effect: across five pairs of runs in
+Section~\ref{sec:ablations} where nothing changed between waves, the
+pass count moves by $0$--$3$ tasks, the largest swing ($2/13$ vs.\
+$5/13$) in the untreated baseline itself. Three tasks is therefore our
+measured noise floor---exactly the size of the largest tier effect in
+Table~\ref{tab:main}---so every per-tier ordering there is
+undetermined, and we report them only because suppressing them would
+hide the instability. Resampling each of the 21 model--tier configurations from
 the observed swings, only four are ever ranked first and the median
 configuration's 95\% rank interval spans 16 of 21 positions. One model
 occupies both 4th and 21st place depending on its effort setting. The
@@ -937,8 +917,8 @@ claim about it.
 
 \paragraph{Findings.}
 Over the 18 coded failing trajectories, retrieval misses are the
-minority (F1 $=4$, and the blind second coding agrees on 4). Both
-codings put the same 78\% beyond F1: the mechanism was already in the
+minority (F1 $=4$ under both codings) and both put the same 78\%
+beyond F1: the mechanism was already in the
 agent's context and went unused---a decision-level failure, not a
 retrieval or tooling one. Within that majority we separate
 trajectories with no evidence of connection (F2) from those where

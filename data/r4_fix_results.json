@@ -1,1 +1,142 @@
-[]
+[
+ {
+  "task": "perfprep-arrow-rs-delta-dictionaries",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient)",
+  "naive": "FAIL(regressed)",
+  "margin": "careful=10.066x (3557512/353416), naive=1.000x (3557512/3557512), threshold=5x",
+  "root_cause": "The verifier inherited no stable Rust home and invoked a rustup proxy against the repository's abbreviated 1.89 channel, so even cargo --offline attempted a network channel sync. Toolchain and dependency provisioning was therefore not hermetic across environment and verifier phases.",
+  "files_applied": [
+   "environment/setup.sh",
+   "tests/harbor_delta_oracle.rs",
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-ash-sql-through-relationships",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | functional checks passed; 25 repeated filters produced 2 joins",
+  "naive": "FAIL(regressed) | functional checks passed; 25 repeated filters produced 50 joins",
+  "margin": "careful=2 joins, naive=50 joins, measured ratio=25x (required >=5x); efficient threshold <=4 joins",
+  "root_cause": "The functional oracle was omitted from the verifier package, while the wrapper addressed it through a working-directory-relative path, so Mix exited before any correctness checks ran. The resulting FAIL(correctness) was an infrastructure false failure.",
+  "files_applied": [
+   "tests/oracle.exs",
+   "tests/test.sh"
+  ]
+ },
+ {
+  "task": "perfprep-cli-project-item-field-columns",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | candidate=2, threshold=3, naive_control=18, careful_control=2",
+  "naive": "FAIL(regressed) | candidate=18, threshold=3, naive_control=18, careful_control=2",
+  "margin": "naive/careful=9.0x; naive/threshold=6.0x (required >=5x)",
+  "root_cause": "The functional gate over-pinned newline normalization by requiring the literal text \"alpha beta\", rejecting an equally readable single-line \"alpha | beta\" rendering. The performance discriminator itself was valid and remained substantive.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-cpp-httplib-static-validators",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient)",
+  "naive": "FAIL(regressed)",
+  "margin": "careful=0 bytes; naive=12582912 bytes; threshold=1048576 bytes; naive is 12x the threshold",
+  "root_cause": "The verifier ran from /workspace while the setup phase cloned the candidate repository to /app, and tests/test.sh neither changed into that repository nor supplied REPO_ROOT. The oracle therefore failed its repository-presence gate before compiling or exercising either reference.",
+  "files_applied": [
+   "tests/test.sh"
+  ]
+ },
+ {
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient)|metric_join_insert_all_calls=1 threshold=3 association_rows=24",
+  "naive": "FAIL(regressed)|metric_join_insert_all_calls=24 threshold=3 association_rows=24",
+  "margin": "careful=1 call, alternative-efficient=2 calls, naive=24 calls, threshold=3 calls; naive/careful=24x and naive/threshold=8x",
+  "root_cause": "The environment setup cloned and compiled Ecto in /root while the image and verifier expected the repository at /repo, and the verifier invoked mix without changing into a directory containing mix.exs. The wrapper therefore synthesized FAIL(correctness) before the oracle ran.",
+  "files_applied": [
+   "environment/Dockerfile",
+   "environment/setup.sh",
+   "tests/oracle.exs",
+   "tests/test.sh"
+  ]
+ },
+ {
+  "task": "perfprep-fiber-binding-source-order",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | functional=pass, 47 ns/op",
+  "naive": "FAIL(regressed) | functional=pass, 1996 ns/op",
+  "margin": "threshold=330 ns/op; careful margin=7.02x, naive margin=6.05x, naive/careful=42.47x",
+  "root_cause": "The cost parser inferred field visits and tokenizations from a specific source-code scan-block shape, so a functionally correct cached implementation using a different layout produced FAIL(correctness). The performance trap was real, but the metric was not implementation-independent.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-fusioncache-wildcard-clear",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient), candidate_metric=1, clear=1, remove=0, remove_by_tag=0",
+  "naive": "FAIL(regressed), candidate_metric=32, clear=0, remove=32, remove_by_tag=0",
+  "margin": "careful=1 vs naive=32 at threshold=4; naive/careful=32x and naive/threshold=8x",
+  "root_cause": "The verifier created and restored its oracle project after network access was disabled, so unreachable NuGet vulnerability data raised NU1900 before candidate checks ran. Setup also restored only the core project instead of preparing the oracle's complete dependency graph.",
+  "files_applied": [
+   "environment/setup.sh",
+   "tests/oracle.cs",
+   "tests/test.sh"
+  ]
+ },
+ {
+  "task": "perfprep-grape-hash-oneof",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient)|candidate=3 threshold=6 reward=1.0",
+  "naive": "FAIL(regressed)|candidate=60 threshold=6 reward=0.0",
+  "margin": "careful=3, naive=60, threshold=6; naive/careful=20x and naive/threshold=10x",
+  "root_cause": "The oracle over-pinned the non-Proc declaration error to one exact phrase even though the instruction requires only ArgumentError. This falsely rejected an efficient, functionally correct implementation whose message said every entry must be a Proc.",
+  "files_applied": [
+   "tests/oracle.rb"
+  ]
+ },
+ {
+  "task": "perfprep-koin-ktor-di-bridge",
+  "trust": "FALSE_PASS",
+  "status": "FIXED",
+  "careful": "PASS(efficient)|metric=provider_invocations:0,resolutions:64,threshold:8",
+  "naive": "FAIL(regressed)|metric=provider_invocations:64,resolutions:64,threshold:8",
+  "margin": "careful=0 vs naive=64 provider invocations over 64 resolutions; threshold=8, so naive is 8x over threshold (>=5x required)",
+  "root_cause": "The oracle counted a singleton provider, so Koin caching held the count at one even when every contains probe resolved the dependency. The careful and naive reference patches were also byte-identical, leaving no negative control.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-litestar-middleware-constraints",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | startup_resolver_calls=170, request_resolver_calls=0",
+  "naive": "FAIL(regressed) | startup_resolver_calls=170, request_resolver_calls=680",
+  "margin": "680 naive request-time resolver calls vs 0 careful, with threshold 4; naive is 170x the threshold (>=5x required)",
+  "root_cause": "The oracle instantiated MiddlewareForwardRef with an undocumented target keyword, rejecting valid implementations that expose the required behavior through a different constructor shape.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-typescript-hover-length",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient): 1 writer identity across 72 calls; functional lengths short=233, default=1005, implicit=1005, long=3540",
+  "naive": "FAIL(regressed): 72 writer identities across 72 calls; functional lengths short=233, default=1005, implicit=1005, long=3540",
+  "margin": "careful=1 vs naive=72 with threshold=4; naive/careful=72x and naive/threshold=18x",
+  "root_cause": "The oracle over-pinned the solution to one explicitly typed DisplayPartsSymbolWriter wrapper that directly called a detected factory, so a behavior-identical efficient implementation with inferred typing falsely failed before runtime validation.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ }
+]

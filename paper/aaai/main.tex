@@ -367,7 +367,9 @@ oracle runs the agent's workspace and classifies it as
 wherever possible---iteratee invocations, materialization calls, network
 requests, registered-vs-copied datasets---and fall back to wall time
 only with a $\geq 5\times$ separation between the two references and the
-threshold, to absorb environment noise. No number in this paper is produced by
+threshold. No task in the headline set required that fallback: every
+graded signal is a count (P4), which is what makes the verdicts
+machine-independent. No number in this paper is produced by
 an LLM judge; every verdict is a deterministic measurement, and we
 report our own audit of these instruments rather than asserting their
 validity (Section~\ref{sec:eval-eval}). Guard rails against reward
@@ -396,6 +398,32 @@ evaluations, comparisons) in eight tasks, a render or DOM-update count
 in two, and memory materialization, network requests, and write
 amplification in one each: five distinct cost dimensions,
 compute-dominant but not compute-only.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Headline set}} \\
+Tasks / languages / distinct cost dimensions & 13 / 5 / 5 \\
+Scored trials (models $\times$ effort tiers)  & 304 \\
+Median upstream fix, files / lines            & 6 / 98 \\
+Tasks whose upstream fix is closed-book recallable & 6 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Additional released sets}} \\
+Second wave, independently mined               & 15 \\
+Post-cutoff control (all commits after every cutoff) & 11 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Pipeline}} \\
+Repositories surveyed $\rightarrow$ tasks admitted & 2{,}000 $\rightarrow$ 39 \\
+Historical verdicts re-adjudicated after the oracle audit & 456 \\
+\bottomrule
+\end{tabular}
+\caption{\bench{} at a glance. The admission rate is roughly 2\%;
+the funnel and its rejection reasons are described in
+Section~\ref{sec:quality}.}
+\label{tab:stats}
+\end{table}
 
 \subsection{Task Anatomy}
 \label{sec:anatomy}

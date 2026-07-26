@@ -205,8 +205,6 @@ Our contributions:
     re-adjudicated under audited oracles, and shown by compliance
     analysis to restore awareness rather than capability
     (Section~\ref{sec:ablations}).
-  \item \textbf{Release} of the benchmark, oracles, and complete
-    trajectories for all trials.
 \end{enumerate}
 
 % ================================================================ 3 BENCHMARK
@@ -292,11 +290,7 @@ _{\text{discriminative}}
 \;\wedge\;
 \underbrace{\mathrm{audit}(\Omega)}_{\text{disease-free}} .
 \]
-The first conjunct proves the task is solvable and that a plausible
-implementation fails it; the second discards tasks whose constraint
-turned out not to be hidden; the third is the oracle audit of
-Section~\ref{sec:eval-eval}. Every gate is applied before any scored
-trial is run.
+Every gate is applied before any scored trial is run.
 
 \paragraph{Worked example.}
 In \texttt{lodash}, set operations switch to an $O(1)$ hash-membership
@@ -310,21 +304,10 @@ iteratee invocations: orders of magnitude apart, identical results.
 \subsection{Mining and Quality Control}
 \label{sec:quality}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{../figs/funnel_pipeline_v2.pdf}
-\caption{The \bench{} admission funnel. Nearly 2{,}000 surveyed repositories
-are reduced, through episode extraction, two-sided build calibration,
-adversarial oracle auditing, and an end-to-end harness smoke test, to 41
-admitted tasks: a 15-task first wave (of which \Ntasks{} form the current
-headline set, two being frozen for instrument remediation), a
-\NtasksNew{}-task second wave, and the \NtasksControl{}-task post-cutoff
-control set---roughly 2\% of surveyed repositories yield a task.}
-\label{fig:funnel}
-\end{figure*}
+
 
 Every task survives a funnel whose gates are deliberately lossy---
-quality is bought by attrition (Fig.~\ref{fig:funnel}). We surveyed nearly 2{,}000 repositories
+quality is bought by attrition. We surveyed nearly 2{,}000 repositories
 across eight language ecosystems for major-version refactor history;
 roughly 200 libraries showed qualifying episodes (a merged change
 bundling a user-visible feature with a collateral cost structure). Over
@@ -500,7 +483,7 @@ not separated estimates; pooled per-model rot rates are tighter.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figs/erosion_new.pdf}
+\includegraphics[width=\columnwidth]{../figs/erosion_canonical.pdf}
 \caption{Pass rate vs.\ rot rate per model across reasoning tiers
 (repaired-oracle epoch; cells with $\geq 6$ correct solutions). More
 reasoning generally moves down-right, but trajectories are
@@ -865,31 +848,7 @@ finding that a green test suite can hide steadily worsening code
 independently motivates the gap we measure, and their prompt-level
 mitigation echoes our intervention.
 
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lccccc}
-\toprule
- & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
- & repos & oracle & silent & verdict & control \\
-\midrule
-SWE-bench       & \cmark & --     & --     & --     & -- \\
-SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
-FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
-EvalPerf        & --     & \cmark & --     & --     & -- \\
-NoFunEval       & --     & --     & (\cmark) & --   & -- \\
-SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
-\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
-\bottomrule
-\end{tabular}
-\caption{Design-property comparison. \emph{Perf.-silent}: the
-instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
-separate regressed-but-correct from incorrect; parentheses denote
-partial coverage (FormulaCode observes regressions as collateral of
-explicit optimization; NoFunEval hides the NFR in single-file edits,
-not agentic repository work).}
-\label{tab:rivals}
-\end{table}
+
 
 \paragraph{Agent failure analysis.}
 Prior trajectory taxonomies exist for \emph{explicit}-objective
@@ -905,13 +864,6 @@ and audited (Section~\ref{sec:mechanism}).
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
-\paragraph{Beyond performance.}
-Performance rot is the instance we can measure deterministically, but
-the failure shape---implicit obligations discounted unless
-verbalized---plausibly governs other non-functional constraints
-(thread-safety, memory discipline, API stability); our oracles already
-already span five cost dimensions (P4).
-
 \paragraph{What follows for practice.}
 Three consequences are immediate. For \emph{deployment}: review
 processes that gate agent output on tests and static quality will not
@@ -926,7 +878,9 @@ weight-sensitivity check makes the consequence concrete---the model
 that rots most in our pool ranks first under pass@1 scoring.
 
 \paragraph{Limitations.}
-The headline set is \Ntasks{} tasks by design---quality is bought by
+Performance rot is the instance we can measure deterministically; the
+failure shape plausibly governs other non-functional constraints, but
+we do not test that. The headline set is \Ntasks{} tasks by design---quality is bought by
 attrition---plus a \NtasksNew{}-task graduated wave and the
 \NtasksControl{}-task control set; two tasks whose instruments
 resisted repair are excluded and marked. F2--F4 coding sees summary
@@ -947,7 +901,8 @@ released: all \NtasksControl{}${+}$\Ntasks{}${+}$\NtasksNew{}
 containerized tasks with their oracles and both reference patches,
 every agent trajectory and final workspace, every verdict with the
 oracle output that produced it, the scoring and re-adjudication
-scripts, and the coding tables. A third party can therefore re-grade
+scripts, the coding tables, the per-task roster, the six-disease audit
+with per-disease incidence, and the contamination-probe protocol. A third party can therefore re-grade
 our artifacts, run any new model on the benchmark, and check every
 number in this paper except the identity of the models behind the
 anonymized labels. Every task is derived from a permissively licensed
@@ -976,13 +931,5 @@ production codebases, nobody states them.
 
 \bibliographystyle{plainnat} % swap to aaai27.bst with the kit
 \bibliography{refs}
-
-\paragraph{Supplementary material.}
-The released repository contains the full task roster with per-task
-verdict counts, the coding protocol with per-trajectory citations and
-dual-coder agreement, the six-disease oracle audit with per-disease
-incidence and repair rules, the contamination-probe protocol and
-results, scaffold-sensitivity analysis, all prompts, and complete
-trajectories for every trial.
 
 \end{document}

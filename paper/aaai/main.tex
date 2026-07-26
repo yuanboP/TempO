@@ -37,8 +37,8 @@
 \newcommand{\NtasksControl}{11}     % post-cutoff control set
 \newcommand{\NtasksNew}{15}         % newest graduated wave (appendix)
 \newcommand{\Nlangs}{five}          % languages in headline set (Py/JS/TS/PHP/C)
-\newcommand{\Nmodels}{seven}        % frontier models (three providers), anonymized
-\newcommand{\Ntrials}{291}          % scored headline trials (fixed scaffolds, repaired epoch)
+\newcommand{\Nmodels}{eight}        % frontier models (three providers), anonymized
+\newcommand{\Ntrials}{304}          % scored headline trials (fixed scaffolds, repaired epoch)
 \newcommand{\RotLo}{41\%}           % min per-model rot share among correct solutions (Tier-13 standard)
 \newcommand{\RotHi}{82\%}           % max per-model rot share among correct solutions (Tier-13 standard)
 \newcommand{\HThreeBase}{27\%}      % terra-med baseline, repaired epoch, mean of waves 2/13 & 5/13
@@ -70,7 +70,7 @@ only the pre-change codebase and a functional feature request, while a
 deterministic black-box oracle (call, allocation, and request counts;
 wall time)---never an LLM judge---classifies each solution as
 efficient, regressed-but-correct, or incorrect, with the engineers'
-own upstream fix as ground truth. Across \Nmodels{} frontier models at
+own upstream fix as ground truth. Across \Nmodels{} models at
 multiple reasoning-effort tiers, \RotLo{}--\RotHi{} of functionally
 correct solutions regress performance, a rate that replicates on a
 post-cutoff control set where memorization is impossible. A
@@ -127,7 +127,7 @@ solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
 engineers' own upstream fix is the existence proof that an efficient
 solution was reachable.
 
-The headline phenomenon is stark. Across \Nmodels{} frontier models and
+The headline phenomenon is stark. Across \Nmodels{} models and
 multiple reasoning tiers, \RotLo{}--\RotHi{} of \emph{functionally
 correct} solutions regress performance
 (Section~\ref{sec:results}). The models are not incapable of the
@@ -413,14 +413,16 @@ oracles that pinned incidental API choices.
 \section{Experimental Setup}
 \label{sec:setup}
 
-We evaluate \Nmodels{} frontier closed-source models from three providers
+We evaluate \Nmodels{} closed-source models (seven frontier, one
+previous-generation) from three providers
 (anonymized per provider terms) at up to five reasoning-effort tiers,
 under fixed agentic CLI scaffolds with full codebase access---file
 search, file reading, and shell execution---so that any failure to find
 an existing mechanism is not attributable to missing tools. Effort
 labels are provider-defined conditioning signals rather than physical
-budgets; we log measured reasoning tokens per trial (medians span
-2k--19k from lowest to highest tier) and treat labels as grouping only.
+budgets; we log measured output tokens per trial (medians rise from
+6.6k at the lowest tier to 27k at the highest) and treat labels as
+grouping only.
 The headline pool is \Ntrials{} re-adjudicated trials; trials lost to
 provider rate limits or harness faults are excluded as
 \textsc{verifier-error}, never counted as failures.
@@ -458,19 +460,20 @@ gap this benchmark exists to close.
 \begin{table}[t]
 \centering
 \small
-\begin{tabular}{lccccccc}
+\begin{tabular}{lcccccccc}
 \toprule
- & \multicolumn{4}{c}{WSS by reasoning tier} & & & \\
-\cmidrule(lr){2-5}
-Model & Med. & High & xHigh & Max & Best & Rot & $N$ \\
+ & \multicolumn{5}{c}{WSS by reasoning tier} & & & \\
+\cmidrule(lr){2-6}
+Model & Med. & High & xHigh & Ultra & Max & Best & Rot & $N$ \\
 \midrule
-A1 & 0.62 & --   & \textbf{0.81} & 0.62 & 0.81 & 47\% & 52 \\
-A2 & 0.65 & 0.50 & 0.77 & 0.69 & 0.77 & 54\% & 63 \\
-A3 & 0.62 & 0.60 & 0.65 & 0.62 & 0.65 & 55\% & 62 \\
-B1 & 0.65 & 0.69 & --   & --   & 0.69 & \textbf{41\%} & 26 \\
-B2 & 0.62 & 0.65 & --   & --   & 0.65 & 50\% & 26 \\
-B3 & 0.58 & 0.50 & --   & --   & 0.58 & 67\% & 26 \\
-C1 & \multicolumn{4}{c}{0.54 (effort inert)} & 0.54 & \textbf{82\%} & 36 \\
+A1 & 0.62 & --   & \textbf{0.81} & 0.62 & 0.62 & 0.81 & 47\% & 52 \\
+A2 & 0.65 & 0.50 & 0.77 & 0.65 & 0.69 & 0.77 & 54\% & 63 \\
+A3 & 0.62 & 0.60 & 0.65 & 0.50 & 0.62 & 0.65 & 55\% & 62 \\
+B1 & 0.65 & 0.69 & --   & --   & --   & 0.69 & \textbf{41\%} & 26 \\
+B2 & 0.62 & 0.65 & --   & --   & --   & 0.65 & 50\% & 26 \\
+B3 & 0.58 & 0.50 & --   & --   & --   & 0.58 & 67\% & 26 \\
+B4$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & 44\% & 13 \\
+C1 & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & \textbf{82\%} & 36 \\
 \bottomrule
 \end{tabular}
 \caption{Main results on the \Ntasks{}-task headline set
@@ -481,6 +484,10 @@ over tiers. A/B/C denote three providers under their respective fixed
 scaffolds; rankings are never compared across scaffolds. C1's
 effort parameter is silently ignored by the provider (verified
 artifact-side), so its tiers collapse to a single pooled point.
+$^\dagger$B4 is the previous generation of the same family as B2: at
+the matched medium tier its successor rots \emph{more} (55\% vs.\
+44\%), so a generation of capability gain did not buy constraint
+awareness.
 Bootstrap 95\% intervals on per-tier cells ($n{=}13$ tasks) have
 half-widths of $0.12$--$0.23$ WSS, so per-tier orderings are trends,
 not separated estimates; pooled per-model rot rates are tighter.}
@@ -521,23 +528,24 @@ loses two of every five correct solutions.
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{Mitigation is inefficient and, in our samples, non-monotonic}
 (Fig.~\ref{fig:erosion}): the best observed scaling buys 24 pass-rate
-points (38\% to 62\%) for a $\sim$4$\times$ measured-token increase,
+points (38\% to 62\%) for a $2.7\times$ measured-token increase,
 then drops back at the two tiers above; one model's pass rate is
 identical at its medium, xhigh, and max tiers. Per-tier
 cells rest on 13 tasks each, so we read these as trends, not separated
 point estimates; the direction (no tier approaches zero rot) is what
 carries weight. The trajectory data explain why the exchange rate is so
-poor. At the lowest tier the entire reasoning budget (median 2--3k
+poor. At the lowest tier the budget (median 6.6k output
 tokens) is consumed by the \emph{explicit} functional constraints---
 argument semantics, edge cases, orderings---and the trajectory ends
 before the implicit axis is ever considered: reasoning does not fail on
 the constraint, it never reaches it. When awareness does surface at
-higher tiers, it arrives at median 22\% of the trajectory, and in every
+higher tiers, it arrives at median 30\% of the trajectory, and in every
 detectable case it is triggered by something just read rather than
 arising unprompted (Section~\ref{sec:mechanism}). Budget allocation
 tracks \emph{perceived} difficulty, and hidden costs are precisely what
-is not perceived: all models spend \emph{fewer} reasoning tokens on the
-tasks they fail.
+is not perceived: pooled across models, failing trials consume
+\emph{fewer} output tokens than passing ones (medians 11.0k vs.\
+13.5k).
 
 % ================================================================ 6 MECHANISM
 \section{Why Do Agents Rot? A Failure-Mechanism Analysis}
@@ -716,7 +724,7 @@ mechanism finding that the failure is discounting, not ignorance.
 Second, the procedural rung is the only one that also changes the
 \emph{shape} of trajectories: compliance analysis of all fifteen
 treated trials shows first cost-awareness moving from rare-and-late
-(blind in 10/15; median position 22\% of the trajectory) to
+(blind in 10/15; median position 19\% of the trajectory) to
 universal-and-immediate (15/15; median 1\%), with residual failures
 typically failing \emph{with} quantitatively correct budgets written:
 the instruction restores awareness, not capability. This extends the

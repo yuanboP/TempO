@@ -5,12 +5,13 @@ import json
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-LABEL = {'GPT-5.6 Sol': 'A1', 'GPT-5.6 Terra': 'A2', 'GPT-5.6 Luna': 'A3',
-         'Claude Fable 5': 'B1', 'Claude Opus 5': 'B2', 'Claude Sonnet 5': 'B3',
-         'Claude Opus 4.8': 'B4', 'Grok-4.5': 'C1'}
-COLOR = {'A1': '#0072B2', 'A2': '#009E73', 'A3': '#56B4E9',
-         'B1': '#D55E00', 'B2': '#E69F00', 'B3': '#CC79A7', 'B4': '#8C564B',
-         'C1': '#666666'}
+LABEL = {'GPT-5.6 Sol': 'GPT-5.6 Sol', 'GPT-5.6 Terra': 'GPT-5.6 Terra',
+         'GPT-5.6 Luna': 'GPT-5.6 Luna', 'Claude Fable 5': 'Fable 5',
+         'Claude Opus 5': 'Opus 5', 'Claude Sonnet 5': 'Sonnet 5',
+         'Claude Opus 4.8': 'Opus 4.8', 'Grok-4.5': 'Grok-4.5'}
+COLOR = {'GPT-5.6 Sol': '#0072B2', 'GPT-5.6 Terra': '#009E73',
+         'GPT-5.6 Luna': '#56B4E9', 'Fable 5': '#D55E00', 'Opus 5': '#E69F00',
+         'Sonnet 5': '#CC79A7', 'Opus 4.8': '#8C564B', 'Grok-4.5': '#666666'}
 ORDER = ['low', 'default', 'medium', 'high', 'xhigh', 'ultra', 'max']
 SHORT = {'medium': 'med', 'high': 'high', 'xhigh': 'xhi', 'ultra': 'ult',
          'max': 'max', 'default': 'def', 'low': 'low'}

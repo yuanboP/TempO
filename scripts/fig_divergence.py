@@ -6,10 +6,12 @@ import json
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
-LABEL = {'GPT-5.6 Sol': 'A1', 'GPT-5.6 Terra': 'A2', 'GPT-5.6 Luna': 'A3',
-         'Claude Fable 5': 'B1', 'Claude Opus 5': 'B2', 'Claude Sonnet 5': 'B3',
-         'Claude Opus 4.8': 'B4', 'Grok-4.5': 'C1'}
-PROV = {'A': '#0072B2', 'B': '#D55E00', 'C': '#666666'}
+LABEL = {'GPT-5.6 Sol': 'GPT-5.6 Sol', 'GPT-5.6 Terra': 'GPT-5.6 Terra',
+         'GPT-5.6 Luna': 'GPT-5.6 Luna', 'Claude Fable 5': 'Fable 5',
+         'Claude Opus 5': 'Opus 5', 'Claude Sonnet 5': 'Sonnet 5',
+         'Claude Opus 4.8': 'Opus 4.8', 'Grok-4.5': 'Grok-4.5'}
+PROV = {'GPT': '#0072B2', 'Fab': '#D55E00', 'Opu': '#D55E00',
+        'Son': '#D55E00', 'Gro': '#666666'}
 
 rows = json.load(open('data/table_final_standard.json'))
 agg = {}
@@ -32,7 +34,7 @@ def spread(vals, gap=0.036):
 Lf = spread({k: v[0] for k, v in pts.items()})
 Le = spread({k: v[1] for k, v in pts.items()})
 for lab, (func, eff) in sorted(pts.items()):
-    c = PROV[lab[0]]
+    c = PROV[lab[:3]]
     ax.plot([0, 1], [func, eff], '-', color=c, lw=1.8, alpha=0.85, zorder=2)
     ax.scatter([0, 1], [func, eff], color=c, s=34, zorder=3,
                edgecolors='white', linewidths=0.8)

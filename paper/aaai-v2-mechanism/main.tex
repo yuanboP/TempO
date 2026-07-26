@@ -865,7 +865,18 @@ five of the six were graded \textsc{Fail(regressed)} in \emph{both}
 baseline waves---that is, the agent had already been implementing them
 correctly and only the cost contract was being broken. The instruction
 does not teach the model to write these features; it changes whether
-the model notices what the feature costs. A sibling
+the model notices what the feature costs.
+
+The flips also tell us which part of the decision chain the instruction
+reaches. Cross-referencing them against the baseline coding of
+Section~\ref{sec:mechanism}, the six span all four failure modes: four
+were F2/F3/F4---the mechanism was in context and discounted, exactly
+what a cost-envelope should repair---but one was an F1 retrieval miss,
+where the agent had never opened the relevant code at all. So the
+instruction is not purely an attention fix: asking for a cost budget
+also sends the agent looking. Compliance analysis supports the same
+reading, with first cost-awareness moving from rare-and-late to
+universal-and-immediate. A sibling
 variant of the same base model moves in the same direction under the
 same suffix (3/13 and 5/13 baseline waves to 7/13) though less far, so
 the lever's size varies even within one base model; generalization to

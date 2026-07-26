@@ -836,6 +836,26 @@ The next section runs exactly that test.
 \section{The Blindness Is the Bottleneck: Ablations}
 \label{sec:ablations}
 
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Arm (suffix appended to instruction) & Wave 1 & Wave 2 \\
+\midrule
+None (baseline)            & 2/13  & 5/13 \\
+Generic quality advice     & 8/13  & 7/13 \\
+Process rule (read analogs)& 6/13  & 6/13 \\
+Reuse admonition           & 9/13  & ---  \\
+\textbf{Cost-envelope self-oracle} & \textbf{10/13} & \textbf{9/13} \\
+\bottomrule
+\end{tabular}
+\caption{Instruction ladder, tasks passed per wave (one mid-effort
+model-tier; all arms adjudicated under repaired oracles). Every
+explicit mention helps; the procedural cost-envelope is best in both
+waves.}
+\label{tab:ladder}
+\end{table}
+
 \paragraph{A ladder of instruction-level interventions.}
 We append one of four task-agnostic suffixes to the otherwise identical
 instructions and re-run one mid-effort model-tier, two independent

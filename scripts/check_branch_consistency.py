@@ -11,7 +11,7 @@ PATTERNS = {
     'baseline mean':        r'\\newcommand\{\\HThreeBase\}\{(\d+)\\%\}',
     'envelope mean':        r'\\newcommand\{\\HThreePass\}\{(\d+)\\%\}',
     'trials':               r'\\newcommand\{\\Ntrials\}\{(\d+)\}',
-    'contamination split':  r'49\\% overall, (\d+)\\% on the',
+    'contamination split':  r'(\d+)\\% on the five fully clean',
     'noise floor':          r'\$0\$--\$(\d+)\$ tasks',
 }
 vals = collections.defaultdict(dict)

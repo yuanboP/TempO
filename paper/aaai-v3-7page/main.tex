@@ -404,9 +404,10 @@ under fixed agentic CLI scaffolds with full codebase access---file
 search, file reading, and shell execution---so that any failure to find
 an existing mechanism is not attributable to missing tools. Effort
 labels are provider-defined conditioning signals rather than physical
-budgets; we log measured output tokens per trial (medians rise from
-6.6k at the lowest tier to 27k at the highest) and treat labels as
-grouping only.
+budgets; we log measured output tokens per trial, read back from each
+trial's own record rather than from the request (medians rise from 6.6k
+at the lowest tier to 27.2k at the highest; derivation released), and
+treat effort labels as grouping only.
 The headline pool is \Ntrials{} scored trials. A further 50 attempts
 (14\% of the total) were lost to provider rate limits or harness
 faults; these are excluded as \textsc{verifier-error} rather than
@@ -562,9 +563,11 @@ higher tiers, it arrives at median 30\% of the trajectory, and in every
 detectable case it is triggered by something just read rather than
 arising unprompted (Section~\ref{sec:mechanism}). Budget allocation
 tracks \emph{perceived} difficulty, and hidden costs are precisely what
-is not perceived: pooled across models, failing trials consume
-\emph{fewer} output tokens than passing ones (medians 11.0k vs.\
-13.5k).
+is not perceived: within the model we instrument most heavily, failing
+trials consume \emph{fewer} output tokens than passing ones (medians
+14.2k vs.\ 16.3k). This is correlational---harder tasks could
+plausibly produce both---so we read it as consistent with, not
+evidence for, the budget story.
 
 \paragraph{Replication on an independent wave.}
 A second wave of \NtasksNew{} tasks---mined later, from different

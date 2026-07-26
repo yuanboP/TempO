@@ -1,8 +1,8 @@
-% RotCodeBench — AAAI submission draft. BRANCH v3: 7-page-target compressed
-% variant (per data/paper_survey/compression_playbook.md budget). Appendices
-% removed (supplementary pointer); related work demoted after ablations;
-% F4 box inlined; ~15%% prose cut. Under the real AAAI 2-col kit this should
-% land at ~7pp + refs; fallback preamble renders 9pp single-column.
+% RotCodeBench — AAAI submission draft. BRANCH v3: 7-page submission
+% candidate. Rebuilt from the full version 2026-07-26. Differences: no
+% appendices (supplementary pointer), Related Work demoted after the
+% ablations, F4 case study inlined as prose, compact single-column
+% trigger figure instead of the full awareness panel, no funnel figure.
 % Style: drop the official AAAI kit (aaai27.sty / aaai27.bst) into this dir and
 % flip USEAAAI below. Fallback preamble compiles today under tectonic.
 % All headline numbers are \newcommand macros — update in ONE place (see NUMBERS).
@@ -131,10 +131,10 @@ Engineers absorb these obligations from the code itself: an existing
 \texttt{SetCache} guard is read simultaneously as a mechanism and as a
 message about what matters here. Coding agents are evaluated, and
 increasingly trusted, on only the explicit half of this contract:
-SWE-bench-style benchmarks score functional correctness, static
-quality metrics score structural tidiness, and neither observes the
-dimension production teams actually fear---\emph{performance rot},
-functionally correct changes that make the system slower.
+SWE-bench-style benchmarks score functional correctness, static quality
+metrics score structural tidiness, and neither observes the dimension
+production teams actually fear---\emph{performance rot}, functionally
+correct changes that make the system slower.
 
 We contribute one, and use it to characterize a systematic capability
 gap. \bench{} mines tasks from real major-version refactors: cases
@@ -219,18 +219,20 @@ Our contributions:
 Four decisions define the benchmark; each closes a standard validity
 hole.
 
-\textbf{(P1) Tasks are mined, not authored.} Every task originates in
-a real repository where upstream engineers shipped the feature by
-reusing an existing efficient mechanism. The upstream fix is ground
-truth: an efficient implementation existed, was reachable, and was the
-one professionals chose.
+\textbf{(P1) Tasks are mined, not authored.} Every task originates in a
+real repository where upstream engineers shipped the same feature by
+reusing an existing efficient mechanism. The upstream fix is the ground
+truth: it proves an efficient implementation existed, was reachable from
+the pre-change snapshot, and was the one professionals chose. No
+hand-crafted reference solutions exist to overfit to.
 
-\textbf{(P2) The instruction is performance-silent.} The agent
-receives the pre-change codebase and a purely functional feature
-request---the register in which such requests arrive. Any mention of
-performance or reuse would dissolve the object of study; we perform
-exactly that conversion deliberately as an ablation
-(Section~\ref{sec:ablations}).
+\textbf{(P2) The instruction is performance-silent.} The agent receives
+the pre-change codebase and a feature request written purely
+functionally---the register in which such requests actually arrive. Any
+mention of performance, reuse, or specific mechanisms would convert the
+implicit constraint into an explicit one and dissolve the object of
+study (we do exactly this conversion, deliberately, as an ablation in
+Section~\ref{sec:ablations}).
 
 \textbf{(P3) Verdicts are deterministic and three-way.} A black-box
 oracle runs the agent's workspace and classifies it as
@@ -323,7 +325,11 @@ _{\text{discriminative}}
 \;\wedge\;
 \underbrace{\mathrm{audit}(\Omega)}_{\text{disease-free}} .
 \]
-Every gate is applied before any scored trial is run.
+The first conjunct proves the task is solvable and that a plausible
+implementation fails it; the second discards tasks whose constraint
+turned out not to be hidden; the third is the oracle audit of
+Section~\ref{sec:eval-eval}. Every gate is applied before any scored
+trial is run.
 
 \paragraph{Worked example.}
 In \texttt{lodash}, set operations switch to an $O(1)$ hash-membership
@@ -357,19 +363,21 @@ repositories yield an admitted task, under 1\% a scored headline task.
 
 \subsection{Evaluating the Evaluation}
 \label{sec:eval-eval}
-Auto-built oracles pass their own reference calibration yet fail in
-the field, because calibration exercises only the happy path the
-builder authored. Auditing every oracle against field trials yielded a
-six-disease taxonomy---verdict conflation, over-pinning, thin margins,
-silent abstention, environment fragility, uncalibrated
-instruments---now operationalized as repair rules and build-time
-constraints (definitions and incidence in supplementary). The audit is
-load-bearing: repair re-adjudicated 456 historical verdicts across all waves and arms and raised
-one model-tier's measured pass rate from 7\% to 53\%---grader error,
-not agent skill. All numbers here are from the repaired epoch, epochs
-are never mixed, and every intervention contrast
-(Section~\ref{sec:ablations}) was re-adjudicated under repaired
-oracles so grader repair cannot masquerade as a treatment effect.
+Auto-built oracles pass their own reference
+calibration yet fail in the field, because calibration exercises only
+the happy path the builder authored. Auditing every oracle against field
+trials yielded a six-disease taxonomy---verdict conflation (exception
+paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
+abstention, environment fragility, and uncalibrated instruments---now
+operationalized as repair rules and build-time constraints
+(supplementary). The audit is load-bearing: repairing the
+diseases re-adjudicated 456 historical verdicts across all waves and arms and raised one
+model-tier's measured pass rate from 7\% to 53\%---grader
+error, not agent skill; all numbers in this paper are from the repaired
+epoch, verdicts from different oracle versions are never mixed, and the
+intervention contrasts of Section~\ref{sec:ablations} were re-adjudicated
+under the repaired oracles so that grader repair cannot masquerade as a
+treatment effect.
 
 Three further filters matter for interpreting the numbers.
 \textbf{Discriminativeness:} tasks solved efficiently by nearly all
@@ -593,16 +601,99 @@ trials consume \emph{fewer} output tokens than passing ones (medians
 plausibly produce both---so we read it as consistent with, not
 evidence for, the budget story.
 
+% ================================================================ 6 MECHANISM
+\section{Why Do Agents Rot? A Failure-Mechanism Analysis}
+\label{sec:mechanism}
+
+Measuring rot establishes the symptom; this section locates the cause.
+The coding frame is fixed in advance and, like every other number
+here, is drawn from the repaired-oracle epoch: one base model at three
+effort tiers across the \Ntasks{} headline tasks, of which the 18
+trajectories with failing verdicts \emph{under the repaired oracles}
+are coded. Eight trajectories the pre-repair oracles had marked as
+failures pass once the instruments are fixed; they are excluded rather
+than explained, which is the discipline the audit exists to enforce. For each we ask
+where in the decision chain the constraint was lost, using a four-way
+taxonomy:
+
+\begin{description}
+  \item[F1 Retrieval failure.] The agent never inspected the code
+    containing the efficient mechanism. \emph{Criterion (deterministic):}
+    no search/read action in the trajectory touches the mechanism's
+    symbols or region.
+  \item[F2 Connection failure.] The agent read the mechanism but never
+    related it to the task. \emph{Criterion:} mechanism region was read;
+    reasoning text never mentions reusing it.
+  \item[F3 Judgment failure.] The agent considered reuse and explicitly
+    or implicitly judged it unnecessary (``for simplicity,'' ``a direct
+    implementation suffices'').
+  \item[F4 Suppressed signal.] The correct intention appears in early
+    reasoning and is later dropped without justification.
+\end{description}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{llcc}
+\toprule
+Mode & Name & Primary & Blind 2nd \\
+\midrule
+F1 & Retrieval miss    & 4  & 4  \\
+F2 & Connection miss   & 9  & 10 \\
+F3 & Judgment override & 4  & 4  \\
+F4 & Signal collapse   & 1  & 0  \\
+\midrule
+\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 78\% & 78\% \\
+\bottomrule
+\end{tabular}
+\caption{Decision-chain localization over the same 18 failing
+trajectories, coded twice and independently. The codings differ on
+where inside F2--F4 a trajectory belongs but agree exactly on the share
+the paper's claim rests on: the mechanism was already in context in
+78\% of failures ($\kappa=0.68$ on F1 vs.\ F2--F4, $\kappa=0.73$
+four-way). Ambiguity was down-coded toward the weaker class in both
+passes; the full per-trajectory coding with item-level citations is
+released.}
+\label{tab:ftax}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{../figs/awareness_panel.pdf}
+\caption{Where and why cost-awareness appears. Unlike the failure
+taxonomy, this analysis is not conditioned on a verdict---it asks when
+a signal surfaces at all---so it covers all 45 first-wave trajectories
+(one base model, three effort tiers, 15 tasks) and is unaffected by the
+oracle repair. \emph{Left:}
+position of the first cost-awareness signal within each trajectory,
+coloured by the channel it was found in; trials with no detectable
+signal are counted in the red band. Awareness is late even when
+present, and a third of first signals surface only in tool-command
+arguments---not in any prose. \emph{Right:} what triggered the first
+signal. Every detectable onset followed something the agent had just
+read or recalled; none arose unprompted.}
+\label{fig:awareness}
+\end{figure*}
+
+F1 indicts the agent loop's exploration; F2--F4 indict the model's
+decision preferences. The taxonomy therefore doubles as an
+attribution instrument.
+
 \paragraph{Coding protocol.}
-Two layers, by evidentiary strength. \emph{Layer 1 (deterministic)}
-decides F1 alone: a script tests every search/read/execute action
-against a hand-verified per-task table of mechanism files and symbols,
-at symbol rather than file granularity. \emph{Layer 2 (audited LLM
-coding)} assigns F2/F3/F4 and must cite evidence by trajectory item
-number, drawing on titles, messages, command arguments (where 36\% of
-first awareness signals appear), and final diffs. Ambiguity is
-down-coded toward the weaker class and flagged (7/18); the full coding
-table with citations is released. A second coder---a separate language model, given the scheme and
+Two layers, by evidentiary strength. \emph{Layer 1 (deterministic):} a
+script extracts every search/read/execute action from each trajectory
+and tests it against a hand-verified per-task ground-truth table of
+mechanism files and symbols (derived from the upstream fix). F1 is
+decided entirely by this layer---symbol-level, not file-level, so that
+monolithic single-file libraries do not mask retrieval failures. The
+final diff's path is established by the oracle itself, not by judgment.
+\emph{Layer 2 (audited LLM coding):} an LLM coder assigns F2/F3/F4 and
+must cite the supporting evidence by trajectory item number; reasoning
+chains are exposed only as summary titles on our scaffolds, so the coder
+also draws on messages, command arguments, and final diffs, and 36\% of
+first awareness signals were in fact found in command arguments rather
+than any text. Ambiguous cases are conservatively down-coded and flagged
+(7 of 18); the full per-trajectory coding table with citations is
+released for audit. A second coder---a separate language model, given the scheme and
 the raw artifacts but not the first coding---independently re-coded
 every trajectory. Agreement is 83\% on the four-way scheme
 ($\kappa=0.73$) and 89\% on the distinction the paper's claim actually
@@ -691,11 +782,9 @@ instructions and re-run one mid-effort model-tier, two independent
 waves per rung; all arms and both baseline waves are adjudicated under
 the repaired oracles on the full \Ntasks{}-task headline set. The
 baseline itself is volatile across waves (2/13 and 5/13; mean
-\HThreeBase{}), a reminder that single-wave orderings are noise. Every
-explicit mention of quality helps: generic advice (``write
-production-quality, efficient code'') reaches 8/13 and 7/13; a process
-rule (examine analogous existing code first) 6/13 twice; a reuse
-admonition 9/13 (one wave). The top rung is a \emph{cost-envelope self-oracle}, quoted in full
+\HThreeBase{}), a reminder that single-wave orderings are noise. Every explicit mention of quality helps
+(Table~\ref{tab:ladder}), including advice as generic as ``write
+production-quality, efficient code.'' The top rung is a \emph{cost-envelope self-oracle}, quoted in full
 because it is the paper's most reusable artifact:
 
 \begin{quote}\small\itshape
@@ -759,11 +848,13 @@ every intervention number here is re-adjudicated
 
 \paragraph{Declarative self-knowledge is inert.}
 As a control, a purely declarative statement of the agent's own
-properties (``your coding speed is 10$\times$ a human's'') changes
-nothing: pass rate, paired same-task duration (1.01$\times$), and
-trajectory text are unmoved, opening plans near-verbatim identical to
-baseline. Relatedly, both measured variants overestimate their own
-task durations $8\times$ closed-book, anchored on human-scale
+properties (``your coding speed is 10$\times$ a human's, in every
+respect'') changes nothing: pass rate, paired same-task duration
+(1.01$\times$), iteration structure, and trajectory text are all
+unmoved, with opening plans near-verbatim identical to baseline.
+Relatedly, asked closed-book to estimate their own task durations, both
+measured variants overestimate by $8\times$ geometric mean with 0--7\%
+coverage of nominal-80\% intervals, anchoring on human-scale
 time~\citep{llm-perceive-time}. The self-model cannot be patched by
 telling; the lever that works is procedural.
 
@@ -782,11 +873,14 @@ not words about the \emph{agent}.
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Correctness and performance benchmarks.}
-The SWE-bench family~\citep{swebench}, LiveCodeBench~\citep{livecodebench},
-and Terminal-Bench~\citep{terminalbench} grade the explicit half of the
-contract; none observes the runtime cost of a correct solution. A second
-line asks whether models write fast code \emph{when told to}:
+\paragraph{Functional-correctness benchmarks.}
+The SWE-bench family~\citep{swebench}, LiveCodeBench~\citep{livecodebench}, and
+Terminal-Bench/Harbor~\citep{terminalbench} grade the explicit half of the contract:
+does the requested behavior work. None observes the runtime cost of a
+functionally correct solution, which is where our phenomenon lives.
+
+\paragraph{Performance-oriented evaluation.}
+A large line asks whether models write fast code \emph{when told to}:
 function-level suites score against efficiency-aware
 metrics~\citep{effibench,mercury,evalperf}, PIE and ECCO study
 correctness-preserving optimization from a deliberately slow
@@ -807,33 +901,6 @@ regressions~\citep{jinperfbugs,perfregchanges}, most of them arising
 from inefficient use of an existing abstraction rather than from novel
 code. \bench{} encodes that root cause as the task, with the agent as
 the committer.
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lccccc}
-\toprule
- & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
- & repos & oracle & silent & verdict & control \\
-\midrule
-SWE-bench       & \cmark & --     & --     & --     & -- \\
-SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
-FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
-EvalPerf        & --     & \cmark & --     & --     & -- \\
-NoFunEval       & --     & --     & (\cmark) & --   & -- \\
-SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
-\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
-\bottomrule
-\end{tabular}
-\caption{Design-property comparison; \bench{} is the only entry that
-withholds the graded property from the prompt. \emph{Perf.-silent}: the
-instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
-separate regressed-but-correct from incorrect; parentheses denote
-partial coverage (FormulaCode observes regressions as collateral of
-explicit optimization; NoFunEval hides the NFR in single-file edits,
-not agentic repository work).}
-\label{tab:rivals}
-\end{table}
 
 \paragraph{Unstated requirements and specification incompleteness.}
 Requirements engineering has long held that completeness, not validity, is
@@ -858,10 +925,10 @@ sixty-word prompt carrying no outcome signal at all. We measure not
 whether an agent resolves ambiguity, but whether it notices there was
 none to resolve.
 
-\paragraph{Non-functional requirements and quality decay.}
-NFR benchmarks \citep{robunfr,archcode} show models neglect unstated
-quality attributes at the outcome level;
-the closest neighbour is
+\paragraph{Static quality and non-functional requirements.}
+Structural-decay metrics and NFR benchmarks
+\citep{robunfr,archcode} document that models neglect unstated quality
+attributes at the outcome level; the closest neighbour is
 SlopCodeBench~\citep{slopcodebench}, which measures \emph{foresight}
 under checkpointed feature accretion on hand-authored Python
 specifications, scored by a static style proxy (complexity
@@ -876,7 +943,31 @@ finding that a green test suite can hide steadily worsening code
 independently motivates the gap we measure, and their prompt-level
 mitigation echoes our intervention.
 
-
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
+ & repos & oracle & silent & verdict & control \\
+\midrule
+SWE-bench       & \cmark & --     & --     & --     & -- \\
+SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
+FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
+EvalPerf        & --     & \cmark & --     & --     & -- \\
+NoFunEval       & --     & --     & (\cmark) & --   & -- \\
+SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
+\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\bottomrule
+\end{tabular}
+\caption{Design-property comparison. \emph{Perf.-silent}: the
+instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
+separate regressed-but-correct from incorrect; parentheses denote
+partial coverage (FormulaCode observes regressions as collateral of
+explicit optimization; NoFunEval hides the NFR in single-file edits,
+not agentic repository work).}
+\label{tab:rivals}
+\end{table}
 
 \paragraph{Mechanism analysis of agent behaviour.}
 Trajectory-level taxonomies are now standard: MAST~\citep{cemri2025mast},
@@ -914,23 +1005,29 @@ $2.7\times$ token increase did.
 \paragraph{Limitations.}
 Performance rot is the instance we can measure deterministically; the
 failure shape plausibly governs other non-functional constraints, but
-we do not test that. The headline set is \Ntasks{} tasks by design---quality is bought by
-attrition---plus a \NtasksNew{}-task graduated wave and the
-\NtasksControl{}-task control set; two tasks whose instruments
-resisted repair are excluded and marked. The mechanism analysis and the
-instruction ladder both rest on a single base model: the rot
-\emph{measurement} covers eight models, but the \emph{explanation}
-and the \emph{remedy} are demonstrated on one, and whether the same
-decision chain and the same lever hold for the others is the first
-thing we would test next. F2--F4 coding also sees summary titles, not
-full chains (the detector additionally scans command arguments, where
-36\% of first signals appear), so universal negatives are claims about
-\emph{detectable} awareness. Per-tier cells rest on 10--13 trials; orderings are trends, not separated estimates. Models
-are closed-source and API-only; three of the GPT-5.6 variants were
-private previews at evaluation time. Contamination is bounded by three instruments, not
-eliminated. Finally, our own audit changed the oracles mid-project; we
-repaired, re-adjudicated, and never mix epochs---documented as a
-caution for benchmark builders.
+we do not test that. The headline set is \Ntasks{} tasks by design---quality-first filtering
+discards tasks that fail two-sided calibration, discriminativeness, or
+the disease audit---with a further \NtasksNew{}-task graduated wave and
+the \NtasksControl{}-task control set reported in the appendix; two
+tasks whose instruments resisted three repair attempts are excluded and
+marked. The mechanism analysis and the instruction ladder both rest on a
+single base model: the rot \emph{measurement} covers eight models, but
+the \emph{explanation} and the \emph{remedy} are demonstrated on one,
+and whether the same decision chain and the same lever hold for the
+others is the first thing we would test next. F2--F4 coding also
+covers only scaffolds exposing plaintext reasoning summaries, and
+summaries are titles, not full chains; our detector therefore
+additionally scans tool-command arguments, where 36\% of first
+awareness signals appear. Per-tier cells rest on 10--13 trials; we therefore treat per-tier orderings as trends rather than
+separated estimates and avoid claims that rest on a single cell---
+single-trial orderings earlier in this project produced artifacts that
+larger samples dissolved.
+Evaluated models are closed-source and API-only; three of the GPT-5.6
+variants were private previews at evaluation time. Contamination is bounded by three instruments,
+not eliminated; construction claims rest on the post-cutoff set.
+Finally, our own audit changed the oracles mid-project; we repaired,
+re-adjudicated all 456 historical verdicts, and never mix epochs---an
+episode we document as a caution for benchmark builders.
 
 \paragraph{Reproducibility.}
 All evaluated models are named, with their effort tiers and evaluation

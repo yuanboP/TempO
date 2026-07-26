@@ -31,7 +31,7 @@
 % re-derived from the clean roster (D1 script) before submission; current
 % values are from MERGED-SCORES.md / CLEAN-LEADERBOARD.md snapshots 2026-07-21.
 % Epoch: ALL numbers below are from the repaired-oracle epoch (post E1--E6 audit;
-% 395 historical verdicts re-adjudicated). Intervention arms re-adjudicated
+% 456 historical verdicts re-adjudicated). Intervention arms re-adjudicated
 % under repaired oracles 2026-07-26 (data/o1_wave_verdicts.json).
 \newcommand{\Ntasks}{13}            % headline set (2 further tasks under instrument remediation)
 \newcommand{\NtasksControl}{11}     % post-cutoff control set
@@ -375,7 +375,7 @@ paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
 (Appendix~\ref{app:protocol}). The audit is load-bearing: repairing the
-diseases re-adjudicated 395 historical verdicts and raised one
+diseases re-adjudicated 456 historical verdicts and raised one
 model-tier's measured pass rate from 7\% to 53\%---grader
 error, not agent skill; all numbers in this paper are from the repaired
 epoch, verdicts from different oracle versions are never mixed, and the
@@ -685,9 +685,14 @@ upstream-fix recall; none arose without such a trigger. Our instrument
 reads summary titles, messages, and command arguments, not the full
 hidden chain, so this is a claim about detectable awareness---silent
 mid-chain deliberation that never surfaces in any channel would be
-censored. Second, self-authored tests act as ratchets, not
-detectors---failing agents wrote tests asserting the naive behavior they
-had just implemented.
+censored. Second, self-authored tests act as ratchets rather than detectors. In
+the clearest exhibit, all three tiers wrote their own verification for
+a lazily-created log file: the two failing tiers asserted
+\texttt{read\_text() == ''}---true whether or not the file was created
+eagerly---while the passing tier asserted \texttt{not
+log\_file.exists()}, the one assertion that would have caught the
+regression. Self-verification locked in the naive construction instead
+of exposing it.
 
 If the mechanism is typically \emph{seen but discounted}, a cheap
 verbal intervention that forces the cost question into the procedure
@@ -789,6 +794,19 @@ oracles already span compute, memory-materialization, and network cost
 (P4); extending the paradigm to further constraint families is future
 work, not a new idea.
 
+\paragraph{What follows for practice.}
+Three consequences are immediate. For \emph{deployment}: review
+processes that gate agent output on tests and static quality will not
+catch this class---every regressed solution here passed its functional
+suite, and agents' own tests were written so as to accept the naive
+construction. Cost regressions need a cost gate. For \emph{prompting}: the cheapest available mitigation is a
+task-agnostic procedural instruction, not a longer thinking budget---
+sixty words bought more than a $2.7\times$ token increase did. For
+\emph{evaluation}: any benchmark that scores only functional
+correctness assigns full credit to the failure we measure, and our
+weight-sensitivity check makes the consequence concrete---the model
+that rots most in our pool ranks first under pass@1 scoring.
+
 \paragraph{Limitations.}
 The headline set is \Ntasks{} tasks by design---quality-first filtering
 discards tasks that fail two-sided calibration, discriminativeness, or
@@ -807,7 +825,7 @@ Evaluated models are closed-source and anonymized; a public-model arm
 covers the control set. Contamination is bounded by three instruments,
 not eliminated; construction claims rest on the post-cutoff set.
 Finally, our own audit changed the oracles mid-project; we repaired,
-re-adjudicated all 395 historical verdicts, and never mix epochs---an
+re-adjudicated all 456 historical verdicts, and never mix epochs---an
 episode we document as a caution for benchmark builders.
 
 \paragraph{Reproducibility.}
@@ -893,7 +911,7 @@ verdict; rule: abstention is \textsc{VerrErr});
 nondeterminism); and
 \emph{E6 uncalibrated instruments} (counters that cannot detect their
 own death; rule: positive self-calibration probes).
-Repair and re-adjudication moved 395 historical verdicts
+Repair and re-adjudication moved 456 historical verdicts
 (Section~\ref{sec:eval-eval}). In the adversarial review of the
 post-cutoff control set, 8/11 tasks required fixes before validation
 (none were rejected); all 11 then passed independent two-sided

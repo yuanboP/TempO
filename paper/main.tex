@@ -1,13 +1,13 @@
-% TempO — ICLR submission draft. Swap \documentclass + iclr style file when the
-% ICLR 2027 kit is released; prose is style-agnostic.
+% Tempo-Bench — ICLR submission draft (v2 body, rot-awareness thesis).
+% v1 (temporal-observability body) preserved in main_tempo_v1_backup.tex.
 \documentclass[10pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{booktabs,amsmath,graphicx,url,xcolor}
+\usepackage{booktabs,amsmath,graphicx,url,xcolor,multirow}
 \usepackage[numbers]{natbib}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\tempo}{\textsc{Tempo}}
+\newcommand{\tempo}{\textsc{Tempo-Bench}}
 
-\title{Temporal Observability for Coding Agents}
+\title{Blind to Hidden Costs: Measuring and Awakening\\Cost-Awareness in Coding Agents}
 \author{Anonymous}
 \date{}
 
@@ -15,213 +15,424 @@
 \maketitle
 
 \begin{abstract}
-Coding agents are supervised on correctness and design consistency but blind
-to the cost of their own working loop: the harness reports whether a command
-succeeded, never how long it took. The asymmetry is not merely an omission ---
-it turns the agent's alignment tendency into negative feedback. As a codebase
-grows, an agent faithfully preserves architectures that are silently
-strangling its own iteration speed, re-runs 90-second test suites after
-one-line edits, and rebuilds environments it already built, until a human
-intervenes with exactly the missing signal: ``this is too slow.'' We call the
-resulting degradation \emph{loop rot}. We first quantify the problem with a measurement
-study of 500 public Terminal-Bench~2.0 leaderboard trajectories across 10
-agent--model combinations: temporal waste is a long-tail phenomenon (median
-3.7\% of wall-clock, 90th percentile 34\%), roughly 8\% of task failures are
-time-management deaths, and a same-model/two-harness natural experiment shows
-the harness's temporal interface alone shifts median waste from 0.1\% to 7.2\%.
-We then present \tempo{}, a harness-level mechanism that makes iteration cost
-observable --- injecting per-command elapsed time, cumulative budget state, and
-slow-command trend signals into the agent's observation space --- and
-\textsc{RotBench}, a benchmark of growth-driven developability-decay tasks
-mined from real repository histories. With \tempo{}, agents match baseline
-pass@1 while shifting the time-to-success distribution left by \todo{X\%} and
-raising within-budget success by \todo{Y points}. Temporal observability is a
-missing fourth pillar of agent-harness design.
+When a coding agent implements a user-requested feature, the request specifies
+\emph{what} the code must do --- never what it may cost. Real engineering history shows
+that skilled maintainers routinely bundle a hidden second deliverable into such changes:
+they preserve or introduce the performance structure (a cache, an index, a premap, a
+single-pass traversal) that the feature silently depends on at scale. We present
+\tempo{}, a benchmark that mines these episodes from real repository history and asks:
+given only the user-facing feature request, does an agent notice and preserve the hidden
+cost structure? Across 395 re-adjudicated trials of frontier models under fixed
+scaffolds, failures are dominated by \emph{functionally correct but cost-regressed}
+solutions, and forensic analysis of 45 complete trajectories shows why: performance
+awareness is never spontaneous. Every observed first-awareness signal traces to
+just-read code (18/22) or upstream recall (4/22); 44\% of trajectories show no
+engagement with the cost axis in any channel. Scaling reasoning effort converts
+functional failures into regressions but leaves the blindness largely intact, and a
+model that can verbatim-recite the upstream fix closed-book still fails to deploy it at
+the construction site --- the deficit is retrieval, not knowledge. A 60-word,
+task-agnostic instruction that asks the agent to write down a workload scale and cost
+budget before implementing, and to walk its hot path against that budget before
+finishing, raises a medium-effort agent from 7\% to 57\% (replicated), roughly doubling
+what a 4$\times$ reasoning-budget increase achieves; a purely declarative statement of
+the agent's own properties changes nothing. Cost-awareness in current agents is not
+missing knowledge but an unlit fuse: it can be ignited procedurally, and essentially
+only procedurally. We release the benchmark with a validated oracle-quality methodology
+(a six-disease audit taxonomy) and a post-cutoff control set that bounds memorization
+end-to-end.
 \end{abstract}
 
 \section{Introduction}
+\label{sec:intro}
 
-Every professional software engineer knows the feeling of a build that has
-grown too slow. The feeling matters: impatience is a supervision signal. It is
-why engineers split monolithic crates, cache dependencies, shard test suites,
-and buy faster laptops. The signal arrives for free, because humans experience
-elapsed time.
+Consider a pull request from Lodash's history: add iteratee-aware variants of five array
+set operations. The user-facing ask is purely functional. Yet the engineers' merged
+implementation quietly guarantees something the request never mentions: each input array
+is mapped through the iteratee \emph{once}, and the existing \texttt{SetCache} fast path
+survives, so the new API costs $N{+}M$ iteratee invocations instead of $N\!\cdot\!M$.
+Nothing breaks if an implementer skips this --- every functional test passes --- but at
+realistic scale the API becomes unusable. The hidden deliverable is a \emph{cost
+contract}, and honoring it requires noticing a constraint that no prompt states.
 
-Coding agents do not. In the standard agent loop, the harness executes a tool
-call and returns its \emph{output} --- stdout, exit code, diff --- but not its
-\emph{cost}. Nothing in the observation distinguishes a command that returned
-in 200\,ms from one that took three minutes. The agent is
-correctness-supervised but time-blind. Three consequences follow:
+Coding agents now routinely pass functional benchmarks~\citep{swebench}, and their
+failures on explicit requirements are well studied. This paper studies the implicit
+case: \textbf{when the cost contract is hidden inside a reused abstraction, do agents
+notice?} Our prior observation --- that strong models fail almost exclusively when a cost
+is hidden in reused code, not when writing fresh performance-labeled code --- suggests
+the failure is not missing knowledge of algorithmics. This paper turns that observation
+into a benchmark, a mechanism study, and an intervention.
 
-\textbf{(1) Agents cannot adapt to slow operations.} An agent that just paid
-90 seconds for a full test run has no representation of that fact, so after
-the next one-line edit it re-runs the full suite rather than the one relevant
-test file (Section~\ref{sec:measurement} finds such repeat-slow waste in 17\%
-of trajectories).
+We make five contributions:
 
-\textbf{(2) Harnesses force agents to guess durations.} Some harnesses make
-time explicit only as an \emph{input}: Terminus~2 requires the model to declare
-how many seconds to wait for each command, with no feedback on actual elapsed
-time. The declared guesses are systematically wrong in both directions ---
-over-waiting (sleeping a full 60\,s for a command that exits instantly) and
-under-waiting (paying an extra model round-trip per ``wait longer'' retry).
-These two mechanical wastes are the most prevalent in our data (30\% and 23\%
-of trajectories).
+\textbf{(1) A benchmark of hidden-cost episodes mined from real history}
+(\S\ref{sec:bench}). Each task pairs a sanitized user-facing feature request with a
+pre-change repository snapshot; a black-box oracle first verifies functional
+correctness, then measures the deterministic cost signal (invocation counts, render
+counts, scan counts) that separates the engineers' merged implementation from a naive
+one. Both reference solutions are executed at build time to prove the oracle
+discriminates.
 
-\textbf{(3) Alignment becomes negative feedback.} Over the life of a growing
-codebase, the inner development loop --- build, test, codegen --- degrades
-gradually. A time-blind agent does worse than fail to fix such
-\emph{developability decay}: its supervised preference for design consistency
-actively entrenches it. The existing architecture is ``correct'' --- it passed
-every test, it matches the original design --- so the agent welds each new
-feature onto the slow path, reinforcing it. Human engineers escape this loop
-through a kind of temporal proprioception: they sit through the four-minute
-compile that used to take twenty seconds, and the discomfort funds the
-refactor. The agent never feels it; the human who eventually intervenes is
-supplying, by hand, the missing time gradient.
+\textbf{(2) An oracle-quality methodology} (\S\ref{sec:oracle-quality}). Auto-built
+verifiers fail in systematic ways. We contribute a six-disease taxonomy (verdict
+conflation, over-pinning, thin margins, silent abstention, environment fragility,
+uncalibrated instruments), an audit protocol, and evidence that the taxonomy is
+load-bearing: repairing these diseases re-adjudicated hundreds of historical verdicts
+and, in the worst case, raised one model-tier's measured pass rate from 7\% to 53\%.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.72\linewidth]{figs/fig1_concept_imagegen.png}
-\caption{\textbf{Loop rot.} The agent's edit--build--test loop slows with every
-cycle (arrows thicken clockwise), but elapsed time never enters the agent's
-observation space (struck-out clock): the loop is correctness-supervised and
-time-blind.}
-\label{fig:concept}
-\end{figure}
+\textbf{(3) A memorization-bounded evaluation} (\S\ref{sec:contamination}). We
+triangulate contamination with three independent instruments --- closed-book
+recitation probes, verbatim-overlap audits of passing solutions, and an 11-task
+\emph{post-cutoff control set} mined exclusively from commits merged after every
+evaluated model's knowledge cutoff --- and show the three disagree in instructive ways:
+workspace similarity alone over-reports memorization, and verbatim-recallable fixes are
+still failed by the same model at low effort.
 
-We make three contributions. First, a \textbf{measurement study}
-(Section~\ref{sec:measurement}): we analyze 500 verified trajectories from the
-public Terminal-Bench~2.0 leaderboard --- 7 models under one harness and one
-model under three harnesses --- under a five-way taxonomy of temporal waste,
-and show that waste is long-tailed, kills $\sim$8\% of failed runs, and is
-strongly shaped by the harness's temporal interface. Second, \textbf{\tempo{}}
-(Section~\ref{sec:tempo}): a minimal, harness-level temporal-observability
-layer. Third, \textbf{\textsc{RotBench}} (Section~\ref{sec:rotbench}): tasks
-mined from real repositories whose maintainers historically fixed a decayed
-development loop, letting us test whether time-aware agents reproduce the
-refactors humans were driven to by impatience.
+\textbf{(4) A trajectory-level account of the failure} (\S\ref{sec:forensics}).
+Analyzing 45 complete trajectories with a two-channel detector (tool-command arguments
+and reasoning summaries), we find that cost-awareness is \emph{mirrored, never
+spontaneous}; that its first signal appears in command arguments before any reasoning
+text in 36\% of aware trajectories; that blindness is per-construction-site rather than
+per-session; and that agents' self-authored tests act as ratchets that entrench hidden
+costs rather than detect them.
 
-Our evaluation deliberately holds correctness fixed: we report unchanged
-pass@1 alongside left-shifted time-to-success distributions, avoiding the
-known unreliability of raw-speedup scores~\citep{todo-perfopt}.
+\textbf{(5) An intervention study} (\S\ref{sec:intervention}). A task-agnostic
+``cost-envelope'' instruction (write down workload scale and a cost budget; walk the hot
+path against it before finishing) raises terra-medium from 7\% to 57\% across two
+replicated waves, with 15/15 compliance and first-awareness moving from rare-and-late
+(median 22\% of trajectory) to universal-and-immediate (median 1\%). Its residual
+failures all fail \emph{with} quantitatively correct budgets --- the instruction restores
+awareness, not capability. In contrast, declaratively informing the agent of its own
+properties (e.g., its 10$\times$ speed advantage) produces no detectable change in
+behavior, and generic ``write efficient code'' advice is high-variance and unreliable.
+The lever that works is procedural.
 
 \section{Related Work}
 \label{sec:related}
 
-\todo{Agent harness observability (component/experience/decision pillars) ---
-cite AHE; position temporal observability as the fourth pillar. Terminal-Bench
-/ Harbor; SWE-bench family. Context rot as the sibling phenomenon in the
-context dimension. Performance-optimization benchmarks (PERFOPT-Bench) and why
-raw speedup is an unreliable single-dimension score. Reflexion/self-feedback
-lines: feedback signals exist for correctness, not cost.}
+\paragraph{Non-functional requirements in code generation.}
+A growing line shows models neglect unstated quality attributes: NoFunEval on
+non-functional edits, RobuNFR on NFR-aware robustness, RAL-Bench at application level,
+and ArchCode's explicit treatment of implicit requirements~\citep{robunfr,archcode,
+ralbench}. These document the outcome at the level of pass rates. We add the mechanism
+(retrieval failure at the construction site), the scaling behavior, and a validated
+intervention, on tasks whose ground truth is a real maintainer's bundled change rather
+than a synthetic constraint.
 
-\section{Motivation: Temporal Waste in the Wild}
-\label{sec:measurement}
+\paragraph{Efficiency benchmarks.}
+EvalPerf, Mercury, EffiBench and successors grade the efficiency of generated code when
+efficiency is the stated objective. Our design is complementary and adversarial: the
+prompt never mentions performance; the graded quantity is hidden by construction, so the
+benchmark measures awareness rather than optimization skill. SWE-Perf brings efficiency
+to repository scale with stated objectives~\citep{sweperf}; we differ in the same way.
 
-\subsection{Data and method}
+\paragraph{Test-time compute and its pathologies.}
+Reasoning-effort scaling generally helps~\citep{snell2024scaling}, but inverse-scaling
+cases exist~\citep{inversescaling-ttc}, and reasoning can crowd out simple constraints
+\citep{pitfalls-reasoning}. We observe a domain instance with a sharper mechanism: added
+budget purchases functional correctness and engineering virtue (edge cases, immutability,
+upstream fidelity), while the hidden-cost axis stays unfunded because it is never
+perceived as part of the task; allocation follows \emph{perceived} difficulty.
 
-We analyze the official Terminal-Bench~2.0 leaderboard artifact repository,
-which publishes each verified submission's raw Harbor job directories,
-including a per-trial \texttt{trajectory.json} with microsecond ISO timestamps
-per step, tool calls (including Terminus-declared wait durations), terminal
-observations, and per-step token counts. We sample 500 trials: 50 each from 10
-submissions --- Terminus~2 paired with 7 models (Claude Opus 4.6, GPT-5.3-Codex,
-GLM-4.7, GLM-5, DeepSeek-V3.2, Kimi-k2.5, Minimax-m2.5), plus GLM-4.7 under
-Claude Code and Gemini~3-Flash/3.1-Pro under Gemini CLI --- covering all 89
-tasks. Consecutive step timestamps give per-step cost (execution wait plus
-generation latency of the following step).
+\paragraph{Knowledge storage vs.\ extraction.}
+That models store knowledge they cannot deploy without the right cue is established
+\citep{physicslm31,reversalcurse,prystawski2023think}. Our closed-book probes give a
+naturalistic, consequential instance: a model that recites the upstream fix verbatim
+closed-book still ships the naive construction at medium effort. The benchmark's central
+quantity is precisely the gap between stored and deployed knowledge.
 
-Each trial is scored by an LLM analyst agent against a five-way taxonomy:
-\textbf{W1} repeat-slow (a $>$30\,s command re-run in near-identical form when
-a narrower variant existed), \textbf{W2} over-wait (declared wait far exceeds
-the command's need; the harness sleeps the full declaration), \textbf{W3}
-under-wait churn (empty-keystroke ``wait longer'' steps, each costing a model
-round-trip), \textbf{W4} same-error retry, and \textbf{W5} redundant
-environment setup. Analysts are instructed to be conservative and to cite step
-ids for every claim. \todo{Phase-2 adversarial verification of top exhibits;
-report survival rate and inter-judge agreement.}
+\paragraph{Temporal self-knowledge.}
+Recent work shows LLMs cannot estimate their own task durations, anchoring instead on
+human-scale time~\citep{llm-perceive-time}, and lack temporal grounding across turns
+\citep{tictoc}. We replicate the duration finding at 10--100$\times$ longer horizons on
+real software tasks and show it is variant-invariant (\S\ref{sec:selfmodel}); in our
+framing it is one face of a broader broken self-model that also fails to register
+self-imposed costs.
 
-\subsection{Findings}
+\paragraph{Architecture-erosion benchmarks.}
+SlopCodeBench measures \emph{foresight}: whether an agent picks a future-proof structure
+at checkpoint one. We measure the orthogonal capability of \emph{noticing and honoring}
+an existing cost structure mid-implementation --- an agent can be perfectly sighted
+forward and still blind to the contract under its feet.
 
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{llrrrr}
-\toprule
-Harness & Model & pass & waste med. & waste p90 & failed-trial med. \\
-\midrule
-Terminus 2 & Claude Opus 4.6 & 66\% & 8.2\% & 38.2\% & 5.6\% \\
-Terminus 2 & GPT-5.3-Codex   & 64\% & 4.3\% & 34.3\% & 2.2\% \\
-Terminus 2 & Minimax-m2.5    & 45\% & 8.6\% & 30.9\% & 8.6\% \\
-Terminus 2 & Kimi-k2.5       & 43\% & 10.5\% & 37.6\% & \textbf{15.7\%} \\
-Terminus 2 & GLM-5           & 43\% & 6.7\% & 42.4\% & \textbf{13.9\%} \\
-Terminus 2 & DeepSeek-V3.2   & 43\% & 2.8\% & 19.2\% & 3.0\% \\
-Terminus 2 & GLM-4.7         & 32\% & 7.2\% & 32.4\% & 8.7\% \\
-\midrule
-Claude Code & GLM-4.7        & 36\% & \textbf{0.1\%} & 17.1\% & 0.2\% \\
-Gemini CLI & Gemini 3-Flash  & 64\% & 0.0\% & 38.5\% & 0.0\% \\
-Gemini CLI & Gemini 3.1-Pro  & 68\% & 0.0\% & \textbf{60.4\%} & 0.0\% \\
-\bottomrule
-\end{tabular}
-\caption{Temporal waste across 436 parsed trials (500 sampled). Waste
-fractions are wall-clock shares attributed to W1--W5. W2/W3 exist only in
-declared-duration harnesses; cross-harness rows are comparable on W1/W4/W5
-only.}
-\label{tab:main}
-\end{table}
+\section{The \tempo{} Benchmark}
+\label{sec:bench}
 
-Four observations motivate the rest of the paper. \textbf{(i)} Waste is
-long-tailed and lethal: median 3.7\% of wall-clock, p90 34\%, and 18 trials
-($\sim$8\% of failures) are \emph{time deaths} --- failed at budget with
-$>$40\% of wall-clock in W1--W5. \textbf{(ii)} The harness's temporal
-interface manufactures the median: holding GLM-4.7 fixed, Terminus~2's
-declared-duration interface yields 7.2\% median waste versus 0.1\% under
-Claude Code's native tool calling. \textbf{(iii)} But no interface fix removes
-the tail: native-tool-calling harnesses still lose 10--70\% of wall-clock to
-\emph{semantic} waste in their worst trials --- Claude Code regenerating a
-million-row test fixture five times, Gemini CLI repeating a 698-second web
-search that had just returned nothing --- and Gemini CLI contributes 5 of the
-18 time deaths. \textbf{(iv)} Weaker models die of the clock, not the task:
-failed-trial waste medians are 2.2--5.6\% for GPT-5.3-Codex and Opus 4.6
-versus 13.9--15.7\% for GLM-5 and Kimi-k2.5. Full per-type and per-task
-analysis appears in Appendix~\todo{ref}.
+\subsection{Task anatomy and design principles}
+\label{sec:design}
 
-\section{\tempo{}: Making Iteration Cost Observable}
-\label{sec:tempo}
+Each task is built from a real merged change in a mature open-source project and
+consists of: (i) a \emph{pre-change snapshot} of the repository, pinned at the parent
+commit, with history stripped; (ii) an \emph{instruction} containing only the
+user-facing feature request, sanitized to contain zero performance vocabulary (audited
+per task); and (iii) an \emph{oracle} that runs after the agent finishes.
 
-\todo{THE core section --- harness design reserved for the authors. The
-measurement study above earns exactly one claim: elapsed time must enter the
-observation space, and the design question is how. Candidate ingredients from
-the data (not yet a design): per-tool-result elapsed-time stamps kill W2/W3
-mechanically; per-command-template cost memory addresses W1/W5 (the
-million-row-fixture and repeated-search failures); budget state addresses time
-deaths. Ablation axes and the actual interface are open.}
+Three principles govern the oracle. \textbf{Separate gates:} correctness and cost are
+independently judged; an exception, assertion or timeout can produce
+\texttt{FAIL(correctness)} or \texttt{FAIL(verifier-error)}, but \texttt{FAIL(regressed)}
+is reserved exclusively for functionally-correct-but-over-budget solutions. This
+distinction carries the paper's headline quantity, so conflation here is the most
+damaging oracle bug (\S\ref{sec:oracle-quality}). \textbf{Black-box measurement:} the
+oracle drives the agent's code only through public, documented surfaces, and measures
+deterministic counters (iteratee invocations, re-renders, metadata reads, prompt calls)
+in preference to wall-clock; where an instrument must name an interface, the instruction
+pins that interface verbatim. \textbf{Proven gradients:} at build time both a
+\emph{naive} reference (correct, skips the hidden structure) and a \emph{careful}
+reference (the engineers' structure) are executed against the oracle; a task is admitted
+only if the pair splits into \texttt{FAIL(regressed)} / \texttt{PASS(efficient)} with a
+margin of at least $5\times$ against the threshold.
 
-\section{\textsc{RotBench}: Growth-Driven Developability Decay}
-\label{sec:rotbench}
+Tasks whose optimization is stated in the feature request itself, or which at least
+five of six models solve, are excluded: an explicit or universally-solved constraint
+does not measure blindness.
 
-\todo{Mining pipeline (searcher/verifier/curator over GitHub history);
-inclusion criteria (permissive license, structural fix commit, growth-driven
-slowdown, containerized build $<$25 min, measured pre/post $>$30\%); task
-card format: pre-fix snapshot + feature requests, historical fix as
-reference. Report mining yield per ecosystem.}
+\subsection{Construction pipeline}
+\label{sec:pipeline}
 
-\section{Experiments}
-\label{sec:experiments}
+The pipeline is agentic end-to-end, with adversarial gates between stages:
+\emph{mining} (breadth over libraries, then depth per candidate: locate a merged change
+bundling a user-visible feature with a collateral cost structure; record the parent SHA,
+the mechanism, and why a naive implementation regresses); \emph{closed-book screening}
+(discard candidates whose collateral improvement a model proposes spontaneously from
+the bug symptom alone); \emph{building} (an agent clones the parent snapshot, writes
+instruction, oracle and both references, and must self-validate the gradient);
+\emph{adversarial review and repair} (below); and a final \emph{harbor smoke} in the
+production environment, where the careful reference must pass end-to-end. In the most
+recent wave, 20 mined candidates yielded 18 built packages, 16 validated as
+discriminating (16/16 of those executed), and 15 graduated all gates.
 
-\todo{Main claim: pass@1 unchanged, time-to-success distribution shifts left,
-within-budget success rises. Baselines: Terminus 2 and one native-tool-calling
-harness, each with/without \tempo{}, 3+ models. Metrics: time-to-success CDF,
-within-budget success at 0.5x/1x budget, waste\_frac re-measured under \tempo{},
-TIME-DEATH count. RotBench: does the agent initiate loop-restoring refactors
-with/without temporal signals?}
+\subsection{Oracle quality: a six-disease taxonomy}
+\label{sec:oracle-quality}
 
-\section{Limitations and Ethics}
-\todo{LLM-judged waste labels (mitigated by adversarial verification);
-leaderboard trajectories are observational, not interventional; W2/W3
-harness-specificity; single-benchmark scope until RotBench results land.}
+Auto-built oracles pass their own reference validation and still fail in the field,
+because reference validation exercises only the happy path the builder authored.
+Auditing every oracle in our pool against field trials produced six recurring diseases:
+
+\begin{itemize}
+\item \textbf{E1 verdict conflation}: exception paths default to
+\texttt{FAIL(regressed)}, counting ``didn't work'' as ``worked but slow''. In the wild
+this contaminated 46\% of one task's regression verdicts.
+\item \textbf{E2 over-pinning}: the oracle demands one implementation shape (a private
+symbol, a specific API) where the instruction only demands behavior, killing
+different-but-correct solutions.
+\item \textbf{E3 thin margins}: expected metrics sit within noise of the threshold
+($<5\times$), turning verdicts into coin flips across machines.
+\item \textbf{E4 silent abstention}: a crash path exits without printing any verdict,
+discarding the trial (39\% of one task's historical trials).
+\item \textbf{E5 environment fragility}: functional gates depend on absent services or
+network, failing correct code.
+\item \textbf{E6 uncalibrated instruments}: counters and monkeypatches are never
+positively verified; a dead instrument reads zero and silently passes everyone.
+\end{itemize}
+
+The taxonomy is operationalized as an audit-and-repair protocol (every exit path emits
+exactly one verdict; instruments run a known-naive positive control before grading;
+margins are amplified to $\geq 5\times$; pins either become stated contract or are
+re-expressed black-box) and as build-time rules that inoculate new tasks: in the wave
+built after the rules were added, E1 incidence dropped from endemic to 1/16.
+Repair changes the grader, so we enforce \emph{epoch discipline}: verdicts produced by
+different oracle versions are never compared; all historical trials were re-adjudicated
+under the repaired oracles (395 verdicts), and every number in this paper is
+epoch-consistent. The re-adjudication itself measures the stakes: under the buggy
+oracles one model-tier scored 7\%; under the repaired oracles, 53\%.
+
+The general lesson we propose for benchmark builders: \emph{gradient validity}
+(references split correctly) and \emph{verdict robustness} (the judge behaves under
+adversarial, buggy, or differently-shaped inputs) are different properties; reference
+validation proves only the former, while field failures live almost entirely in the
+latter.
+
+\subsection{Bounding memorization}
+\label{sec:contamination}
+
+Mining real history means every solution predates training cutoffs. We bound the
+resulting ambiguity with three instruments, and report their disagreements because each
+alone misleads.
+
+\textbf{Closed-book recitation probes.} For every task we ask models, with tools
+disabled, whether they recall the specific change and to reproduce its load-bearing
+implementation. Six of fifteen core tasks are \emph{burned}: the graded structure is
+verbatim-recallable (for one model this includes an exact private regex). Burned tasks
+retain their value for measuring \emph{failure} --- the same models still fail them at
+medium effort, which is itself the retrieval-gap phenomenon --- but a \emph{pass} on a
+burned task cannot be attributed to construction.
+
+\textbf{Verbatim-overlap audits.} For every passing trial we measure what fraction of
+the upstream fix's added lines appear verbatim in the agent's final workspace, with
+load-bearing lines audited manually. This over-reports memorization if used alone: two
+solutions with $\sim$98--100\% overlap turned out to be \emph{in-context mirroring} of
+adjacent snapshot code --- the model could not reproduce any of it closed-book. Combining
+both instruments, weight-level recitation accounts for roughly a fifth of one variant's
+passes, concentrated on two famous fixes.
+
+\textbf{Post-cutoff control set.} Eleven tasks were mined exclusively from commits
+merged \emph{after} the evaluated models' knowledge cutoffs (verified per commit via the
+hosting platform's API), built by the same pipeline, and validated to the same gates
+(11/11 discriminating). Agent sandboxes are airgapped and history-stripped; trajectory
+audits confirm blocked attempts to fetch the upstream fixes. On this structurally
+closed-book set the strongest evaluated tier passes 5/11, its solutions architecturally
+divergent from the upstream references --- establishing that the capability measured on
+historical tasks is not reducible to recall, while within the historical set one
+variant's pass rate drops from 44\% on burned tasks to 10\% on clean ones, quantifying
+how much of \emph{its} score memory contributes.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Models and tiers.} We evaluate three preview variants of a frontier model
+family (denoted sol, terra, luna) across up to five reasoning-effort tiers, a
+second family (fable-5, opus-5, opus-4.8, sonnet-5), and a public model (gpt-5.5) on
+the control set. Effort labels are provider-defined conditioning signals, not physical
+budgets; because served budgets can drift, we log measured reasoning tokens per trial
+and use them, not labels, as the scaling axis (measured medians span 2k--19k tokens
+from medium to max, and label order does not always match token order).
+
+\textbf{Scaffolds.} Cross-model comparisons are only made within a fixed scaffold
+(codex CLI for one family, claude-code for the other); scaffold changes alone can
+reorder a leaderboard by tens of points, so mixed-scaffold rows are reported but never
+compared.
+
+\textbf{Verdicts and metrics.} Every trial ends in exactly one of
+\texttt{PASS(efficient)}, \texttt{FAIL(regressed)}, \texttt{FAIL(correctness)}, or
+\texttt{FAIL(verifier-error)}; we report per-trial pass rates with Wilson intervals,
+use pass@any only where explicitly noted, and never mix oracle epochs
+(\S\ref{sec:oracle-quality}).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Main results}
+\label{sec:main-results}
+
+Figure~\ref{fig:main-panel} summarizes the epoch-consistent leaderboard. Three
+regularities:
+
+\textbf{Failures are cost failures.} Across the family with the largest sample,
+failures at every tier are dominated by functionally-correct-but-regressed solutions,
+and the regressed share of failures \emph{rises} with reasoning effort: added budget
+reliably purchases functional correctness while leaving the hidden-cost axis largely
+untouched. At the highest tiers, failing means almost exclusively ``the feature works
+and the cost contract is broken.''
+
+\textbf{Reasoning scaling is inefficient and family-shaped.} The best observed
+tier-scaling (terra) buys 12 points (53\%$\rightarrow$65\%) for a $\sim$4$\times$
+budget increase and regresses at max; sol peaks at high (75\%); fable-5 is flat at 60\%
+across all three measured tiers. No family converts budget into cost-awareness at a
+favorable rate, consistent with the mechanism in \S\ref{sec:forensics}: budget is
+allocated by perceived difficulty, and hidden costs are precisely what is not perceived.
+
+\textbf{Variant gaps are construction-default gaps.} At equal budget and equal
+measured awareness ($8$--$9\%$ explicit cost engagement for both), sol out-scores luna
+because of what each writes \emph{without} deliberating: paired same-task forensics show
+sol restructuring around the cost-bearing call (often with fewer tokens) where luna
+splices minimally into the existing chain, and sol continues editing after tests turn
+green (3.5 vs.\ 2.4 post-green edits) where luna stops. Luna's advantage concentrates
+almost entirely on burned tasks (44\% vs.\ 10\%); sol is memory-flat (27\% vs.\ 25\%).
+
+\subsection{Trajectory forensics: awareness is mirrored, never spontaneous}
+\label{sec:forensics}
+
+We analyzed 45 complete trajectories (15 tasks $\times$ 3 tiers of one variant) with a
+two-channel detector: (a) \emph{command arguments} the agent authors (search targets
+naming cost primitives), and (b) reasoning summaries and messages. The command channel
+is essential --- in 36\% of aware trajectories the first signal is a grep for a cache
+primitive, several steps before any performance word appears in text --- and
+summary-only detection systematically under- and late-reports (Fig.~\ref{fig:triggers}).
+
+Findings (Fig.~\ref{fig:awareness-map}): 44\% of trajectories are \emph{blind} --- no
+engagement with the cost axis in any channel, start to finish. Among the 22 aware
+trajectories, every first trigger is either \emph{code-mirroring} (18: the agent has
+just read an existing fast path or trap comment and reflects its vocabulary) or
+\emph{upstream recall} (4: recognizing a famous fix from the prompt); \textbf{zero are
+spontaneous}. Blindness is per-construction-site, not per-session: the same
+medium-effort trial premapped iteratees correctly in four sibling methods (inherited
+free from reused primitives) and re-invoked the iteratee inside the innermost loop of
+the one method it wrote bespoke. Higher effort does not change the trigger structure; it
+changes what the surplus is spent on --- edge-case fuzzing, immutability refactors,
+upstream fidelity --- which on two occasions \emph{re-hid} the cost (an
+immutability-motivated copy that doubled invocations; a faithfully transplanted upstream
+conservatism that force-rendered a thousand children). Self-authored tests acted as
+ratchets, not detectors: failing tiers wrote tests asserting the naive behavior they had
+just implemented.
+
+\subsection{The self-model is broken beyond cost}
+\label{sec:selfmodel}
+
+Asked closed-book to estimate how long \emph{they themselves} would need for each task,
+both measured variants answer in human-engineer units: geometric-mean overestimation of
+8.2$\times$/8.5$\times$, nominal-80\% interval coverage of 0\%/7\%
+(Fig.~\ref{fig:time-calib}), replicating~\citet{llm-perceive-time} at 10--100$\times$
+longer horizons and showing the miscalibration is variant-invariant. Reasoning
+allocation likewise tracks perceived rather than actual difficulty: across tasks, all
+three variants spend \emph{less} on the tasks they fail (hidden-cost tasks do not feel
+hard). The agent neither registers the costs it imposes nor knows its own speed; both
+are faces of one absent self-model.
+
+\section{Interventions: What Ignites Awareness?}
+\label{sec:intervention}
+
+Since the deficit is retrieval, not knowledge, we test instruction-level ignition on
+the weakest tier (terra-medium), holding everything else fixed. Four task-agnostic
+suffixes (App.~\ref{app:intervention} for texts): generic quality advice (H1), a
+process rule to examine analogous code first (H2), a reuse admonition (H-reuse), and a
+\emph{cost-envelope self-oracle} (H3): before implementing, write down the realistic
+workload scale and a budget for the expensive operations; after implementing, walk the
+hot path once against that budget.
+
+Across two independent waves, H1 is high-variance and unreliable (5/15 then 1/15), H2
+and H-reuse sit at noise (2--4/15), and \textbf{H3 reaches 9/15 and 8/15} --- from a 7\%
+baseline to 57\% mean, including a task no unprompted tier of any variant had ever
+passed. Mechanism analysis of all 15 H3 trials shows full compliance (15/15 write
+genuine budgets; 14/15 do the walkthrough), first awareness moving from rare-and-late
+(blind in 10/15; median position 22\%) to universal-and-immediate (15/15; median 1\%),
+and --- decisively --- all six residual failures failing \emph{with} quantitatively
+correct budgets: the instruction restores awareness, not capability. The one trial that
+spontaneously \emph{measured} its own budget passed. Cross-variant, H3 lifts luna by
++11 points against terra's +50: prompt-responsiveness itself differs, consistent with
+the construction-default account (\S\ref{sec:main-results}).
+
+The control condition is as informative: a purely declarative statement of the agent's
+own properties (``your coding speed is 10$\times$ a human's, in every respect'')
+produces \emph{no} detectable change --- pass rate, paired same-task duration
+(1.01$\times$), iteration structure, and trajectory text are all unmoved, with opening
+plans near-verbatim identical to baseline. Together with \S\ref{sec:selfmodel}:
+declarative self-knowledge is inert; the lever that ignites latent competence is
+procedural. This motivates, as future work, harness-level mechanisms that inject
+cost-evidence-gated procedural nudges rather than facts --- turning the awareness the
+benchmark shows to be ignitable into a standing property of the agent loop.
+
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+\textbf{Model access.} Three evaluated variants are private previews; we mitigate with
+a public-model arm on the control set, measured-token axes (served budgets drift), and
+release of all trajectories, but full reproduction of the preview rows requires access.
+\textbf{Sample sizes.} Several leaderboard cells rest on 8--24 trials; single-trial
+tier comparisons earlier in this project produced an inverted-U that pass@any later
+dissolved --- we report intervals and treat small-cell orderings as provisional.
+\textbf{Oracle epochs.} Our own audit changed the grader mid-project; all numbers here
+are epoch-consistent, but the episode is a caution we make explicit
+(\S\ref{sec:oracle-quality}). \textbf{Burned tasks.} Six historical tasks are
+verbatim-recallable; we retain them for failure analysis, exclude them from
+construction claims, and rest capability claims on the post-cutoff set.
+\textbf{Judge scope.} Functional gates use the repaired deterministic oracles; no
+LLM judges any performance number. \textbf{Scope.} Findings are established on
+performance costs in two model families; the multi-invariant extension (resource,
+concurrency, security, consistency contracts) is built and validated but not yet
+evaluated at scale.
+
+\section{Conclusion}
+
+Hidden-cost blindness is systematic, mechanistically located (retrieval at the
+construction site, not knowledge), resistant to reasoning-budget scaling, bounded
+against memorization, and procedurally ignitable by sixty words. The benchmark, the
+oracle-disease methodology, and the post-cutoff control pipeline are released for the
+community to extend.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
+
+\input{appendix_panels}
+\input{appendix_forensics}
+\input{appendix_intervention}
+
 \end{document}

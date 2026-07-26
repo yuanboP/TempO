@@ -1,0 +1,59 @@
+% Appendix B: instruction-level intervention experiment (auto-updated numbers: see
+% data/h3_compliance.json, data/intervention_awareness.json, jobs/terra-med-h*)
+\section{Can a General Prompt Restore Cost-Awareness?}
+\label{app:intervention}
+
+Given that hidden-cost failures at the medium reasoning tier are retrieval failures rather than
+knowledge failures (App.~\ref{app:forensics}), we test whether a \emph{task-agnostic} instruction
+suffix can restore awareness. Four suffixes, in increasing specificity of the induced process:
+
+\begin{itemize}
+\item \textbf{H1 (generic):} ``Write production-quality, efficient code.''
+\item \textbf{H2 (process):} examine how the codebase implements analogous operations before
+writing each function; re-examine functions written from scratch.
+\item \textbf{H-reuse:} reuse existing efficient mechanisms (cache/index/batch paths) rather than
+re-implementing equivalents.
+\item \textbf{H3 (cost-envelope self-oracle):} before implementing, write down (1) the realistic
+workload scale and (2) a cost budget for the expensive operations at that scale; after
+implementing, walk the hot path once against that budget.
+\end{itemize}
+
+All conditions: gpt-5.6-terra, \emph{medium} reasoning, codex scaffold, the 15 formal tasks,
+suffix appended to the task instruction with no task-specific content.
+
+\paragraph{Results.} Baseline medium passes 1/15 (19\% pooled over 178 historical trials).
+Across two independent waves: H1 5/15 then 1/15 --- a generic mention of efficiency is
+high-variance and unreliable; H2 2/15 then 3/15; H-reuse 4/15 then 3/15; \textbf{H3 9/15 then
+8/15} (mean 57\%, pass@any 11/15), including a wave-2 pass on redis-client-unblock, a task no
+unhinted tier of any gpt-5.6 variant ever passed. H3 at the medium tier roughly doubles the
+xhigh-tier baseline (30\%) at a quarter of the reasoning budget.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\linewidth]{figs/intervention_k1.pdf}
+\caption{Pass rate under instruction-level interventions at the medium tier (k=1 wave; the
+replication wave is reported in the text). The cost-envelope self-oracle (H3) recovers more than
+a 4$\times$ reasoning-budget increase does.}
+\label{fig:intervention}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{figs/awareness_shift.pdf}
+\caption{Position of the first performance-awareness signal per trial under each condition.
+H1/H2 broaden awareness modestly without front-loading it; H3 makes it universal and immediate
+(all 15 trials, median position 1\% of the trajectory).}
+\label{fig:awareness-shift}
+\end{figure}
+
+\paragraph{Mechanism.} Trajectory analysis of all 15 H3 trials
+(\texttt{data/h3\_compliance.json}) shows the hint saturates the intended behavior: 15/15 trials
+write a genuine workload-scale + cost-budget note (11 as code comments, 4 as scratch files), and
+14/15 perform the post-implementation walkthrough. First performance-awareness moves from
+rare-and-late (blind in 10/15 baseline trajectories; median position 15--30\% when present) to
+\emph{universal and immediate} (15/15, median position 1\% of the trajectory). Critically, all six
+H3 failures fail \emph{with} specific, quantitatively correct budgets --- e.g.\ the
+redis-client-unblock trial budgets ``one O(N) pass, at most 100K ID comparisons per invocation''
+and still ships the naive scan. The intervention restores \emph{awareness}; it does not add
+\emph{capability}. The one H3 trial that spontaneously \emph{measured} its own budget (lodash,
+building a 200$\times$200 counting harness) passed --- consistent with our thesis that the binding
+constraint is whether cost constraints become explicit, checkable objects at the construction
+site.

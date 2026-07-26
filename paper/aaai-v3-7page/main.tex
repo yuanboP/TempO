@@ -442,7 +442,10 @@ C1 & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & \textbf{82\%} & 36 \\
 functionally-correct-but-regressed solutions; \emph{Rot} = share of
 functionally correct solutions graded \textsc{Fail(regressed)}, pooled
 over tiers. A/B/C denote three providers under their respective fixed
-scaffolds; rankings are never compared across scaffolds. C1's
+scaffolds; rankings are never compared across scaffolds. A1--A3 are
+variants of one base model; \emph{Best} is a maximum over each model's
+available tiers and is therefore upward-biased for models exposing
+more of them. C1's
 effort parameter is silently ignored by the provider (verified
 artifact-side), so its tiers collapse to a single pooled point.
 $^\dagger$B4 is the previous generation of B2. At the matched medium
@@ -517,13 +520,14 @@ is not perceived: pooled across models, failing trials consume
 A second wave of \NtasksNew{} tasks---mined later, from different
 repositories and ecosystems, and built after the oracle-quality rules
 of Section~\ref{sec:eval-eval} were internalized in the task
-builder---reproduces the phenomenon under partial model coverage:
-22--50\% of functionally correct solutions regress across four model
-families. Rot is lower there than on the headline set, and the reason
-is visible in the verdict mix: these tasks defeat more solutions
-functionally, leaving fewer correct solutions available to rot. The
-qualitative result---no family avoids rotting a substantial share of
-what it gets right---holds on both waves.
+builder---reproduces the phenomenon under partial model coverage: 22--50\% of
+functionally correct solutions regress across four model variants.
+The rates sit below the headline range, and we do not claim they
+should match---the second wave went through a stricter, audit-informed
+build and was never subjected to the discriminativeness filter that
+shapes the headline set. What transfers is the qualitative result:
+on an independently mined set of tasks, no variant avoids rotting a
+substantial share of what it gets right.
 
 % ================================================================ 6 MECHANISM
 \section{Why Do Agents Rot? A Failure-Mechanism Analysis}
@@ -706,10 +710,20 @@ baseline itself is volatile across waves (2/13 and 5/13; mean
 explicit mention of quality helps: generic advice (``write
 production-quality, efficient code'') reaches 8/13 and 7/13; a process
 rule (examine analogous existing code first) 6/13 twice; a reuse
-admonition 9/13 (one wave). The top rung is a \emph{cost-envelope
-self-oracle}: before implementing, write down the realistic workload
-scale and a budget for the expensive operations; after implementing,
-walk the hot path once against that budget. It reaches \textbf{10/13
+admonition 9/13 (one wave). The top rung is a \emph{cost-envelope self-oracle}, quoted in full
+because it is the paper's most reusable artifact:
+
+\begin{quote}\small\itshape
+\textbf{Engineering discipline.} Before implementing, write down in a
+comment or scratch note: (1) the realistic workload scale this feature
+must handle (sizes, counts, frequencies); (2) a cost budget: how many
+times should the expensive operations involved (callbacks, scans,
+renders, queries, allocations) run at that scale. Implement the
+feature, then walk through your hot path once against that budget
+before declaring the work done.
+\end{quote}
+
+\noindent It names no task, no mechanism, and no metric. It reaches \textbf{10/13
 and 9/13}---\HThreePass{} mean, the best arm in both waves, and double
 what the reasoning-budget increase buys. Because arms are paired by task within a single model--tier, the
 comparison admits a paired test. To avoid anchoring on either wave, we

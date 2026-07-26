@@ -1160,11 +1160,16 @@ production codebases, nobody states them.
 \input{appendix_roster}
 \section{Scaffold Sensitivity}
 \label{app:scaffold}
-Scaffold choice alone can reorder model rankings. In an early pooled
-leaderboard, one model appeared to lead the field; the entire lead was
-attributable to its native scaffold averaging far more agent turns per
-trial than the fixed scaffold used for every other model. Re-run under
-the common scaffold, the same model placed last. All main-text
+Scaffold choice alone can reorder model rankings, and we can put a
+number on it. Grok-4.5 was run both under its vendor's own agentic CLI
+and under the shared scaffold used elsewhere in this project. Under its
+own CLI it passed 8 of 31 trials (26\%); under the shared scaffold, on
+the same tasks, it passed 0 of 15. An early pooled leaderboard that
+mixed the two had this model leading the field; the lead was entirely
+an artifact of its native harness taking far more agent turns per
+trial. Re-run under a common scaffold the same model placed last, which
+is why every comparison in this paper holds scaffold fixed and why we
+report Grok-4.5 only under its own. All main-text
 comparisons therefore hold scaffold constant per provider, and no
 number in Table~\ref{tab:main} crosses a scaffold boundary. Scaffold
 also modulates the \emph{failure class}: retrieval-stage failures (F1)

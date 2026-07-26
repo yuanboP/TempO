@@ -640,14 +640,11 @@ therefore our measured run-to-run noise floor, and it is exactly the
 size of the largest tier effect in Table~\ref{tab:main}. Every
 per-tier ordering there should be read as undetermined, and we report
 them only because suppressing them would hide the instability rather
-than fix it. Propagating that noise floor through the whole leaderboard
-makes the point sharper: resampling every cell within $\pm3$ tasks,
-six of the \Nmodels{} models can occupy first place and every model's
-95\% rank interval spans at least five of seven positions. On this
-benchmark, at this sample size, \emph{no model-level ranking is
-supportable}---which is why the paper's claims are about the level of
-rot and about an intervention that clears the noise floor, not about
-which model is best. What survives that noise floor is the direction and the
+than fix it. Propagating it through the leaderboard by resampling each
+cell from the observed swings puts four of the \Nmodels{} models in
+contention for first place, while the top and bottom of the table stay
+separated. The ordering within the leading group is not supportable;
+the spread across the table is. What survives that noise floor is the direction and the
 level: across \Nmodels{} models and every tier we ran, no
 configuration with a majority pass rate rots less than a third of its
 correct solutions, and the intervention of

@@ -689,7 +689,12 @@ GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over ea
 available tiers and is therefore upward-biased for models exposing more
 of them. Cells run twice are collapsed by pass@any and are therefore biased
 upward relative to single-run cells; the GPT-5.6 rows are the ones
-affected. Grok-4.5's effort setting does not
+affected. A ``--'' means the tier was not part of this scoring sweep,
+not that it is unavailable on the model: two further cells exist in our
+job archive and are reported in the released data, and adding them
+would lower the rot floor of this table from 41\% to 37\%. We report
+the sweep as it was defined rather than adding cells after seeing their
+scores. Grok-4.5's effort setting does not
 reach the model in our configuration---the request carries it, the
 trial artifacts show no corresponding change---so its tiers are pooled
 into a single point rather than reported as an effort trend.

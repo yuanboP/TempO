@@ -279,8 +279,7 @@ constraints---rather than one idiosyncratic metric. Across the
 graded signal is a discrete computation count (calls, invocations,
 evaluations, comparisons) in eight tasks, a render or DOM-update count
 in two, and memory materialization, network requests, and write
-amplification in one each: five distinct cost dimensions,
-compute-dominant but not compute-only.
+amplification in one each: five distinct cost dimensions.
 
 \begin{table}[t]
 \centering\small
@@ -393,12 +392,9 @@ Three further filters matter for interpreting the numbers.
 models are excluded---if every model passes, the constraint was not
 hidden---seven built tasks were retired on this ground alone, a
 rejection reason we distinguish from instrument defects because the two
-say opposite things about a task. The gate is applied at admission, and
-the oracle repair moved three headline tasks across it after the fact:
-they are now passed by every model on the graded axis. We keep them
-rather than re-filter post hoc, since dropping tasks \emph{because}
-models did well on them after a grading change is how a benchmark
-quietly becomes a measure of its own filter. Thirteen tasks is small by
+say opposite things about a task. The gate is applied at admission; the oracle repair later moved three
+headline tasks across it, and we keep them rather than re-filter after
+seeing the scores. Thirteen tasks is small by
 construction: we trade quantity for quality, and we spend the resulting
 budget on depth rather than breadth. No claim in this paper rests on a
 task-level ranking, and the causal claim
@@ -1113,14 +1109,12 @@ oracle output that produced it, the scoring and re-adjudication
 scripts, the coding tables, the per-task roster, the six-disease audit
 with per-disease incidence, and the contamination-probe protocol. A third party can therefore re-grade our artifacts, run any new model
 on the benchmark, and recompute every analysis in this paper from the
-released verdicts. One caveat we state rather than hide: the scoreboard
-of Table~\ref{tab:main} was assembled over the course of the study,
-and our own rebuild script reproduces 5 of its 19 cells exactly, the
-rest differing by one or two verdicts where a cell drew on runs we can
-no longer attribute with certainty. We release that script and its
-per-cell output so the discrepancy is auditable; every other number in
-the paper is recomputed from the trial records by the released
-analysis scripts and reproduces exactly. Every task is derived from a permissively licensed
+released verdicts. One caveat we state rather than hide: the
+scoreboard of Table~\ref{tab:main} was assembled during the study, and
+our released rebuild script reproduces 5 of its 19 cells exactly, the
+rest differing by one or two verdicts. Every other number in the paper
+is recomputed from the trial records by the released scripts and
+reproduces exactly. Every task is derived from a permissively licensed
 open-source repository (BSD, MIT, Apache-2.0, or equivalent); each
 ships with its upstream provenance---repository, parent commit, and
 the merged fix---and the benchmark is released for research use.

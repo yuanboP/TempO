@@ -1174,8 +1174,12 @@ the taxonomy separates F1 from the model-attributed classes F2--F4.
 \section{Coding Protocol and Oracle-Disease Audit}
 \label{app:protocol}
 \paragraph{Decision-chain coding.}
-The frame is fixed in advance (Section~\ref{sec:mechanism}): 45 trajectories (one base model $\times$ three tiers $\times$ 15
-first-wave tasks), of which the 32 with failing verdicts are coded.
+The frame is fixed in advance (Section~\ref{sec:mechanism}): one base
+model $\times$ three effort tiers $\times$ the \Ntasks{} headline
+tasks, of which the 18 trajectories that fail \emph{under the repaired
+oracles} are coded. Eight trajectories that the pre-repair oracles
+marked as failures pass once the instruments are fixed and are
+excluded.
 Layer~1 is deterministic: a script extracts every search/read/execute
 action and tests it against a hand-verified per-task ground-truth table
 mapping each task to the mechanism's file(s) and symbols, derived from
@@ -1187,9 +1191,12 @@ against the raw trajectory. Ambiguity between two codes is resolved to
 the lower-numbered (weaker) class and flagged
 \texttt{uncertain}; 7/18 carry the flag. The released coding table
 contains, per trajectory, the assigned class, the item-number
-citations, and the uncertainty flag. No second independent human coding
-has been performed; we report the conservative down-coding rule in its
-place and release everything needed to re-code.
+citations, and the uncertainty flag. A second coder---a separate
+language model, given the scheme and the raw artifacts but not the
+first coding---independently re-coded every trajectory; agreement and
+both $\kappa$ values are reported in Section~\ref{sec:mechanism}, and
+both codings are released. No \emph{human} second coding has been
+performed, which is the main outstanding validation of this section.
 
 \paragraph{Six oracle diseases.}
 Auditing every oracle against field trials produced six recurring

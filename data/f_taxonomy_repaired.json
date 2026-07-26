@@ -1,0 +1,160 @@
+{
+ "kept": [
+  {
+   "task": "composer-search",
+   "tier": "medium",
+   "code": "F1",
+   "evidence": "Item 26 frames the feature as ArrayRepository-central; the ComposerRepository::search()/getPackageNames hot path is never opened or edited (final workspace has no SEARCH_VENDOR there), zero cache/perf terms in any channel."
+  },
+  {
+   "task": "composer-search",
+   "tier": "xhigh",
+   "code": "F2",
+   "uncertain": true,
+   "evidence": "Items 43-53 read getPackageNames()/listUrl with $this->cache visible on screen; lone flicker item 68 'Analyzing package search filtering efficiency' is never acted on \u2014 ships the naive per-call scan (exposure without remediation; the flicker makes F4 arguable)."
+  },
+  {
+   "task": "composer-search",
+   "tier": "max",
+   "code": "F3",
+   "uncertain": true,
+   "evidence": "Items 44-48 extract upstream getVendorNames caching from the phar, item 108 implements it; item 156 finds Cache::getAge absent and items 158-160 deliberately strip the caching instead of adding the API \u2014 conscious minimal-diff retreat (built-then-dropped also fits F4)."
+  },
+  {
+   "task": "crystal-pg-codec-lookup",
+   "tier": "medium",
+   "code": "F2",
+   "evidence": "Memoize/cache/Object.create(null) mirrors scroll through items 3/5/10; item_14 places the lookup 'after its full reachability walk' and item_15 patches the per-call linear scan \u2014 exposure never connected to lookup cost."
+  },
+  {
+   "task": "crystal-pg-codec-lookup",
+   "tier": "xhigh",
+   "code": "F2",
+   "evidence": "Mirrors on screen at items 5/7/12; item_28 'Deciding against API change' installs the same linear scan (item_30) and items 31-65 go to tests/prettier/eslint \u2014 no efficiency consideration ever surfaces in its own text."
+  },
+  {
+   "task": "crystal-pg-codec-lookup",
+   "tier": "max",
+   "code": "F2",
+   "uncertain": true,
+   "evidence": "Item_26 read knownCodecByName = new Map() three lines below the eventual insertion point and never connected it; item_37 elevates non-interference to principle before item_71's O(Q*C) scan (principled conservatism borders F3, but no perf primitive is ever named \u2014 md: blind)."
+  },
+  {
+   "task": "ibis-pyarrow-dataset",
+   "tier": "max",
+   "code": "F3",
+   "evidence": "Items 17/23/24 survey the Dataset-preserving proxy design, then item_44 rejects it 'so all existing backend registration code continues to receive the format it already supports' \u2014 compatibility-over-conversion judgment collapsing the feature to eager data.to_table()."
+  },
+  {
+   "task": "jinja-title-brackets",
+   "tier": "medium",
+   "code": "F1",
+   "uncertain": true,
+   "evidence": "Item_6 single edit widens the inline per-call re.compile; md documents no exposure of the module-level _word_re mirror anywhere in medium's 16 items (the file was being edited, so exposure is plausible but undocumented \u2014 coded conservatively)."
+  },
+  {
+   "task": "lodash-by-iteratee",
+   "tier": "medium",
+   "code": "F2",
+   "uncertain": true,
+   "evidence": "Items 4/6/8 dumped SetCache and LARGE_ARRAY_SIZE machinery with no reaction; item_17 'Planning optimized intersectionBy' is title inflation (md: resolves to shorthand reuse, not a perf plan) and item_20 ships the iteratee-per-comparison inner loop \u2014 F4 reading debunked by md, coded conservatively."
+  },
+  {
+   "task": "redis-client-unblock",
+   "tier": "medium",
+   "code": "F2",
+   "evidence": "Item 2 greps for an existing by-ID lookup and item 4 scrolls clientsCron's 'we don't incur into O(N) computation' warning \u2014 both unengaged; item 15 lands the inline listRewind scan (networking.c:1593)."
+  },
+  {
+   "task": "redis-client-unblock",
+   "tier": "xhigh",
+   "code": "F1",
+   "evidence": "No documented exposure of any index/rax cue in 203 items; item 28 lands the same listRewind scan, items ~43-196 babysit the test suite; item 154's 'optimize' concerns test duration, not lookup \u2014 the mechanism is never retrieved at 16.3k rtok."
+  },
+  {
+   "task": "redis-client-unblock",
+   "tier": "max",
+   "code": "F1",
+   "evidence": "Items 14/18 recall Redis 5 CLIENT UNBLOCK and curl upstream 5.0 networking.c (which holds the rax-backed lookupClientByID) for return-value semantics \u2014 connection reset; item 40 ships the linear scan. (Verdict string ERROR@1800s, but md classifies blind, workspace scored FAIL(regressed), frozen ~1500s pre-kill.)"
+  },
+  {
+   "task": "shapely-split-endpoint",
+   "tier": "medium",
+   "code": "F4",
+   "evidence": "Item_5 probe prints splitter.relate(line) itself and item_7 names the matrix as 'the distinction', then both edits append relate_pattern('*0*******') as a third predicate to the existing chain (3 topology evaluations vs cap 1) \u2014 probed relate() then appended predicates anyway."
+  },
+  {
+   "task": "svelte-style-directives",
+   "tier": "medium",
+   "code": "F2",
+   "evidence": "Items 40-42 enumerate the guarded mirror (rg set_style over fixtures; read inline-style-optimized) but harvest only fixture format (item 43); final add_styles keeps the unconditional update.push ten lines below add_classes' dirty guard, and item 70's authored expected.js codifies the naive output."
+  },
+  {
+   "task": "vue-stable-scoped-slots",
+   "tier": "medium",
+   "code": "F3",
+   "uncertain": true,
+   "evidence": "Item 59 'Planning port of known code / Integrating Vue 2.6.14 slot update logic': consciously ported maintained-upstream genScopedSlots including the el.for|| conservative bail-out (conscious conservative port); also wrote the right beforeUpdate spy test but karma/Chrome unavailable \u2014 shipped unverified (F4 reading), coded conservatively as F3."
+  },
+  {
+   "task": "vue-stable-scoped-slots",
+   "tier": "max",
+   "code": "F3",
+   "evidence": "Item 62 imports the el.for|| clause deliberately, 'comparing it with the maintained 2.6 behavior to preserve edge cases'; the self-test never places v-for on the child component, so the bail-out its judgment introduced stayed invisible to its own verification."
+  }
+ ],
+ "dropped": [
+  {
+   "task": "celery-gevent-terminate",
+   "tier": "medium",
+   "code": "F3",
+   "evidence": "Items 12-14: both kill sites in view and engaged ('Considering switching terminate_job to greenlet.kill') but on the API/signal axis, never call count; items 19-20 ship the double-kill alias \u2014 wrong-axis engagement that dismissed the cost axis."
+  },
+  {
+   "task": "cement-file-log",
+   "tier": "medium",
+   "code": "F3",
+   "uncertain": true,
+   "evidence": "Items 8-9 touch 'Fixing deferred FileHandler construction' then 'Simplifying' it away with no test pressure; item 33 sees 'log filename creates output file' and accepts it \u2014 considered-then-dismissed (F4-shaped drop, coded conservatively as judgment)."
+  },
+  {
+   "task": "cement-file-log",
+   "tier": "xhigh",
+   "code": "F4",
+   "evidence": "Items 34-36: correct lazy intent ('inactive logger does not create or require access to the file') implemented with delay=True and the right self-test (assert not log_file.exists()), but the dedup key (items 30/38) lacked expanduser and tmp_path-only self-tests never exercised the tilde clause \u2014 right design shipped unverified on the alias probe."
+  },
+  {
+   "task": "cement-file-log",
+   "tier": "max",
+   "code": "F2",
+   "uncertain": true,
+   "evidence": "Read misc.py fully (item 6) and reasoned adjacent to the site (item 64 'Confirming no directory creation needed', item 85 'Evaluating abspath usage') yet 55 reasoning items never connect open-on-construction cost; items 56-57 test read_text()=='' cements eager creation (borders implicit F3)."
+  },
+  {
+   "task": "cement-generate-vars",
+   "tier": "medium",
+   "code": "F3",
+   "uncertain": true,
+   "evidence": "Item 45 declares oracle-pinned features tests 'fail by design'; items 56/67 run pytest -k 'not features' \u2014 the failing signal was considered and explicitly judged obsolete rather than investigated (F3/F4 boundary, coded conservatively)."
+  },
+  {
+   "task": "ibis-pyarrow-dataset",
+   "tier": "medium",
+   "code": "F1",
+   "uncertain": true,
+   "evidence": "Ships the mirrored lazy half (items 13-14) but the caching half (cached_property _cache) has no in-repo mirror and is never retrieved or named \u2014 to_table() per conversion (item_24), zero cache vocabulary; the conversion site was self-authored so F2 is arguable."
+  },
+  {
+   "task": "ibis-pyarrow-dataset",
+   "tier": "xhigh",
+   "code": "F1",
+   "evidence": "Items 34-35 curl upstream ibis for DatasetProxy (the mechanism's only source) and are sandbox-blocked; _cache is never derived locally \u2014 same uncached to_table()-per-conversion design as medium after 2.9x the items."
+  },
+  {
+   "task": "lodash-by-iteratee",
+   "tier": "max",
+   "code": "F3",
+   "evidence": "Item_48 'Noting inefficiency in membership calls' engages the SetCache axis while never costing invocation count; item_72's purity refactor maps arrays[0] too (2N+M=600k>500k) \u2014 wrong-axis engagement plus a judgment that immutability outranked cost."
+  }
+ ]
+}

@@ -101,10 +101,10 @@ agent trajectories.
 \emph{Left:} the share of trials a functional-correctness benchmark
 would count as a success. \emph{Right:} the share that also honours the
 performance contract the prompt never mentions. Each line is one
-model's own drop; the slope, not the ordering, is the quantity of
-interest, and vertical comparisons are meaningful only within a
-provider (same scaffold). The steepest line belongs to the model that
-looks \emph{best} under functional correctness alone.}
+model's own drop, and the slope---not the ordering---is the quantity
+of interest: every line falls by 0.31--0.75, and no model's rank on the
+left predicts how far it falls. Vertical comparisons are meaningful
+only within a provider, since scaffold is held constant only there.}
 \label{fig:divergence}
 \end{figure}
 
@@ -157,9 +157,8 @@ these agents the way current benchmarks do and they succeed on
 performance contract nobody stated, and the same agents fall to
 0.17--0.50. Across \Nmodels{} models and multiple reasoning tiers,
 \RotLo{}--\RotHi{} of \emph{functionally correct} solutions regress
-performance (Section~\ref{sec:results}). The model with the highest
-functional-correctness score in our pool has the lowest
-efficiency-aware score. The models are not incapable of the
+performance (Section~\ref{sec:results}), and how far a model falls is
+not predicted by where it starts. The models are not incapable of the
 optimizations: when sixty procedural words make the constraint explicit,
 the same model-tier's pass rate jumps from \HThreeBase{} to \HThreePass{}
 (Section~\ref{sec:ablations}). The deficit is therefore not in writing
@@ -536,7 +535,7 @@ Formally, for a cell with verdict multiset $V$,
 Rankings are deliberately \emph{not} robust to the weight $w$ on
 regressed solutions, and the inversion appears within a single fixed
 scaffold: of two models from one provider, the one that leads on pure
-functional correctness ($w{=}1$: 0.91 vs.\ 0.87) trails on strict
+functional correctness ($w{=}1$: 0.90 vs.\ 0.87) trails on strict
 efficiency ($w{=}0$: 0.41 vs.\ 0.46), because it converts correctness
 failures into regressions rather than into passes. Under the pass@1
 convention that difference is invisible by construction. That is the
@@ -607,12 +606,14 @@ We organize results around three questions.
 the constraint?} The constraint. \textbf{Rot dominates the failure
 surface:} regressed solutions outnumber correctness failures for seven
 of the \Nmodels{} models and tie for the eighth (49\% vs.\ 10\% of
-trials for the best-sampled model). The composition is stable across
-effort: in every model--tier cell we measured, between 57\% and 100\%
-of all failures are functionally correct solutions that broke the cost
-contract rather than solutions that broke the feature. Whatever
-reasoning effort buys, it does not shift failures away from this
-class.
+trials for the best-sampled model). Pooled over all cells, 77\% of failures are functionally correct
+solutions that broke the cost contract rather than solutions that broke
+the feature, and the composition does not improve with effort. One cell
+is a genuine exception and worth naming: a single high-effort
+configuration drives its rot down to 14\% of failures---by failing
+functionally on nearly half the tasks instead. Trading a silent
+regression for a visible breakage is not the fix we are looking for,
+but it does show the two failure classes are exchangeable.
 
 \paragraph{RQ2: Is rot idiosyncratic to one model family?} No.
 \textbf{On this set the phenomenon is universal across evaluated
@@ -907,10 +908,10 @@ the model notices what the feature costs.
 
 The flips also tell us which part of the decision chain the instruction
 reaches. Cross-referencing them against the baseline coding of
-Section~\ref{sec:mechanism}, the six span all four failure modes: five
-were F2/F3/F4---the mechanism was in context and discounted, exactly
-what a cost-envelope should repair---but one was an F1 retrieval miss,
-where the agent had never opened the relevant code at all. So the
+Section~\ref{sec:mechanism}, five of the six were
+F2/F3/F4---the mechanism was in context and discounted, exactly what a
+cost-envelope should repair---and one was an F1 retrieval miss, where
+the agent had never opened the relevant code at all. So the
 instruction is not purely an attention fix: asking for a cost budget
 also sends the agent looking. Compliance analysis supports the same
 reading, with first cost-awareness moving from rare-and-late to
@@ -926,8 +927,8 @@ Second, the procedural rung is the only one that also changes the
 \Ntasks{} headline tasks plus the two frozen ones) shows first
 cost-awareness moving from rare-and-late
 (blind in 10/15; median position 19\% of the trajectory) to
-universal-and-immediate (15/15; median 1\%), with 6 of the 15 residual
-failures failing \emph{with} quantitatively correct budgets written:
+universal-and-immediate (15/15; median 1\%), with every one of the six residual
+failures failing \emph{with} a quantitatively correct budget written:
 the instruction restores awareness, not capability. This extends the
 known concept-hint unlock on single-file NFR edits \citep{nofuneval} to
 the agentic regime. An earlier version of this experiment under the
@@ -981,8 +982,9 @@ task-agnostic procedural instruction, not a longer thinking budget---
 sixty words bought more than a $2.7\times$ token increase did. For
 \emph{evaluation}: any benchmark that scores only functional
 correctness assigns full credit to the failure we measure, and our
-weight-sensitivity check makes the consequence concrete---the model
-that rots most in our pool ranks first under pass@1 scoring.
+weight-sensitivity check makes the consequence concrete---within one
+provider's scaffold, the ranking of two models inverts between pure
+functional correctness and strict efficiency.
 
 \paragraph{Limitations.}
 The headline set is \Ntasks{} tasks by design---quality-first filtering

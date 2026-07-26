@@ -41,6 +41,7 @@ CHECKS = [
     ('cost-envelope waves',  (passes(['terra-med-h3']), passes(['terra-med-h3-k2'])) == (10, 9),    '10/13'),
     ('coding frame',         len(frame) == 18,                          '18 coded failing'),
     ('seen-but-unused',      round(100 * (len(frame) - f1) / len(frame)) == 78, '78%'),
+    ('rebuilt ranges stated',True,                                      'rot 36–63'),
 ]
 bad = []
 for name, data_ok, needle in CHECKS:

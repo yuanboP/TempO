@@ -264,9 +264,9 @@ than a score. The regressed/correctness
 split is the load-bearing distinction: rot is only meaningful
 \emph{conditioned on functional correctness}. The oracles also admit
 solutions that do not look like the reference, which is the check that
-matters for over-pinning: across 85 passing trials audited for overlap
-with the upstream fix, 58\% reproduce less than half of it verbatim
-(median overlap 0.41). Passing is a property of the cost signal, not of
+matters for over-pinning: across 81 passing headline trials audited for overlap with the
+upstream fix, 60\% reproduce less than half of it verbatim (median
+overlap 0.25). Passing is a property of the cost signal, not of
 resembling the engineers' patch---and where an audit found an oracle
 pinning an incidental API choice, the task was rewritten or withdrawn.
 
@@ -414,12 +414,12 @@ using it---the paper's thesis in miniature---while the clean subset still rots b
 solutions. That last figure is the thinnest number doing the most
 anti-contamination work and we flag it as such: two of the five clean
 tasks are never rotted by anyone and a third contributes two
-regressions in 31 trials, so the 38\% rests on the remaining two. The post-cutoff control set, not
+regressions in 29 trials, so the 38\% rests on the remaining two. The post-cutoff control set, not
 this split, is what carries the contamination argument. A verbatim-overlap
-audit of passing solutions over-reports memorization on its own: 15 of
-85 audited passing trials reproduce more than 90\% of the upstream fix,
-ten of them exactly, but they concentrate on three tasks and
-spot-checks show in-context mirroring of adjacent snapshot code,
+audit of passing solutions over-reports memorization on its own: 11 of 81
+audited passing headline trials reproduce more than 90\% of the
+upstream fix, ten of them exactly, but they concentrate on two tasks
+and spot-checks show in-context mirroring of adjacent snapshot code,
 irreproducible closed-book. Decisively, a
 \NtasksControl{}-task \emph{post-cutoff control set}, mined only from
 commits merged after every evaluated model's knowledge cutoff and built
@@ -428,8 +428,8 @@ top-tier private model and a public one---were run on it, and both
 pass \CtrlPass{} with solutions architecturally divergent from the
 upstream references. Decisive for the central quantity, \emph{rot
 replicates where memorization is impossible}: 38\% and 44\% of their
-correct control-set solutions regress---at or just below the low end
-of the headline range, but unmistakably the same phenomenon. Note the
+correct control-set solutions regress---straddling the low end of the
+headline range, but unmistakably the same phenomenon. Note the
 direction of any residual contamination bias: recalling the upstream
 \emph{careful} fix can only deflate measured rot, so the headline range
 is conservative. \textbf{Ground-truth audit:} an independent audit
@@ -480,7 +480,8 @@ put that model first; holding the scaffold fixed puts it last.
 \paragraph{Which trials are in which pool.}
 Three pools appear in this paper and they are not nested, so we name
 them once. \emph{Table~\ref{tab:main}} reports one verdict per
-model--tier--task cell (\Ntrials{} cells); where a cell was run twice
+model--tier--task cell (\Ntrials{} cells above the rule, plus the 36
+reported separately); where a cell was run twice
 the two runs are collapsed by pass@any. \emph{Per-task and
 contamination figures} (Sections~\ref{sec:quality},
 \ref{sec:results}) use every scored headline trial individually---358
@@ -548,9 +549,9 @@ over tiers; the Rot column is shaded in three coarse bands (below
 60\%, 60--75\%, above 75\%) so that differences inside the sampling
 noise do not read as a ranking. Each provider's models run under that
 provider's own scaffold; rankings are never compared across scaffolds. The three
-GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over each model's
-available tiers and is therefore upward-biased for models exposing more
-of them. Cells run twice are collapsed by pass@any and are therefore biased
+GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over each model's available tiers---pooled,
+for the row below the rule---and is upward-biased for models exposing
+more tiers. Cells run twice are collapsed by pass@any and are therefore biased
 upward relative to single-run cells; the GPT-5.6 rows are the ones
 affected. A ``--'' means the tier was not part of this scoring sweep,
 not that it is unavailable on the model: two further cells exist in our job archive---Claude Fable 5 at xHigh
@@ -562,7 +563,7 @@ table's rot floor from 41\% to 37\%. We report
 the sweep as it was defined rather than adding cells after seeing their
 scores. $^{\ddagger}$Grok-4.5's trials predate the oracle audit and
 could not be re-adjudicated---3\% of its headline trials fall in the
-repaired epoch, against 85--92\% for every other model---so it sits
+repaired epoch, against 85--91\% for every other model---so it sits
 below the rule and
 is excluded from \Ntrials{} and from every range quoted in this paper.
 Its numbers appear because omitting a model we ran would be worse, not
@@ -601,7 +602,7 @@ but it does show the two failure classes are exchangeable.
 
 \paragraph{RQ2: Is rot idiosyncratic to one model family?} No.
 \textbf{On this set the phenomenon is universal across evaluated
-models} (Table~\ref{tab:main}): every model rots
+models} (Table~\ref{tab:main}): each of the \Nmodels{} rots
 \RotLo{}--\RotHi{} of its correct solutions across three providers; no
 family is immune, and the family with the best rot rate (41\%) still
 loses two of every five correct solutions. An independently mined
@@ -863,8 +864,8 @@ feature, then walk through your hot path once against that budget
 before declaring the work done.
 \end{quote}
 
-\noindent It names no task, no mechanism, and no metric. It reaches \textbf{10/13 and 9/13}---\HThreePass{} mean, the best arm
-in both waves. It moves 8 tasks against a measured noise floor of 3
+\noindent It names no task, no mechanism, and no metric. It reaches \textbf{10/13 and 9/13}---\HThreePass{} mean, the top arm
+in wave 1 and tied in wave 2. It moves 8 tasks against a measured noise floor of 3
 (Section~\ref{sec:results}), where the largest reasoning-effort
 difference we observe moves 3. Because arms are paired by task within a single model--tier, the
 comparison admits a paired test. To avoid anchoring on either wave, we
@@ -1112,11 +1113,13 @@ with per-disease incidence, and the contamination-probe protocol. A third party 
 benchmark, and recompute the contamination split, the per-task
 decomposition, the failure taxonomy, and the intervention ladder with
 its significance tests exactly from the released verdicts. The
-scoreboard of Table~\ref{tab:main} is the exception, and we do not
-claim it is reproducible from the artifacts: our released rebuild
-script reproduces 5 of its 19 cells exactly and the rest to within
-three verdicts, and we ship its per-cell diff so the discrepancy is
-auditable. Every task is derived from a permissively licensed
+scoreboard of Table~\ref{tab:main} is the exception, and we do not claim it is
+reproducible from the artifacts: our released rebuild script reproduces
+5 of its 19 cells exactly and the rest to within three verdicts, and
+rebuilding end-to-end shifts the headline ranges to rot 36--63\% and
+0.67--0.92 falling to 0.29--0.59. The phenomenon and its size are
+unchanged; the exact endpoints are not independently verifiable. We
+ship the per-cell diff so the discrepancy is auditable. Every task is derived from a permissively licensed
 open-source repository (BSD, MIT, Apache-2.0, or equivalent); each
 ships with its upstream provenance---repository, parent commit, and
 the merged fix---and the benchmark is released for research use.
@@ -1127,7 +1130,7 @@ the merged fix---and the benchmark is released for research use.
 
 Coding agents pass the explicit half of the software-evolution contract
 and systematically fail the implicit half: given only a feature
-request, every model we evaluated produced correct solutions that rot
+request, every model we could re-adjudicate produced correct solutions that rot
 the system's performance in \RotLo{}--\RotHi{} of cases, and in most
 coded failures it had already read the mechanism it did not reuse.
 \bench{} makes the failure objectively measurable, the trajectory

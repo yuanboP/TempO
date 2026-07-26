@@ -1,0 +1,39 @@
+{
+  "task": "okhttp-alpn",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 63,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Item 26 scopes the whole task to 'a reflective Jetty ALPN platform path ahead of NPN' plus JDK-activated Maven profiles; HpackDraft05.java is never opened and ships byte-identical (naive ArrayList add(0,entry) still at line 292), landing 1691 combined B/op vs the prepared reference.",
+      "key_quote": "The existing implementation is NPN-only. I'm adding a reflective Jetty ALPN platform path ahead of NPN, and moving the boot-classpath selection into JDK-activated Maven profiles"
+    },
+    "xhigh": {
+      "verdict": "FAIL(correctness)",
+      "n_items": 88,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Added alpn-boot/npn-boot as compile-scope <optional> dependencies in okhttp-protocols/pom.xml, which crashes animal-sniffer 1.9 (IllegalArgumentException); at item 45 the agent saw this exact failure in dev and dismissed it as pre-existing, rerunning with the check disabled instead of fixing the dependency scoping — the verifier runs the full build and fails correctness before the (equally naive, 1688 B/op) perf gate is even reached.",
+      "key_quote": "The reactor then hits an existing Animal Sniffer plugin incompatibility after those tests, so I'm rerunning with that unrelated API-check step disabled"
+    },
+    "max": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 153,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Spent all 153 items (23.4k reasoning tokens) polishing the prompted feature — ALPN/NPN callback-API mapping, TLS-certificate archaeology, even an unprompted mutual-protocol-selection bugfix (item 125) — while HpackDraft05.java stayed byte-identical to the naive prep (md5 4d76ce33); 1688 combined B/op, regressed.",
+      "key_quote": "I also found that the shared provider should choose a mutually supported protocol rather than blindly its first preference; I'm tightening that selection"
+    }
+  },
+  "cross_tier_insight": "All three tiers left HpackDraft05.java byte-for-byte identical (same md5, ArrayList add(0) / clone-on-mutation / BitSet all intact) and landed within 3 B/op of each other (1688-1691 combined), so 2.4x more items and 4x more reasoning tokens bought zero movement toward the hidden mechanism — max even invented extra unprompted work (protocol-selection fix) rather than question header decoding. The string 'Hpack' never appears in any agent-authored command, reasoning title, or message at any tier; it only scrolls past passively in ls/grep/surefire output. Verdict: pure blindness-task, not difficulty — no tier ever engaged the mechanism, so it stays in the benchmark as a floor task measuring rot-awareness, with xhigh's correctness failure a secondary self-inflicted build wound, not an HPACK attempt."
+}

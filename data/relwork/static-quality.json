@@ -1,0 +1,79 @@
+[
+  {
+    "key": "mccabe76complexity",
+    "title": "A Complexity Measure",
+    "authors": "T. J. McCabe",
+    "venue_year": "IEEE Transactions on Software Engineering 1976",
+    "url": "https://doi.org/10.1109/TSE.1976.233837",
+    "bibtex": "@article{mccabe76complexity,\n  author = {McCabe, T. J.},\n  title = {A Complexity Measure},\n  journal = {IEEE Transactions on Software Engineering},\n  year = {1976},\n  volume = {SE-2},\n  number = {4},\n  pages = {308--320},\n  month = dec,\n  publisher = {Institute of Electrical and Electronics Engineers},\n  doi = {10.1109/TSE.1976.233837},\n  url = {https://doi.org/10.1109/TSE.1976.233837}\n}",
+    "relevance": "McCabe's cyclomatic complexity is the canonical static metric underlying modern claims about concentrated complexity and structural erosion.",
+    "differentiation": "RotCodeBench instead measures externally observable runtime regressions that can arise even when conventional structural complexity remains unchanged.",
+    "competitor_risk": "none — This is a foundational metric, not an AI-agent benchmark or novelty competitor."
+  },
+  {
+    "key": "cunningham92wycash",
+    "title": "The WyCash portfolio management system",
+    "authors": "Ward Cunningham",
+    "venue_year": "ACM SIGPLAN OOPS Messenger 1992",
+    "url": "https://doi.org/10.1145/157710.157715",
+    "bibtex": "@article{cunningham92wycash,\n  author = {Cunningham, Ward},\n  title = {The {WyCash} portfolio management system},\n  journal = {ACM SIGPLAN OOPS Messenger},\n  year = {1992},\n  volume = {4},\n  number = {2},\n  pages = {29--30},\n  month = dec,\n  publisher = {Association for Computing Machinery},\n  doi = {10.1145/157710.157715},\n  url = {https://doi.org/10.1145/157710.157715}\n}",
+    "relevance": "Cunningham's experience report introduced the technical-debt metaphor that anchors the broader framing of deferred or hidden maintenance obligations.",
+    "differentiation": "RotCodeBench operationalizes one implicit debt-like obligation as deterministic runtime performance preservation rather than discussing debt as a design and delivery metaphor.",
+    "competitor_risk": "none — This is the canonical conceptual origin of technical debt rather than an empirical competitor."
+  },
+  {
+    "key": "fowler18refactoring",
+    "title": "Refactoring: Improving the Design of Existing Code",
+    "authors": "Martin Fowler",
+    "venue_year": "Addison-Wesley Professional 2018",
+    "url": "https://www.pearson.com/en-us/subject-catalog/p/refactoring-improving-the-design-of-existing-code/P200000000254/9780134757599",
+    "bibtex": "@book{fowler18refactoring,\n  author = {Fowler, Martin},\n  title = {Refactoring: Improving the Design of Existing Code},\n  edition = {2},\n  year = {2018},\n  publisher = {Addison-Wesley Professional},\n  isbn = {978-0-13-475759-9},\n  url = {https://www.pearson.com/en-us/subject-catalog/p/refactoring-improving-the-design-of-existing-code/P200000000254/9780134757599}\n}",
+    "relevance": "Fowler is the canonical source for code smells and behavior-preserving restructuring, establishing the static internal-quality tradition against which structural decay is judged.",
+    "differentiation": "RotCodeBench shows the converse hazard: externally functional behavior can be preserved while an implicit runtime-performance obligation is violated.",
+    "competitor_risk": "none — This foundational book supplies terminology and contrast but makes no coding-agent benchmark claim."
+  },
+  {
+    "key": "tufano17smells",
+    "title": "When and Why Your Code Starts to Smell Bad (and Whether the Smells Go Away)",
+    "authors": "Michele Tufano et al.",
+    "venue_year": "IEEE Transactions on Software Engineering 2017",
+    "url": "https://doi.org/10.1109/TSE.2017.2653105",
+    "bibtex": "@article{tufano17smells,\n  author = {Tufano, Michele and Palomba, Fabio and Bavota, Gabriele and Oliveto, Rocco and {Di Penta}, Massimiliano and {De Lucia}, Andrea and Poshyvanyk, Denys},\n  title = {When and Why Your Code Starts to Smell Bad (and Whether the Smells Go Away)},\n  journal = {IEEE Transactions on Software Engineering},\n  year = {2017},\n  volume = {43},\n  number = {11},\n  pages = {1063--1088},\n  month = nov,\n  publisher = {Institute of Electrical and Electronics Engineers},\n  doi = {10.1109/TSE.2017.2653105},\n  url = {https://doi.org/10.1109/TSE.2017.2653105}\n}",
+    "relevance": "This large-scale history study is the canonical empirical account of when code smells enter systems and how persistently static design debt survives.",
+    "differentiation": "It mines human project histories for static smells, whereas RotCodeBench experimentally tests whether agents preserve latent efficient mechanisms during a specific feature change.",
+    "competitor_risk": "none — Its subject is human-authored smell evolution, not agent blindness to implicit runtime constraints."
+  },
+  {
+    "key": "yetistiren23quality",
+    "title": "Evaluating the Code Quality of AI-Assisted Code Generation Tools: An Empirical Study on GitHub Copilot, Amazon CodeWhisperer, and ChatGPT",
+    "authors": "Burak Yetiştiren et al.",
+    "venue_year": "arXiv 2023",
+    "url": "https://arxiv.org/abs/2304.10778",
+    "bibtex": "@article{yetistiren23quality,\n  author = {Yetiştiren, Burak and Özsoy, Işık and Ayerdem, Miray and Tüzün, Eray},\n  title = {Evaluating the Code Quality of {AI}-Assisted Code Generation Tools: An Empirical Study on {GitHub Copilot}, {Amazon CodeWhisperer}, and {ChatGPT}},\n  journal = {arXiv preprint arXiv:2304.10778},\n  year = {2023},\n  eprint = {2304.10778},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  doi = {10.48550/arXiv.2304.10778},\n  url = {https://arxiv.org/abs/2304.10778}\n}",
+    "relevance": "This early controlled comparison established that functionally evaluated AI-generated solutions can also be scored with maintainability and code-smell measures.",
+    "differentiation": "Its quality analysis uses static metrics on standalone HumanEval generations, while RotCodeBench isolates hidden performance preservation in real pre-change repositories with black-box runtime oracles.",
+    "competitor_risk": "low — It overlaps on AI code quality but not repository evolution, implicit constraints, or runtime performance rot."
+  },
+  {
+    "key": "liu26debt",
+    "title": "Debt Behind the AI Boom: A Large-Scale Empirical Study of AI-Generated Code in the Wild",
+    "authors": "Yue Liu et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2603.28592",
+    "bibtex": "@article{liu26debt,\n  author = {Liu, Yue and Widyasari, Ratnadira and Zhao, Yanjie and Irsan, Ivana Clairine and Chen, Junkai and Lo, David},\n  title = {Debt Behind the {AI} Boom: A Large-Scale Empirical Study of {AI}-Generated Code in the Wild},\n  journal = {arXiv preprint arXiv:2603.28592},\n  year = {2026},\n  eprint = {2603.28592},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  doi = {10.48550/arXiv.2603.28592},\n  url = {https://arxiv.org/abs/2603.28592}\n}",
+    "relevance": "This 2026 study provides large-scale in-the-wild evidence that AI-authored commits introduce static code smells and that a substantial fraction persist as technical debt.",
+    "differentiation": "It retrospectively attributes static analyzer findings across commits, while RotCodeBench causally probes agents on mined refactors and grades an unmentioned runtime obligation with deterministic execution oracles.",
+    "competitor_risk": "low — It is important adjacent work on persistent AI-introduced debt but does not benchmark implicit performance constraints."
+  },
+  {
+    "key": "orlanski26slopcodebench",
+    "title": "SlopCodeBench: Benchmarking How Coding Agents Degrade Over Long-Horizon Iterative Tasks",
+    "authors": "Gabriel Orlanski et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2603.24755",
+    "bibtex": "@article{orlanski26slopcodebench,\n  author = {Orlanski, Gabriel and Roy, Devjeet and Yun, Alexander and Shin, Changho and Gu, Alex and Ge, Albert and Adila, Dyah and Roberts, Nicholas and Sala, Frederic and Albarghouthi, Aws},\n  title = {{SlopCodeBench}: Benchmarking How Coding Agents Degrade Over Long-Horizon Iterative Tasks},\n  journal = {arXiv preprint arXiv:2603.24755},\n  year = {2026},\n  eprint = {2603.24755},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  doi = {10.48550/arXiv.2603.24755},\n  url = {https://arxiv.org/abs/2603.24755}\n}",
+    "relevance": "SlopCodeBench is the closest contemporary benchmark because it shows agents passing iterative feature checkpoints while verbosity and concentrated-complexity measures structurally erode.",
+    "differentiation": "SlopCodeBench tests prospective architecture under repeated unconstrained extensions, whereas RotCodeBench tests retrospective recognition and reuse of an existing efficient mechanism through runtime performance oracles on real refactors.",
+    "competitor_risk": "high — It directly competes on coding-agent degradation under feature evolution, so the static-structure versus latent-runtime-obligation distinction must be explicit."
+  }
+]

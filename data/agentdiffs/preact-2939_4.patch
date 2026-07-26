@@ -1,0 +1,95 @@
+diff --git a/src/diff/props.js b/src/diff/props.js
+index 54af4fd..4739d19 100644
+--- a/src/diff/props.js
++++ b/src/diff/props.js
+@@ -33,6 +33,14 @@ export function diffProps(dom, newProps, oldProps, isSvg, hydrate) {
+ 	}
+ }
+ 
++function isReadOnlyProperty(dom, name) {
++	let descriptor;
++	do {
++		descriptor = Object.getOwnPropertyDescriptor(dom, name);
++	} while (!descriptor && (dom = Object.getPrototypeOf(dom)));
++	return descriptor && !descriptor.set && !descriptor.writable;
++}
++
+ function setStyle(style, key, value) {
+ 	if (key[0] === '-') {
+ 		style.setProperty(key, value);
+@@ -104,7 +112,6 @@ export function setProperty(dom, name, value, oldValue, isSvg) {
+ 			dom.removeEventListener(name, proxy, useCapture);
+ 		}
+ 	} else if (
+-		name !== 'list' &&
+ 		name !== 'tagName' &&
+ 		// HTMLButtonElement.form and HTMLInputElement.form are read-only but can be set using
+ 		// setAttribute
+@@ -117,7 +124,22 @@ export function setProperty(dom, name, value, oldValue, isSvg) {
+ 		!isSvg &&
+ 		name in dom
+ 	) {
+-		dom[name] = value == null ? '' : value;
++		let propertyValue = value == null ? '' : value;
++		let propertySet;
++		try {
++			dom[name] = propertyValue;
++			if (dom[name] == propertyValue) return;
++		} catch (e) {
++			propertySet = false;
++		}
++
++		if (
++			(propertySet === false || isReadOnlyProperty(dom, name)) &&
++			typeof value != 'function'
++		) {
++			if (value == null || value === false) dom.removeAttribute(name);
++			else dom.setAttribute(name, value);
++		}
+ 	} else if (typeof value != 'function' && name !== 'dangerouslySetInnerHTML') {
+ 		if (name !== (name = name.replace(/xlink:?/, ''))) {
+ 			if (value == null || value === false) {
+diff --git a/test/browser/render.test.js b/test/browser/render.test.js
+index 79f204f..09adcb3 100644
+--- a/test/browser/render.test.js
++++ b/test/browser/render.test.js
+@@ -7,7 +7,6 @@ import {
+ 	mixedArrayHTML,
+ 	serializeHtml,
+ 	supportsDataList,
+-	sortAttributes,
+ 	spyOnElementAttributes,
+ 	createEvent
+ } from '../_util/helpers';
+@@ -657,23 +656,22 @@ describe('render()', () => {
+ 	// <datalist> is not supported in Safari, even though the element
+ 	// constructor is present
+ 	if (supportsDataList()) {
+-		it('should allow <input list /> to pass through as an attribute', () => {
++		it('should fall back to attributes for read-only properties', () => {
+ 			render(
+ 				<div>
+-					<input type="range" min="0" max="100" list="steplist" />
+-					<datalist id="steplist">
+-						<option>0</option>
+-						<option>50</option>
+-						<option>100</option>
++					<input list="fruits" />
++					<datalist id="fruits">
++						<option>Apple</option>
+ 					</datalist>
+ 				</div>,
+ 				scratch
+ 			);
+ 
+-			let html = scratch.firstElementChild.firstElementChild.outerHTML;
+-			expect(sortAttributes(html)).to.equal(
+-				sortAttributes('<input type="range" min="0" max="100" list="steplist">')
+-			);
++			let input = scratch.firstElementChild.firstElementChild;
++			expect(input.outerHTML).to.equal('<input list="fruits">');
++
++			render(<input list={null} />, scratch);
++			expect(scratch.firstElementChild.hasAttribute('list')).to.be.false;
+ 		});
+ 	}

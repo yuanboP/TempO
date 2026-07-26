@@ -1,0 +1,45 @@
+{
+ "task": "numpy-ufunc-signatures",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "At oracle lines 133-137, `except Exception as exc` sets `metric, efficient = {\"error\": str(exc)}, False`; lines 139-142 then select `FAIL(regressed)` whenever the earlier functional gate stayed PASS. A signature implementation that fails only on a repeated access is therefore mislabeled as correct-but-slow.",
+   "fix": "Classify any exception while obtaining signatures as FAIL(correctness), reserving FAIL(regressed) only for a successfully computed inefficiency metric."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 97-117 count `inspect.signature(obj) is not warmed[id(obj)]` and require `misses == 0`, although the instruction requires accurate per-instance signatures and never requires identity caching. Lines 43-46 also reject whenever `actual != expected`, pinning exact keyword-only order despite semantically equivalent alternatives.",
+   "fix": "Grade semantic signature requirements separately and use an implementation-neutral efficiency measure rather than Signature object identity."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Oracle lines 101-117 set `rounds = 10_000` and pass only on `misses == 0`: the careful value is 0 and the observed naive value is 1,460,000, but the careful-side margin is zero rather than at least 5x. A single miss fails despite the enormous separation from naive behavior.",
+   "fix": "Set a nonzero miss threshold at least 5x above the careful bound and at least 5x below the naive count."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The only verdict emission is `print(json.dumps(...))` at oracle line 145, after imports and the complete workload; test_sh line 7 can kill the process with `timeout 300` first. Import failures, BaseException paths, process crashes, or that timeout therefore produce no verdict string.",
+   "fix": "Have the wrapper emit FAIL(correctness) for crashes and timeouts, and reduce or bound the workload so the oracle reliably reaches its verdict print."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "Oracle lines 49-80 run only local `inspect.signature` checks over NumPy objects, with no network, external service, wall-clock discriminator, or flaky test selection. The call is wrapped by `except Exception as exc` at lines 126-129.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict relies on the counter update `misses += inspect.signature(obj) is not warmed[id(obj)]` at oracle line 106, but lines 94-117 exercise only the candidate and no naive or careful control. Thus the counter is not self-calibrated in-run for discrimination or overcounting.",
+   "fix": "Run explicit uncached and cached controls through the same counter and abort as correctness failure unless both calibration bounds hold."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Classify signature-access exceptions as FAIL(correctness) and replace the identity-zero-miss rule with a calibrated, implementation-neutral efficiency threshold."
+}

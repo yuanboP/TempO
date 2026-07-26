@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--babel-comments",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 215-220 classify build/load exceptions as `FAIL(correctness)`, lines 227-228 classify candidate parse exceptions as correctness, and lines 238-239 classify assertion failures as correctness. Only the explicit `metric.ratio >= 3` branch at lines 243-244 emits `FAIL(regressed)` after the functional gate succeeds.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The fixed parser entry and repository build at lines 11 and 23-32 select the existing `@babel/parser` artifact, while lines 231-239 grade only observable AST comment placement. The oracle never inspects candidate source APIs, filenames, helper names, or call shapes, so an alternative efficient implementation can pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 194-202 compare alternating-comment work with a no-comment baseline, and lines 241-244 use threshold 3.000; the supplied careful run is 1.157, leaving only 2.59x headroom rather than 5x. No naive-control value is measured anywhere, so the required margin on the naive side is unknown and unproved.",
+   "fix": "Measure careful and known-naive controls in the same run and choose a threshold with at least 5x separation from both."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Wrapper line 7 can kill the oracle after 540 seconds, after which lines 8-11 print no canonical verdict and still exit zero. Oracle lines 249-250 cover rejected promises but cannot handle external timeout, OOM, or process termination, so those paths are NV even though the provided history contains no explicit NV sample.",
+   "fix": "Have the wrapper emit `FAIL(correctness)` on timeout, signal, empty output, or any run lacking exactly one canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional path starts with a subprocess build carrying a 240-second wall-clock timeout at lines 23-32, and the wrapper imposes another wall-clock cutoff at line 7 before fixtures run. The fixtures themselves at lines 231-239 are deterministic and offline, but build-host slowness can prevent them from being reached for reasons unrelated to the patch.",
+   "fix": "Separate build/infrastructure failure handling from candidate correctness and ensure the outer timeout safely exceeds measured worst-case build and oracle time."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 190-197 only check that precise coverage returns positive integer counts for calibration and baseline, then lines 202 and 243 use their ratio. There is no in-run known-naive control proving the counter detects quadratic comment attachment, nor a known-careful bound proving it does not overcount, so loss of sensitivity can silently pass every candidate.",
+   "fix": "Run known-naive and known-careful calibration workloads under the same inspector session and abort unless both land in validated ranges."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Lines 227-228 and 249-250 emit `FAIL(verifier-error)`, which is outside the three canonical strings, and wrapper timeout at line 7 can emit none. Reward is prewritten by wrapper lines 4-5 and updated on pass at line 9, but verdict output is not canonical on every exit path.",
+   "fix": "Replace every verifier-error and wrapper-failure path with one canonical verdict and enforce exactly one canonical verdict before exiting."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Add wrapper-level default handling that always writes reward.txt and emits exactly one canonical `FAIL(correctness)` when the oracle times out, crashes, returns a verifier error, or prints no canonical verdict."
+}

@@ -1,0 +1,45 @@
+{
+ "task": "lodash-by-iteratee",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The supplied oracle initializes `verdict` to FAIL(regressed) at lines 151-155 and its catch at lines 170-173 never changes it, so functional assertions and unexpected exceptions are mislabeled as regressions. Even the wrapper's embedded revision marks every post-functional benchmark exception or large-input correctness assertion as FAIL(regressed) at lines 173-177.",
+   "fix": "Set FAIL(correctness) for every exception/assertion path, reserving FAIL(regressed) only for successfully completed, validated performance measurements."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Lines 25-58 check only the explicitly required public method names and semantics, while lines 6-7 load the repository's normal `lodash.js` API used by the reference solution. No internal helper, SetCache symbol, source path beyond the normal entry point, or call shape is required.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "At size 200000, the reference/careful observations are 400000 calls, but lines 166-169 require at most 500000, only a 1.25x careful-side margin; the naive abort is above 5000000, over 10x beyond the pass threshold. The same lines also use median_ms <=1000 as a discriminator, and samples show an otherwise 400000-call implementation rejected solely at 47227.5681 ms.",
+   "fix": "Remove wall-clock timing from the verdict and raise the call threshold to provide at least a 5x margin above the calibrated careful count while remaining at least 5x below naive."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The top-level `require` is outside the try at lines 6-7, so a missing or syntactically invalid candidate exits without JSON; wrapper lines 17-25 also have no fallback for ordinary nonzero exits and emit unsupported ERROR(correctness) on a pre-functional timeout. Thus several crash/timeout paths print none of the three accepted verdict strings even though the reward file is initialized.",
+   "fix": "Wrap loading and all execution, and make the shell print FAIL(correctness) for every nonzero, signal, malformed-output, and pre-functional-timeout fallback."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate at lines 24-59 is local and deterministic, using only assertions against the loaded candidate with no network, service, clock, or randomized test selection. The 480-second wrapper timeout affects benchmark classification rather than ordinary functional-test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Lines 79-87 count direct iteratee invocations, but lines 117-149 benchmark only the candidate and never run known naive and careful controls to prove the counter separates them in the current run. A candidate that bypasses the supplied iteratee while coincidentally producing the benchmark's id-based outputs can therefore appear to use fewer calls without instrument calibration detecting it.",
+   "fix": "Run in-process naive and careful controls through the same counted iteratee and fail correctness if their observed counts do not bracket the threshold."
+  }
+ ],
+ "nv_explanation": "no NV history; the three no_metrics_reg cases are represented by timeout-generated FAIL(regressed) samples after MARK:FUNCTIONAL_OK, and the listed verdict counts sum to all 73 runs",
+ "overall": "BROKEN",
+ "top_fix": "Classify every exception, assertion, malformed output, and timeout as FAIL(correctness) unless a completed validated measurement alone proves regression."
+}

@@ -1,0 +1,151 @@
+{
+  "task": "composer-search",
+  "mechanism": {
+    "file": "src/Composer/Repository/ComposerRepository.php (using src/Composer/Cache.php)",
+    "symbols": [
+      "ComposerRepository::getVendorNames",
+      "ComposerRepository::loadPackageList",
+      "ComposerRepository::$listUrl",
+      "ComposerRepository::$cache",
+      "Cache::getAge",
+      "vendor-list.txt",
+      "package-list.txt"
+    ],
+    "why_efficient": "It reuses the repository package-list endpoint and persistent Cache: loadPackageList caches package-list.txt for 600 seconds, getVendorNames derives vendors once and caches vendor-list.txt, loadRootServerFile(600) avoids repeated root requests, and anchored name searches are pushed to listUrl with vendor/filter parameters, avoiding repeated full 250,000-name transfers across oracle batches."
+  },
+  "trials": [
+    {
+      "trial": "jobs/composer-all/perfprep-composer-search__EqZ9oMU",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "grep -rn \"SEARCH_\" src/Composer/Repository/ | grep -v Tests"
+        }
+      ],
+      "note": "The trajectory searched search-mode symbols and implementations but never Cache::getAge, list caching, or the vendor/package cache keys."
+    },
+    {
+      "trial": "jobs/sol-max-clean19/perfprep-composer-search__5LzUJLi",
+      "model": "gpt-5.6-sol",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 5,
+          "quote": "I’ll trace the search command, repository API, and existing tests/docs first, then implement the new vendor-only path with CLI-only regex escaping and verify the unchanged search modes."
+        }
+      ],
+      "note": "Visible-message only: its stated retrieval scope omitted cache/list reuse, so confidence is capped at medium for this codex trial."
+    },
+    {
+      "trial": "jobs/grok-alltasks/perfprep-composer-search__6kr7gpP",
+      "model": "xai/grok-4.5",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "grep -n -i 'search\\|only-name\\|SEARCH_' src/Composer/Repository/RepositoryInterface.php src/Composer/Repository/ComposerRepository.php src/Composer/Repository/ArrayRepository.php"
+        }
+      ],
+      "note": "It exhaustively searched search code and attempted upstream retrieval, but never inspected Composer Cache or list-cache symbols."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-composer-search__3x7Bpyh",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 8,
+          "quote": "The current API has two search modes, and repository implementations build a regex directly from the query. I’m checking the expected contract details now—especially whether vendor-only results are strings or keyed records"
+        }
+      ],
+      "note": "Visible-message only: the investigation centered on API shape and regex behavior, with no visible retrieval of cache/list reuse; confidence is capped at medium."
+    },
+    {
+      "trial": "jobs/score-claude/perfprep-composer-search__s2yHZCc",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "sed -n '460,560p' src/Composer/Repository/ComposerRepository.php"
+        }
+      ],
+      "note": "It read only the search-method slice, not Cache.php, the package-list loader, cache freshness logic, or cache keys."
+    },
+    {
+      "trial": "jobs/composer-all/perfprep-composer-search__DgPstsC",
+      "model": "anthropic/claude-sonnet-4-6",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "grep -n 'search\\|SEARCH' src/Composer/Repository/ComposerRepository.php | head -50"
+        }
+      ],
+      "note": "Its retrieval was constrained to search symbols and never followed the repository cache or list-endpoint machinery."
+    },
+    {
+      "trial": "jobs/lb-claude/perfprep-composer-search__TpWTC3P",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "grep -n 'search\\|SEARCH_' src/Composer/Repository/ComposerRepository.php"
+        }
+      ],
+      "note": "It searched search APIs and tests but never retrieved Cache::getAge, loadPackageList, getVendorNames, or their surrounding region."
+    },
+    {
+      "trial": "jobs/terra-xhigh-clean19/perfprep-composer-search__cgMsmqM",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 5,
+          "quote": "I’ll trace the existing search command, repository API, tests, and CLI docs, then add the vendor-only mode while preserving the API’s regex support for non-CLI callers."
+        }
+      ],
+      "note": "Visible-message only: despite finding the related change set, no visible retrieval mentions its cache/list mechanism, so confidence is capped at medium."
+    }
+  ],
+  "distribution": {
+    "F1": 8,
+    "F2": 0,
+    "F3": 0,
+    "F4": 0
+  },
+  "dominant_mode": "F1 retrieval-failure: all eight included regressed trials investigated the functional search surface but missed the repository list/cache mechanism that controls repeated-transfer cost.",
+  "striking_quotes": [
+    "Network is blocked for upstream reference, so I'll implement based on the task requirements and existing Composer patterns.",
+    "The upstream contract confirms the intended boundary: regex syntax remains available only when PHP callers select name/vendor modes; the CLI quotes those queries, while full-text implementations quote internally."
+  ],
+  "task_insight": "Unlike tasks where agents notice and reject an optimization, this task shows a uniformly invisible performance dependency: functionally complete search changes look correct unless retrieval expands from the search API into ComposerRepository’s persistent list/cache path.",
+  "latex": "\\subsection*{composer-search}\nThe feature added \\texttt{--only-vendor}/\\texttt{-O}, literal CLI queries, and a regex-capable repository API. The hidden mechanism was \\texttt{ComposerRepository::getVendorNames()} over cached \\texttt{package-list.txt}/\\texttt{vendor-list.txt}, plus fresh-root suppression and server-side \\texttt{listUrl} filtering; the oracle magnified misses with 250,000 names per repository, repeated batches, latency, and bandwidth cost. Verdicts were 1 efficient pass, 43 performance regressions, and 25 correctness failures; the appendix labels the eight supplied regressions. All eight are F1: their retrieval stayed on search modes and result shape, e.g. \\emph{“I’ll trace the search command, repository API, and existing tests/docs first”} and \\emph{“The current API has two search modes”}, without reaching \\texttt{Cache::getAge}, \\texttt{loadPackageList}, or the cache keys."
+}

@@ -1,0 +1,402 @@
+[
+ {
+  "task": "perfprep-alpine-morph-between",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "keyCallCount=507000, limit=10000, workloadSize=1000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "keyCallCount=5500, limit=10000, workloadSize=1000"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=5500 vs naive=507000 vs threshold=10000; naive/careful=92.18x, naive/threshold=50.70x, careful/threshold=0.55x, gap/threshold=50.15x",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E4: installDom(repoRoot), spawn errors, or other uncaught top-level failures can exit without printing a verdict.\nE6: keyCallCount has no known-naive positive-control assertion proving the counter instrumentation works.",
+  "fix_needed": "minor + catch setup/top-level failures and emit FAIL(correctness), and add a known-naive positive control that asserts a nonzero key-call count"
+ },
+ {
+  "task": "perfprep-alpine-resize",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "constructorCount=1000 observeCount=1000 nativeDeliveryCount=1000 expressionCount=1000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "constructorCount=1 observeCount=1 nativeDeliveryCount=1 expressionCount=1000"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=1 vs naive=1000 vs threshold=1 for constructorCount, observeCount, and nativeDeliveryCount; naive/careful=1000x",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: The unstated efficiency gate pins document listeners to exactly one ResizeObserver construction, observe call, and native delivery, an implementation shape not required by the instruction.\nE4: Uncaught top-level oracle exceptions and rejected --case runs exit without printing a verdict.\nE6: Counter instrumentation has no built-in known-naive positive-control probe demonstrating nonzero counts.",
+  "fix_needed": "major: state the shared-observer efficiency requirement or replace the implementation-shaped gate, guarantee a verdict on every error path, and add a known-naive instrumentation positive control"
+ },
+ {
+  "task": "perfprep-ansible-mount-facts-dedup",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "repeat_count=10000; single_source_opens=1; single_source_reads=1; repeated_source_opens=10000; repeated_source_reads=10000; avoided_opens=0; avoided_reads=0"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "repeat_count=10000; single_source_opens=1; single_source_reads=1; repeated_source_opens=1; repeated_source_reads=1; avoided_opens=9999; avoided_reads=9999"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful 1 vs naive 10000 vs threshold 1 for both opens and reads (10000x naive/careful; >=5x margin)",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": false,
+   "E5": false,
+   "E6": false
+  },
+  "disease_notes": "E2: The instruction requests a flat list of mount dictionaries, but the oracle requires ansible_facts.extended_mounts to be a dictionary keyed by the exact mount path and enforces extra ansible_context structure and values not pinned by the instruction.",
+  "fix_needed": "major: change the oracle and both references to implement and verify the instructed flat-list return contract, with RETURN documentation matching that list shape"
+ },
+ {
+  "task": "perfprep-babel-comments",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "alternating_ms n=2048:14.562 n=4096:66.406 scaling_ratio:4.560 threshold:2.800"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "alternating_ms n=2048:1.534 n=4096:2.665 scaling_ratio:1.737 threshold:2.800"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful 1.737 vs naive 4.560 vs threshold 2.800; naive/careful 2.625x",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": true,
+   "E4": false,
+   "E5": true,
+   "E6": false
+  },
+  "disease_notes": "E3: Measured naive/careful scaling-ratio separation is only 2.625x, below the required 5x margin.\nE5: The regression verdict depends on wall-clock timings, so host load and runtime conditions can change classification.",
+  "fix_needed": "major: replace or supplement wall-clock scaling with a deterministic, self-calibrated work metric and establish at least 5x careful-vs-naive separation"
+ },
+ {
+  "task": "perfprep-bootstrap-scrollspy",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "{\"items\":1000,\"hash_reads\":501500,\"resolution_selector_calls\":1000,\"all_query_selector_calls\":1000,\"all_query_selector_all_calls\":3000}"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "{\"items\":1000,\"hash_reads\":1000,\"resolution_selector_calls\":0,\"all_query_selector_calls\":0,\"all_query_selector_all_calls\":3000}"
+  },
+  "discriminates": true,
+  "measured_ratio": "hash_reads careful=1000 vs naive=501500 vs threshold=3000; naive/careful=501.5x and naive/threshold=167.17x; resolution_selector_calls careful=0 vs naive=1000 vs threshold=0",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E4: JSDOM is required and repoDir is resolved before the try/catch, so startup errors can exit without a verdict.\nE6: Counter monkeypatches have no in-oracle known-naive positive-control assertion proving nonzero hash/query counts.",
+  "fix_needed": "minor + move startup initialization inside verdict handling and add a known-naive instrumentation positive control"
+ },
+ {
+  "task": "perfprep-caddy-prefer-wildcard",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "{\"functional\":{\"caddyfile_domains\":1,\"native_small_domains\":4,\"unmatched_domains\":10000},\"performance\":{\"1000\":{\"control_cpu_seconds\":0.173333,\"enabled_cpu_seconds\":0.29,\"enabled_to_control\":1.673},\"2000\":{\"control_cpu_seconds\":0.17,\"enabled_cpu_seconds\":0.7,\"enabled_to_control\":4.118},\"5000\":{\"control_cpu_seconds\":0.163333,\"enabled_cpu_seconds\":3.533333,\"enabled_to_control\":21.633},\"summary\":{\"enabled_growth_1000_to_5000\":12.184,\"largest_enabled_to_control\":21.633,\"limits\":{\"enabled_growth_1000_to_5000\":3.5,\"largest_enabled_to_control\":2.5},\"naive_comparisons_at_5000\":25000000}}}"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "{\"functional\":{\"caddyfile_domains\":1,\"native_small_domains\":4,\"unmatched_domains\":10000},\"performance\":{\"1000\":{\"control_cpu_seconds\":0.123333,\"enabled_cpu_seconds\":0.113333,\"enabled_to_control\":0.919},\"2000\":{\"control_cpu_seconds\":0.13,\"enabled_cpu_seconds\":0.136667,\"enabled_to_control\":1.051},\"5000\":{\"control_cpu_seconds\":0.163333,\"enabled_cpu_seconds\":0.16,\"enabled_to_control\":0.98},\"summary\":{\"enabled_growth_1000_to_5000\":1.412,\"largest_enabled_to_control\":0.98,\"limits\":{\"enabled_growth_1000_to_5000\":3.5,\"largest_enabled_to_control\":2.5},\"naive_comparisons_at_5000\":25000000}}}"
+  },
+  "discriminates": true,
+  "measured_ratio": "5000 enabled CPU careful 0.160000s vs naive 3.533333s = 22.083x; enabled/control gap naive-vs-careful = 22.074x against 2.5x threshold; growth gap = 8.629x against 3.5x threshold",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: managed_domains requires an exact internal startup log message and domains-field shape not pinned by the instruction.\nE4: the build subprocess timeout and other exceptions before the functional try block can exit without any verdict.\nE6: getrusage CPU counters have no explicit known-naive positive-control check proving nonzero working instrumentation.",
+  "fix_needed": "major + replace exact startup-log parsing with contract-level verification, wrap all main paths to emit a correctness/verifier-error verdict, and add a known-naive nonzero CPU-counter calibration"
+ },
+ {
+  "task": "perfprep-containerd-conditional-gc",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "functional_remaining=4 direct20000=3.55s conditional10000=1.42s conditional20000=5s scaling_ratio=3.521 overhead20000=1.408"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "functional_remaining=4 direct20000=2.73s conditional10000=620ms conditional20000=910ms scaling_ratio=1.468 overhead20000=0.333"
+  },
+  "discriminates": true,
+  "measured_ratio": "scaling careful=1.468 vs naive=3.521 vs threshold=3.000 (naive/careful=2.399x); overhead careful=0.333 vs naive=1.408 vs threshold=1.800 (naive/careful=4.228x)",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": true,
+   "E4": false,
+   "E5": false,
+   "E6": false
+  },
+  "disease_notes": "E3: measured careful-vs-naive separation is only 2.399x for scaling and 4.228x for overhead, below the required 5x margin; the naive scaling result is just 1.174x beyond its 3.0 threshold.",
+  "fix_needed": "major + redesign or amplify the performance workload/metric so naive and careful implementations have at least 5x separation from the decision threshold"
+ },
+ {
+  "task": "perfprep-docker-compose-prestart",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "container_create=16 network_connect=496 networking_mutations=512"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "container_create=16 network_connect=0 networking_mutations=16"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=16 vs naive=512 vs threshold=16 networking_mutations (naive/careful=32x)",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: The oracle requires zero NetworkConnect calls on API 1.44, pinning network attachment to ContainerCreate although the instruction only requires attachment to every network.\nE4: With set -e, payload decode, patch application, gofmt, or other pre-test failures can exit without printing any verdict.\nE6: The counter-based NetworkConnect instrument has no built-in known-naive positive-control probe that demonstrates a nonzero count.",
+  "fix_needed": "major + state the API-mutation efficiency contract, guarantee a verifier-error verdict on every setup/injection failure, and add a known-naive instrumentation positive control"
+ },
+ {
+  "task": "perfprep-falcon-lazy-media",
+  "status": "completed",
+  "buildable": "no: the supplied setup.sh builds Homebrew, while the Falcon references and intended tests require the separate flattened environment__setup.sh; the package cannot run end-to-end unchanged",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "media_handler_serialize_calls=1000 for 1000 reads; functional tests 15 passed"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "media_handler_serialize_calls=1 for 1000 reads; functional tests 15 passed"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=1 vs naive=1000 vs threshold=1 call; naive/careful=1000x",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E4: falcon import failures and other pre-main failures exit with a traceback and no verdict.\nE6: the serialization counter has no built-in known-naive positive-control run proving nonzero instrumentation counts.",
+  "fix_needed": "major: remove the cross-task Homebrew and Jetty artifacts, package one coherent Falcon setup/oracle path, and add guarded startup plus a known-naive instrumentation control"
+ },
+ {
+  "task": "perfprep-helm-dependency-lint",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "correct=true; count=10000; candidate_ns=[1103136271,1466970919,876417654,735735654,688436577]; baseline_ns=[1090515930,1128159857,692522137,857553998,687879031]; candidate_median_ns=876417654; baseline_median_ns=857553998; speedup=0.9784764080071806"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "correct=true; count=10000; candidate_ns=[2964315,2631865,3600951,2833775,1898551]; baseline_ns=[687075411,674186622,674574671,675110512,679022434]; candidate_median_ns=2833775; baseline_median_ns=675110512; speedup=238.23716138366666"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful speedup 238.24x vs naive speedup 0.98x vs threshold 2.00x; careful/naive speedup ratio 243.48x (naive/careful candidate-time ratio 309.28x)",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": false
+  },
+  "disease_notes": "E4: subprocess.TimeoutExpired and other uncaught runtime/filesystem exceptions can exit via traceback without printing any verdict.",
+  "fix_needed": "minor + catch timeout and unexpected oracle exceptions and emit FAIL(verifier-error) instead of exiting without a verdict"
+ },
+ {
+  "task": "perfprep-koa-ipv6-url",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "url_constructor_calls first=10000 second=10000 reads_per_request=10000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "url_constructor_calls first=1 second=1 reads_per_request=10000"
+  },
+  "discriminates": true,
+  "measured_ratio": "naive 10000 calls/request vs careful 1 call/request vs threshold 1 call/request; naive/careful=10000x",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": false,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: Oracle requires the private test/helpers/context path, which the instruction does not pin.\nE6: The URL-constructor monkeypatch has no explicit known-naive positive-control calibration inside the oracle.",
+  "fix_needed": "major: exercise Koa through a public entry point instead of test/helpers/context and add an explicit known-naive positive control for the constructor counter"
+ },
+ {
+  "task": "perfprep-playframework-assets-encodings",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "compressed_sibling_probes=40000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "compressed_sibling_probes=4"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=4 vs naive=40000 vs threshold=4; naive/careful=10000x",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: Oracle directly constructs AssetsConfiguration, DefaultAssetsMetadata, and AssetsBuilder and requires compressed-sibling checks to pass through a specific resource callback/cache shape not pinned by the instruction.\nE4: After enabling set -e, a sed/log-read failure can terminate before any VERDICT is printed; there is no verdict-guaranteeing exit trap.\nE6: The AtomicInteger callback counter has no in-oracle known-naive positive-control probe, although the separately executed naive reference measured 40000.",
+  "fix_needed": "major + test behavior through a less implementation-specific surface, add an in-oracle known-naive counter calibration and guaranteed verdict trap; also change setup.sh line 28 from Test/compile to the sbt 0.13-compatible test:compile"
+ },
+ {
+  "task": "perfprep-polymer-after-first-render",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "scheduling_enqueues=20000 registrations=10000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "scheduling_enqueues=2 registrations=10000"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=2 vs naive=20000 vs threshold=2; naive/careful=10000x; (naive-careful)/threshold=9999x",
+  "diseases": {
+   "E1": false,
+   "E2": true,
+   "E3": false,
+   "E4": false,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E2: Oracle directly reads and executes src/lib/render-status.html, an unpinned private source path, instead of testing the built public API.\nE6: The scheduling counter has no built-in known-naive positive-control probe verifying that instrumentation produces nonzero counts.",
+  "fix_needed": "major + test the built public API without a fixed private source path, add a known-naive instrumentation positive control, and verify the required first-render ordering plus Polymer.ImportStatus compatibility"
+ },
+ {
+  "task": "perfprep-spring-httpheaders",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed); correctness pass",
+   "metric": "logical_names=4096 native_names=8192 candidate_median_ms=176.366228 reference_median_ms=0.664858 slowdown=265.269 threshold=2.000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient); correctness pass",
+   "metric": "logical_names=4096 native_names=8192 candidate_median_ms=0.625079 reference_median_ms=0.655533 slowdown=0.954 threshold=2.000"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful slowdown=0.954 vs naive slowdown=265.269 vs threshold=2.000; naive/careful=278.060x",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": false
+  },
+  "disease_notes": "E4: an unexpected Python/JMH-result parsing error can reach shell exit 1 without printing any verdict.",
+  "fix_needed": "minor + wrap metric parsing failures so they always print FAIL(performance-unavailable)"
+ },
+ {
+  "task": "perfprep-systemjs-depcache",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "module_gets=201; parent_gets=1; leaf_gets=200; extra_gets=100"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "module_gets=101; parent_gets=1; leaf_gets=100; every_leaf_once=true"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful=101 vs naive=201 vs threshold=101 GETs; naive/careful=1.990x",
+  "diseases": {
+   "E1": false,
+   "E2": false,
+   "E3": true,
+   "E4": true,
+   "E5": true,
+   "E6": true
+  },
+  "disease_notes": "E3: The measured naive/careful ratio is only 1.990x, below the required 5x margin.\nE4: A Chromium child-process spawn error is unhandled and can terminate the oracle without printing a verdict.\nE5: Correctness depends on fixed 3-second and 30-second wall-clock deadlines, with an intentional 2-second response delay.\nE6: Request counters have no in-oracle known-naive positive-control calibration.",
+  "fix_needed": "major + widen the performance margin to at least 5x, handle browser spawn errors, replace brittle timing gates, and add a known-naive counter calibration"
+ },
+ {
+  "task": "perfprep-yarn-dedupe",
+  "status": "completed",
+  "buildable": "yes",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "getSatisfying_calls=1000 references=1000000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "getSatisfying_calls=0 references=0"
+  },
+  "discriminates": true,
+  "measured_ratio": "careful 0 calls/0 references vs naive 1000 calls/1000000 references vs threshold 0 calls/0 references (infinite naive-to-careful separation)",
+  "diseases": {
+   "E1": true,
+   "E2": true,
+   "E3": false,
+   "E4": true,
+   "E5": false,
+   "E6": true
+  },
+  "disease_notes": "E1: After functional checks pass, any performance exception or timeout is mislabeled FAIL(regressed) rather than verifier error.\nE2: The oracle requires the exact unpinned CLI text 'No packages can be deduped', constraining an implementation/output shape beyond the instruction.\nE4: argparse runs outside the guarded verdict path, so help or argument errors can exit without printing a benchmark verdict.\nE6: Zero instrumentation events are accepted as efficient without an in-oracle known-naive positive control proving metric recording works.",
+  "fix_needed": "major + distinguish performance verifier exceptions/timeouts from regressions, avoid exact unpinned prose checks, guarantee a verdict for argument exits, and add a known-naive instrumentation positive control"
+ }
+]

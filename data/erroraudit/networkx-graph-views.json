@@ -1,0 +1,45 @@
+{
+ "task": "networkx-graph-views",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 140-143 record functional exceptions, lines 177-178 record benchmark/assertion exceptions, and lines 185-197 route all such recorded failures to FAIL(correctness); only the explicit ratio branch at lines 198-201 emits FAIL(regressed).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Oracle lines 40-90 exercise the named node, edge, and degree properties plus callable, live, read-only, lookup, and set-like behavior required by the instruction, without checking implementation class names or source paths.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 160-174 use subprocess wall-clock medians and lines 198-201 classify any candidate/reference ratio above 1.25 as FAIL(regressed), making timing the discriminator with only a 25% margin and no deterministic careful-versus-naive separation.",
+   "fix": "Remove wall-clock timing as a verdict discriminator and retain it only as diagnostic output."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle lines 124-126 launch benchmark subprocesses without a timeout, while functional(repo) at lines 140-143 can also hang; the wrapper's external 480-second timeout at test_sh line 9 can therefore kill the oracle before lines 183 or 188-202 print any verdict.",
+   "fix": "Add bounded sub-step timeouts and a top-level finally/exception fallback that always prints FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Oracle lines 150-157 require the environment-provided archive and reference applicator, and lines 190-193 turn their absence or failure into FAIL(correctness), so a non-candidate infrastructure problem fails the functional gate.",
+   "fix": "Report missing or broken reference infrastructure separately and do not grade it as candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Oracle lines 111-128 and 160-174 use direct elapsed-time measurement rather than monkeypatches, counters, or spies, so instrumentation self-calibration is not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove wall-clock timing as a verdict discriminator and use it only as diagnostic output."
+}

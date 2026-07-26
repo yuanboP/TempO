@@ -1,0 +1,45 @@
+{
+ "task": "tornado-streaming-body",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 173-183 can raise `AssertionError` or other measurement exceptions, and lines 224-235 convert any such exception into `VERDICT: FAIL(regressed)` when the functional test passed. Thus an oracle/instrumentation failure is mislabeled as a correct-but-slow candidate.",
+   "fix": "Track performance-measurement errors separately and emit `FAIL(correctness)` rather than `FAIL(regressed)` for them."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction requires streaming behavior but no coroutine throughput target, while oracle lines 157-170 pin grading to the exact `gen.coroutine`/`TracebackFuture` synchronous call path and lines 212-235 make it verdict-bearing. The reference's unrelated `tornado/gen.py` fast-path patch explains this hidden requirement, so a legitimate streaming-only implementation is misgraded.",
+   "fix": "Remove the coroutine microbenchmark from the verdict unless its performance requirement and acceptable implementations are explicitly added to the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 173-185 use wall-clock rates and lines 215-223 require candidate/control >=0.55, making timing the discriminator for `FAIL(regressed)`. No expected careful and naive rates are established, so neither side has a demonstrated 5x margin and ordinary timing variance can cross the threshold.",
+   "fix": "Do not use timing as the discriminator; replace it with a deterministic, self-calibrated structural/counting signal if performance is truly required."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Although lines 13-21 print a correctness verdict for uncaught Python exceptions, wrapper line 10 can kill a hang after 480 seconds before oracle lines 230-236 print any verdict. Pre-verdict process termination, missing interpreter, or wrapper/setup failure likewise reaches wrapper lines 11-14 without synthesizing one of the three verdict strings.",
+   "fix": "Have the wrapper print `VERDICT: FAIL(correctness)` whenever the oracle output contains no recognized final verdict, including timeout and launch failures."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate opens a localhost socket at lines 98-101 and uses a hard three-second wall-clock deadline at lines 82-96. Scheduler stalls, loopback/socket constraints, or slow CI can therefore fail correctness independently of the candidate implementation.",
+   "fix": "Use deterministic loop-driven synchronization without a short wall-clock deadline, or classify environmental socket/timeout failures separately."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The verdict does not rely on monkeypatches, counters, or spies; lines 173-185 directly time calls and lines 212-223 compare them with an inline control. Self-calibration for instrumentation is therefore not applicable, though the timing design remains defective under E3.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the hidden synchronous-coroutine timing gate from grading because the task instruction specifies only streaming-body functionality and compatibility."
+}

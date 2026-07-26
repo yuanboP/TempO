@@ -1,0 +1,14 @@
+{
+ "task": "redis-slot-memory",
+ "discriminator": "timing",
+ "threshold_source": "Hardcoded cutoff applied to an in-run relative wall-clock ratio, growth=large_ms/small_ms; it is not a paired control. The exact cutoff is absent because the supplied oracle_code is truncated at line 226 at 'client2.command(\"CLUST' before the performance logic; sample verdicts only bound it to 1.15 < cutoff < 12.11.",
+ "observed_separation": "For growth, careful-like PASS samples are 0.45-1.15 (median 0.97) and naive-like FAIL(regressed) samples are 12.11-40.82 (median 23.08): the nearest-edge separation is 12.11/1.15=10.53x and the median separation is 23.08/0.97=23.79x.",
+ "observed_variance": "Cross-run growth spans 2.56x within PASS (0.45-1.15) and 3.37x within FAIL(regressed) (12.11-40.82); the exact repeated m2-grok-both run changes 1.04 to 1.15 (1.11x), and the apparent terra-med repeats change 23.08 to 29.65 (1.28x).",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "Despite using timing, the observed nearest PASS/REG gap is 10.53x, substantially larger than within-class drift, and no sample lies in the empty 1.15-12.11 interval. The code itself already defines the exact counting oracle for correctness at lines 139-147: sum MEMORY USAGE per key and compare it to memory-bytes.",
+ "fix": {
+  "type": "counting",
+  "detail": "Replace the timing verdict with a test-only key-visit counter in the CLUSTER SLOT-STATS memory-bytes path: reset it, issue one SLOT-STATS query for a slot containing 10,000 keys, and PASS only if the query visits/recomputes memory for 0 keys (allow at most 1 for fixed overhead); a naive per-query scan records 10,000 visits while a maintained per-slot accumulator records 0."
+ }
+}

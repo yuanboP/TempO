@@ -1,0 +1,45 @@
+{
+ "task": "vue-stable-scoped-slots",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Build failure and dependency-load failure emit FAIL(correctness) at oracle.js:39-47 and oracle.js:50-56; functional/DOM failures and asynchronous crashes also emit FAIL(correctness) at oracle.js:270-272 and oracle.js:285-289. Only measured extra work reaches FAIL(regressed) at oracle.js:275-281.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction requires zero beforeUpdate/updated hooks, but the oracle also fails any nonzero render count via maxRenders at oracle.js:229-234 and oracle.js:275-281. Thus an API-compatible implementation that suppresses the forbidden hooks while still rendering is legitimate under instruction.md:3-5 yet is misgraded, whereas the reference's compiler/runtime marker is only one implementation strategy.",
+   "fix": "Remove maxRenders from the verdict discriminator and grade only the demanded hook behavior plus functional correctness."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Historical samples show careful counts of 0 and naive counts of 1,000,000 for each counter, while oracle.js:275-276 uses an exact-zero threshold. The naive side is widely separated, but the careful side has no tolerance and therefore lacks the required 5x threshold margin.",
+   "fix": "Introduce a calibrated nonzero cutoff with at least 5x separation from both careful and naive controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The wrapper kills the entire oracle after 480 seconds at test.sh:8, then prints captured output and exits successfully without synthesizing a verdict at test.sh:9-12. A hung build/browser/page evaluation can therefore produce no verdict even though normal JS rejection paths are caught at oracle.js:285-289.",
+   "fix": "Have the wrapper print FAIL(correctness) whenever the subprocess times out or returns without exactly one verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The gate depends on a local Playwright/Chromium installation and browser launch at oracle.js:50-63, and missing or crashing verifier infrastructure is labeled candidate FAIL(correctness) at oracle.js:53-56 and oracle.js:285-289. It also uses a 180-second build wall-clock timeout at oracle.js:33-38, so resource pressure can fail an otherwise correct candidate.",
+   "fix": "Preflight verifier dependencies and report infrastructure errors separately, with build timeout sized to the constrained environment."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict relies on counters incremented in BenchChild at oracle.js:173-183, but resets them at oracle.js:190-192 and never runs a known forced-update control proving all three counters observe updates. The separate functional check only establishes that one updated hook fires at oracle.js:105-121, not that the benchmark render/beforeUpdate/updated instrumentation is calibrated in-run.",
+   "fix": "Add an in-run dynamic-slot forced-update control with known positive counts before accepting zero counts from the stable workload."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove maxRenders from FAIL(regressed), because zero child renders is not required by the instruction and can reject a legitimate hook-preserving solution."
+}

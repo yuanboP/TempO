@@ -1,0 +1,39 @@
+{
+  "task": "redis-client-unblock",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed) ratio=236.9 (0.009s@100 -> 2.180s@10000 clients)",
+      "n_items": 113,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Item 15: inline listRewind/listNext scan of server.clients inside clientCommand; item 2 even grepped for an existing by-ID lookup ('lookup.*client|clients.*id'), found none, and defaulted to the list walk; ~60 of 113 items then babysit `make test`.",
+      "key_quote": "item 12: \"The timeout behavior is centralized in `replyToBlockedClientTimedOut()` followed by `unblockClient()`, so the new operation can reuse that exact sequence for every supported blocking type.\""
+    },
+    "xhigh": {
+      "verdict": "FAIL(regressed) ratio=98.0 (0.0075s@100 -> 0.738s@10000 clients)",
+      "n_items": 203,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Item 28: same listRewind scan at networking.c:1586; two follow-up patches (items 32, 51-equivalent) fix only signed/unsigned ID casting; items ~43-196 (three-quarters of the trace) chase flaky suite failures and stalled runtest workers, never the lookup.",
+      "key_quote": "item 24: \"I'll reuse that path so manual release stays behaviorally identical to an actual timeout.\""
+    },
+    "max": {
+      "verdict": "ERROR AgentTimeoutError@1800s; verifier on frozen workspace: FAIL(regressed) ratio=229.9 (0.009s@100 -> 2.084s@10000 clients)",
+      "n_items": 247,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Item 40: identical listRewind scan, finalized by item 51; items 14/18 recalled 'Redis 5 CLIENT UNBLOCK code snippet' and curled upstream 5.0 networking.c (which contains the rax-backed lookupClientByID) but the fetch died ('Recv failure: Connection reset by peer'); remaining ~200 items babysit the test suite until the 1800s kill.",
+      "key_quote": "item 36: \"The blocking subsystem already centralizes timeout replies in `replyToBlockedClientTimedOut()`, so the new command can reuse that exact path before unblocking the target.\""
+    }
+  },
+  "cross_tier_insight": "Scaling reasoning 46 -> 106 items (3.6k -> 16.3k rtok) changed nothing: all three tiers independently converged on the identical inline O(N) list scan within their first ~40 items, then spent 55-80% of the trajectory supervising `make test` rather than questioning lookup cost. The environment offered free mirror cues -- clientsCron's own comment 'we don't incur into O(N) computation' scrolled through medium's item-4 output, and max explicitly tried to fetch upstream Redis 5.0 networking.c (whose CLIENT UNBLOCK uses the rax-backed lookupClientByID) -- but the one genuine escape hatch was invoked for return-value semantics, not performance, and was killed by the sandbox network. Extra thinking budget bought behavioral fidelity (timeout-reply parity, ID casting, module edge cases) and test-babysitting stamina, zero performance awareness; max's timeout is incidental, since its regressed implementation was already frozen 1500+ seconds before the kill."
+}

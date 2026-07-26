@@ -1,0 +1,803 @@
+[
+ {
+  "task": "perfprep-chi-pathvalue",
+  "repo": "go-chi/chi",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "10.33x naive-to-threshold margin (31 calls / threshold 3), exceeding the required 5x",
+  "ratio": "31.0x naive/careful",
+  "buildable": "yes \u2014 clean setup installed Go 1.22.12 plus Go 1.14.15, stripped .git, and passed go test ./... in under 2 minutes on the provided host"
+ },
+ {
+  "task": "perfprep-echo-auto-head",
+  "repo": "labstack/echo",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "5.0x over the 0.20 threshold (1.0/0.20); alternate efficient private-field implementation also measured 0.0 and passed",
+  "ratio": "infinite naive/careful cost ratio (1.0/0.0)",
+  "buildable": "yes \u2014 cloned parent 030f1b31bd6ddb1cc0d5a74b9f4f6fb89e748dc1, stripped .git, downloaded modules, and compiled all packages with Go 1.25.0 in 10.6s"
+ },
+ {
+  "task": "perfprep-fasthttp-client-connection-metrics",
+  "repo": "valyala/fasthttp",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "16x from threshold (requirement >=5x)",
+  "ratio": "infinite (1024/0); naive is 16x the 64-visit threshold",
+  "buildable": "yes \u2014 pinned Go 1.25.1 setup completed; pre-change root package and fasthttputil tests passed in under 15 minutes on this sandbox"
+ },
+ {
+  "task": "perfprep-gorm-generics-associations",
+  "repo": "go-gorm/gorm",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "12.25x relative to the 4-statement regression threshold; control gap is 25 vs 1",
+  "ratio": "49.0x",
+  "buildable": "yes \u2014 the exact pre-change parent faee391f05f3426660598d22f03881f115d3aa39 builds with go test ./... in under one minute on this sandbox"
+ },
+ {
+  "task": "perfprep-pgx-struct-args",
+  "repo": "jackc/pgx",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "14.37x minimum threshold margin (naive/threshold); careful was 28.35x below threshold",
+  "ratio": "397.36x naive/careful",
+  "buildable": "yes \u2014 the pre-change root module downloads and its hermetic named-argument tests pass with Go 1.25.0; no PostgreSQL server is required by the oracle"
+ },
+ {
+  "task": "perfprep-sqlc-from-subqueries",
+  "repo": "sqlc-dev/sqlc",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "8.06x minimum threshold margin (5.000/0.620); naive is 14.32x above threshold",
+  "ratio": "115.45x naive/careful",
+  "buildable": "yes \u2014 Go 1.21.13 dependency download and cmd/sqlc build completed; initial local build took 122.090s, below the 15-minute LIGHT limit"
+ },
+ {
+  "task": "perfprep-ent-valuescanner-id",
+  "repo": "ent/ent",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "10.25x: naive 41 queries versus threshold 4; alternate efficient implementation also measured 2",
+  "ratio": "20.5x naive/careful",
+  "buildable": "yes \u2014 parent setup completed in 19s and both references generated and tested within the 15-minute LIGHT limit"
+ },
+ {
+  "task": "perfprep-badger-thread-finish",
+  "repo": "dgraph-io/badger",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "naive is 8.0x above the 6-call threshold; careful is 2.0x below it",
+  "ratio": "16.0x",
+  "buildable": "yes \u2014 clean parent setup, dependency download, and root-package compile completed in 17 seconds"
+ },
+ {
+  "task": "perfprep-bbolt-check-from-page",
+  "repo": "etcd-io/bbolt",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "5.62x above the 2000000-instruction threshold",
+  "ratio": "12.32x",
+  "buildable": "yes \u2014 cloned parent a718144dd11f9e0fb770592d5a5f217b639711c4, built with Go 1.22.2, and validated under the 2-CPU/4GB task limits in well under 15 minutes"
+ },
+ {
+  "task": "perfprep-sidekiq-multiday-deploy-marks",
+  "repo": "sidekiq/sidekiq",
+  "lang": "Ruby",
+  "both_correct": true,
+  "margin": ">=8x versus the 0.5-count separating threshold (integer counter: naive 4, careful 0)",
+  "ratio": "infinite on the regression counter (4/0 unpipelined HGETALL round trips)",
+  "buildable": "yes \u2014 fresh setup completed in under 1 minute on the sandbox; runtime-only bundle installed and both references executed within the 2-CPU/4GB envelope"
+ },
+ {
+  "task": "perfprep-grape-hash-oneof",
+  "repo": "ruby-grape/grape",
+  "lang": "Ruby",
+  "both_correct": true,
+  "margin": "10.0x naive metric over the threshold; careful is 2.0x below it",
+  "ratio": "20.0x naive/careful",
+  "buildable": "yes \u2014 fresh setup cloned the pre-change parent, stripped .git, installed production dependencies, and completed in 63 seconds; the oracle then passed"
+ },
+ {
+  "task": "perfprep-cakephp-attribute-routing",
+  "repo": "cakephp/cakephp",
+  "lang": "PHP",
+  "both_correct": true,
+  "margin": "5.04x naive over the normalized threshold (1,153,135,840 Ir); careful is 1.074x under threshold",
+  "ratio": "5.415x naive/careful",
+  "buildable": "yes \u2014 parent f28189adcdafb3d71e91a2043a19eaf898964507 cloned, dependencies installed, and both references built and validated locally within the LIGHT budget."
+ },
+ {
+  "task": "perfprep-dbal-unique-constraints",
+  "repo": "doctrine/dbal",
+  "lang": "PHP",
+  "both_correct": true,
+  "margin": "8.0x beyond the round-trip threshold (24/3), with identical single-pass 288-row processing",
+  "ratio": "24.0x (24/1)",
+  "buildable": "yes \u2014 clean parent clone, dependency install, patch application, and hermetic oracle completed in under 1 minute on this runner"
+ },
+ {
+  "task": "perfprep-guzzle-no-multiplex",
+  "repo": "guzzle/guzzle",
+  "lang": "PHP",
+  "both_correct": true,
+  "margin": "6.0x naive count over the threshold of 2; careful has 2.0x headroom under the threshold",
+  "ratio": "12.0x naive/careful",
+  "buildable": "yes \u2014 setup.sh cloned the exact pre-change parent, removed .git, installed dependencies, and completed in 8.6 seconds in the validation sandbox"
+ },
+ {
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "repo": "elixir-ecto/ecto",
+  "lang": "Elixir",
+  "both_correct": true,
+  "margin": "8.0x (naive metric 24 divided by threshold 3)",
+  "ratio": "24.0x",
+  "buildable": "yes \u2014 clean parent setup compiled in 17.7s; the full 1,543-test suite passed in 16.4s with Erlang limited to 2 schedulers"
+ },
+ {
+  "task": "perfprep-ash-sql-through-relationships",
+  "repo": "ash-project/ash_sql",
+  "lang": "Elixir",
+  "both_correct": true,
+  "margin": "threshold=4 joins; naive is 6.0x above threshold and careful is 2.0x below it",
+  "ratio": "12.0x naive/careful",
+  "buildable": "yes \u2014 the pre-change parent with Ash 3.24.7 compiles and its tests complete within the 15-minute LIGHT budget"
+ },
+ {
+  "task": "perfprep-ash-graphql-relay-filter-handlers",
+  "repo": "ash-project/ash_graphql",
+  "lang": "Elixir",
+  "both_correct": true,
+  "margin": "6.5x (naive 13 repo queries / threshold 2), exceeding the required 5x margin",
+  "ratio": "13.0x naive/careful repo-query ratio",
+  "buildable": "yes \u2014 exact setup completed in 157s; a clean MIX_ENV=test build completed in 223s with BEAM limited to 2 schedulers and a 4GB virtual-memory ceiling"
+ },
+ {
+  "task": "perfprep-broadway-producer-telemetry",
+  "repo": "elixir-broadway/broadway",
+  "lang": "Elixir",
+  "both_correct": true,
+  "margin": "12.4x above the regression threshold (62 / 5); positive-control margin is 12x (60 / 5)",
+  "ratio": "31x naive/careful",
+  "buildable": "yes \u2014 parent commit compiled and its 135-test suite completed in 7.3 seconds on the sandbox toolchain"
+ },
+ {
+  "task": "perfprep-aiohttp-parser-middleware",
+  "repo": "aio-libs/aiohttp",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "5x on the closer threshold side (40/8); naive is 10x above threshold (400/40)",
+  "ratio": "50x",
+  "buildable": "yes - exact pre-change parent 7d7892044c6fe663a566e78c58e5fd25ac6d57b1 cloned, .git removed, and pure-Python editable build completed in 8 seconds"
+ },
+ {
+  "task": "perfprep-fastapi-parameter-aliases",
+  "repo": "fastapi/fastapi",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "naive is 8.15x above threshold; careful is 8.00x below threshold",
+  "ratio": "65.20x naive/careful",
+  "buildable": "yes \u2014 fresh setup cloned parent 3fe6522aaed4d36d6a38175a4a8137ee0fc62451, stripped .git, created a venv, and installed FastAPI plus httpx in under 15 minutes on the provided sandbox"
+ },
+ {
+  "task": "perfprep-litestar-middleware-constraints",
+  "repo": "litestar-org/litestar",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "170x over the regression threshold (680 observed / 4 allowed)",
+  "ratio": ">=680x using a denominator floor of 1 for the zero-call careful result",
+  "buildable": "yes \u2014 fresh clone, historical checkout, dependency install, and import completed in 47.5 seconds on the provided 2-CPU/4GB-class sandbox"
+ },
+ {
+  "task": "perfprep-starlette-session-use",
+  "repo": "Kludex/starlette",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "10.0x naive metric over threshold (required >=5x)",
+  "ratio": "infinite (5120:0)",
+  "buildable": "yes - exact parent fd53a8f20bb1560190868359fa39cf07fb776f42 cloned, .git removed, editable install completed in 11.26s; focused upstream session tests passed 7/7"
+ },
+ {
+  "task": "perfprep-fastify-request-media-type",
+  "repo": "fastify/fastify",
+  "lang": "JavaScript",
+  "both_correct": true,
+  "margin": "12.3x naive metric over the threshold of 3 (requirement: at least 5x)",
+  "ratio": "18.5x naive/careful",
+  "buildable": "yes - exact setup cloned parent 3983cce8, stripped .git, and installed 722 packages in under 25 seconds on the provided sandbox"
+ },
+ {
+  "task": "perfprep-ioredis-negative-slots-refresh",
+  "repo": "redis/ioredis",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "naive count is 6x the threshold of 2; careful is 2x below the threshold",
+  "ratio": "12x",
+  "buildable": "yes \u2014 fresh parent checkout installed and built in 37 seconds on the provided environment, below the 15-minute LIGHT limit"
+ },
+ {
+  "task": "perfprep-mikro-orm-uninitialized-pivot-upsert",
+  "repo": "mikro-orm/mikro-orm",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "6.00x naive/threshold margin (120/20), with a 20-statement threshold; an independent one-statement correct implementation also passed.",
+  "ratio": "20.00x naive/careful (120/6).",
+  "buildable": "yes \u2014 fresh parent clone, immutable install, and focused core/knex/sqlite builds completed in 91 seconds on the sandbox."
+ },
+ {
+  "task": "perfprep-typeorm-distinct-selected-count",
+  "repo": "typeorm/typeorm",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "300x above the row threshold boundary (1200 / 4); required minimum 5x",
+  "ratio": "1200x result-row ratio (1200 / 1)",
+  "buildable": "yes \u2014 clean parent checkout installed in 8 seconds and TypeScript compiled in 26 seconds on the validation host"
+ },
+ {
+  "task": "perfprep-vite-native-config-deps",
+  "repo": "vitejs/vite",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "6x: naive=12 versus threshold=2; careful=1 stays below threshold",
+  "ratio": "12x naive/careful",
+  "buildable": "yes \u2014 clean parent checkout installs and the targeted Vite bundle builds in well under 15 minutes on the provided 2-CPU/4GB-class environment"
+ },
+ {
+  "task": "perfprep-typescript-hover-length",
+  "repo": "microsoft/TypeScript",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "18x (naive metric 72 divided by regression threshold 4; required minimum 5x)",
+  "ratio": "72x naive/careful",
+  "buildable": "yes \u2014 clean setup completed in 193 seconds; validated oracle runs completed in 57 seconds or less on the provided sandbox, below the 15-minute limit"
+ },
+ {
+  "task": "perfprep-dagster-asset-health-timestamps",
+  "repo": "dagster-io/dagster",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "10.0x from the regression threshold (40 calls versus threshold 4); careful is 2 calls",
+  "ratio": "20.0x naive/careful",
+  "buildable": "yes \u2014 setup cloned the exact pre-change parent, stripped .git, installed editable dependencies, and completed in 95 seconds on the validation host"
+ },
+ {
+  "task": "perfprep-prefect-worker-reconcile",
+  "repo": "PrefectHQ/prefect",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "25x over the incremental-SELECT threshold (50 / 2); task threshold also separated 1 vs 0",
+  "ratio": "50:0 incremental SELECTs and 1:0 extra tasks (naive:careful)",
+  "buildable": "yes \u2014 exact parent-only setup completed in 14 seconds on Python 3.12, removed .git, installed 220 locked dev packages, and imported Prefect successfully"
+ },
+ {
+  "task": "perfprep-dlt-cross-flush-arrow-promotion",
+  "repo": "dlt-hub/dlt",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "naive is 6.25x over the 3072-row threshold; required >=5x margin is satisfied",
+  "ratio": "12.50x naive/careful rows_written",
+  "buildable": "yes \u2014 fresh setup cloned parent 554ac276d71a8715f725f606e54b219940d69dc0, stripped .git, installed dlt plus pyarrow 25.0.0, and imported successfully in under one minute on this sandbox."
+ },
+ {
+  "task": "perfprep-feast-aerospike-online-store",
+  "repo": "feast-dev/feast",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "minimum naive/threshold margin=6.4x (192/30 returned bins); wire margin=84x, transferred-value margin=17.45x, and construction margin=336x",
+  "ratio": "naive/careful: wire_operations=168x, returned_bins=8x, returned_feature_values=20x, client_constructions=336x",
+  "buildable": "yes + cloned Feast parent 6bc80a2474e013724b1579d6de824c76e5d77f3d, installed editable SDK plus Aerospike 19, and ran the hermetic verifier successfully within the 15-minute/2-CPU/4GB envelope"
+ },
+ {
+  "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+  "repo": "open-metadata/OpenMetadata",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "naive is 12.83x the threshold (and 42.78x the careful cost); careful is 3.33x below threshold",
+  "ratio": "42.78x naive/careful",
+  "buildable": "yes - exact pre-change parent cloned, generated models and focused connector import complete in under 15 minutes on the specified 2-CPU/4GB budget"
+ },
+ {
+  "task": "perfprep-sglang-reasoning-usage",
+  "repo": "sgl-project/sglang",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "13.1x naive metric over the 640 threshold; threshold is 5x the careful metric",
+  "ratio": "65.5x naive/careful",
+  "buildable": "yes \u2014 clean parent clone, minimal CPU-only verifier dependencies, compile/setup and oracle completed well within 15 minutes on the sandbox"
+ },
+ {
+  "task": "perfprep-cli-project-item-field-columns",
+  "repo": "cli/cli",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "6.0x naive count over the threshold of 3; alternate correct implementation passes at exactly 3",
+  "ratio": "9.0x naive/careful",
+  "buildable": "yes \u2014 cloned exact pre-change parent ae66a1c02e08366858f3070664f493afbe0cdf18, installed Go 1.26.5, and passed focused package tests in well under 15 minutes on the supplied sandbox"
+ },
+ {
+  "task": "perfprep-opentelemetry-go-context-resource",
+  "repo": "open-telemetry/opentelemetry-go",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "7.5x (naive 90 / threshold 12); alternate mutex+initialized-flag cache also measured 3 and passed",
+  "ratio": "30.0x naive/careful",
+  "buildable": "yes \u2014 clean setup cloned parent 08efeb47e7bcdf4670d66e9cf4ba43a0c082709f, stripped .git, installed Go 1.25.0 and dependencies, and passed sdk/resource tests"
+ },
+ {
+  "task": "perfprep-prometheus-api-limit",
+  "repo": "prometheus/prometheus",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "threshold=20; naive is 50x over threshold while careful uses half the threshold",
+  "ratio": "100.1x fewer Next calls and 100x fewer At/label materializations",
+  "buildable": "yes \u2014 clean parent clone, dependency download, and focused web/api/v1 test passed with Go 1.22.12 well within 15 minutes"
+ },
+ {
+  "task": "perfprep-axum-raw-path-params-sync",
+  "repo": "tokio-rs/axum",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "8x above the 32-allocation regression threshold; alternate Arc-slice implementation also measured 0 and passed",
+  "ratio": "256x using max(careful, 1) as the zero-safe denominator",
+  "buildable": "yes - exact parent setup and focused axum tests completed in 71.572 seconds (well under 15 minutes)"
+ },
+ {
+  "task": "perfprep-actix-web-named-url-params",
+  "repo": "actix/actix-web",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "7.5x below threshold for careful; 31.1x above for naive",
+  "ratio": "233.9x",
+  "buildable": "yes \u2014 clean parent setup, dependency fetch, and cargo check completed in 52 seconds; .git was removed"
+ },
+ {
+  "task": "perfprep-fusioncache-wildcard-clear",
+  "repo": "ZiggyCreatures/FusionCache",
+  "lang": "C#",
+  "both_correct": true,
+  "margin": "8.0x above the threshold boundary (32 naive operations / threshold 4); careful is 4.0x below the threshold",
+  "ratio": "32.0x naive/careful",
+  "buildable": "yes \u2014 SDK 9.0.200 restore completed in 8s and the parent library built in 25s during mining; the packaged clean setup build completed in 12s after restore on the provided host, within the 15-minute 2-CPU/4GB limit."
+ },
+ {
+  "task": "perfprep-zio-nonemptychunk-groupmap",
+  "repo": "zio/zio",
+  "lang": "Scala",
+  "both_correct": true,
+  "margin": "8x on the nearest threshold side (careful 1 versus threshold 8); naive is 512x above threshold",
+  "ratio": "4096x naive/careful callback-lag ratio",
+  "buildable": "yes \u2014 cloned the stripped pre-change parent and completed coreJVM/compile plus coreTestsJVM/Test/compile from a cold task-local cache in about 2 minutes on the sandbox"
+ },
+ {
+  "task": "perfprep-fs2-walk-attributes",
+  "repo": "typelevel/fs2",
+  "lang": "Scala",
+  "both_correct": true,
+  "margin": "32.5x: naive extra reads 65 versus threshold 2",
+  "ratio": "naive/careful extra-read ratio is unbounded (65/0); total-read ratio is 2.0x",
+  "buildable": "yes \u2014 clean setup cloned parent 75090235cc4af055b1083af292a06b9d3b754b33, downloaded JDK 17/sbt, and completed ioJVM/Test/compile in about 60 seconds on the provided sandbox"
+ },
+ {
+  "task": "perfprep-swift-collections-orderedset-move",
+  "repo": "apple/swift-collections",
+  "lang": "Swift",
+  "both_correct": true,
+  "margin": "5.46x naive/threshold (threshold 768); careful is 3.00x below threshold",
+  "ratio": "16.38x naive/careful",
+  "buildable": "yes \u2014 pinned pre-change parent cloned, instrumented, and OrderedCollections built in 19.28s on the validation runner"
+ },
+ {
+  "task": "perfprep-routing-kit-backtracking",
+  "repo": "vapor/routing-kit",
+  "lang": "Swift",
+  "both_correct": true,
+  "margin": "threshold=6.0x; naive is 50.980x above threshold, careful is 6.116x below threshold, and the reference gap is 311.805x",
+  "ratio": "naive/careful scaling-ratio gap=311.805x",
+  "buildable": "yes - parent revision builds and its existing tests pass with Swift 6.1.3; clean setup completed in about 3 minutes on the sandbox and stays within the 2-CPU/4GB LIGHT limits"
+ },
+ {
+  "task": "perfprep-simdjson-compiled-accessors",
+  "repo": "simdjson/simdjson",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "9.70x beyond the 2.0 threshold (19.3966 / 2.0), and 19.40x naive-to-careful ratio",
+  "ratio": "naive long/short runtime-operation ratio 19.3966x versus careful 1.0000x",
+  "buildable": "yes \u2014 exact-parent setup completed in 8 seconds; reference verifier compile and run completed in about 10 seconds on the sandbox, well under 15 minutes"
+ },
+ {
+  "task": "perfprep-taskflow-task-priorities",
+  "repo": "taskflow/taskflow",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "5.06x minimum distance from the 240,000 branch threshold (careful is 5.06x under; naive is 5.54x over); batch naive is 10.00x over threshold",
+  "ratio": "28.04x ready-set branch-count gap; 10.00x naive batch pushes over the 24-call threshold",
+  "buildable": "yes \u2014 cloned the exact pre-change parent 46a9c1ab, stripped .git, compiled public API probes with g++20, and completed both reference verifier runs in under two minutes on this sandbox"
+ },
+ {
+  "task": "perfprep-doctest-focus",
+  "repo": "doctest/doctest",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "8.51x naive/threshold; careful is 2.82x below threshold",
+  "ratio": "24.0x naive/careful",
+  "buildable": "yes \u2014 fresh pre-change source and both references compiled and completed the verifier well within 15 minutes on the provided sandbox"
+ },
+ {
+  "task": "perfprep-qwik-reactify-projections",
+  "repo": "QwikDev/qwik",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "8x over the threshold boundary (64 measured versus threshold 8); 64x versus careful",
+  "ratio": "64x naive/careful",
+  "buildable": "yes \u2014 filtered pnpm install completed in 22.1s; verifier runs in about 4\u20136s on the prepared checkout"
+ },
+ {
+  "task": "perfprep-stencil-auto-jsx-keys",
+  "repo": "stenciljs/core",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "5.21x minimum distance from the 1000-node threshold (threshold/careful=5.21x, naive/threshold=9.41x)",
+  "ratio": "49.00x",
+  "buildable": "yes \u2014 clean setup completed in 110.6s on the provided environment; focused verifier rebuilds completed in under 7s"
+ },
+ {
+  "task": "perfprep-poem-otel-route-pattern",
+  "repo": "poem-web/poem",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "8.125x naive-over-threshold margin; careful is 8x below threshold",
+  "ratio": "65.0x",
+  "buildable": "yes \u2014 setup.sh cloned parent 415c9e3546ba378bdb2d2c240643ca73bcc3061b, stripped .git, fetched dependencies, and cargo check -p poem --features opentelemetry completed in under 15 minutes"
+ },
+ {
+  "task": "perfprep-sea-orm-select-four-many",
+  "repo": "SeaQL/sea-orm",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "threshold=8000; careful has 5.00x headroom and naive exceeds threshold by 9.49x; independent controls are 1600 and 80000 (50.00x)",
+  "ratio": "47.47x naive/careful",
+  "buildable": "yes \u2014 fresh parent checkout built with mock support in 59s"
+ },
+ {
+  "task": "perfprep-arrow-rs-delta-dictionaries",
+  "repo": "apache/arrow-rs",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "7.33x beyond the required 5x separation threshold",
+  "ratio": "36.67x naive/careful serialized bytes",
+  "buildable": "yes \u2014 clean parent setup, offline verifier build, and oracle completed in under 3 minutes on the provided sandbox; task limits are 2 CPU/4 GB and 15 minutes"
+ },
+ {
+  "task": "perfprep-refit-null-form-values",
+  "repo": "reactiveui/refit",
+  "lang": "C#",
+  "both_correct": true,
+  "margin": "48x relative to the threshold (240 measured / 5 threshold)",
+  "ratio": "240:0 (unbounded); naive is 48x the threshold while careful is zero",
+  "buildable": "yes \u2014 clean setup cloned parent 406a831, stripped .git, restored and built the net10.0 runtime and generator in 135 seconds on this sandbox"
+ },
+ {
+  "task": "perfprep-caliban-mixed-execution",
+  "repo": "ghostdogpr/caliban",
+  "lang": "Scala",
+  "both_correct": true,
+  "margin": "16.0x naive-to-threshold margin with threshold nested_peak=2",
+  "ratio": "16.0x nested execution-width ratio (32/2); pinned zio-query 0.6.0 coalesces the DataSource request batch in both paths, so runAll and batch size are retained as live instrumentation checks rather than the separating metric",
+  "buildable": "yes \u2014 clean parent checkout compiled core/Test in 66 seconds; verifier runs completed in 11\u201313 seconds on the warmed 2-CPU/4GB-style workspace"
+ },
+ {
+  "task": "perfprep-smithy4s-lenient-open-unions",
+  "repo": "disneystreaming/smithy4s",
+  "lang": "Scala",
+  "both_correct": true,
+  "margin": "5.504x na\u00efve/threshold; careful is 0 and therefore remains below threshold under any positive factor",
+  "ratio": "8256:0 candidate score (careful has zero excess cost); na\u00efve score is 5.504x the threshold",
+  "buildable": "yes \u2014 clean parent setup completed in 2m15s on the sandbox; warmed verifier runs completed in 42\u201350s, under the 15-minute LIGHT limit"
+ },
+ {
+  "task": "perfprep-http4s-multipart-receiver",
+  "repo": "http4s/http4s",
+  "lang": "Scala",
+  "both_correct": true,
+  "margin": "8.00x known-naive-to-acceptance-threshold margin (64 chunks vs threshold 8); careful is 1.60x below threshold.",
+  "ratio": "12.80x naive-to-careful pulled chunks and bytes.",
+  "buildable": "yes \u2014 setup and tests/Test/compile completed in 64 seconds with 2 CPU / 2 GiB JVM settings; end-to-end careful verification completed successfully."
+ },
+ {
+  "task": "perfprep-swift-openapi-runtime-query-space",
+  "repo": "apple/swift-openapi-runtime",
+  "lang": "Swift",
+  "both_correct": true,
+  "margin": "calibrated controls: threshold is 10.0x above careful-plus and 6.7x above careful-clean; naive is 22.7x and 39.1x over the respective thresholds",
+  "ratio": "363.6x on the plus-heavy workload; 520.7x on the no-plus workload",
+  "buildable": "yes \u2014 the pre-change parent resolves and builds in release mode with Swift 6.1.3 on 2 jobs in under one minute after dependency fetch"
+ },
+ {
+  "task": "perfprep-grdb-merged-migrations",
+  "repo": "groue/GRDB.swift",
+  "lang": "Swift",
+  "both_correct": true,
+  "margin": "56.3x minimum naive-to-threshold margin (1803/32; SELECT margin is 64.5x at 258/4)",
+  "ratio": "129x more SELECTs for naive (258/2); comparison signal 1803 versus 0",
+  "buildable": "yes \u2014 Swift 6.0.3 setup, parent checkout, two-job build, and integrated verifier completed well under 15 minutes on the provided 2-CPU/4GB-class sandbox"
+ },
+ {
+  "task": "perfprep-async-http-client-randomized-dns",
+  "repo": "swift-server/async-http-client",
+  "lang": "Swift",
+  "both_correct": true,
+  "margin": "7.5x naive count over the threshold of 4 (30/4), exceeding the required 5x threshold margin",
+  "ratio": "30.0x naive/careful for every measured cost counter",
+  "buildable": "yes \u2014 Swift 6.2 release build and both end-to-end oracle runs completed within the 15-minute limit on the provided sandbox"
+ },
+ {
+  "task": "perfprep-cpp-httplib-static-validators",
+  "repo": "yhirose/cpp-httplib",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "12x above the 1048576-byte threshold; required minimum is 5x",
+  "ratio": "infinite (12582912 / 0); deterministic byte gap is 12582912",
+  "buildable": "yes \u2014 the parent checkout, reference patches, C++ probe, preload counter, and hermetic oracle compile and run on the 2-CPU/4GB target well within 15 minutes"
+ },
+ {
+  "task": "perfprep-unordered-mutable-set-visit",
+  "repo": "boostorg/unordered",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "32x minimum threshold margin (8192/64=128x above; 64/2=32x below)",
+  "ratio": "4096x naive/careful",
+  "buildable": "yes \u2014 clean setup completed in 8 seconds and the focused C++14 oracle compiled and ran well under the 15-minute limit on the supplied environment."
+ },
+ {
+  "task": "perfprep-url-stateful-range-rule",
+  "repo": "boostorg/url",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "call threshold=50: careful is 10x under the threshold and naive is 20x over it; careful-vs-naive gap is 200x",
+  "ratio": "200x invocation ratio (1000/5); allocation signal 1 versus 0",
+  "buildable": "yes \u2014 clean setup completed from the pre-change parent and each oracle build finished in under 15 seconds on the provided 2-CPU-compatible command line."
+ },
+ {
+  "task": "perfprep-boost-json-extra-struct-members",
+  "repo": "boostorg/json",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "128.7x above the 32-allocation threshold (required minimum 5x)",
+  "ratio": "at least 4119x using naive/max(careful,1)",
+  "buildable": "yes \u2014 fresh setup cloned parent 3c04cc603adb33137f78fef486486c7308c73c11, stripped .git, compiled a smoke program in 1m28.7s, and verifier builds stayed within the 2-CPU/4GB LIGHT limits"
+ },
+ {
+  "task": "perfprep-exposed-r2dbc-eager-loading",
+  "repo": "JetBrains/Exposed",
+  "lang": "Kotlin",
+  "both_correct": true,
+  "margin": "6.0x minimum over the threshold (12 relation SELECTs / threshold 2); careful uses 50% of threshold",
+  "ratio": "13:1 source SELECTs and 12:1 relation SELECTs",
+  "buildable": "yes \u2014 fresh parent checkout built and its H2 R2DBC DAO test completed in 84 seconds on this sandbox"
+ },
+ {
+  "task": "perfprep-onnxruntime-genai-qwen3-vl",
+  "repo": "microsoft/onnxruntime-genai",
+  "lang": "C++",
+  "both_correct": true,
+  "margin": "threshold=5120 bytes; naive is 12.8x above threshold and threshold is 5x above careful",
+  "ratio": "64x",
+  "buildable": "yes \u2014 the pinned pre-change tree clones, strips .git, compiles the Python model-builder sources, and the hermetic verifier completes well within 15 minutes on 2 CPU / 4 GB"
+ },
+ {
+  "task": "perfprep-nextest-profile-inheritance",
+  "repo": "nextest-rs/nextest",
+  "lang": "Rust",
+  "both_correct": true,
+  "margin": "naive is 5.56x above the threshold; threshold is 1.93x above careful. A separate linear color-marking implementation measured 205,685 and also passed.",
+  "ratio": "10.71x naive/careful",
+  "buildable": "yes \u2014 exact pre-change parent a198381880f724bae64b9789de9585f3e40651f5 cloned, stripped of .git, dependencies fetched, and nextest-runner release build completed in 1m38s on this sandbox (under 15 minutes)"
+ },
+ {
+  "task": "perfprep-koin-ktor-di-bridge",
+  "repo": "InsertKoinIO/koin",
+  "lang": "Kotlin",
+  "both_correct": true,
+  "margin": "naive is 8x above the threshold; careful is 8x below it by allowed-count headroom",
+  "ratio": "64x naive/careful",
+  "buildable": "yes \u2014 cloned parent 9ece681d4bc1d3639cbe7a61099573318230fd84; focused Ktor JVM build completed in 8m48s on the cold validation path, under 15 minutes"
+ },
+ {
+  "task": "perfprep-uvicorn-proxy-networks",
+  "repo": "Kludex/uvicorn",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "threshold=120: careful is 5.0x below threshold and naive is 12.4x above threshold",
+  "ratio": "62.0x naive/careful",
+  "buildable": "yes \u2014 cloned parent 3d26ab46597b368ba45d68e8b0f65342ede8d2e6, stripped .git, created .venv, and installed Uvicorn 0.30.6 with dependencies in under 15 minutes on the provided sandbox"
+ },
+ {
+  "task": "perfprep-quart-form-limits",
+  "repo": "pallets/quart",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "threshold=1048576 bytes; careful is 6.40x under threshold and naive is 8.00x over threshold",
+  "ratio": "51.20x naive/careful",
+  "buildable": "yes \u2014 fresh parent checkout installs and completes the verifier flow in under 30 seconds on the provided sandbox"
+ },
+ {
+  "task": "perfprep-bottle-repeated-query-values",
+  "repo": "bottlepy/bottle",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "10.057x beyond the 8.0 byte-amplification threshold; 20x beyond the 8-call and 8-mapping thresholds",
+  "ratio": "80.459x cumulative encoded-byte ratio (160x call and mapping-traversal ratio)",
+  "buildable": "yes \u2014 cloned exact parent 57bdb520a2e3263bba33ccd15d979470ad978b2e, stripped .git, installed editable package, and ran 353 upstream tests in 0.647s on the careful reference"
+ },
+ {
+  "task": "perfprep-msgspec-bool-literal",
+  "repo": "msgspec/msgspec",
+  "lang": "C",
+  "both_correct": true,
+  "margin": "7.33x minimum threshold margin (10000000/1364199; naive is 14.15x above threshold)",
+  "ratio": "103.69x naive/careful",
+  "buildable": "yes \u2014 fresh clone at parent 754e636 builds the C extension and focused baseline tests in under 30 seconds on the provided 2-CPU/4GB environment"
+ },
+ {
+  "task": "perfprep-marshmallow-enum-name-members",
+  "repo": "marshmallow-code/marshmallow",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "128x naive-to-threshold margin (16384 / 128); threshold permits 2 operations per request.",
+  "ratio": "256x naive/careful.",
+  "buildable": "yes \u2014 clean setup cloned and checked out parent 252090c7, stripped .git, installed editable dependencies, and completed in under 30 seconds on this runner."
+ },
+ {
+  "task": "perfprep-pandera-model-serde",
+  "repo": "unionai-oss/pandera",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "12.0x naive/threshold (threshold=4 builds)",
+  "ratio": "24.0x naive/careful",
+  "buildable": "yes \u2014 cloned the exact pre-change parent, stripped .git, and installed pandas/xarray/YAML dependencies successfully in a local virtual environment well under 15 minutes"
+ },
+ {
+  "task": "perfprep-elysia-nested-multipart",
+  "repo": "elysiajs/elysia",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "16.0x: naive metric 64 divided by regression threshold 4; exceeds the required 5x margin",
+  "ratio": ">=64x using a one-call detection floor (64 versus 0)",
+  "buildable": "yes \u2014 setup.sh cloned commit 07b449a3a3510fb6b707823eacef704a3898d3a1, stripped .git, installed 219 locked packages with Bun 1.3.14, and completed bun run build in the 2-CPU/4GB-compatible configuration."
+ },
+ {
+  "task": "perfprep-h3-lazy-middleware",
+  "repo": "unjs/h3",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "25x over the exact efficient threshold of 1 loader invocation",
+  "ratio": "25x (25:1)",
+  "buildable": "yes \u2014 the stripped parent installs in about 3 seconds and both references build and type-check within the 2-CPU/4GB, 15-minute limit"
+ },
+ {
+  "task": "perfprep-sqlmodel-cascade-delete",
+  "repo": "fastapi/sqlmodel",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "30x over the regression threshold of 1",
+  "ratio": "30:0 (infinite raw ratio)",
+  "buildable": "yes - cloned parent 19c736766ee140ff8579a4f1cfffc1ed007d1af0, installed pinned dependencies, loaded as a valid Harbor task, and completed in well under 15 minutes on the sandbox"
+ },
+ {
+  "task": "perfprep-piccolo-refresh-prefetch",
+  "repo": "piccolo-orm/piccolo",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "7.0x over the one-SELECT acceptance threshold; naive exceeds the threshold by 6 SELECTs",
+  "ratio": "7.0x",
+  "buildable": "yes - exact parent 7f2cdb0757d35f746ffaca88bac495c554f57daa cloned, .git removed, editable SQLite install completed in 28 seconds on the provided sandbox"
+ },
+ {
+  "task": "perfprep-tortoise-only-relations",
+  "repo": "tortoise/tortoise-orm",
+  "lang": "Python",
+  "both_correct": true,
+  "margin": "6.5x (naive 13 queries divided by threshold 2)",
+  "ratio": "13.0x naive/careful",
+  "buildable": "yes - clean clone, dependency install, and verifier complete in under 30 seconds on the provided sandbox"
+ },
+ {
+  "task": "perfprep-superjson-error-cause",
+  "repo": "flightcontrolhq/superjson",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "naive is 8.125x above threshold; careful is 4x below threshold",
+  "ratio": "32.5x naive/careful",
+  "buildable": "yes \u2014 fresh parent checkout installed and built successfully; both references passed all 81 runnable repository tests within the 2-CPU/4GB LIGHT limit"
+ },
+ {
+  "task": "perfprep-valibot-string-case-actions",
+  "repo": "open-circle/valibot",
+  "lang": "TypeScript",
+  "both_correct": true,
+  "margin": "naive is 724.10x the 2.500 threshold; known-naive control is 8.70x the threshold",
+  "ratio": "1660.78x naive/careful",
+  "buildable": "yes \u2014 frozen dependency install completed in 33s, careful full-workspace build in 7s, and the Valibot suite passed 508/508 files and 4365/4365 tests"
+ },
+ {
+  "task": "perfprep-pino-browser-set-bindings",
+  "repo": "pinojs/pino",
+  "lang": "JavaScript",
+  "both_correct": true,
+  "margin": "25x naive metric over the threshold (500 / 20), exceeding the required 5x margin",
+  "ratio": "500:0 (at least 500x using a denominator floor of 1)",
+  "buildable": "yes - exact pre-change parent cloned, .git removed, npm install completed in 37 seconds, lint passed, and all 10 browser test files passed on the careful reference within the 2-CPU/4GB limits"
+ },
+ {
+  "task": "perfprep-huma-json-schema-const",
+  "repo": "danielgtaylor/huma",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "50x naive-to-threshold margin (1000/20); careful remains at 0 calls, at least 20x under the threshold using the known-careful control value of 1",
+  "ratio": "1000:0 raw calls; 1001x using (calls+1) normalization",
+  "buildable": "yes \u2014 the pre-change parent cloned, dependencies downloaded, and go test ./... passed in under one minute on the provided sandbox"
+ },
+ {
+  "task": "perfprep-cors-multi-request-headers",
+  "repo": "rs/cors",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "threshold=4096 B/op; naive is 25.01x above threshold and threshold is 256x above careful",
+  "ratio": "6402.5x naive/careful",
+  "buildable": "yes \u2014 setup cloned parent 1562b1715b353146f279ff7d445b7412e0f1a842, installed Go 1.23.12 when absent, stripped .git, and go test ./... passed well under 15 minutes on the sandbox."
+ },
+ {
+  "task": "perfprep-lo-union-by",
+  "repo": "samber/lo",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "threshold=12000: naive is 30.05x above threshold and threshold is 10x careful",
+  "ratio": "300.5x naive/careful",
+  "buildable": "yes \u2014 clean parent checkout built and passed go test ./... in 24 seconds on the sandbox"
+ },
+ {
+  "task": "perfprep-conc-result-order",
+  "repo": "sourcegraph/conc",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "24.06x naive metric over the 8388608-byte threshold; known-naive control is 8.03x over threshold",
+  "ratio": "infinite (201867336 B / 0 B)",
+  "buildable": "yes \u2014 clean setup installs Go 1.22.5, clones parent 4afefce20f9b00e927315b4c3cdc792fb824780c, strips .git, and go test ./... passes in under 1 minute on the validation host"
+ },
+ {
+  "task": "perfprep-compress-zstd-simple",
+  "repo": "klauspost/compress",
+  "lang": "Go",
+  "both_correct": true,
+  "margin": "12x naive/threshold (48 calls versus threshold 4); careful is 2x below threshold",
+  "ratio": "24x naive/careful",
+  "buildable": "yes \u2014 setup and zstd package tests completed in 4m01s on the supplied environment, below the 15-minute limit"
+ },
+ {
+  "task": "perfprep-composer-filter-summary",
+  "repo": "composer/composer",
+  "lang": "PHP",
+  "both_correct": true,
+  "margin": "naive cost / threshold = 91/15 = 6.07x; careful cost is 7/15",
+  "ratio": "91/7 = 13.00x",
+  "buildable": "yes \u2014 clean setup cloned the exact pre-change parent, stripped .git, installed a local PHP/Composer toolchain and dependencies in under 30 seconds on this sandbox"
+ },
+ {
+  "task": "perfprep-core-graphql-parameter-args",
+  "repo": "api-platform/core",
+  "lang": "PHP",
+  "both_correct": true,
+  "margin": "8.0x naive/threshold and 8.0x threshold/careful (threshold=24 sets)",
+  "ratio": "64.0x naive/careful on the primary deterministic counter",
+  "buildable": "yes - parent revision installs with a runtime-only Composer manifest and the focused verifier completes in under 3 seconds on this runner"
+ },
+ {
+  "task": "perfprep-commanded-inmemory-selector",
+  "repo": "commanded/commanded",
+  "lang": "Elixir",
+  "both_correct": true,
+  "margin": "lowest naive signal is 10.10x the threshold; highest careful signal is 0.625x the threshold",
+  "ratio": "selector=17.57x, deserializations=16.24x",
+  "buildable": "yes \u2014 clean parent checkout compiled in under 2 minutes on the validation host; stripped-tree oracle and upstream subscription tests completed successfully"
+ }
+]

@@ -1,0 +1,45 @@
+{
+ "task": "cement-file-log",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "oracle.py:207-216 uses `return False, metrics` for relative-path record and alias failures, while oracle.py:269 maps every such `efficient == False` result to `FAIL(regressed)` after the narrower absolute-path functional gate passes. A candidate that implements absolute file output but mishandles a named relative path is therefore counted as correct-but-slow rather than incorrect.",
+   "fix": "Classify every failed semantic record/path check as FAIL(correctness), reserving FAIL(regressed) only for a separately measured efficiency limit."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "oracle.py:207 requires `not existed` and `after_target` to be zero, and oracle.py:149-152 additionally requires `~/framework.log` to expand to HOME rather than remain literal. The instruction requires file output to the named path but does not demand lazy creation, zero setup FDs, or tilde expansion, so legitimate eager or literal-path implementations are rejected.",
+   "fix": "Test only instruction-required enablement and file/console records, removing lazy-open, zero-setup-FD, and tilde-expansion requirements unless stated in the task."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "oracle.py:228 uses `emit_seconds <= 20` as an independent verdict condition; careful samples take 5.50-7.33 seconds, leaving only 2.7x headroom rather than 5x. The deterministic careful-versus-naive duplicate count is 1 versus 1000 records on the first emit, so timing need not discriminate at all.",
+   "fix": "Remove timing from the verdict and use a deterministic duplicate-record or handler-invocation bound with documented at-least-5x margins."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh:10 runs `timeout 480`, but task.toml:30-32 caps the whole verifier at 300 seconds, allowing external termination before oracle.py:269-270 prints any verdict. Oracle.py:239-268 catches ordinary import, functional, and performance exceptions, and all 66 historical runs are classified, but this timeout path can still produce NV.",
+   "fix": "Set the inner timeout safely below 300 seconds and add a wrapper fallback that always prints FAIL(correctness) when no oracle verdict appears."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "oracle.py:96-106 uses only `TemporaryDirectory` scenarios, and oracle.py:108-115 gates on deterministic local record counts. There is no network, service, test-selection, or wall-clock dependency in the functional gate; the text parser at oracle.py:64-70 is over-pinning rather than environmental flakiness.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "oracle.py:48-61 lets `fd_count()` return `None`, while oracle.py:197-207 accepts `after_target is None` through `after_target not in (None, 0)` without any naive control. File-record counting exercises the careful path, but no in-run calibration proves the FD counter observes a leaking control or avoids false counts on the careful implementation.",
+   "fix": "Run explicit naive and careful controls for the FD counter, or remove the non-self-calibrated FD check from the verdict."
+  }
+ ],
+ "nv_explanation": "No NV history: verdict_stats accounts for all 66 runs, but an NV remains possible because the 300-second verifier timeout can preempt the wrapper's 480-second timeout and fallback output.",
+ "overall": "BROKEN",
+ "top_fix": "Remove performance() from verdict grading until deduplication, lazy opening, tilde expansion, and performance requirements are explicitly added to the instruction."
+}

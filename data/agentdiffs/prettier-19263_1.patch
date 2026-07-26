@@ -1,0 +1,133 @@
+diff --git a/src/language-js/print/index.js b/src/language-js/print/index.js
+index baeb639..224782b 100644
+--- a/src/language-js/print/index.js
++++ b/src/language-js/print/index.js
+@@ -1,8 +1,14 @@
+ import { group, indent, inheritLabel, softline } from "../../document/index.js";
+ import { printComments } from "../../main/comments/print.js";
++import getNextNonSpaceNonCommentCharacterIndex from "../../utilities/get-next-non-space-non-comment-character-index.js";
+ import isNonEmptyArray from "../../utilities/is-non-empty-array.js";
++import { locEnd, locStart } from "../location/index.js";
+ import needsParentheses from "../parentheses/needs-parentheses.js";
+-import { CommentCheckFlags, hasComment } from "../utilities/comments.js";
++import {
++  CommentCheckFlags,
++  getComments,
++  hasComment,
++} from "../utilities/comments.js";
+ import { createTypeCheckFunction } from "../utilities/create-type-check-function.js";
+ import isIgnored from "../utilities/is-ignored.js";
+ import { isIifeCalleeOrTaggedTemplateExpressionTag } from "../utilities/is-iife-callee-or-tagged-template-expression-tag.js";
+@@ -34,6 +40,42 @@ function printWithoutParentheses(path, options, print, args) {
+   }
+ }
+ 
++function isStatementEndingSequenceExpression(path) {
++  let child = path.node;
++
++  for (const parent of path.ancestors) {
++    if (
++      (parent.type === "VariableDeclarator" && parent.init === child) ||
++      (parent.type === "AssignmentExpression" && parent.right === child) ||
++      ((parent.type === "BinaryExpression" ||
++        parent.type === "LogicalExpression") &&
++        parent.right === child) ||
++      (parent.type === "ConditionalExpression" && parent.alternate === child) ||
++      ((parent.type === "AwaitExpression" ||
++        parent.type === "YieldExpression") &&
++        parent.argument === child)
++    ) {
++      child = parent;
++      continue;
++    }
++
++    if (parent.type === "VariableDeclaration") {
++      return parent.declarations.at(-1) === child;
++    }
++
++    return (
++      (parent.type === "ExpressionStatement" && parent.expression === child) ||
++      ((parent.type === "ReturnStatement" ||
++        parent.type === "ThrowStatement") &&
++        parent.argument === child) ||
++      (parent.type === "ExportDefaultDeclaration" &&
++        parent.declaration === child)
++    );
++  }
++
++  return false;
++}
++
+ // Their decorators are handled themselves, and they don't need parentheses or leading semicolons
+ const shouldPrintDirectly = createTypeCheckFunction([
+   "ClassMethod",
+@@ -85,6 +127,37 @@ function print(path, options, print, args) {
+ 
+   const needsParens = needsParentheses(path, options);
+ 
++  if (
++    needsParens &&
++    options.semi &&
++    node.type === "SequenceExpression" &&
++    isStatementEndingSequenceExpression(path)
++  ) {
++    const closingParenthesisIndex = getNextNonSpaceNonCommentCharacterIndex(
++      options.originalText,
++      locEnd(node),
++    );
++    const commentsInsideParentheses = getComments(
++      node,
++      CommentCheckFlags.Trailing,
++      (comment) =>
++        closingParenthesisIndex !== false &&
++        options.originalText[closingParenthesisIndex] === ")" &&
++        locStart(comment) < closingParenthesisIndex,
++    );
++
++    if (isNonEmptyArray(commentsInsideParentheses)) {
++      const comments = new Set(commentsInsideParentheses);
++      doc = printComments(path, doc, options, {
++        filter: (comment) => comments.has(comment),
++      });
++      const printedComments = options[Symbol.for("printedComments")];
++      for (const comment of comments) {
++        printedComments.add(comment);
++      }
++    }
++  }
++
+   if (!decoratorsDoc && !needsParens) {
+     return doc;
+   }
+diff --git a/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap b/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
+index 4b8e539..265feed 100644
+--- a/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
++++ b/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
+@@ -108,6 +108,8 @@ console.log(
+   /* 10 */
+ );
+ 
++const x = (a, b, c /* trailing */);
++
+ =====================================output=====================================
+ console.log(
+   /* 1 */
+@@ -124,6 +126,8 @@ console.log(
+   /* 10 */
+ );
+ 
++const x = (a, b, c /* trailing */);
++
+ ================================================================================
+ `;
+ 
+diff --git a/tests/format/js/sequence-expression/parenthesized.js b/tests/format/js/sequence-expression/parenthesized.js
+index 5fc2a70..4876825 100644
+--- a/tests/format/js/sequence-expression/parenthesized.js
++++ b/tests/format/js/sequence-expression/parenthesized.js
+@@ -19,3 +19,5 @@ console.log(
+   )
+   /* 10 */
+ );
++
++const x = (a, b, c /* trailing */);

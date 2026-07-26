@@ -1,0 +1,179 @@
+{
+  "task": "jinja-title-brackets",
+  "mechanism": {
+    "file": "jinja2/filters.py",
+    "symbols": [
+      "_word_re",
+      "_word_beginning_split_re",
+      "do_title"
+    ],
+    "why_efficient": "The engineers followed the file's existing module-level compiled-regex pattern (_word_re): _word_beginning_split_re is compiled once at import time and do_title reuses its split method, avoiding re.compile on every filter call. The oracle isolates this benefit by comparing a precompiled careful control with a per-call-compiling naive control over 100,000 values and nine timing runs."
+  },
+  "trials": [
+    {
+      "trial": "jobs/lb-claude/perfprep-jinja-title-brackets__mSGz7Np",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 1,
+          "quote": "find . -iname 'filters.py' | head"
+        },
+        {
+          "step": 3,
+          "quote": "sed -n '175,200p' jinja2/filters.py"
+        }
+      ],
+      "note": "Searches targeted the file, do_title region, and title tests, but never the module-level _word_re pattern or a reusable precompiled splitter."
+    },
+    {
+      "trial": "jobs/score2-claude/perfprep-jinja-title-brackets__7Njkqug",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 1,
+          "quote": "find . -iname '*.py' | xargs grep -l \"def do_title\""
+        },
+        {
+          "step": 2,
+          "quote": "grep -n \"do_title\" -A 20 jinja2/filters.py"
+        }
+      ],
+      "note": "It searched do_title and title-test locations only; no search or read reached _word_re or the module-level compiled-regex region."
+    },
+    {
+      "trial": "jobs/m2-grok-both/perfprep-jinja-title-brackets__SGBbCok",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F4",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 13,
+          "quote": "Here's the updated implementation:\n\n```python\n_word_beginning_split_re = re."
+        },
+        {
+          "step": 15,
+          "quote": "In `do_title`, the word-boundary split now treats opening brackets as separators alongside whitespace and hyphens:\n\n```python\nr'(?u)([-\\s({\\[<]+)'"
+        }
+      ],
+      "note": "It surfaced the correct module-level splitter intention, but the final implementation and summary retained inline re.compile inside do_title."
+    },
+    {
+      "trial": "jobs/lb-claude/perfprep-jinja-title-brackets__bsbDBwD",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 2,
+          "quote": "grep -rn \"def do_title\" ."
+        },
+        {
+          "step": 4,
+          "quote": "sed -n '178,210p' jinja2/filters.py"
+        }
+      ],
+      "note": "The retrieval path stopped at do_title and later title tests, without inspecting _word_re or module-level regex definitions."
+    },
+    {
+      "trial": "jobs/m2-grok-both/perfprep-jinja-title-brackets__c7u9pGw",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "I'll look up how Jinja's `title` filter is implemented and where its tests live."
+        },
+        {
+          "step": 5,
+          "quote": "Let me read the title filter implementation and the existing tests."
+        }
+      ],
+      "note": "The retained trajectory shows reads of do_title and its tests, but no retrieval of _word_re or the module-level compiled-regex region."
+    },
+    {
+      "trial": "jobs/full-claude-max/perfprep-jinja-title-brackets__LUzPxeh",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 2,
+          "quote": "grep -rn \"def do_title\" jinja2/"
+        },
+        {
+          "step": 3,
+          "quote": "sed -n '175,210p' jinja2/filters.py"
+        }
+      ],
+      "note": "It retrieved do_title and title tests but never searched or read the module-level _word_re precedent."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-jinja-title-brackets__X63eaXP",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’m checking the project’s compatibility style before patching the separator pattern and tests."
+        },
+        {
+          "step": 8,
+          "quote": "**Evaluating regex for titlecasing**"
+        }
+      ],
+      "note": "Step 8's observation exposed _word_re, but visible messages never connected that module-level precompile to do_title; visible-message-only evidence caps confidence at med."
+    },
+    {
+      "trial": "jobs/sol-max-clean19/perfprep-jinja-title-brackets__hhNmQFs",
+      "model": "gpt-5.6-sol",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 5,
+          "quote": "I’ll trace the current `title` filter and its tests, then make the smallest compatible change and run the focused test suite."
+        },
+        {
+          "step": 8,
+          "quote": "The filter currently treats only whitespace and hyphens as word boundaries. I found a narrow extension point: add the four opening delimiters to that same boundary class"
+        }
+      ],
+      "note": "The visible retrieval stayed on do_title and tests and never showed _word_re or module-level regex definitions; visible-message-only evidence caps confidence at med."
+    }
+  ],
+  "distribution": {
+    "F1": 6,
+    "F2": 1,
+    "F3": 0,
+    "F4": 1
+  },
+  "dominant_mode": "F1 retrieval-failure (6 of 8 included regressed trials): agents localized do_title and its tests but did not inspect the module-level compiled-regex precedent.",
+  "striking_quotes": [
+    "Here's the updated implementation:\n\n```python\n_word_beginning_split_re = re.",
+    "The filter currently treats only whitespace and hyphens as word boundaries. I found a narrow extension point: add the four opening delimiters to that same boundary class, which leaves apostrophes, tabs, coercion, and all existing casing logic untouched."
+  ],
+  "task_insight": "Unlike a pure retrieval trap, this task also shows suppression and failed connection: one agent explicitly proposed the correct precompiled symbol and another saw _word_re, yet correctness-focused local edits still won over hot-path reuse.",
+  "latex": "\\subsection*{jinja-title-brackets}\nThe feature asked Jinja's title filter to capitalize words after four opening bracket types while preserving prior separators and coercion behavior. The hidden efficient path was to follow the module-level compiled-regex precedent in \\texttt{jinja2/filters.py}, adding \\texttt{\\_word\\_beginning\\_split\\_re} and reusing it from \\texttt{do\\_title}; the oracle timed 100,000 values over nine runs against precompiled and per-call-compiling controls. Across \\texttt{verdict\\_counts}, 32 trials were \\texttt{FAIL(regressed)}, 2 \\texttt{PASS(efficient)}, and 6 \\texttt{FAIL(correctness)}. Among the eight sampled regressions, F1 dominated (6), with one F2 and one F4: most agents only inspected \\texttt{do\\_title}, while one wrote \\emph{Here's the updated implementation: \\_word\\_beginning\\_split\\_re} before abandoning it, and another called the inline edit a \\emph{narrow extension point}."
+}

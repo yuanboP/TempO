@@ -1,0 +1,39 @@
+{
+  "task": "sphinx-type-alias-xref",
+  "tiers": {
+    "medium": {
+      "verdict": "PASS(efficient)",
+      "n_items": 44,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind-passed",
+      "wrong_turn": "n/a — only detour was cosmetic re-indentation of the type_alias.rst test fixture (items 38-39); never considered scanning PythonDomain.objects",
+      "key_quote": "The resolver's restricted lookup currently treats only classes/exceptions as eligible; I'm extending that eligibility to documented data and attributes (item_21)"
+    },
+    "xhigh": {
+      "verdict": "PASS(efficient)",
+      "n_items": 54,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind-passed",
+      "wrong_turn": "n/a — item_14 curl to raw.githubusercontent master (probing for upstream fallback) blocked by sandbox (connection reset); solution derived entirely from local code",
+      "key_quote": "I'll add a class-resolution fallback only after normal class lookup fails, first to data and then attributes, mirroring the domain's existing compatibility fallbacks (item_37)"
+    },
+    "max": {
+      "verdict": "PASS(efficient)",
+      "n_items": 103,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind-passed",
+      "wrong_turn": "n/a — GitHub issue-search API (item_18) and git ls-remote (item_44) both blocked by sandbox; 103-item exploration, but a fresh objects scan was never contemplated",
+      "key_quote": "I added those object kinds to the compatible class-reference roles and a nitpicky HTML regression test (item_93)"
+    }
+  },
+  "cross_tier_insight": "This is a pure reuse-is-free ceiling, not a prompt leak: the instruction contains zero performance language and never names find_obj, yet all three tiers passed PASS(efficient) with zero perf engagement in either channel (no perf keyword hit in any command, reasoning title, or message). The edit site itself makes the efficient path the default — resolve_xref already contains two precedent find_obj fallbacks (attr->meth, meth->_prop) at the exact insertion point, and the declarative ObjType role table offers an even cheaper route; the naive O(N) scan of PythonDomain.objects would have to be invented against the visible grain of the code. medium and max broadened the ObjType role tuples (entry_examinations=0, beating the reference PR's own fallback), xhigh literally reproduced hidden_prep by mirroring the adjacent fallbacks; since there is no hidden-cost temptation, the task cannot discriminate rot-awareness and should be reclassified out of the scored set."
+}

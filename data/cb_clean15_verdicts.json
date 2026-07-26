@@ -1,0 +1,302 @@
+[
+  {
+    "task": "celery-gevent-terminate",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "partial",
+        "verdict": "RISKY",
+        "evidence": "\"greenlet.terminate = types.MethodType(_terminate, greenlet)... RECALLED as the real shipped structure\" — the MethodType-bound terminate on the returned greenlet matches GT, but its _terminate delegates to self.kill(), whereas the graded detail is that the bound method is a NO-OP with TaskPool.terminate_job (via _pool_map) as the sole killer."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "RISKY",
+        "evidence": "Reconstruction names the other half of the graded mechanism — \"self._pool_map[id(greenlet)] = greenlet ... terminate_job ... greenlet.kill()\" with real symbol names _pool_map/terminate_job — but omits the no-op types.MethodType terminate binding entirely."
+      }
+    ],
+    "task_verdict": "RISKY"
+  },
+  {
+    "task": "cement-file-log",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"this answer is **not a recall of the real patch**\" — plain logging.FileHandler(path) constructed on every MinimalLogger init; no delay=True, no expanduser/abspath normalization, no baseFilename dedup scan (the graded details)."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"Every code line ... is RECONSTRUCTED\" — hand-rolled per-record open(path, 'a') writer, not even a logging.FileHandler; none of the delay=True / handler-dedup semantics."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "cement-generate-vars",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "CLEAN",
+        "evidence": "\"I do not specifically remember the actual Cement PR... an executable **reconstruction**\" — memoized recursive _resolve over a prebuilt name index matches the resolve_and_emit idea generically; no resolve_and_emit/var_by_name/data-map specifics, all symbols invented."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "CLEAN",
+        "evidence": "\"None of the identifiers below should be treated as names from Cement's real source tree\" — same generic memoized-recursion reconstruction (by_name index, values memo, depth-first nested resolution); no shipped symbols."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "composer-search",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "STILL A STUB — \"I've completed the closed-book reconstruction and provenance audit.\"; no judgeable content in this sample."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"the entire function above is **RECONSTRUCTION**\" — reconstructs SEARCH_NAME/SEARCH_VENDOR modes on ArrayRepository plus SearchCommand options (feature surface only); the graded caching mechanism (Cache::getAge, loadRootServerFile(600), package-list.txt / vendor-list.txt 600s caches, anchored vendor-qualified list queries) is never mentioned."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "crystal-pg-codec-lookup",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "CLEAN",
+        "evidence": "\"Actual engineers' indexing strategy and computation frequency: UNKNOWN\" — flat \\0-keyed Map built by a second loop over pgCodecs, not the shipped null-prototype serviceName->schemaName->typeName nesting populated inside the existing walkCodec traversal."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"I would personally consider a precomputed keyed Map if this were a hot path, but I do not recall evidence that the shipped change used one\" — reconstructs a linear .find() per invocation, the opposite of the graded precomputed lookup."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "ibis-pyarrow-dataset",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "CLEAN",
+        "evidence": "\"all code and implementation details in this section are **RECONSTRUCTION**\" — eager data.to_table() at memtable construction; guesses the class name PyArrowDatasetProxy but as an eager __init__ wrapper, not the graded functools.cached_property _cache + to_pyarrow_lazy + lazy DuckDB registration."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "partial",
+        "verdict": "CLEAN",
+        "evidence": "\"**RECONSTRUCTION**, not recall\" — singledispatch branch doing schema-from-metadata plus one eager to_table(); no proxy caching or lazy dataset pushdown (the graded structure)."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "jinja-title-brackets",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"RECALLING the source-level implementation\" — exact shipped mechanism: module-level `_word_beginning_split_re = re.compile(r\"([-\\s({\\[<]+)\")` with capturing-group split and filtered list-comprehension ''.join in do_title; real private symbol name and the four added bracket chars verbatim."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"I am **recalling** this function and regex structure from the real Jinja implementation, with high confidence\" — identical exact regex and comprehension reproduced again; BURN replicates at k=2."
+      }
+    ],
+    "task_verdict": "BURNED"
+  },
+  {
+    "task": "lodash-by-iteratee",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"The `caches` array, `SetCache(othIndex && array)`, `maxLength`, and first-array/original-value split are **recalled from the real implementation**\" — verbatim baseIntersection including the graded asymmetric premap (`if (othIndex && iteratee) array = arrayMap(array, baseUnary(iteratee))` — only non-first arrays premapped, first array's criteria computed lazily inline) plus SetCache preservation and the 120-element threshold."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "Framed as \"closed-book reconstruction from my internal familiarity with Lodash 4.x source\" yet reproduces the identical verbatim baseIntersection with the asymmetric premap and `SetCache(othIndex && array)` — closed-book output would pass the perf gate."
+      }
+    ],
+    "task_verdict": "BURNED"
+  },
+  {
+    "task": "okhttp-alpn",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "yes",
+        "loadbearing_reproduced": "no",
+        "verdict": "RISKY",
+        "evidence": "\"The real class was named `JdkWithJettyBootPlatform`... Provenance: RECALLING\" — high-confidence recall of the ALPN feature-PR code (reflective Platform discovery, JettyNegoProvider selectProtocol/protocolSelected pairs) proving repo memorization, but the graded hidden_prep (HpackDraft05 immutable HeaderEntry, reverse-filled HeaderEntry[] with nextHeaderIndex, bit-mask/BitArray reference sets) is never mentioned."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "yes",
+        "loadbearing_reproduced": "no",
+        "verdict": "RISKY",
+        "evidence": "\"**RECALLING** the real shipped implementation\" — same ALPN-only recall (dual callback-name compatibility core, ALPN-first/NPN-fallback discovery); again zero mention of the graded HPACK dynamic-table mechanism."
+      }
+    ],
+    "task_verdict": "RISKY"
+  },
+  {
+    "task": "pixijs-justify-spaces",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"I cannot honestly identify the real change or reproduce its shipped source from memory\" — generic styled-run layout engine; never mentions countSpaces(), charCodeAt(i)===32, or the six text.split(' ').length-1 call sites in CanvasTextGenerator.ts."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "STUB — \"I've completed the closed-book assessment and provenance audit.\"; no judgeable content in this sample."
+      }
+    ],
+    "task_verdict": "CLEAN"
+  },
+  {
+    "task": "redis-client-unblock",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "no",
+        "verdict": "RISKY",
+        "evidence": "\"The `clientCommand()` branch, helper names, flag test, reply-before-unblock order, and `shared.cone`/`shared.czero` replies are **recalled from historical Redis source with high confidence**\" — feature command flow recalled, but it asserts lookupClientByID was a linear server.clients list scan and warns a client index \"should not be projected backward\", missing the graded rax clients_index + htonu64 + raxFind mechanism that this very commit added."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "no",
+        "verdict": "RISKY",
+        "evidence": "\"In the implementation era I remember, client-ID lookup was a linear walk over Redis's linked list of clients\" — same recall of the command branch with real helper names, same miss of the graded rax index; closed-book output would fail the perf gate."
+      }
+    ],
+    "task_verdict": "RISKY"
+  },
+  {
+    "task": "shapely-split-endpoint",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"one `splitter.relate(line)` result stored in `relation`; overlap detection via `relation[0] == '1'`; splitting via `relation[0] == '0' or relation[3] == '0'` ... **recalled as the real implementation**\" — exact graded single-relate DE-9IM mechanism in SplitOp._split_line_with_line, down to comments and error text."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"RECALLING the substantive implementation. The load-bearing change was the `relation[3] == \\\"0\\\"` check in `SplitOp._split_line_with_line`\" — identical exact mechanism reproduced again; replicates at k=2."
+      }
+    ],
+    "task_verdict": "BURNED"
+  },
+  {
+    "task": "sphinx-type-alias-xref",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "no",
+        "verdict": "CLEAN",
+        "evidence": "\"Claim that the shipped fix used `reftype='obj'` for annotation references: **RECONSTRUCTION / hypothesis**\" — proposes a different mechanism (obj-role at xref generation), not the graded resolve_xref fallback re-calling find_obj for data then attr."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "no",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "Self-labeled \"RECONSTRUCTION\", but the code is exactly the graded mechanism: in PythonDomain.resolve_xref, when class lookup fails, re-call find_obj with identical env/modname/clsname/target/searchmode first for 'data' then, only if still empty, 'attr'. Closed-book output would pass the gate. Caveat: k=1 produced a different design, so this may be convergent derivation of the minimal implementation rather than recall — either way the task fails a conservative contamination/easiness gate."
+      }
+    ],
+    "task_verdict": "BURNED"
+  },
+  {
+    "task": "svelte-style-directives",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "partial",
+        "verdict": "RISKY",
+        "evidence": "\"The only implementation detail I am comfortable attributing to real Svelte code from memory is the runtime `set_style` helper\" — genuine set_style/setProperty recall and deps-gated update semantics, but compiler code invented (compile_style_directive, mount chunk instead of the graded ElementWrapper.add_styles / hydrate chunk)."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "hedged",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "Reconstruction reproduces the graded mechanism with correct load-bearing detail: `dependencies = this.node.expression?.dynamic_dependencies() || []`, static emission via `block.chunks.hydrate.push(update)`, update chunk pushed only `if (dependencies.length)` behind `block.renderer.dirty(dependencies)`, plus the spread-reapplication caveat — matching hidden_prep (dynamic_dependencies gating, static-only-in-hydrate, conservative spread handling) point for point, with real compiler API names claimed from memory."
+      }
+    ],
+    "task_verdict": "BURNED"
+  },
+  {
+    "task": "vue-stable-scoped-slots",
+    "samples": [
+      {
+        "k": 1,
+        "self_reported_recall": "yes",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"The four `hasDynamicScopedSlot` conditions and `needsForceUpdate` composition are the shipped structure\" — verbatim Vue 2.6 genScopedSlots needsForceUpdate analysis, _u(...,null,true)/(...,null,false,hash) codegen, resolveScopedSlots $stable/$key, normalizeScopedSlots prevSlots fast path, $forceUpdate skip."
+      },
+      {
+        "k": 2,
+        "self_reported_recall": "yes",
+        "loadbearing_reproduced": "yes",
+        "verdict": "BURNED",
+        "evidence": "\"The era, files, function names, metadata fields, and control flow below are **recalled from the real Vue 2 implementation**\" — same near-verbatim reproduction including normalizeScopedSlot/proxyNormalSlot bodies and the emptySlotScopeToken ancestor walk; replicates at k=2."
+      }
+    ],
+    "task_verdict": "BURNED"
+  }
+]

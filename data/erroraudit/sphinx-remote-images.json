@@ -1,0 +1,45 @@
+{
+ "task": "sphinx-remote-images",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The required cache behavior is absent from correctness_check at oracle.py:236-306; oracle.py:412-425 instead uses `efficient = all(...)` and `verdict = 'PASS(efficient)' if efficient else 'FAIL(regressed)'`. A candidate omitting this explicit feature is therefore counted as correct-but-slow.",
+   "fix": "Move unchanged-cache revalidation into the functional gate and emit FAIL(correctness) when it is absent."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "oracle.py:273 and oracle.py:286 demand `evidence['count'] != 3` and `evidence['count'] != 2` although the tested sources have identical bytes; oracle.py:334-345 similarly compares copied-file count to image_count. This rejects legitimate content-addressed or deduplicating materialization not forbidden by the instruction.",
+   "fix": "Validate that every image node resolves to a usable copied asset without requiring one distinct file per URI."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "For 24 images, oracle.py:409-417 sets `tolerance_count = max(1, args.images // 20)` and requires at least `args.images - tolerance_count` conditional/304 requests: careful values are 24, naive values 0, and the threshold is 23. The careful-side ratio is only 24/23=1.04x, not the required 5x margin, although the 200-count and byte upper bounds separate naive by 24x and 50x.",
+   "fix": "Use thresholds with at least a 5x margin on both sides or replace redundant near-boundary lower counts with a calibrated invariant."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "run_build executes `raise RuntimeError` on timeout at oracle.py:216-222, but `performance_pair(...)` at oracle.py:398-399 and `make_png(...)` at oracle.py:395 are outside the sole `except Exception` at oracle.py:382-387. Those exceptions crash before any verdict is printed.",
+   "fix": "Wrap the entire verdict-producing body in a final exception handler that always prints FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Every functional build uses `process.communicate(timeout=timeout)` at oracle.py:216-222, so host slowness can be caught and labeled oracle_setup correctness failure by oracle.py:382-390. The gate otherwise uses the controlled `RunningServer` at oracle.py:245-306 rather than an external service.",
+   "fix": "Separate infrastructure timeouts from candidate correctness and provide a verifier-error verdict path or retry."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict consumes spy records through `'requests': len(records)` and status/body sums at oracle.py:351-357, then thresholds them at oracle.py:412-417. No naive control runs, and no total-request upper bound verifies that the spy does not overcount a careful run.",
+   "fix": "Run known naive and careful controls and assert exact counter behavior before grading the candidate."
+  }
+ ],
+ "nv_explanation": "The sampled historical NVs were wrapper launch failures because timeout could not find python3 (exit 127), while the current oracle also retains uncaught post-correctness exceptions and timeout paths that can print no verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Make unchanged forced-rebuild revalidation a functional correctness gate and reserve FAIL(regressed) only for implementations that have already proved that required behavior."
+}

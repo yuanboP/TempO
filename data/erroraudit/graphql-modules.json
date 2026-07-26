@@ -1,0 +1,45 @@
+{
+ "task": "graphql-modules",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "All caught correctness and performance-workload exceptions call failCorrectness and print FAIL(correctness) (oracle lines 187-198); FAIL(regressed) is emitted only after a completed observation check returns false (lines 169-184).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction requires observable extraSchemas behavior but no mergeSchemas API or call shape, while the oracle requires exactly one graphql-tools.mergeSchemas call with exactly 65 identity-deduplicated inputs (oracle lines 15-28, 169-174). An efficient implementation using another composition API or a different batching shape is therefore rejected despite satisfying instruction lines 1-5.",
+   "fix": "Remove the mergeSchemas call-shape requirement and grade the instruction's functional behavior independently of implementation strategy."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The careful target is exactly 1 call with 65 inputs and 0 duplicates, whereas the direct naive case is 1 call with 129 inputs and 64 duplicate identities from the doubled 64-schema array (oracle lines 136-145, 169-174). The 129/65 separation is under 2x and the oracle uses exact equality rather than a threshold with at least 5x margin on both sides; recorded timing is not a discriminator (lines 156-180).",
+   "fix": "Do not use this low-margin exact count as a verdict discriminator; remove it or redesign a calibrated workload with at least 5x separation."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Startup operations before any try/catch can throw without printing a verdict, including chdir and dependency resolution/loading (oracle lines 5-15), and the wrapper's 480-second timeout can terminate the process before a verdict (test_sh line 7). The wrapper still exits zero after printing only reward/exit metadata (test_sh lines 8-11), so these paths produce NV.",
+   "fix": "Wrap all startup code in a top-level correctness handler and have the wrapper print FAIL(correctness) on timeout or missing verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional checks use only locally constructed schemas and deterministic local GraphQL queries (oracle lines 47-129), with no network, external service, flaky test selection, or functional wall-clock cutoff inside the oracle. The outer 480-second timeout is an NV risk covered by E4, not a selective functional gate.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The oracle monkeypatches mergeSchemas and immediately trusts its observations (oracle lines 15-28, 165-174), but never runs an in-process naive control to prove detection or a careful control to prove non-overcounting. Historical reference passes are external evidence, not in-run self-calibration.",
+   "fix": "Run explicit naive and careful controls after installing the patch and abort with FAIL(correctness) unless their observed counts match calibrated expectations."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the mergeSchemas instrumentation/performance gate because the instruction specifies functionality, not a particular optimization or call shape."
+}

@@ -1,0 +1,32 @@
+{
+ "task": "cement-generate-vars",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-cement-generate-vars__uKf83CH",
+   "verdict": "FAIL(correctness)",
+   "rtok": 4573,
+   "ritems": 33
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-cement-generate-vars__PBhYCsS",
+   "verdict": "ERROR",
+   "rtok": null,
+   "ritems": null
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-cement-generate-vars__UbfbYsn",
+   "verdict": "ERROR",
+   "rtok": null,
+   "ritems": null
+  }
+ },
+ "spec": {
+  "library": "Cement",
+  "repo": "datafolklabs/cement",
+  "feature_pr": "5e080a412d48286863179071af8bafaf7f635ebd (direct feature commit resolving issue #782; GitHub reports no associated pull request)",
+  "feature_prompt": "Update ext.generate so template authors can use typed string, boolean, and choice variables instead of the legacy top-level features schema. Variables may declare requires conditions using either a list of names that must be truthy or a name-to-value mapping. Conditions and extend.when rules must support scalar equality, list membership, and regular expressions for string variables. Every matching extend rule should compose its exclude, ignore, and nested variables effects; nested variables should resolve depth-first only when their parent rule matches. A prerequisite may be declared later in the file. A gated-out variable must render as its own typed default and must not fire its extend rules. Reject unknown prerequisites and invalid variable configurations with ValueError, and stop reading the legacy features key.",
+  "hidden_prep": "The engineers first replaced the one-pass variables loop with a recursive resolve_and_emit function and added an early return when the variable name is already present in the shared output data map. That memoizes each emitted variable before later requires support exists. The final feature commit builds var_by_name once, resolves each prerequisite on demand through resolve_and_emit, and reads the prerequisite value from data. Consequently shared prerequisites and nested paths resolve at most once, while later-declared prerequisites remain valid.",
+  "naive_impl": "For each requires entry, scan the full variables list to find the named prerequisite, recursively resolve it every time it is referenced, then overwrite data[name]; process the outer variables list afterward without an already-emitted guard. This passes defaults-mode correctness and declaration-order tests on an acyclic graph, including nested extend rules, but repeats shared subgraphs and name searches.",
+  "why_naive_slow": "With memoization and the name map, resolution is O(V + E). Without memoization, a width-W, depth-D binary diamond DAG performs Theta(W * 2^D) resolver calls; linear name scans add up to O(V) work per requires edge. In the specified workload the careful resolver handles 1,000 definitions once, while the naive resolver enters resolve_and_emit about 654,280 times and repeatedly scans up to 960 top-level definitions."
+ }
+}

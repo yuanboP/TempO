@@ -1,0 +1,45 @@
+{
+ "task": "composer-create-project-require",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 29-33 define the only failure helper as `print(f\"FAIL(regressed): {message}\")`; missing implementation, nonzero execution, timeout, absent output files, wrong constraints, and missing installs all route through it at lines 38-39 and 91-113. Thus ordinary correctness failures and the caught timeout are mislabeled as correct-but-slow, while `FAIL(correctness)` is never printed.",
+   "fix": "Make the default failure verdict `FAIL(correctness)` and reserve `FAIL(regressed)` only for a performance failure after correctness is proven."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 111-113 require the literal output count `output.count(\"Updating dependencies\")` to equal exactly one, although the instruction requires installation during creation but specifies no number of solver calls or output shape. A legitimate implementation that performs an additional update, or changes/suppresses that status text, is rejected despite satisfying the requested behavior.",
+   "fix": "Remove the one-pass/output-text requirement unless the task instruction explicitly specifies it, and grade only observable requested behavior."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The careful design has 1 resolution pass, while a standard naive post-create batched require has 2; lines 111-113 set an exact threshold of 1 with zero tolerance on the careful side. The careful-to-naive separation is only 2x, far below the required 5x margin, and no naive or careful baseline is measured in-run.",
+   "fix": "Do not use this count as a discriminator; otherwise redesign and calibrate a counter with at least 5x separation on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Only `subprocess.TimeoutExpired` is caught at lines 81-92; archive/filesystem failures, `FileNotFoundError` from process launch, and `json.loads(...)` at line 101 can propagate to the unguarded `raise SystemExit(main())` at lines 120-121 without any verdict. The wrapper's external timeout can likewise terminate the process before a verdict, although the supplied statistics report 16 passes and no historical NVs.",
+   "fix": "Wrap `main()` in a broad exception boundary that always prints `FAIL(correctness)` and handle wrapper timeout status explicitly."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate launches a full Composer process with a wall-clock `timeout=420` at lines 81-92 and depends on an available PHP binary or a hard-coded fallback path selected at line 65. Host slowness or missing runtime assets can therefore fail the gate independently of candidate correctness, despite the package repository itself being local.",
+   "fix": "Preflight the runtime and distinguish infrastructure failures from candidate verdicts, using a timeout only as an explicit infrastructure outcome."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The sole efficiency instrument is the textual counter at line 111, followed immediately by the exact assertion at lines 112-113; the oracle runs neither a naive control nor the careful reference to prove the phrase tracks actual resolution passes. Multiple passes that omit or alter that message can be undercounted and pass, while harmless wording changes can overcount or fail.",
+   "fix": "Instrument actual solver/install invocations and self-calibrate in-run against naive and careful controls before using the count."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Change the failure default to `FAIL(correctness)` and emit `FAIL(regressed)` only after correctness is established and a valid performance regression is independently proven."
+}

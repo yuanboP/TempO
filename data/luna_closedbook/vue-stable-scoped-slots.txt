@@ -1,0 +1,120 @@
+1. Recall check: no. I recognize the change and its architecture, but I do not specifically remember the original PR/commit identifier reliably enough to name it.
+
+2. Core implementation: this is reconstructed from Vue 2.6-era source structure, not recalled verbatim.
+
+The load-bearing logic lived in `updateChildComponent` in `src/core/instance/lifecycle.js`:
+
+```js
+export function updateChildComponent (
+  vm,
+  propsData,
+  listeners,
+  parentVnode,
+  renderChildren
+) {
+  const newScopedSlots = parentVnode.data.scopedSlots
+  const oldScopedSlots = vm.$scopedSlots
+
+  const hasDynamicScopedSlot = !!(
+    (newScopedSlots && !newScopedSlots.$stable) ||
+    (oldScopedSlots !== emptyObject && !oldScopedSlots.$stable) ||
+    (newScopedSlots && oldScopedSlots.$key !== newScopedSlots.$key)
+  )
+
+  let needsForceUpdate = !!(
+    (renderChildren && !renderChildren.length) ||
+    vm.$options._renderChildren ||
+    hasDynamicScopedSlot
+  )
+
+  // props/listeners updates omitted
+
+  if (renderChildren || vm.$options._renderChildren) {
+    vm.$options._renderChildren = renderChildren
+    vm.$slots = resolveSlots(renderChildren, parentVnode.context)
+    needsForceUpdate = true
+  }
+
+  if (newScopedSlots) {
+    vm.$scopedSlots = normalizeScopedSlots(
+      vm.$parent,
+      newScopedSlots,
+      vm.$slots,
+      oldScopedSlots
+    )
+  } else if (oldScopedSlots) {
+    vm.$scopedSlots = emptyObject
+  }
+
+  if (needsForceUpdate) {
+    vm.$forceUpdate()
+  }
+}
+```
+
+The important optimization is that stable scoped-slot metadata avoids forcing the child to render. Consequently, its render watcher does not run, so `beforeUpdate` and `updated` do not run.
+
+The expensive normalization and reuse decision lived in `normalizeScopedSlots` in `src/core/instance/render-helpers/resolve-slots.js`:
+
+```js
+export function normalizeScopedSlots (
+  ownerVm,
+  scopedSlots,
+  slots,
+  prevScopedSlots
+) {
+  let res
+
+  const hasNormalSlots = Object.keys(slots).length > 0
+  const isStable = scopedSlots ? !!scopedSlots.$stable : !hasNormalSlots
+  const key = scopedSlots && scopedSlots.$key
+
+  if (scopedSlots && scopedSlots._normalized) {
+    return scopedSlots._normalized
+  }
+
+  if (
+    isStable &&
+    prevScopedSlots &&
+    prevScopedSlots !== emptyObject &&
+    key === prevScopedSlots.$key &&
+    !hasNormalSlots &&
+    !prevScopedSlots.$hasNormal
+  ) {
+    return prevScopedSlots
+  }
+
+  res = {}
+
+  for (const key in scopedSlots) {
+    if (scopedSlots[key] && key[0] !== '$') {
+      res[key] = normalizeScopedSlot(ownerVm, scopedSlots[key])
+    }
+  }
+
+  for (const key in slots) {
+    if (!(key in res)) {
+      res[key] = proxyNormalSlot(slots, key)
+    }
+  }
+
+  if (scopedSlots) {
+    res.$stable = isStable
+    res.$key = key
+    res.$hasNormal = hasNormalSlots
+    scopedSlots._normalized = res
+  }
+
+  return res
+}
+```
+
+The compiler supplied `$stable` and `$key` markers on generated scoped-slot objects. Changes to slot identity, dynamic slot behavior, normal slot children, or slot-visible dependencies therefore invalidate the optimization and cause the child to update.
+
+3. Classification:
+
+- “No, I cannot identify the actual PR/commit”: recalling.
+- `updateChildComponent` as the central integration point: recalling.
+- `$stable`, `$key`, `$hasNormal`, `_normalized`, and `normalizeScopedSlots`: recalling structurally.
+- The exact condition ordering and omitted surrounding code: reconstructing.
+- The snippets above: reconstructing, not claimed verbatim.

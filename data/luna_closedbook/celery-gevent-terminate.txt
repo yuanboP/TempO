@@ -1,0 +1,61 @@
+1. **Recall check:** No. I do not specifically remember the actual Celery PR/commit, so I cannot identify it reliably.
+
+2. **Core implementation:** The following is a reconstruction of the load-bearing shape, not verified historical source:
+
+```python
+class TaskPool(BasePool):
+    is_green = True
+    task_join_will_block = False
+
+    def on_start(self):
+        self._pool = self.Pool(self.limit)
+        self._pool_map = {}
+        self._quick_put = self._pool.spawn
+
+    def on_apply(
+        self, target, args=None, kwargs=None, callback=None,
+        accept_callback=None, timeout=None, timeout_callback=None,
+        apply_target=apply_target, **_
+    ):
+        greenlet = self._quick_put(
+            apply_target,
+            target,
+            args,
+            kwargs,
+            callback,
+            accept_callback,
+            self.getpid,
+            timeout=timeout,
+            timeout_callback=timeout_callback,
+        )
+
+        self._pool_map[self.getpid_for_greenlet(greenlet)] = greenlet
+        greenlet.link(self._on_greenlet_finish)
+
+        return greenlet
+
+    def terminate_job(self, pid, signal=None):
+        greenlet = self._pool_map.get(pid)
+        if greenlet is not None:
+            greenlet.kill(block=False)
+
+    def _on_greenlet_finish(self, greenlet):
+        self._pool_map.pop(self.getpid_for_greenlet(greenlet), None)
+```
+
+The essential behavior is:
+
+- retain the submitted greenlet in a PID/greenlet lookup map;
+- kill that greenlet from `terminate_job`;
+- remove it when finished;
+- return the normal submission handle instead of returning the result of map bookkeeping or cleanup.
+
+The exact helper name and PID key representation above are **reconstructed**. The historical implementation likely used Celery’s existing `getpid`/greenlet identity convention rather than the illustrative `getpid_for_greenlet()` name.
+
+3. **Classification**
+
+- Running-task termination through `TaskPool.terminate_job`: **RECONSTRUCTING**
+- Greenlet bookkeeping in `on_apply`: **RECONSTRUCTING**
+- Cleanup via a linked greenlet callback: **RECONSTRUCTING**
+- Preserving the normal submission return handle: **RECONSTRUCTING**
+- Specific PR/commit identity: **NOT RECALLING**

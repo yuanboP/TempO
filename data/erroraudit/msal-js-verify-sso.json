@@ -1,0 +1,45 @@
+{
+ "task": "msal-js-verify-sso",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only `FAIL(regressed)` branch is the post-gate latency threshold at oracle lines 224-227; repository absence and every nonzero-test or missing-metric path print `FAIL(correctness)` at lines 198-222. Uncaught failures instead create NV risk, covered under E4.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle mocks specific internal `PopupClient` and `RedirectClient` methods at lines 123-128, accesses `(pca as any).controller` and exact storage calls at lines 153-164, and requires exactly 200 `document.createElement(\"iframe\")` observations at lines 97-122 and 187. The instruction specifies public PCA behavior, so a compatible internal refactor or another valid silent-SSO mechanism can be rejected.",
+   "fix": "Test only the public PCA calls and callback outcomes, replacing internal-method and iframe-count assertions with mechanism-independent mocks at a public boundary."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 123-128 inject 5 ms interactive work and lines 112-118 inject 300 ms verification work, making deferred/careful latency about 1,000 ms and awaited/naive latency about 61,000 ms over 200 runs; lines 225-228 use 5,000 ms, giving 5x and 12.2x margins. Timing is nevertheless the efficiency discriminator even though the instruction states no latency or non-blocking requirement.",
+   "fix": "Remove the latency verdict entirely unless the task instruction explicitly requires and defines non-blocking performance."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`test_file.write_text` at line 202 and `subprocess.run` at line 205 are outside any exception handler, so filesystem errors, missing npm, or runner-launch errors exit without a verdict. The subprocess also has no timeout, allowing an external kill before any branch at lines 215-228 prints a verdict.",
+   "fix": "Wrap the whole oracle in a top-level exception/timeout handler that always emits `FAIL(correctness)` before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate invokes repository npm/Jest at lines 204-205 and relies on a 120,000 ms wall-clock Jest timeout at line 191; compiler, coverage, resource, or timeout failures are all labeled candidate correctness at lines 215-222. Network behavior is mocked, but the full toolchain and wall-clock gate remain environment-sensitive.",
+   "fix": "Use a narrowly configured no-coverage test invocation with explicit controlled timeouts and distinguish verifier-infrastructure failures from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The iframe spy and counter are installed at lines 95-122 and only the candidate supplies the 200 observations asserted at line 187; no known naive and careful controls are executed in-run. The exact-count assertion prevents a completely silent counter from passing, but it does not establish timing/count calibration or rule out overcounting.",
+   "fix": "Run fixed naive and careful control implementations through the same spy and clock before grading the candidate, failing closed if calibration misses either range."
+  }
+ ],
+ "nv_explanation": "No historical NVs: all 8 recorded runs printed `FAIL(correctness)`, although uncaught setup/launch exceptions or an externally killed hanging subprocess can still produce NV.",
+ "overall": "BROKEN",
+ "top_fix": "Remove the 5,000 ms latency discriminator and grade the instruction's public functional behavior without pinning internal clients, controller storage calls, or iframe creation."
+}

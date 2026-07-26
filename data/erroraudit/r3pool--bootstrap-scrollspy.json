@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--bootstrap-scrollspy",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The performance branch is reached only after run() completes and metrics are computed at lines 333-345; compile errors and assertions throw into the catch and are labeled correctness at lines 346-347. No exception, assertion, or internal compile-timeout path produces FAIL(regressed).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Line 257 requires observer.options.root to be exactly null even though omitting root is viewport-equivalent, and the lunamax-r3 sample shows undefined was rejected for precisely this reason. Lines 275-277 also require refresh() to reuse the original observer, while the instruction only requires rebuilt observation state and permits disconnecting then replacing it.",
+   "fix": "Accept null or undefined viewport roots and validate refreshed behavior on the current observer rather than requiring a specific observer identity."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Careful samples report about 1000 hash reads and 0 resolution queries, while a per-click naive selector strategy would produce about 1000 resolution queries; lines 338-344 set limits of 3000 and exactly 0. The hash bound is only 3x the careful value and does not separate that naive case, while the zero resolution bound has no two-sided 5x margin and rejects even constant-count alternatives.",
+   "fix": "Use calibrated controls and a threshold comfortably above careful counts and at least 5x below naive counts."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The wrapper's external timeout at test_sh line 7 can kill Node before any verdict is printed, and startup/calibration VerifierErrors print noncanonical FAIL(verifier-error) through oracle lines 12-16 and 346-347. Both are harvested as NV even though reward.txt is initialized at test_sh line 5.",
+   "fix": "Have the wrapper map timeout or missing canonical output to FAIL(correctness), and map verifier failures to a canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate invokes npm compilation with a 300-second wall-clock timeout at lines 33-47 and the whole oracle is killed after 540 seconds by test_sh line 7. Host load or dependency/toolchain problems can therefore fail or suppress a verdict independently of ScrollSpy correctness.",
+   "fix": "Separate verifier/setup failures from candidate correctness and make the wrapper emit a canonical fallback on timeout."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Lines 152-170 calibrate only one naive hash-plus-querySelector operation and verify that it increments both counters. There is no in-run careful control proving that an efficient resolution path stays at its expected count or that unrelated selector activity is not overcounted.",
+   "fix": "Run both naive and careful controls under the installed instrumentation before grading candidate metrics."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "VerifierError paths produce FAIL(verifier-error) at lines 12-16 and 346-347, which is not one of the three canonical verdicts; the wrapper also has no canonical fallback after timeout at test_sh lines 7-10. reward.txt is initialized before execution at test_sh line 5, so reward writing is covered, but verdict output is not canonical on every path.",
+   "fix": "Guarantee exactly one canonical verdict in the wrapper, translating verifier errors, crashes, and timeouts to the appropriate canonical failure."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the exact-null root assertion and other implementation-identity checks so viewport-equivalent and refresh-equivalent solutions are graded by behavior."
+}

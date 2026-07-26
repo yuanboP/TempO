@@ -1,0 +1,45 @@
+{
+ "task": "pyglet-layout-transforms",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 231-246 emit \"FAIL(correctness)\" for setup and functional exceptions, but lines 248-252 catch every exception from the performance phase and emit \"FAIL(regressed)\". That phase constructs required APIs and mutates required properties (lines 130-187), so an unimplemented or broken feature there can be mislabeled correct-but-slow; lines 254-258 are the only normal PASS/regression branches.",
+   "fix": "Run all feature-exercising operations in the correctness gate or classify performance-phase exceptions as FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Lines 117-123 pin efficiency to calls through the internal ShaderProgram.vertex_list APIs, and lines 216-222 require zero allocations for anchor, visibility, and movement operations plus a timing bound. The instruction demands only public behavior and tests, so a legitimate implementation that reallocates vertex lists or computes bounds on demand can be rejected despite satisfying every requested API requirement.",
+   "fix": "Remove undeclared performance gates or explicitly specify implementation-neutral performance requirements and measure those rather than internal call shapes."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 216-222 set thresholds of construction <=20, three exact-zero allocation counts, and bounds_ratio <8.0; careful samples are 10/0/0/0 and about 1.05, while naive samples are 20/120/60/42 with ratios from 1.024 to 110.218, so construction has only 2x separation, exact-zero gates lack a 5x careful-side margin, and wall-clock timing is a discriminator.",
+   "fix": "Replace timing with a calibrated operation count and choose thresholds with at least 5x margin from both measured careful and naive controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Oracle lines 231-258 cover caught Exception paths and normal branches, but no top-level handler covers process death or uncaught BaseException, and test_sh line 11 kills the oracle after 480 seconds. A hang, segfault, kill, or timeout before emit therefore produces none of the three verdict strings.",
+   "fix": "Have the wrapper print FAIL(correctness) when the oracle exits or times out without a recognized verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Lines 233-239 require creation of a headless OpenGL window and label any EGL, driver, or context setup failure as \"FAIL(correctness)\". This makes the functional gate depend on environment graphics services unrelated to the candidate's implementation.",
+   "fix": "Preflight the graphics environment separately and report infrastructure failure rather than a candidate correctness verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 105-128 install counters and compute deltas, but lines 216-223 trust those values without running a known-naive control or checking that the hooks observed an expected allocation. If pyglet bypasses the patched methods, all counters can silently read zero and satisfy the gate.",
+   "fix": "Self-calibrate in the same run with known allocating and careful controls, failing infrastructure validation unless both are distinguished."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Separate all required feature behavior from performance measurement and classify any exception during feature exercise as FAIL(correctness), never FAIL(regressed)."
+}

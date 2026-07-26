@@ -1,0 +1,45 @@
+{
+ "task": "cockroachdb-tsdb-sql-inv",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The explicit failure exits print \"FAIL(correctness)\" at oracle lines 18-20 or \"FAIL(violated)\" at lines 23-28 and 143, while success prints \"PASS(preserved)\" at lines 137-140; no path prints FAIL(regressed). Unhandled termination paths produce no verdict instead and are covered by E4.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 69-105 hard-code crdb_internal.tsdb_query, exact three/four-argument calls, CSV schema \"timestamp,value,source\", allow_unsafe_internals, and a specific metric, then lines 95-139 require VIEWCLUSTERMETADATA grant behavior. The instruction only asks for a SQL generator accepting a metric, time window, and optional aggregation settings, and the supplied reference patch does not justify these API, schema, or privilege requirements.",
+   "fix": "Test only the instruction's observable input/output contract, or explicitly add the required function name, schema, and authorization semantics to the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "There is no calibrated careful-versus-naive count or threshold: oracle lines 113-137 require the grep count to equal exactly 1. Therefore no 5x margin on either side is demonstrated, and duplicated SQLSTATE formatting could reject semantically correct authorization behavior.",
+   "fix": "Use return code plus presence of the expected privilege error rather than an exact line count, and add calibrated controls if a performance count is intended."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle lines 33-37 allow the Bazel build to run for 1500 seconds, but test_sh line 7 kills the entire oracle after 480 seconds, so a normal slow build yields no verdict string. Oracle line 111 also enables errexit, leaving later unguarded commands such as the reward write at line 138 able to terminate silently.",
+   "fix": "Make the wrapper timeout exceed every inner timeout plus startup/query allowance and install an EXIT trap that emits FAIL(correctness) unless a verdict was already printed."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate depends on a full local Bazel build at oracle lines 33-38 and a live Cockroach server becoming ready within 90 wall-clock seconds at lines 45-67. Resource pressure or startup variance can therefore fail or time out independently of whether the candidate implemented the requested SQL generator correctly.",
+   "fix": "Use a prebuilt deterministic test target or substantially budget and classify build/server infrastructure failures separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses no monkeypatch, spy, or performance counter; the grep count at lines 113-116 only parses the functional SQL error output. Self-calibration against naive and careful controls is therefore not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the hard-coded crdb_internal.tsdb_query/schema/VIEWCLUSTERMETADATA checks with an oracle for the instruction's actual observable contract, or make that narrower contract explicit in the instruction."
+}

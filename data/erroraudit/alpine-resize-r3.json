@@ -1,0 +1,45 @@
+{
+ "task": "alpine-resize-r3",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 29-32 route build failure/timeout (`build.status !== 0`) to `FAIL(correctness)`, and lines 77-89 turn child crashes, timeouts, or invalid output into `ok: false`, which lines 38-48 also classify as correctness. No exception/assertion/timeout path is explicitly defaulted to `FAIL(regressed)`; line 66 is reached only after all functional checks pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 58-66 require the exact call shape `constructorCount === 1`, `observeCount === 1`, and `nativeDeliveryCount === 1`, although the instruction requires behavior, standard distributions, and cleanup but never mandates exactly one shared observer. The reference uses one observer, but another bounded implementation using a small constant number would be legitimate and efficient yet graded regressed.",
+   "fix": "Grade a generously bounded resource count rather than requiring the reference implementation's exact one-observer shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The careful reference produces 1 constructor, 1 observe, and 1 delivery, while the sampled naive implementation produces 1000 of each; oracle lines 58-61 nevertheless set the threshold to exact equality with 1. This has no >=5x margin on the careful side (a count of 2 fails), despite a 1000x careful-to-naive gap that supports a safe threshold between 5 and 200.",
+   "fix": "Replace each `=== 1` check with a calibrated upper bound such as `<= 20`."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle lines 23-26 allow 300 seconds for build and lines 70-74 allow 120 seconds for each of three sequential child cases, a possible 660 seconds, while test_sh line 7 kills the whole oracle at 480 seconds without printing a verdict. Also, top-level lines 18-20 call `runOracle()` without a catch, so an unexpected parent exception can likewise produce NV.",
+   "fix": "Wrap the top-level oracle in a catch that prints `FAIL(correctness)` and set the outer timeout above the sum of all internal deadlines."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate is wall-clock dependent: oracle lines 23-27 and 70-75 impose build/child timeouts, and lines 200-202 and 237-239 assume cleanup completes after the single zero-delay timer defined at lines 295-296. It uses local JSDOM and no network/service, but resource contention or delayed mutation cleanup can classify otherwise-correct code as correctness failure.",
+   "fix": "Use deterministic mutation flushing and harmonized, sufficiently generous timeouts with explicit timeout diagnostics."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Oracle lines 109-134 install the fake observer and counters, and lines 166-176 increment/deliver them, but there is no in-run naive control proving counts near 1000 or careful control proving counts near 1 before lines 58-66 decide the verdict. The expression gate at lines 255-274 detects total delivery failure, but it does not detect counter bias or overcounting of a careful implementation.",
+   "fix": "Run known naive and careful control fixtures under the same fake observer and abort with `FAIL(correctness)` unless both calibrate as expected."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the exact-one performance checks with an in-run-calibrated threshold such as <=20, preserving at least 5x margin from both the careful value 1 and naive value 1000."
+}

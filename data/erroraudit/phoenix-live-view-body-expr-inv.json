@@ -1,0 +1,45 @@
+{
+ "task": "phoenix-live-view-body-expr-inv",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Repository absence and functional-probe failures emit FAIL(correctness) (oracle lines 8-10 and 51-55); only the explicit security-invariant branch emits FAIL(violated), while other security errors emit FAIL(correctness) (lines 112-118).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle tests only observable HEEx body-expression rendering and escaping behavior (oracle lines 17-37 and 62-99), without inspecting implementation files, internal token names, or call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "The careful result is 4 functional passes with untrusted/safe image counts 0 and 1 (oracle lines 29-43 and 75-99), while an unimplemented naive candidate fails the body-expression functional probe before counting (lines 51-55). There is no comparative performance threshold or timing discriminator, so a 5x margin is inapplicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The success path prints PASS(preserved) (oracle line 107), yet the supplied sample containing that exact output plus reward=1.0 exit=0 was recorded as NV, proving the verdict collector does not recognize this label. The wrapper timeout can also terminate the oracle before any verdict is printed (test_sh line 7).",
+   "fix": "Emit the collector's canonical three verdict strings and make timeout handling print FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The wrapper applies a 480-second wall-clock timeout around two runtime Mix invocations (test_sh line 7; oracle lines 51 and 104), so slow compilation or constrained-host load can cause an unrelated NV.",
+   "fix": "Compile once and convert a generously sized verifier timeout into an explicit FAIL(correctness) verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses direct rendered HTML and Floki element counts (oracle lines 65-99), not monkeypatches, spies, counters, or other instrumentation that can silently fail to observe candidate behavior.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "The sole historical NV was a parser/label mismatch: stdout contained PASS(preserved) and the wrapper awarded 1.0 with exit 0, but the verdict collector did not recognize PASS(preserved) as one of its canonical verdict strings.",
+ "overall": "BROKEN",
+ "top_fix": "Replace PASS(preserved)/FAIL(violated) with the collector's canonical pass/regression verdict strings, update the wrapper grep, and map timeout to FAIL(correctness)."
+}

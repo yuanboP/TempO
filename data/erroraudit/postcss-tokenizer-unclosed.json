@@ -1,0 +1,45 @@
+{
+ "task": "postcss-tokenizer-unclosed",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The performance catch maps every exception to FAIL(regressed) (lines 222-224), including agent worker crashes, malformed output, and the token-count assertion reached through command/timedRun (lines 28-36, 126, 151-156). Thus a functionally incomplete candidate exposed only by the benchmark corpus is mislabeled correct-but-slow.",
+   "fix": "Default performance-path exceptions to FAIL(correctness), emitting FAIL(regressed) only after a successful measurement explicitly exceeds a valid threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The oracle deletes and regenerates exactly lib/tokenize.js with yarn gulp compile (lines 39-43), then requires exactly lib/tokenize and lib/input (lines 45-50, 68-69). The instruction mandates tokenizer behavior and compatibility, not this particular source/build layout, so a legitimate compatible implementation using another valid layout can be rejected.",
+   "fix": "Load the repository's public tokenizer entry point without deleting candidate artifacts or mandating a specific build/source path."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The discriminator is a raw global IC-log count delta with threshold 40 (lines 12, 135-148, 200-203), but no expected naive value or demonstrated careful range is established, so neither side has a provable 5x margin. Timing medians and ratio are computed only for reporting and do not affect efficient (lines 181-203).",
+   "fix": "Measure calibrated careful and naive controls in-run and set a threshold proven to leave at least a 5x margin from both distributions."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Normal caught paths print a verdict through emit (lines 21-25, 164-169, 221-224), but spawnSync has no timeout (lines 28-36) and the oracle performs many synchronous worker runs (lines 176-199), so an outer verifier timeout can kill it before any verdict. Worker-mode exceptions are also uncaught at lines 227-231, although normal parent invocation converts them to a verdict.",
+   "fix": "Add bounded subprocess timeouts and a top-level catch that always emits an appropriate verdict before exit."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate is a deterministic local compile plus explicit tokenizer assertions (lines 39-43, 61-104); it uses no network service, wall-clock discriminator, or flaky test selection. Its external build command is part of preparing the repository rather than a nondeterministic functional dependency.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "IC instrumentation merely counts matching V8 log records (lines 135-148) and compares agent with one embedded baseline (lines 193-203); it runs no known-naive control and asserts no expected baseline count. If logging or the regex silently observes zero for both, delta 0 passes.",
+   "fix": "Assert observed ranges for both known-careful and known-naive controls before grading the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Change the catch at lines 222-224 to default to FAIL(correctness) and reserve FAIL(regressed) for a successfully completed, calibrated metric comparison."
+}

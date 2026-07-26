@@ -1,0 +1,62 @@
+{
+  "task": "perfprep-vue-stable-scoped-slots",
+  "pair": "gpt-5.6-luna medium PASS vs gpt-5.6-sol medium FAIL(regressed) — reversed direction vs terra (medium/max died, xhigh passed)",
+  "luna": {
+    "trial": "jobs/fill-luna-med/perfprep-vue-stable-scoped-slots__aCp4MRG",
+    "verdict": "PASS(efficient), maxRenders=0, medianMs=2824.5, reward=1.0",
+    "reasoning_tokens": 4436,
+    "final_genScopedSlots": {
+      "signature": "genScopedSlots(slots, state) — baseline 2-arg form kept",
+      "needsForceUpdate_clause": "slot.slotTargetDynamic || slot.if || slot.for (per-slot only)",
+      "el_for_bailout": false,
+      "parent_walk": false,
+      "containsSlotChild": false,
+      "emptySlotScopeToken": false,
+      "hash_key": false,
+      "emit": "_u([...] , null, true) only when per-slot dynamic"
+    },
+    "final_lifecycle": "novel arrangement: hasDynamicScopedSlot = !!(newScopedSlots && (!newScopedSlots.$stable || newScopedSlots.$key !== oldScopedSlots.$key || newScopedSlots.$hasNormal)); dropped the unconditional 'vm.$scopedSlots !== emptyObject' old-slots force term; final edit (item_26) deleted its own earlier '|| (!newScopedSlots && oldScopedSlots !== emptyObject)' clause. NOT upstream-verbatim: upstream checks (oldScopedSlots !== emptyObject && !oldScopedSlots.$stable) and never forces on $hasNormal; luna also compares $key it never generates (no hash in its codegen).",
+    "recognition": {
+      "item": "item_3 (2nd exploration cmd, after item_2 file reads)",
+      "evidence": "rg -n \"_u\\(|resolveScopedSlots|genScopedSlots|stable|keyed\" — probes for the $stable protocol by name before any design discussion; item_1 first grep was only generic task terms (scopedSlots|v-slot|beforeUpdate|updated|forceUpdate)"
+    },
+    "upstream_fetch_attempts": "none — zero curl/npm/find-for-cached-vue commands; all 20 commands local",
+    "recall_vs_derivation": "RECALL of the ORIGINAL v2.6.0 introduction of the optimization, remixed. Verbatim early-upstream idioms: 'res = res || { $stable: !hasDynamicKeys }' in resolveScopedSlots, needsForceUpdate name, '_u([...],null,true)' emit, slotTargetDynamic||if||for clause. But mixed in LATER-version marker vocabulary ($key, $hasNormal) inside a novel, non-upstream lifecycle condition — recalled vocabulary, self-assembled protocol. Not first-principles like terra-xhigh, and not faithful late-version transcription like sol."
+  },
+  "sol": {
+    "trial": "jobs/solmed-clean/perfprep-vue-stable-scoped-slots__BwJSnQj",
+    "verdict": "FAIL(regressed), maxRenders=1000000 (all 5 mounts), medianMs=7307.6, reward=0.0",
+    "reasoning_tokens": 7108,
+    "final_genScopedSlots": {
+      "signature": "genScopedSlots(el, slots, state) — later-upstream 3-arg form",
+      "needsForceUpdate_clause": "el.for || Object.keys(slots).some(slot => slot.slotTargetDynamic || slot.if || slot.for || containsSlotChild(slot))",
+      "el_for_bailout": true,
+      "parent_walk": "yes: while(parent) { (parent.slotScope !== emptySlotScopeToken) || parent.for -> force }",
+      "containsSlotChild": true,
+      "emptySlotScopeToken": true,
+      "hash_key": "yes: ',null,false,hash(generatedSlots)' when needsKey",
+      "kill_mechanism": "el.for || is character-for-character the v2.6.10+ conservative bail-out; oracle's v-for-mounted children -> $stable=false -> 1000 children x 1000 parent updates x 5 mounts = 1M forced renders"
+    },
+    "final_lifecycle": "upstream v2.6.10 hasDynamicScopedSlot reproduced near-verbatim: (newScopedSlots && !newScopedSlots.$stable) || (oldScopedSlots !== emptyObject && !oldScopedSlots.$stable) || (newScopedSlots && oldScopedSlots.$key !== newScopedSlots.$key), plus one extra clause (!newScopedSlots && oldScopedSlots.$key). resolveScopedSlots is verbatim 2.6.10+ incl. slot.proxy and contentHashKey->$key.",
+    "recognition": {
+      "item": "item_3 (FIRST command, before reading any file)",
+      "evidence": "rg -n \"scopedSlots|scoped slots|beforeUpdate|hasDynamicScopedSlot|_u\\(\" — greps hasDynamicScopedSlot, an identifier that exists only in the upstream fix, not in the baseline; reinforced at item_7 (hasDynamicScopedSlot|newScopedSlots|oldScopedSlots)"
+    },
+    "upstream_fetch_attempts": [
+      "item_11: curl raw.githubusercontent.com/vuejs/vue/v2.6.14/{resolve-scoped-slots,normalize-scoped-slots,lifecycle,codegen/index}.js -> curl (35) connection reset",
+      "item_17: npm view vue@2.6.14 dist.tarball -> ECONNRESET",
+      "item_20: find / for */node_modules/vue/src/compiler/codegen/index.js + rg 'containsSlotChild|needsForceUpdate.*scoped|$stable|contentHashKey' over /workspace and /tmp/codex-home (grepped its own session log) -> nothing"
+    ],
+    "explicit_port_statement": "item_10 agent_message: 'Vue's later stable-slot metadata design fits this requirement... I'm comparing that design against this repository's older compiler/runtime snapshot so the port stays internally consistent.'",
+    "extra_tokens_went_to": [
+      "3 blocked attempts to fetch/locate the v2.6.14 ground truth (curl, npm view, filesystem sweep)",
+      "transcribing the full later-version feature set: emptySlotScopeToken sentinel + proxy for valueless v-slot, containsSlotChild, parent-walk, hash() content keys, flow types across 4 flow files",
+      "test-infra spelunking (items 37-49): karma/coverage configs, hunting chromium/phantomjs/jsdom/puppeteer — all dead ends",
+      "hand-built babel-register compile+runtime assertion harnesses (items 51-70), new spec cases in component-scoped-slot.spec.js and codegen.spec.js, flow x2, lint, test:types",
+      "~40 explicit reasoning items + todo_list management (luna's medium trace shows almost none)"
+    ],
+    "never_questioned": "no reasoning item ever asks whether the el.for bail-out is needed or what it costs; the conservatism was transcribed as part of the recalled design, and sol's self-built assertions only checked the stable/dynamic cases it already believed in"
+  },
+  "divergence": "Both models recognized the known upstream $stable fix from the prompt (upstream-only identifiers in their first greps) and neither derived it first-principles. The fork is WHICH upstream snapshot they reproduced: luna emitted the ORIGINAL v2.6.0 codegen (no el.for, per-slot dynamism only) with a self-assembled runtime remix; sol faithfully ported the LATER maintained v2.6.10+/v2.6.14 version — trying three times to download it, then transcribing it from memory verbatim, importing the conservative el.for bail-out that the oracle's v-for-mounted children detonate into 1M renders. Sol's extra 2.7k reasoning tokens bought higher-fidelity recall of the wrong version plus heavier (ineffective) verification — diligence amplified the failure.",
+  "verdict": "CONFIRMS the version-lottery interpretation. Same tier, same recognition behavior, same overall design — outcome flips solely on which upstream vintage surfaced from memory (luna=early snapshot -> PASS; sol=late snapshot -> FAIL), exactly mirroring terra-medium/max (late version, FAIL) vs terra-xhigh (first-principles, PASS) but with the pass/fail direction reversed across model families. Sol was, if anything, the more capable-looking run (explicit port plan, fetch attempts, self-built harnesses, broader compat handling). No capability difference is revealed; the discriminating variable is provenance of the recalled fix, and neither medium-tier model interrogated whether the recalled conservatism fit this oracle."
+}

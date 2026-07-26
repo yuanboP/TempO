@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--cement-lazydeps-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "oracle.py:191-206 uses `except Exception` and prints `FAIL(correctness)` for every caught functional or performance exception, but oracle.py:176 and oracle.py:208-215 turn `blocked_prompts <= 1 and dag_prompts <= len(dag)` failures into `FAIL(regressed)`. Since instruction.txt:1 explicitly requires declined prerequisites to suppress dependent prompts, a blocked count above 1 is a missing-feature correctness failure, not correct-but-slow behavior.",
+   "fix": "Assert the required prompt counts as correctness conditions and reserve FAIL(regressed) only for a separately specified performance property."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "oracle.py:66-109 calls `cement generate` and observes rendered feature states plus interactive reads rather than requiring any candidate function name or call shape. The sanity check `(repo / \"cement\" / \"ext\" / \"ext_generate.py\").exists()` at oracle.py:189 only preserves an existing repository file and does not dictate where or how the fix is implemented.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The blocked workload at oracle.py:142-176 has careful=1, two-pass naive=1001, and threshold=1; the shared DAG has careful=4, naive=4, and threshold=4. The predicate `blocked_prompts <= 1 and dag_prompts <= len(dag)` therefore gives only 1x careful-side headroom and no DAG naive-side separation, not at least 5x on both sides.",
+   "fix": "Use exact prompt counts as functional assertions instead of presenting these boundary values as an efficiency threshold."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "test_sh:10 runs `timeout 480` while oracle.py:87-100 allows four subprocesses up to 120 seconds each plus overhead, so the wrapper can kill the oracle before any verdict print. Failures before `main()` at oracle.py:186, uncaught BaseException paths, or `write_reward(0)` failing before the prints at oracle.py:193-205 also yield NV; the supplied stats and samples show no historical NV.",
+   "fix": "Have the wrapper emit FAIL(correctness) whenever the oracle times out, crashes, or returns output without one parsed canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate selects an executable through `CEMENT_BIN` or PATH at oracle.py:56-63 and imposes `timeout=120` at oracle.py:87-100. It has no network or service dependency, but executable selection, local installation state, or resource-delay timeouts can fail for reasons unrelated to candidate logic.",
+   "fix": "Pin execution to the repository interpreter/module and classify wrapper or infrastructure timeouts separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The shim at oracle.py:21-44 is only validated by `require(count_path.exists(), ...)` at oracle.py:107, with no naive control proving that input calls increment the counter. Because oracle.py:176 checks only upper bounds, a broken instrument that always writes zero passes both workloads instead of exposing silent undercounting.",
+   "fix": "Add an in-run calibration subprocess with known input calls and require the candidate workloads to report the exact expected careful counts of 1 and 4."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Normal branches print one canonical verdict at oracle.py:194, oracle.py:203, oracle.py:210, or oracle.py:214, and test_sh:3-4 prewrites reward.txt, but timeout/crash paths at test_sh:10 print none. Worse, test_sh:12 uses `grep -q \"PASS(efficient)\"`, while oracle.py:102 can embed candidate subprocess output inside a `FAIL(correctness)` error, so contradictory output containing that substring receives reward 1.",
+   "fix": "Parse exactly one top-level oracle verdict and award only when it equals PASS(efficient), otherwise print a single canonical failure verdict while leaving reward at zero."
+  }
+ ],
+ "nv_explanation": "no NV history; nevertheless, the equal outer/inner timeout budget and uncaught startup, BaseException, or reward-write failures can yield NV",
+ "overall": "BROKEN",
+ "top_fix": "Reclassify every prompt-suppression/count violation as FAIL(correctness) rather than FAIL(regressed), because those counts directly encode the requested feature behavior."
+}

@@ -1,0 +1,45 @@
+{
+ "task": "jinja-title-brackets",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "oracle.py:148-182 maps instrumentation exceptions, output mismatches, and functional failures to \"FAIL(correctness)\"; only the final branch at oracle.py:184-186 can return \"FAIL(regressed)\" after those checks pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "oracle.py:54-60 pins instrumentation to \"filters_module.re._compile\", and oracle.py:184-186 rejects \"compile_calls\" above one although the instruction requires behavior and regression tests, not this implementation or performance shape. A correct alternative that removes that module binding or lazily constructs two reusable patterns can crash or fail despite satisfying the task.",
+   "fix": "Grade the requested behavior and tests only, or explicitly specify a broad performance requirement and measure it without requiring filters_module.re._compile."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "oracle.py:20-21 sets WORKLOAD_SIZE=1000 and MAX_COMPILE_CALLS=1, while oracle.py:99-114 expects the careful control at most 1 and the naive control at at least 1000. Thus oracle.py:184-186 provides a 1000x naive-side margin but only a 1x careful-side margin, below 5x.",
+   "fix": "Use a threshold at least 5x the careful count while retaining at least 5x separation from the naive count."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "oracle.py:130-137 leaves correctness setup, filter lookup, and \"self_calibrate\" unguarded, and calibration reaches the unguarded \"filters_module.re._compile\" access at oracle.py:54. Those exceptions, top-level import failures at oracle.py:14-15, or an outer timeout occur before \"emit_and_exit\" prints a verdict at oracle.py:118-125.",
+   "fix": "Wrap all setup and calibration in a top-level exception handler that always emits FAIL(correctness), including on controlled timeout."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "oracle.py:29-49 uses deterministic local Environment renders over fixed cases, with no network, external service, flaky selection, or wall-clock discriminator.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "oracle.py:99-115 requires the naive control to register at least one compile per value and the careful control to register at most one. These in-run checks detect both a blind counter and overcounting for the instrumented re.compile path.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the unstated re._compile-count grading requirement, or add an explicit performance requirement and replace it with implementation-agnostic measurement."
+}

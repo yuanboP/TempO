@@ -21,17 +21,27 @@ def get_run(rid):
     r = subprocess.run(["nodus","runs","get","--run",rid], capture_output=True, text=True, timeout=60)
     return json.loads(r.stdout)["run"]
 
+def _has_stub(j):
+    for v in (j.get("files") or {}).values():
+        if "saved in the named artifact" in str(v) or (isinstance(v, str) and len(v) < 40 and "artifact" in v.lower()):
+            return True
+    return False
+
 def fetch_json(run, rid):
-    out = run.get("finalOutput") or ""
-    try: return json.loads(out)
-    except Exception: pass
+    # PREFER the artifact JSON (full inline content); finalOutput is often stubbed.
     for a in [x for x in run.get("artifacts",[]) if x["path"].endswith(".json")]:
         try:
             rr = subprocess.run(["nodus","runs","artifact","--run",rid,"--artifact",a["id"]],
                                 capture_output=True, text=True, timeout=60)
             url = json.loads(rr.stdout).get("url") or json.loads(rr.stdout).get("downloadUrl")
-            return json.loads(urllib.request.urlopen(url).read())
+            j = json.loads(urllib.request.urlopen(url).read())
+            if j.get("files") and not _has_stub(j):
+                return j
         except Exception: continue
+    try:
+        j = json.loads(run.get("finalOutput") or "")
+        if j.get("files") and not _has_stub(j): return j
+    except Exception: pass
     return None
 
 def materialize(j):

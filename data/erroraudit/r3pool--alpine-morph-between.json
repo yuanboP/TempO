@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--alpine-morph-between",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Performance assertions and exceptions are caught as `FAIL(correctness)` at oracle lines 249-253; only a successfully measured count above the limit reaches `FAIL(regressed)` at lines 255-259.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The hard-coded built module load at lines 99-106 checks the instruction-required Morph plugin registration, while calls at lines 128-180 exercise only the specified `morphBetween(startMarker, endMarker, newHtml, options)` behavior. It does not require internal helper names or the reference implementation's call structure.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The reverse workload at lines 185-211 yields about 501,500 key calls for the calibrated nested scan pattern from lines 29-47, versus 5,500 for the careful implementation, but the limit is only 10,000 at line 255. Thus naive/limit is 50.15x while limit/careful is just 1.82x, failing the required 5x margin on the careful side.",
+   "fix": "Raise the limit to at least 27,500 while keeping it below about 100,300."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Build spawn/timeout and setup failures return noncanonical `FAIL(verifier-error)` at lines 222-235, and the outer catch does the same at lines 264-270; the wrapper's `timeout 540` at test_sh line 7 can also kill the process before line 272 prints anything. These paths are harvested as NV rather than a canonical verdict.",
+   "fix": "Emit one canonical `FAIL(correctness)` fallback for every oracle error and wrapper timeout path."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate always runs `npm run build` under the fixed 240,000 ms wall-clock limit defined at oracle line 8 and applied at lines 216-220. A slow or overloaded environment can therefore fail before candidate functionality is tested, despite no network or external service dependency.",
+   "fix": "Use the verifier-wide timeout budget or classify and retry infrastructure-slow build timeouts before grading."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Lines 29-47 self-test that the key counter observes a small naive nested scan and detects a disabled counter, but no in-run careful control verifies expected low counting before the candidate is judged at lines 255-259. Instrument overcount or workload drift against efficient code is therefore not self-calibrated.",
+   "fix": "Run a known careful control in the same process and assert its count remains safely below the threshold."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "The oracle emits `FAIL(verifier-error)` on lines 223, 235, and 269, which is outside the three allowed strings, although test_sh lines 4-5 do initialize reward.txt and line 9 updates it on pass. Wrapper timeout can additionally print no canonical verdict at all.",
+   "fix": "Replace noncanonical verdicts and timeout silence with exactly one canonical verdict while retaining unconditional reward.txt initialization."
+  }
+ ],
+ "nv_explanation": "no NV history disclosed: verdict_stats only reports samples_found=13 and the supplied samples contain no NV, though the noncanonical FAIL(verifier-error) and wrapper-timeout paths are latent NV sources",
+ "overall": "BROKEN",
+ "top_fix": "Normalize every verifier-error, crash, and wrapper-timeout exit to exactly one canonical FAIL(correctness) verdict."
+}

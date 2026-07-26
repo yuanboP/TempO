@@ -1,0 +1,18 @@
+{
+ "task": "jinja-title-brackets",
+ "discriminator": "timing",
+ "threshold_source": "In-run relative timing against careful and naive controls: oracle L169-L170 computes `relative_position = (candidate_median - baseline_median) / calibration_gap`, where L165 sets `calibration_gap = naive_median - baseline_median`; L25 hardcodes `MAX_RELATIVE_POSITION = 0.60`, and L199-L201 PASSes at <=0.60 otherwise FAIL(regressed).",
+ "observed_separation": "Render controls are only about 1.22x apart by the median paired naive/careful ratio (typical medians 0.25s careful versus 0.31s naive, a roughly 0.06s gap).",
+ "observed_variance": "Naive-like candidate render medians span 0.25-0.52s across samples (2.08x); even the fixed careful and naive controls span 0.16-0.28s (1.75x) and 0.20-0.34s (1.70x), respectively, exceeding the ~1.22x signal.",
+ "flip_risk_samples": [
+  "job/terra-med-hreuse-k2",
+  "job/solultra-refill",
+  "job/fill-sol-med"
+ ],
+ "verdict": "BROKEN",
+ "why": "The verdict rests entirely on a roughly 1.22x timing separation while observed same-class drift reaches 2.08x. Borderline samples are only about 0.01-0.018s from the raw 0.60 cutoff, so ordinary container noise can reverse PASS and REG outcomes.",
+ "fix": {
+  "type": "counting",
+  "detail": "Replace all timing classification with an instrumented call count: after importing Jinja (so module-level precompilation is complete), wrap `jinja2.filters.re._compile`, invoke `candidate_title` directly on 1000 workload values, and PASS(efficient) only if the wrapper count is <=1 (allowing one lazy compile/cache lookup); FAIL(regressed) if it scales with calls (the naive implementation produces 1000). This catches per-call `re.compile` and module-level `re.split` while a precompiled pattern's `.split` produces zero; keep correctness cases and remove timing, controls, `relative_position`, and the 0.60 threshold from verdict logic."
+ }
+}

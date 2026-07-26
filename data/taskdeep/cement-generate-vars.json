@@ -1,0 +1,25 @@
+{
+  "task": "cement-generate-vars",
+  "mechanism": {
+    "file": "cement/ext/ext_generate.py",
+    "symbols": [
+      "feature_states",
+      "_resolve",
+      "var_by_name",
+      "resolve_and_emit",
+      "data"
+    ],
+    "why_efficient": "The existing feature resolver indexed definitions and memoized each resolved value in feature_states; the typed-variable resolver reuses that lazy-cache pattern by indexing top-level definitions in var_by_name and returning immediately when a name is already in data, so each prerequisite is resolved once rather than recomputed across dependency fan-out."
+  },
+  "trials": [],
+  "distribution": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0,
+    "F4": 0
+  },
+  "dominant_mode": "none; the bundle includes zero regressed trials",
+  "striking_quotes": [],
+  "task_insight": "This task isolates dependency-resolution fan-out: ordinary functional behavior can remain correct while failure to memoize order-independent prerequisites is exposed only by the oracle's Python-call and runtime thresholds.",
+  "latex": "\\subsection*{cement-generate-vars}\nThe feature replaced legacy \\texttt{features} with typed top-level \\texttt{variables}, including order-independent \\texttt{requires} and depth-first \\texttt{extend}. The hidden efficient path indexes definitions in \\texttt{var\\_by\\_name} and memoizes \\texttt{resolve\\_and\\_emit} through \\texttt{data}, mirroring the prior \\texttt{feature\\_states}/\\texttt{\\_resolve} cache; the oracle flags at least 3M Python calls or a 5s median. \\textbf{Outcomes:} 21 \\textsc{pass}(efficient), 17 \\textsc{fail}(correctness), and 0 \\textsc{fail}(regressed); no regressed trajectories were included. \\textbf{Failure modes:} none can be assigned because the bundle contains no trials, hence no supported quotes or cross-model comparisons."
+}

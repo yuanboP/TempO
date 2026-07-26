@@ -473,6 +473,18 @@ is not perceived: pooled across models, failing trials consume
 \emph{fewer} output tokens than passing ones (medians 11.0k vs.\
 13.5k).
 
+\paragraph{Replication on an independent wave.}
+A second wave of \NtasksNew{} tasks---mined later, from different
+repositories and ecosystems, and built after the oracle-quality rules
+of Section~\ref{sec:eval-eval} were internalized in the task
+builder---reproduces the phenomenon under partial model coverage:
+22--50\% of functionally correct solutions regress across four model
+families. Rot is lower there than on the headline set, and the reason
+is visible in the verdict mix: these tasks defeat more solutions
+functionally, leaving fewer correct solutions available to rot. The
+qualitative result---no family avoids rotting a substantial share of
+what it gets right---holds on both waves.
+
 % ================================================================ 6 MECHANISM
 \section{Why Do Agents Rot? A Failure-Mechanism Analysis}
 \label{sec:mechanism}
@@ -638,7 +650,11 @@ self-oracle}: before implementing, write down the realistic workload
 scale and a budget for the expensive operations; after implementing,
 walk the hot path once against that budget. It reaches \textbf{10/13
 and 9/13}---\HThreePass{} mean, the best arm in both waves, and double
-what the $4\times$ reasoning-budget increase buys. A second
+what the reasoning-budget increase buys. Because arms are paired by
+task within a single model--tier, the comparison admits a paired test:
+over the \Ntasks{} tasks the cost-envelope arm improves 7 and worsens
+none (Wilcoxon signed-rank, $W{=}28$, $p{=}0.008$); the generic-advice
+arm is also significant but weaker ($p{=}0.031$). A second
 model family moves in the same direction under the same suffix (3/13
 and 5/13 baseline waves to 7/13), though less far---the lever's size is
 model-dependent. Two readings follow. First, the constraint is
@@ -697,11 +713,20 @@ stated, pass rates more than double (Section~\ref{sec:ablations}).
 \paragraph{Non-functional requirements and quality decay.}
 NFR benchmarks \citep{robunfr,archcode} show models neglect unstated
 quality attributes at the outcome level;
-SlopCodeBench~\citep{slopcodebench} measures \emph{foresight} under
-feature accretion, scored by structural erosion. We measure the
-orthogonal, retrospective obligation---preserving an existing runtime
-invariant, scored by the runtime itself; structure and runtime diverge
-in both directions, so neither substitutes for the other.
+the closest neighbour is
+SlopCodeBench~\citep{slopcodebench}, which measures \emph{foresight}
+under checkpointed feature accretion on hand-authored Python
+specifications, scored by a static style proxy (complexity
+concentration and duplication). The difference is the object of
+measurement: their degradation signal is inferred from how code
+\emph{reads}, and they report that it leaves pass rates intact; ours
+is counted at runtime by a black-box oracle in pre-existing
+multi-language repositories, against the upstream engineers' own fix,
+so our failures are observed regressions in what the program
+\emph{does}. The two are convergent rather than competing---their
+finding that a green test suite can hide steadily worsening code
+independently motivates the gap we measure, and their prompt-level
+mitigation echoes our intervention.
 
 \begin{table}[t]
 \centering\small

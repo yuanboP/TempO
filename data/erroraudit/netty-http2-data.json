@@ -1,0 +1,45 @@
+{
+ "task": "netty-http2-data",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Missing repo and focused-test failures print `FAIL(correctness)` (oracle lines 8 and 11-15), Java functional/perf exceptions do likewise (lines 56-62 and 78-82), and missing or unrecognized results fall back to correctness (lines 337-354). `FAIL(regressed)` is selected only from the component-add threshold after the functional gate passed (lines 87-88).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises DATA behavior through `DefaultHttp2ConnectionEncoder` and observable promises, bytes, EOS, and releases (oracle lines 101-180), without inspecting candidate source names or requiring the reference queue API. Its allocator counter (lines 266-315) also permits alternative efficient implementations that avoid composites entirely.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The workload queues 50,000 buffers (oracle lines 46-49 and 110-129), but counts only `CompositeByteBuf.addComponent` (lines 311-315): the naive merge adds about 50,000 components, while the careful 1,024-byte chunks add 8 components across 6,250 chunks, also about 50,000, so both pass the 250,000 limit at lines 49 and 87. The careful-side margin is exactly 5x, but the naive-side ratio is only 0.2x rather than at least 5x above the threshold.",
+   "fix": "Replace component-add counting with a metric of the quadratic discard/scan work and set a threshold validated against both implementations."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Although oracle lines 337-354 synthesize correctness when Maven returns normally without a metric, test_sh line 8 can kill the oracle at 480 seconds and lines 9-12 then print only partial output without any verdict string. Signals or verifier termination before the oracle fallback have the same NV outcome.",
+   "fix": "Have the wrapper synthesize `FAIL(correctness)` whenever captured output contains no recognized verdict, including timeout status 124."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate launches Maven-selected tests before any durable final verdict (oracle lines 10-16), and test_sh line 8 imposes a 480-second wall-clock limit on the entire build and oracle run. Toolchain, resource, or build-environment failures can therefore become correctness failures or NV independently of candidate behavior.",
+   "fix": "Prebuild dependencies and separate build/infrastructure failures from deterministic candidate functional assertions."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The measurement loop runs only the candidate (oracle lines 64-77), resets the counter at lines 106-108, and never checks a naive control or an expected careful count before trusting the hook at lines 311-315. A silent hook failure yields zero and passes, and the current working hook also gives essentially the same count for naive and careful implementations.",
+   "fix": "Add in-run naive and careful controls that assert the instrument observes a wide calibrated separation before grading the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Instrument the actual quadratic discard/scan work and self-calibrate it in-run against naive and careful controls before applying a threshold."
+}

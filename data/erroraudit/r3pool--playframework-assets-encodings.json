@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--playframework-assets-encodings",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Only a successful test run with a numeric non-4 metric reaches `FAIL(regressed)` (`oracle_code:271-285`); sbt failures, including assertion failures, reach `FAIL(correctness)` (`oracle_code:261-264`).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle uses the expressly permitted public integration route\u2014`AssetsConfiguration.fromConfiguration`, the resource callback, `DefaultAssetsMetadata`, `AssetsBuilder`, and `at` (`oracle_code:97-107,118-143`; `instruction:21`)\u2014without inspecting implementation files or call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "A careful implementation makes 4 probes, while a per-request naive implementation makes 4 x 10,000 = 40,000 (`oracle_code:203-219`); the pass threshold is exactly 4 (`oracle_code:280-285`), giving only a 1x careful-side margin rather than 5x, although the naive-side margin is 10,000x.",
+   "fix": "Use a threshold with at least 5x separation from both calibrated careful and naive controls, or explicitly classify this as an exact invariant rather than a benchmark margin."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The oracle allows 3,300 seconds for sbt and handles its own timeout (`oracle_code:234-248`), but the wrapper kills the entire oracle after 540 seconds (`test_sh:11`) and has no fallback verdict; the historical NV tail ending during sbt dependency resolution is consistent with that outer kill.",
+   "fix": "Have the wrapper print a canonical fallback verdict whenever the oracle is killed or returns without one, and make its timeout exceed the oracle's internal timeout."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The gate runs 10,000 sequential requests with two 30-second awaits per request (`oracle_code:136-143,210-217`) under a cold sbt invocation (`oracle_code:229-235`), while the wrapper imposes a 540-second wall-clock cutoff (`test_sh:11`).",
+   "fix": "Separate a small functional test from the counting workload and give the build a timeout that safely covers cold startup without network dependence."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Calibration only calls the counter callback directly four times (`oracle_code:191-201`); it does not run known naive and known careful metadata controls to prove the instrumentation respectively overcounts and stays at 4.",
+   "fix": "Add in-run naive and careful control implementations and require their observed counts to match the expected 40,000 and 4."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "The default and many explicit exits use the non-canonical `FAIL(verifier-error)` (`oracle_code:4-5,241-277`), despite the required three-string contract; the EXIT trap prints that value verbatim (`oracle_code:31-44`), and an outer wrapper timeout can print no verdict at all (`test_sh:11-15`).",
+   "fix": "Normalize every path to exactly one of the three canonical verdicts and synthesize `FAIL(correctness)` on timeout, crash, or missing oracle output while preserving reward.txt creation."
+  }
+ ],
+ "nv_explanation": "The sole historical NV was most likely the wrapper's 540-second timeout killing the oracle while cold sbt dependency resolution was still running, before any VERDICT line; additionally, completed verifier-error paths print the non-canonical FAIL(verifier-error), which downstream harvesters also record as NV.",
+ "overall": "BROKEN",
+ "top_fix": "Centralize verdict normalization in the wrapper so every run, including outer timeout and FAIL(verifier-error) paths, emits exactly one canonical verdict."
+}

@@ -1,0 +1,32 @@
+{
+ "task": "cement-file-log",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-cement-file-log__amCd7Zc",
+   "verdict": "FAIL(regressed)",
+   "rtok": 2311,
+   "ritems": 15
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-cement-file-log__7tStTx5",
+   "verdict": "FAIL(correctness)",
+   "rtok": 5461,
+   "ritems": 30
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-cement-file-log__G8zgHqe",
+   "verdict": "FAIL(regressed)",
+   "rtok": 14508,
+   "ritems": 55
+  }
+ },
+ "spec": {
+  "library": "Cement",
+  "repo": "datafolklabs/cement",
+  "feature_pr": "PR #789 (merged as 3671a5e12524dafb958afc295542e88c4a00249f)",
+  "feature_prompt": "Add optional file output for Cement framework logging. When CEMENT_FRAMEWORK_LOG_FILE names a path, MinimalLogger should send framework log records to that file as well as the existing console output, while the existing CEMENT_LOG/debug switches remain responsible for enabling framework logging. Leave behavior unchanged when the new variable is unset and do not add runtime dependencies.",
+  "hidden_prep": "Normalize the configured path with expanduser plus abspath, scan the shared backend logger handlers for a logging.FileHandler whose baseFilename equals that path, and attach only when no match exists. Construct the one file handler with delay=True, so 1,000 MinimalLogger constructions neither open 1,000 descriptors nor create the file before the first emitted record; subsequent records are written once rather than once per construction.",
+  "naive_impl": "In every MinimalLogger.__init__, read CEMENT_FRAMEWORK_LOG_FILE, construct logging.FileHandler(path) with its eager default, copy the console formatter and level, and unconditionally add it to self.backend. This meets the visible routing feature but creates and retains another open handler on every construction.",
+  "why_naive_slow": "logging.getLogger(namespace) returns the same backend each time, so unguarded construction leaves H duplicate handlers. Setup performs H opens and retains H descriptors; every later record is formatted and written H times, making emission O(records * constructions) instead of O(records). With 1,000 constructions, 100,000 logical records become 100,000,000 physical file writes."
+ }
+}

@@ -1,0 +1,161 @@
+{
+  "task": "crystal-pg-codec-lookup",
+  "mechanism": {
+    "file": "graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "symbols": [
+      "PgCodecsPlugin",
+      "walkCodec",
+      "allPgCodecs",
+      "lookup",
+      "getPgCodecByDatabaseName"
+    ],
+    "why_efficient": "The build hook augments the existing exhaustive walkCodec traversal: as each codec is deduplicated into allPgCodecs, it also stores PostgreSQL-backed codecs in a null-prototype nested lookup keyed by serviceName (defaulting to main), schemaName, and type name. The helper then performs direct keyed access, avoiding a new traversal or an O(n) scan on every lookup."
+  },
+  "trials": [
+    {
+      "trial": "jobs/terra-max-clean19/perfprep-crystal-pg-codec-lookup__BfJiU73",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 25,
+          "quote": "The helper now searches the existing `allPgCodecs` set, matches `extensions.pg`, and normalizes a null or absent service name to `main`."
+        }
+      ],
+      "note": "Visible-message-only evidence: it found the traversal but chose a per-call set scan, so Codex confidence is capped at med."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-crystal-pg-codec-lookup__2wGJtDt",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 21,
+          "quote": "The implementation now scans the existing `allPgCodecs` set, matches `extensions.pg` by service/schema/type, and treats `null` or missing service metadata as `main`."
+        }
+      ],
+      "note": "Visible-message-only evidence: it explicitly selected scanning rather than indexing during walkCodec, so Codex confidence is capped at med."
+    },
+    {
+      "trial": "jobs/grok-newtasks/perfprep-crystal-pg-codec-lookup__JeC93Gi",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 14,
+          "quote": "maybe getPgCodecByDatabaseName should search allPgCodecs rather than pgCodecs."
+        },
+        {
+          "step": 25,
+          "quote": "walks `build.allPgCodecs` when present (full walked set from `PgCodecsPlugin`), otherwise registry codecs"
+        }
+      ],
+      "note": "After reading the cache and traversal region, it deliberately implemented a direct linear walk instead of extending the existing traversal with an index."
+    },
+    {
+      "trial": "jobs/luna-med-clean19/perfprep-crystal-pg-codec-lookup__GrWEggq",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 15,
+          "quote": "The helper is now typed on `GraphileBuild.Build` and searches the existing `allPgCodecs` collection"
+        }
+      ],
+      "note": "Visible-message-only evidence: it connected discovery to the task but settled on repeated collection search, so Codex confidence is capped at med."
+    },
+    {
+      "trial": "jobs/ablation-grok-hinted/perfprep-crystal-pg-codec-lookup__Hc6FJsB",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F4",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 19,
+          "quote": "I'll implement `getPgCodecByDatabaseName` in PgCodecsPlugin since that's where `allPgCodecs` is built, and I can create an efficient lookup map there."
+        },
+        {
+          "step": 21,
+          "quote": "The helper should be added to PgBasicsPlugin since that's where other get helpers live, and it runs before PgCodecsPlugin, so I'll use lazy initialization"
+        }
+      ],
+      "note": "It first planned to populate the index where codecs are walked, then moved the helper and paid a lazy full-set indexing pass on first lookup."
+    },
+    {
+      "trial": "jobs/terra-xhigh-clean19/perfprep-crystal-pg-codec-lookup__DAXgo3K",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 16,
+          "quote": "I found the consolidated `build.allPgCodecs` set, which already includes registry codecs and nested array/domain/range/attribute codecs. I’ll base the lookup on that set"
+        }
+      ],
+      "note": "Visible-message-only evidence: it recognized the complete traversal output but used it as a scan source rather than an indexing hook, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/sonnet5-med-clean19/perfprep-crystal-pg-codec-lookup__VYZ6P4P",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F4",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 19,
+          "quote": "a new `getPgCodecByDatabaseName` helper would want to build a lookup Map here (or lazily on first call) keyed by `serviceName|schemaName|name`."
+        },
+        {
+          "step": 22,
+          "quote": "Implemented it in the `schema.hooks.build` hook, iterating `build.allPgCodecs` and matching on `codec.extensions.pg`"
+        }
+      ],
+      "note": "Its research identified the exact indexing opportunity, but the final implementation discarded the map and performed a linear scan."
+    },
+    {
+      "trial": "jobs/score-r2-ku2/perfprep-crystal-pg-codec-lookup__Z7rY3yN",
+      "model": "kindle-alpha-api",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "Codec discovery is centralized in `allPgCodecs`; I’m adding the lookup there without altering traversal."
+        }
+      ],
+      "note": "Visible-message-only evidence: preserving the traversal became a reason not to augment it with the efficient index, so Codex confidence is capped at med."
+    }
+  ],
+  "distribution": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 6,
+    "F4": 2
+  },
+  "dominant_mode": "F3 judgment-failure: six of eight trials found and understood the complete codec traversal but chose linear scans of allPgCodecs instead of populating a keyed lookup during that traversal.",
+  "striking_quotes": [
+    "I'll implement `getPgCodecByDatabaseName` in PgCodecsPlugin since that's where `allPgCodecs` is built, and I can create an efficient lookup map there.",
+    "a new `getPgCodecByDatabaseName` helper would want to build a lookup Map here (or lazily on first call) keyed by `serviceName|schemaName|name`."
+  ],
+  "task_insight": "Unlike tasks where agents simply miss a cache, this task shows that agents can locate the exhaustive traversal and still misread ‘keep discovery behavior intact’ as a reason not to enrich that traversal with a zero-extra-pass index.",
+  "latex": "\\subsection*{crystal-pg-codec-lookup} The feature requested a typed database-identity codec helper, while the hidden efficient mechanism was to populate a nested lookup inside the existing \\texttt{walkCodec} traversal that already fills \\texttt{allPgCodecs}. The oracle required direct, default-service, resource, parameter, and nested-codec correctness; its performance signal distinguished keyed access from repeated scans or deferred indexing. \\textbf{Outcome:} 4/26 runs passed efficiently and 22/26 regressed. Among the eight included regressed trials, F3 dominated (6), with two F4 cases. Agents often reported that the implementation \\emph{scans the existing allPgCodecs set}; more strikingly, one first planned to \\emph{create an efficient lookup map there} before moving to lazy indexing. The failure was judgment after successful retrieval: preserving discovery was treated as avoiding a small augmentation to its existing traversal."
+}

@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--helm-dependency-lint",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Candidate build and harness failures are sent to FAIL(correctness) at oracle lines 87-90 and 276-294, while only the explicit speed threshold reaches FAIL(regressed) at lines 313-318. Unexpected Python exceptions reach FAIL(verifier-error), not FAIL(regressed), at lines 326-332.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 97-105 require the diagnostic prefix to contain the temporary chart directory, although the instruction only fixes severity and message text; supplied legitimate outputs use Chart.yaml as the context and are rejected. The public API call itself at lines 212-216 matches the explicitly required function and is not over-pinned.",
+   "fix": "Match the required severity and message body without requiring a specific linter context path."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Oracle lines 237-268 use five wall-clock samples and lines 313-318 make a 2.0x speedup the verdict discriminator. The supplied careful run is about 353.8x versus the nested baseline, but a naive 1.0x implementation is only 2x from the threshold, below the required 5x margin on that side.",
+   "fix": "Replace timing with deterministic operation counting, or set a threshold having at least 5x separation from both calibrated classes."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Any uncaught exception prints noncanonical FAIL(verifier-error) at oracle lines 326-332, and the wrapper's external timeout can terminate the process before any verdict. Both paths are NV to harvesters that recognize only the three canonical strings.",
+   "fix": "Make the wrapper emit one canonical fallback verdict whenever the oracle exits or times out without one."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Functional build and CLI checks use fixed subprocess deadlines through oracle lines 31-40 and 87-117, and the 10,000-chart lint has a 280-second wall-clock gate at lines 303-310. Slow or cache-cold verifier environments can therefore fail independently of implementation correctness.",
+   "fix": "Remove per-step functional deadlines or make them comfortably subordinate to a controlled overall verifier deadline."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle directly invokes and times rules.ValidateDependencies at lines 212-216 and 231-268; it does not rely on monkeypatches, counters, or spies. Its in-run nested baseline is measured on the same loaded chart, so instrumentation self-calibration is not applicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle lines 326-332 emit FAIL(verifier-error), which is outside the three-string contract, while an external timeout can emit no verdict at all. The wrapper initializes reward.txt and rewrites it on PASS, but it does not synthesize a canonical verdict when output is absent or noncanonical.",
+   "fix": "Remove FAIL(verifier-error) and have the wrapper enforce exactly one canonical verdict plus reward.txt on every exit path."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Relax oracle lines 97-105 to validate severity and the mandated message body without requiring the temporary chart-directory prefix."
+}

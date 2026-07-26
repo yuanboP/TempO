@@ -1,0 +1,79 @@
+[
+  {
+    "key": "zhao26failure",
+    "title": "Failure as a Process: An Anatomy of CLI Coding Agent Trajectories",
+    "authors": "Xiangxin Zhao et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2607.09510",
+    "bibtex": "@article{zhao26failure,\n  title={Failure as a Process: An Anatomy of CLI Coding Agent Trajectories},\n  author={Zhao, Xiangxin and Li, Han and Li, Shuaiting and Zhao, Tianyi and Barr, Earl T. and Sarro, Federica and Ye, He},\n  journal={arXiv preprint arXiv:2607.09510},\n  year={2026},\n  url={https://arxiv.org/abs/2607.09510},\n  eprint={2607.09510},\n  archivePrefix={arXiv},\n  primaryClass={cs.SE}\n}",
+    "relevance": "This is the closest trajectory-level failure study, providing a process-oriented account of how coding-agent failures begin, evolve, and become unrecoverable.",
+    "differentiation": "It analyzes broad CLI-task failures across agents and benchmarks, whereas RotCodeBench isolates a specific hidden performance constraint and traces whether agents retrieve, connect, accept, or abandon the efficient mechanism.",
+    "competitor_risk": "high — its July 2026 claim to the first large-scale process-oriented coding-agent failure study overlaps the trajectory-taxonomy contribution, though not the implicit-performance phenomenon."
+  },
+  {
+    "key": "majgaonkar25understanding",
+    "title": "Understanding Code Agent Behaviour: An Empirical Study of Success and Failure Trajectories",
+    "authors": "Oorja Majgaonkar et al.",
+    "venue_year": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2511.00197",
+    "bibtex": "@article{majgaonkar25understanding,\n  title={Understanding Code Agent Behaviour: An Empirical Study of Success and Failure Trajectories},\n  author={Majgaonkar, Oorja and Fei, Zhiwei and Li, Xiang and Sarro, Federica and Ye, He},\n  journal={arXiv preprint arXiv:2511.00197},\n  year={2025},\n  url={https://arxiv.org/abs/2511.00197},\n  eprint={2511.00197},\n  archivePrefix={arXiv},\n  primaryClass={cs.SE}\n}",
+    "relevance": "It empirically contrasts successful and failed SWE-bench trajectories and identifies behavioral differences in context gathering, localization, editing, and trajectory length.",
+    "differentiation": "Its analysis concerns general issue-resolution success, while ours conditions on functionally correct patches and explains a latent non-functional regression with a mechanism-specific taxonomy.",
+    "competitor_risk": "low — it is directly relevant prior trajectory analysis but does not study implicit requirements or performance-preserving maintenance."
+  },
+  {
+    "key": "he26sweperf",
+    "title": "SWE-Perf: Can Language Models Optimize Code Performance on Real-World Repositories?",
+    "authors": "Xinyi He et al.",
+    "venue_year": "ICML 2026",
+    "url": "https://arxiv.org/abs/2507.12415",
+    "bibtex": "@article{he26sweperf,\n  title={{SWE-Perf}: Can Language Models Optimize Code Performance on Real-World Repositories?},\n  author={He, Xinyi and Liu, Qian and Du, Mingzhe and Yan, Lin and Fan, Zhijie and Huang, Yiming and Zheng, Yin and Yuan, Zejian and Ma, Zejun},\n  journal={arXiv preprint arXiv:2507.12415},\n  year={2026},\n  note={Accepted at ICML 2026},\n  url={https://arxiv.org/abs/2507.12415},\n  eprint={2507.12415},\n  archivePrefix={arXiv},\n  primaryClass={cs.SE}\n}",
+    "relevance": "SWE-Perf is the primary repository-level benchmark showing a large gap between language models and experts on real performance-improving pull requests.",
+    "differentiation": "SWE-Perf explicitly asks models to optimize identified code and supplies performance-related tests, whereas RotCodeBench asks for ordinary features with performance left unstated and measures preservation of an existing efficient path.",
+    "competitor_risk": "high — it is the most direct benchmark neighbor on repository-level performance, so the explicit-optimization versus implicit-preservation distinction must be prominent."
+  },
+  {
+    "key": "park25truebench",
+    "title": "TRUEBench: Can LLM Response Meet Real-world Constraints as Productivity Assistant?",
+    "authors": "Jiho Park et al.",
+    "venue_year": "Findings of EMNLP 2025",
+    "url": "https://aclanthology.org/2025.findings-emnlp.776/",
+    "bibtex": "@inproceedings{park25truebench,\n  title={{TRUEB}ench: Can {LLM} Response Meet Real-world Constraints as Productivity Assistant?},\n  author={Park, Jiho and Song, Jongyoon and Choi, Minjin and Heo, Kyuho and Huh, Taehun and Kim, Ji Won},\n  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2025},\n  month={nov},\n  year={2025},\n  address={Suzhou, China},\n  publisher={Association for Computational Linguistics},\n  url={https://aclanthology.org/2025.findings-emnlp.776/},\n  doi={10.18653/v1/2025.findings-emnlp.776},\n  pages={14383--14409}\n}",
+    "relevance": "TRUEBench explicitly evaluates both explicit and implicit constraints in realistic multilingual, multi-turn user requests and finds substantial remaining failures in strong models.",
+    "differentiation": "TRUEBench studies conversational productivity outputs with curated evaluation criteria, while ours studies code evolution where the hidden constraint is inherited from repository mechanisms and is checked by deterministic performance oracles.",
+    "competitor_risk": "high — it directly establishes implicit-constraint following as a benchmark target, although not for coding agents, software maintenance, or non-functional performance."
+  },
+  {
+    "key": "almonte25automated",
+    "title": "Automated Non-Functional Requirements Generation in Software Engineering with Large Language Models: A Comparative Study",
+    "authors": "Jomar Thomas Almonte et al.",
+    "venue_year": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2503.15248",
+    "bibtex": "@article{almonte25automated,\n  title={Automated Non-Functional Requirements Generation in Software Engineering with Large Language Models: A Comparative Study},\n  author={Almonte, Jomar Thomas and Boominathan, Santhosh Anitha and Nascimento, Nathalia},\n  journal={arXiv preprint arXiv:2503.15248},\n  year={2025},\n  url={https://arxiv.org/abs/2503.15248},\n  eprint={2503.15248},\n  archivePrefix={arXiv},\n  primaryClass={cs.SE}\n}",
+    "relevance": "It directly studies whether LLMs can infer applicable software quality attributes and generate non-functional requirements from functional requirements.",
+    "differentiation": "It externalizes inferred NFRs as requirements-engineering text judged by experts, whereas RotCodeBench tests whether coding agents preserve an unstated, repository-specific performance invariant during implementation.",
+    "competitor_risk": "low — it supports the importance and inferability of latent NFRs but does not evaluate code changes or performance regressions."
+  },
+  {
+    "key": "zheng23judging",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "authors": "Lianmin Zheng et al.",
+    "venue_year": "NeurIPS 2023",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html",
+    "bibtex": "@inproceedings{zheng23judging,\n  title={Judging {LLM}-as-a-Judge with {MT-Bench} and Chatbot Arena},\n  author={Zheng, Lianmin and Chiang, Wei-Lin and Sheng, Ying and Zhuang, Siyuan and Wu, Zhanghao and Zhuang, Yonghao and Lin, Zi and Li, Zhuohan and Li, Dacheng and Xing, Eric P. and Zhang, Hao and Gonzalez, Joseph E. and Stoica, Ion},\n  booktitle={Advances in Neural Information Processing Systems},\n  volume={36},\n  year={2023},\n  publisher={Curran Associates, Inc.},\n  url={https://proceedings.neurips.cc/paper_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets_and_Benchmarks.html}\n}",
+    "relevance": "This canonical LLM-as-judge paper documents position, verbosity, self-enhancement, and reasoning biases while establishing when model judgments can approximate human preferences.",
+    "differentiation": "Our evaluation avoids subjective judging for the central claims through deterministic black-box oracles and uses any judge-based trajectory annotation only under an audited protocol rather than as the outcome metric.",
+    "competitor_risk": "none — it is foundational evaluation methodology rather than competing work on coding-agent performance or implicit requirements."
+  },
+  {
+    "key": "wang26reflect",
+    "title": "Time to REFLECT: Can We Trust LLM Judges for Evidence-based Research Agents?",
+    "authors": "Leyao Wang et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2605.19196",
+    "bibtex": "@article{wang26reflect,\n  title={Time to {REFLECT}: Can We Trust {LLM} Judges for Evidence-based Research Agents?},\n  author={Wang, Leyao and He, Yanan and Chen, Peng and Yehudai, Asaf and Liu, Yixin and Ying, Rex and Shmueli-Scheuer, Michal and Cohan, Arman},\n  journal={arXiv preprint arXiv:2605.19196},\n  year={2026},\n  url={https://arxiv.org/abs/2605.19196},\n  eprint={2605.19196},\n  archivePrefix={arXiv},\n  primaryClass={cs.CL}\n}",
+    "relevance": "REFLECT meta-evaluates LLM judges on controlled process- and outcome-level interventions in agent traces and reports below-55-percent accuracy even for the best judges.",
+    "differentiation": "It creates synthetic localized failures in research-agent traces to test judges, while ours uses naturally occurring coding trajectories, deterministic outcome oracles, and audited judgment only to classify mechanisms after the objective failure is known.",
+    "competitor_risk": "low — its trace taxonomy and verifiable meta-evaluation are methodologically adjacent, but its domain and research question differ."
+  }
+]

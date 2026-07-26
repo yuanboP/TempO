@@ -1,0 +1,45 @@
+{
+ "task": "xstate-eventfrom",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Explicit error branches use fail(\"correctness\", message) at lines 18-21, 84-85, 93-95, and 130-136. The sole regressed exit is if ratio > 1.05 followed by print(\"VERDICT FAIL(regressed)\") at lines 141-144, after correctness passed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The oracle pins TYPES = ROOT / \"packages/core/src/types.ts\" at line 6 and searches ts.isTypeAliasDeclaration(v)&&v.name.text==='EventFrom' at lines 102-106. Its could not locate exported EventFrom declaration failure at lines 107-109 rejects valid public implementations that relocate or re-export the type.",
+   "fix": "Benchmark through the public export without requiring a particular source file or declaration AST shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "candidate = benchmark() and careful = benchmark() at lines 138-140 measure no expected naive control. The discriminator ratio > 1.05 and candidate[\"instantiations\"] - careful[\"instantiations\"] > 50000 at line 143 neither requires nor demonstrates a 5x margin on both sides.",
+   "fix": "Calibrate with measured careful and naive controls and choose a fixed threshold at least 5x from both expected values."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "original = TYPES.read_text() and both generate calls precede try at lines 127-129, while run uses uncaught subprocess.run at lines 10-11 and cleanup can also throw at lines 147-149. These crashes, json.loads at line 110, division at line 141, or an external timeout during benchmark() at lines 89-100 can end without any verdict string.",
+   "fix": "Wrap main in a catch-all that prints FAIL(correctness), make cleanup non-masking, and reserve time for a verdict before timeout."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The gate runs build(), yarn test packages/core/test/typeHelpers.test.ts --runInBand, and compile_file(CHECK) at lines 130-136. These are fixed local checks, with no network service, external service, or timing measurement controlling functional acceptance.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "parse_metrics requires an Instantiations counter at lines 76-87, and lines 138-143 compare the candidate only with a synthesized careful source. There is no intentionally naive control or assertion that the counter/workload separates naive from careful behavior.",
+   "fix": "Run known careful and naive control aliases in-process and fail correctness unless their instantiation counts show the required separation."
+  }
+ ],
+ "nv_explanation": "no NV history (n=0 and no samples); uncaught pre-try, subprocess, decoding, arithmetic, cleanup, or external-timeout paths still create prospective NV risk",
+ "overall": "BROKEN",
+ "top_fix": "Add measured careful and intentionally naive controls, then enforce a fixed instantiation threshold with at least 5x margin from both."
+}

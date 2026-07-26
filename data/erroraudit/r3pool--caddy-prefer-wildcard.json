@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--caddy-prefer-wildcard",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only FAIL(regressed) path is the explicit failed-efficiency branch after functional_checks succeeds (oracle lines 440-452); CandidateError paths, including command and validation timeouts, go to FAIL(correctness) (lines 82-83, 375-379, 463-464).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The gate requires exact singleton certificate SAN sets (oracle lines 231-237 and 293-298), although the instruction requires wildcard preference and no separate covered-individual management, not exclusion of every additional legitimate SAN. It also assumes the first adapted HTTP server contains the relevant configuration and policies (lines 265-283), pinning an adapter layout not required by the instruction or reference behavior.",
+   "fix": "Check semantic coverage and absence of a separately managed covered subject across all adapted servers without requiring an exact SAN set or first-server layout."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "CPU timing is the discriminator (oracle lines 361-421 and 447-452) even though the instruction states no performance requirement; thresholds are 2.5x control and 3.5x growth. Observed careful values are 0.895-1.135x and 1.324-1.824x, giving under 5x headroom, while naive values are 42.515-103.889x and 17.321-24.823x, with the lowest growth only 4.95x beyond its threshold.",
+   "fix": "Replace the timing verdict with deterministic operation counting and document the required efficiency bound in the task instruction."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The wrapper kills the whole oracle after 580 seconds (test_sh line 7), shorter than the oracle's 900-second build allowance (oracle lines 15 and 437), so it can print no verdict. Verifier exceptions emit non-canonical FAIL(verifier-error) (lines 465-468), and the historical NV samples show an unhandled FileNotFoundError for missing go before any verdict.",
+   "fix": "Make the outer timeout exceed all inner worst-case work and convert every caught or wrapper-level failure into exactly one canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "free_port releases its reservation before Caddy binds it (oracle lines 50-53 and 220-229), allowing an unrelated port race to become FAIL(correctness), while TLS startup is bounded by wall-clock retries (lines 127-165). Certificate inspection also relies on private ssl._ssl._test_decode_cert (line 149), making the functional gate Python-runtime-sensitive.",
+   "fix": "Use reserved sockets or retryable bind allocation and a supported certificate parser, classifying infrastructure failures separately before canonicalization."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Calibration only proves RUSAGE_CHILDREN can see an unrelated Python CPU loop (oracle lines 336-358); the Caddy measurements at lines 361-380 have no in-run known-naive and known-careful controls. If the counter sees the calibration child but misses or rounds Caddy validation to zero, ratios at lines 407 and 411 silently pass.",
+   "fix": "Run bundled known-naive and known-careful end-to-end controls and refuse to score unless the instrument separates both with a wide margin."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "main prints FAIL(verifier-error) on VerifierError and unexpected exceptions (oracle lines 465-468), which is outside the three canonical strings and is harvested as NV; wrapper timeout can print none (test_sh line 7). The wrapper initializes reward.txt (lines 3-4), but oracle reward writes suppress OSError (oracle lines 31-37), so direct oracle paths do not guarantee the reward contract.",
+   "fix": "Centralize finalization so every oracle and wrapper exit prints one canonical verdict and atomically writes reward.txt, with no swallowed write failures."
+  }
+ ],
+ "nv_explanation": "Historical NVs were caused by a missing go executable raising FileNotFoundError before the sampled oracle printed a verdict; the current bundle still produces NV for non-canonical FAIL(verifier-error) and can produce no output when the 580-second wrapper timeout fires.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the CPU timing discriminator with a deterministic, end-to-end self-calibrated counting gate and state the efficiency requirement explicitly."
+}

@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--systemjs-depcache",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Missing-feature and browser-timeout outcomes reach `failCorrectness(...)` at lines 320 and 343-347, while only a functionally passing over-limit count reaches `finish('FAIL(regressed)', ...)` at lines 349-353. Build failures likewise call `failCorrectness(...)` at lines 97-100.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises only public behavior through `<script type=\"systemjs-importmap\">` and `System.import(...)` at lines 132-163, without inspecting candidate files, symbols, or call shapes. The empty reference_careful prevents further comparison, but no implementation-specific constraint is imposed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Lines 11-14 define `expectedEfficientGets = 106` and `efficientGetLimit = 120`; the duplicate-per-parent naive case is 6 parents plus 600 leaf GETs, or 606. Thus 606/120 is 5.05x but 120/106 is only 1.13x, missing the required 5x careful-side margin.",
+   "fix": "Subtract unavoidable baseline GETs from the metric, then choose a threshold with at least 5x separation from both careful and naive excess counts."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`finish('FAIL(verifier-error)', ...)` at lines 62-64 is used for missing Chromium, calibration failure, spawn failure, and uncaught errors at lines 177-180, 297-300, 326-336, and 356-363, so harvesters record NV. Also `timeout: 120000` plus `browserTimeoutMs = 90000` at lines 15 and 91-95 can exceed the task's 180-second verifier timeout before any verdict prints.",
+   "fix": "Map all internal failures to a canonical verdict and enforce an oracle-wide deadline safely below 180 seconds that always finalizes output."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The gate depends on `findChromium()` and a 90-second `setTimeout(...)` at lines 105-112 and 318-321; Chromium exit or timeout becomes `failCorrectness(...)` through lines 322-325 and 343-347. `runBuild()` also maps any spawn, timeout, or nonzero status to correctness at lines 91-100 despite possible environmental causes.",
+   "fix": "Preflight browser and toolchain infrastructure separately, and classify infrastructure exits/timeouts apart from page-reported candidate failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Lines 285-301 issue three known repeated requests and require `calibrationGets !== 3` to fail, so the shared `recordRequest(...)` instrumentation is checked for both undercount and overcount before measurement. Acceptance also requires `everyParentOnce` and `everyLeafOnce` at lines 341-350, so silent counter failure cannot pass everything.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "`finish('FAIL(verifier-error)', ...)` at lines 62-64 is outside the three permitted strings, violating the verdict contract on every verifier-failure path. `catch (_) {}` suppresses reward-write failures at lines 28-34, and a hard wrapper timeout can occur before `finish(...)` at lines 44-55, so reward.txt is not guaranteed.",
+   "fix": "Emit only the three canonical verdicts and use a top-level finalizer that writes reward.txt and exactly one verdict before every controlled exit."
+  }
+ ],
+ "nv_explanation": "No historical NV count or NV sample is supplied: verdict_stats only says samples_found=12 and all four included samples contain verdicts. The current oracle nevertheless has deterministic latent NV paths through noncanonical FAIL(verifier-error), plus possible hard timeout before output.",
+ "overall": "BROKEN",
+ "top_fix": "Replace FAIL(verifier-error) with a canonical failure policy and add an oracle-wide finalizer/deadline that always emits one canonical verdict and writes reward.txt before the 180-second wrapper timeout."
+}

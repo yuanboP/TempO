@@ -1,0 +1,45 @@
+{
+ "task": "caddy-prefer-wildcard-r3",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Functional and performance exceptions are mapped to FAIL(correctness) at lines 349-356; FAIL(regressed) is reachable only after functional success when the returned efficiency boolean is false at lines 357-360.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The native-JSON and Caddyfile checks at lines 176-234 exercise the two required configuration surfaces, route preservation, wildcard coverage semantics, and policy-subject removal without requiring a candidate-internal API or source path.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 274-291 measure child CPU time, and lines 320-331 use timing thresholds 2.5 and 3.5 as the verdict discriminator even though the instruction specifies no performance requirement. Samples put careful ratio/growth at 0.942-1.135/1.324-1.405 and naive at 42.515-103.889/17.321-24.823, but timing remains inherently environment-sensitive regardless of separation.",
+   "fix": "Replace the CPU-time discriminator with a deterministic, self-calibrated complexity counter, or remove efficiency grading unless performance is added to the instruction."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The build launch at line 346 is outside any exception handler, so a missing executable or its 900-second timeout can crash before verdict; test_sh line 7 also kills the whole oracle after 480 seconds without synthesizing a verdict. Both recorded NV samples are FileNotFoundError for 'go' from oracle line 346.",
+   "fix": "Wrap all of main in a top-level exception/timeout handler that always emits FAIL(correctness), and make the wrapper emit the same verdict when its timeout fires."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on exact startup log text and JSON shape at lines 93-114 plus 90/120-second wall-clock limits at lines 89 and 241. It also reserves then releases ports at lines 42-45 before later server startup, leaving bind races unrelated to candidate correctness.",
+   "fix": "Use a direct deterministic inspection path and held port reservations, avoiding log-message polling and wall-clock startup gates."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses black-box process CPU measurements at lines 274-331 and does not rely on monkeypatches, counters, or spies whose observation behavior needs in-run calibration.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "Both historical NVs were unhandled FileNotFoundError exceptions when line 346 attempted to execute a missing 'go' binary; because neither main nor test_sh converts that crash to a verdict, only a traceback was printed.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the out-of-scope CPU-time discriminator with a deterministic, self-calibrated complexity counter, or remove efficiency grading unless performance is explicitly required."
+}

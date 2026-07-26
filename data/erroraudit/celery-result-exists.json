@@ -1,0 +1,45 @@
+{
+ "task": "celery-result-exists",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 216-231 catch functional and performance Exceptions, and lines 241-245 route any functional failure, performance notes, or missing metrics to \"FAIL(correctness)\"; lines 247-255 reach \"FAIL(regressed)\" only after those gates pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 247-250 impose zero payload decodes and exactly one SQL query per call although the instruction only requires correct existence behavior; an efficient cached database implementation issuing zero queries would be rejected because 0 != db_calls.",
+   "fix": "Either state strategy-independent performance requirements in the instruction or remove these hidden implementation-shape checks from the verdict."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 175-200 measure 200 key/Mongo calls and 40 DB calls, while lines 247-250 use exact thresholds of 0 decodes and 40 queries; the careful sample is 0/40 and naive samples are 100/40, so the decode boundary has no 5x margin on the careful side and the DB count has no separation at all.",
+   "fix": "Calibrate thresholds from in-run careful and naive controls and require at least a 5x gap on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Imports and serializer setup at lines 10-53 occur before main's handlers, and the wrapper can time out before any verdict; moreover lines 233-239 print an unbounded notes JSON before lines 243-255 print the verdict, matching NV samples truncated mid repeated perf note.",
+   "fix": "Catch top-level failures and print a bounded diagnostic only after emitting exactly one verdict, including an explicit wrapper timeout verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "Lines 99-107 construct only local memory, temporary SQLite, and mongomock backends, and lines 135-147 use deterministic cases without network services or flaky test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The decoder counter at lines 37-41 and SQL listener at lines 166-171 are trusted without running naive and careful controls; lines 247-250 therefore allow silent decoder-instrument failure to make functionally correct naive implementations pass because naive DB access already produces one query per call.",
+   "fix": "Run and assert naive-positive and careful-negative calibration controls for every counter before scoring candidates."
+  }
+ ],
+ "nv_explanation": "The three sampled NV outputs end mid repeated perf_functional_notes, indicating that the large JSON printed before the verdict exceeded or broke output capture; pre-main crashes and the wrapper's 480-second timeout are additional no-verdict paths even though the aggregate verdict_stats omits NV counts.",
+ "overall": "BROKEN",
+ "top_fix": "Remove hidden performance verdicting unless the instruction explicitly requires it, then replace it with strategy-independent, self-calibrated measurements."
+}

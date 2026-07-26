@@ -1,0 +1,45 @@
+{
+ "task": "composer-search",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 355-363 explicitly make functional checks never abort and convert AssertionError/TimeoutExpired into a note. Lines 369-382 then derive the verdict only from request efficiency, so a correctness failure can become FAIL(regressed) or even PASS(efficient).",
+   "fix": "Return FAIL(correctness) immediately whenever functional_checks fails, before performance scoring."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 321-328 require zero vendor requests and exactly 48 vendor+filter list requests with no root, full-list, or filter-only calls. The instruction specifies behavior and a public API, not this cross-process cache and endpoint call shape, so other efficient implementations are rejected despite the reference merely choosing that strategy.",
+   "fix": "Score an implementation-independent resource bound after black-box correctness checks instead of exact endpoint categories and counts."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Oracle lines 321-328 use exact equalities rather than a threshold: the careful sample is 48 requests/7,104 bytes while sampled naive cases are 144-192 requests/156,000,864-312,001,728 bytes. Request counts differ by only 3-4x, so no threshold can provide the required 5x margin on both sides.",
+   "fix": "Redesign the workload to separate careful and naive request counts by at least 25x, then place a tolerant threshold between them."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle lines 281-295 allow individual commands up to 600 seconds and lines 365-381 print no verdict until all batches finish; the 480-second wrapper therefore killed the two NV samples mid-JSON before any verdict was printed. Line 350 also raises an uncaught SystemExit with a non-verdict string when dependencies are missing.",
+   "fix": "Catch all setup/runtime failures into FAIL(correctness), enforce an internal deadline below the wrapper, and print a verdict before cleanup can fail."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Functional checks execute PHP against a threaded local HTTP service (lines 189-228) through wall-clock-limited subprocesses (lines 130-135), so host load or fixture-service stalls can produce a functional failure unrelated to candidate semantics. Those timeout failures are then swallowed at lines 360-363 rather than retried or classified safely.",
+   "fix": "Use deterministic in-process fixtures or retries and classify persistent infrastructure timeouts separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict relies on the fixture request counter appended only after response transmission completes (lines 97-112), then demands exact observed categories at lines 321-328. It runs no naive and careful controls to prove the counter/classifier observes and does not overcount the relevant traffic in the current run.",
+   "fix": "Run bundled naive and careful controls through the same fixture each invocation and abort scoring if observed counts miss calibrated ranges."
+  }
+ ],
+ "nv_explanation": "The two sampled NV runs were terminated by the test wrapper's 480-second timeout while the oracle was still accumulating five slow batches; their captured tails end inside batch_details, and the oracle prints its sole verdict only after every batch completes. Although verdict_stats reports no NV among its 67 aggregated verdicts, the supplied prioritized samples demonstrate this real timeout NV path.",
+ "overall": "BROKEN",
+ "top_fix": "Make functional failures immediately emit FAIL(correctness) and stop, rather than allowing request-count scoring to relabel or pass incorrect implementations."
+}

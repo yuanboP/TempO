@@ -1,0 +1,45 @@
+{
+ "task": "mui-fragment-menu",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "A nonzero test status prints `FAIL(functional)` at oracle lines 149-151 and a missing counter prints `FAIL(metric-missing)` at lines 154-157; only a successful functional run with a nonzero metric reaches `FAIL(regressed)` at lines 160-166.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle pins inspection to `packages/mui-material/src/MenuList/MenuList.js` at lines 5 and 118-125 and rejects any textual `cloneElement`, `Children.map/forEach/toArray`, or `isFragment`, although the instruction requires behavior and compatibility rather than these implementation shapes. Lines 161-166 therefore reject legitimate efficient alternatives that retain even one such API use.",
+   "fix": "Grade measured workload behavior rather than banning API names in one fixed source file."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The counter workload is 20 rerenders of 1000 items at lines 105-114; the observed careful value is 0 and a historical naive sample is 78322, but lines 161-166 set the threshold to exactly 0 for both runtime calls and static markers, providing no careful-side margin, let alone 5x.",
+   "fix": "Calibrate a positive threshold from repeated careful and naive controls with at least a 5x gap on each side."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Setup and source-mutation operations at lines 4-14 and 118-137 can fail before any verdict, and the wrapper timeout at test_sh line 7 can terminate the oracle without one. Functional and missing-metric paths emit noncanonical `FAIL(functional)` and `FAIL(metric-missing)` at lines 149-157 instead of `FAIL(correctness)`, explaining assertion-driven NVs.",
+   "fix": "Centralize verdict emission so every setup error, test failure, missing metric, and wrapper timeout prints canonical `FAIL(correctness)`."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional command runs a broad five-file suite at lines 140-145, while the 1000-item performance test itself has a 30000ms wall-clock timeout at line 114 and careful samples already take about 19 seconds. Resource contention can therefore turn an otherwise correct candidate into a functional failure or NV.",
+   "fix": "Remove the performance-test wall-clock deadline from correctness gating and classify infrastructure timeouts separately."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Instrumentation only rewrites the exact spelling `React.cloneElement(` at lines 128-136, then accepts zero observations at lines 161-163 without running a known naive control or verifying a careful control. Alternate call syntax, indirection, or instrument failure can silently produce zero and pass.",
+   "fix": "Run in-process naive and careful controls and require the counter to separate them before grading the candidate."
+  }
+ ],
+ "nv_explanation": "Fourteen of 17 historical runs were NV; sampled functional assertions flow to the noncanonical `FAIL(functional)` branch at oracle lines 149-151, while setup failures and the wrapper's 480-second timeout can also end before any recognized verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Centralize verdict emission in the wrapper/oracle so every non-success path, including setup failures, assertions, missing metrics, and timeouts, prints canonical `FAIL(correctness)`."
+}

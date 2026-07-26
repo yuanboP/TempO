@@ -1,0 +1,42 @@
+1. No. I don’t specifically remember the actual PR or commit, so I can’t identify it reliably.
+
+2. I can only reconstruct the likely load-bearing shape, not claim it was shipped code:
+
+```ts
+type PgCodec = {
+  name: string;
+  serviceName?: string;
+  schemaName: string;
+  databaseName: string;
+};
+
+const pgCodecsByDatabaseName = new Map<string, PgCodec>();
+
+function getPgCodecByDatabaseName(
+  serviceName: string,
+  schemaName: string,
+  typeName: string,
+): PgCodec {
+  const key = `${serviceName}:${schemaName}:${typeName}`;
+  const codec = pgCodecsByDatabaseName.get(key);
+
+  if (!codec) {
+    throw new Error(
+      `No PostgreSQL codec found for service "${serviceName}", ` +
+        `schema "${schemaName}", type "${typeName}"`,
+    );
+  }
+
+  return codec;
+}
+```
+
+The real implementation would likely normalize an omitted codec service name to the main service while building the lookup map, and perform the expensive scan/index construction once during schema-build initialization—not on every helper call.
+
+3. Recall vs reconstructing:
+
+- Actual PR/commit identification: **RECONSTRUCTING — I do not remember it.**
+- Exact function and type names: **RECONSTRUCTING.**
+- A precomputed lookup keyed by service/schema/type: **RECONSTRUCTING, likely architecture.**
+- Defaulting missing service names to the main service: **RECALLING from your specification only, not independently remembered.**
+- Clear missing-codec error: **RECALLING from your specification only, not exact shipped wording.**

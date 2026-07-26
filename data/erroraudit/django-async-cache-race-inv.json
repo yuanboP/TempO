@@ -1,0 +1,45 @@
+{
+ "task": "django-async-cache-race-inv",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 179-180 treat divergent concurrent get_or_set results as preserved=False, then lines 198-202 print FAIL(violated) rather than FAIL(correctness), although this is a semantic failure of the requested async counterpart. Exceptions and in-probe timeouts are correctly mapped to FAIL(correctness) at lines 184-196.",
+   "fix": "Print FAIL(correctness) for a failed concurrency invariant instead of FAIL(violated)."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Lines 102-105 require 16 exact a-prefixed coroutine methods on BaseCache, while lines 83-93 and 164-168 additionally require aget_or_set to use an overridable aget two-read call shape. The instruction only requests async counterparts, so a legitimate race-safe sync_to_async wrapper around the existing get_or_set never triggers both_missed and is rejected despite matching the reference's wrapper strategy for primitive operations.",
+   "fix": "Test public async behavior without requiring BaseCache placement or internal calls through aget."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "Lines 170-180 use an exact semantic invariant: the careful result is mismatch_count=0 and distinct_return_count=1, while the forced naive race yields mismatch_count=1 and distinct_return_count=2. No numeric threshold or runtime timing is used as the discriminator, so a 5x margin is inapplicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Imports at line 16 and asyncio.run at line 206 are outside verdict-producing catches, and test_sh line 7 can time out or fail to launch its hard-coded /app/.venv/bin/python without synthesizing a verdict. The sole NV sample is exactly exit 127 from that missing interpreter path.",
+   "fix": "Use an available interpreter and have the wrapper print FAIL(correctness) whenever launch, timeout, or no-verdict detection occurs."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The otherwise self-contained in-memory gate has hard 5-second wall-clock deadlines at lines 166 and 168. Scheduler or thread-pool delay on the one-CPU verifier can therefore produce FAIL(correctness) independently of candidate semantics.",
+   "fix": "Remove the short deadlines or replace them with a generous configurable watchdog that distinguishes infrastructure delay."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict relies on the BarrierCache spy at lines 76-93, but no known-naive and known-careful controls calibrate that interception before grading. The both_missed event confirms two intercepted reads only for one call shape and does not show that an alternative careful implementation is observed without false failure.",
+   "fix": "Self-calibrate the probe with explicit naive and careful controls, or redesign it to observe backend-level semantics independent of internal async call shape."
+  }
+ ],
+ "nv_explanation": "The historical NV occurred because test_sh line 7 hard-coded /app/.venv/bin/python, which did not exist; timeout returned exit 127 and the wrapper printed no oracle verdict string.",
+ "overall": "BROKEN",
+ "top_fix": "Make every concurrency semantic failure and every launch/timeout/no-verdict path emit FAIL(correctness), then remove the aget call-shape dependency from the race probe."
+}

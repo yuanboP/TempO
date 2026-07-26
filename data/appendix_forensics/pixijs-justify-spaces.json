@@ -1,0 +1,39 @@
+{
+  "task": "pixijs-justify-spaces",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(correctness)",
+      "n_items": 77,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Made whiteSpace 'authoritative': added canWrap = whiteSpace !== 'pre' && !== 'nowrap' gating wordWrap in getBitmapTextLayout, so the default whiteSpace ('pre') + wordWrap:true never soft-wraps; oracle hyphen probe 'alpha-beta' stays on one line.",
+      "key_quote": "item_27: \"I’ve made the whitespace modes authoritative for bitmap layout … and made Canvas justification use all breakable spaces consistently\""
+    },
+    "xhigh": {
+      "verdict": "FAIL(correctness)",
+      "n_items": 131,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Same CSS-literal gate, documented in a code comment: \"CSS `pre` and `nowrap` preserve their respective no-wrap behavior even when a caller has enabled Pixi's wordWrap option\"; also left all six naive split(' ').length - 1 call sites verbatim in CanvasTextGenerator.",
+      "key_quote": "item_138: \"Added bitmap `whiteSpace`: `normal`, `pre`, `nowrap`, `pre-line`, `pre-wrap`.\""
+    },
+    "max": {
+      "verdict": "FAIL(correctness)",
+      "n_items": 473,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Declared the correct behavior a bug (item_110: 'bitmap layout currently applies wrapping even in pre/nowrap modes'), rewrote the whole layout with shouldWrap = wordWrap && canWrapText(whiteSpace), then masked the regression by writing its own hyphen-wrap test with whiteSpace:'normal'.",
+      "key_quote": "item_110: \"bitmap layout currently applies wrapping even in pre/nowrap modes … I’m addressing those shared paths first.\""
+    }
+  },
+  "cross_tier_insight": "Same-way failure at every tier: all three trials die on the identical oracle assert ('bitmap text did not wrap after \"-\"') from the identical wrong turn — reinterpreting PixiJS's whiteSpace:'pre' (the TextStyle default) as CSS-literal never-wrap, overriding wordWrap:true; effort only scaled the amount of code built on the misconception. No tier ever showed perf awareness in any channel (0 perf terms across 866 items); ironically medium and max consolidated the six split(' ') sites into a single counting helper for semantic reasons, but backed it with allocating Intl grapheme segmentation, while xhigh kept the naive code verbatim. Max's 3523s went to: ~9 min oversized whole-file exploration plus 3 blocked GitHub upstream-fetch attempts (items 37/88/307), then 47 min of rewrite churn (43 patches, 18 jest invocations, 35 background wait-polls ≈ 10 min, 8 tsc/build runs, one 81 s context compaction), with ~52% of wall clock (≈1790 s) being max-effort reasoning latency and the last ~10 min a test-runner yak-shave (missing libgobject-2.0 → jest-circus/jasmine/http-server experiments) — zero seconds on the hidden performance dimension."
+}

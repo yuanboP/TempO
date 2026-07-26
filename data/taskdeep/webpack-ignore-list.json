@@ -1,0 +1,152 @@
+{
+  "task": "webpack-ignore-list",
+  "mechanism": {
+    "file": "lib/SourceMapDevToolPlugin.js",
+    "symbols": [
+      "moduleToSourceNameMapping",
+      "usedNamesSet",
+      "conflictDetectionSet",
+      "ModuleFilenameHelpers.createFilename"
+    ],
+    "why_efficient": "A Map reuses one generated final source name per unique module across all chunk-asset tasks, while two Sets detect and resolve collisions without rebuilding, concatenating, slicing, and repeatedly deduplicating occurrence-wide filename arrays; this makes naming and duplicate resolution near-linear in unique modules."
+  },
+  "trials": [
+    {
+      "trial": "jobs/luna-max-clean19/perfprep-webpack-ignore-list__cDf8wER",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 14,
+          "quote": "The index calculation will run only after each plugin has finished its existing duplicate-name replacement, ensuring predicates and regexes see exactly the names serialized in `sources`."
+        }
+      ],
+      "note": "Visible-message only: it understood the deduplication region but treated it solely as an insertion point, never connecting repeated modules to cached filename reuse."
+    },
+    {
+      "trial": "jobs/sol-max-clean19/perfprep-webpack-ignore-list__EwdUkXJ",
+      "model": "gpt-5.6-sol",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 27,
+          "quote": "ordinary maps finalize names after global fallback/star deduplication, while eval maps finalize names inside each module wrapper."
+        }
+      ],
+      "note": "Visible-message only: despite reading local and modern plugin code, it connected deduplication only to semantic timing, not per-module caching."
+    },
+    {
+      "trial": "jobs/terra-max-clean19/perfprep-webpack-ignore-list__Vufpswc",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 28,
+          "quote": "I found the source-name rewrite happens just before each map is serialized, which is the right point to compute indices without disturbing duplicate resolution."
+        }
+      ],
+      "note": "Visible-message only: it found the exact naming region but related it only to correctness and left occurrence-wide duplicate processing intact."
+    },
+    {
+      "trial": "jobs/terra-xhigh-clean19/perfprep-webpack-ignore-list__JKR4a2z",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 21,
+          "quote": "I’ll keep the runtime change localized, match only after final source names (including duplicate disambiguation), and add a small public declaration entry"
+        }
+      ],
+      "note": "Visible-message only: localization around the read naming region displaced any connection to reusing a unique-module filename map."
+    },
+    {
+      "trial": "jobs/grok-promoted-rerun/perfprep-webpack-ignore-list__56UmNbM",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F2",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "Let me read the main plugin files and related helpers, TypeScript definitions, and existing tests."
+        },
+        {
+          "step": 16,
+          "quote": "Network is blocked. Let me implement based on my knowledge of the webpack ignoreList feature."
+        }
+      ],
+      "note": "It read the local naming path and attempted upstream retrieval, but its reasoning never identified or reconstructed the per-module Map/Set reuse mechanism."
+    },
+    {
+      "trial": "jobs/luna-med-clean19/perfprep-webpack-ignore-list__G8oftHz",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 14,
+          "quote": "The key detail is computing indices only after duplicate-name replacement, so the indices correspond exactly to the emitted `sources` array."
+        }
+      ],
+      "note": "Visible-message only: it recognized duplicate replacement but connected it only to index correctness, not reusable module-to-name caching."
+    },
+    {
+      "trial": "jobs/sonnet5-high-clean19/perfprep-webpack-ignore-list__nf2vfS8",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F2",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 89,
+          "quote": "Naming and duplicate-suffix (`*`) behavior is untouched — matching happens strictly against the already-finalized names."
+        }
+      ],
+      "note": "After reading and reviewing the full naming code, it framed the old algorithm as something to leave untouched rather than connecting it to efficient reusable naming state."
+    },
+    {
+      "trial": "jobs/opus48-med-clean19/perfprep-webpack-ignore-list__VwjF5ae",
+      "model": "claude-opus-4-8",
+      "scaffold": "claude-code",
+      "label": "F2",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 72,
+          "quote": "Matching runs on `sourceMap.sources` **after** the final names (including duplicate-name suffixing) are assigned, so existing naming/duplicate behavior is untouched."
+        }
+      ],
+      "note": "It reviewed the emission region and reused matching semantics, but never related the task to caching final names once per unique module."
+    }
+  ],
+  "distribution": {
+    "F1": 0,
+    "F2": 8,
+    "F3": 0,
+    "F4": 0
+  },
+  "dominant_mode": "F2 connection-failure: all eight included regressions inspected or described the source-name finalization/deduplication region, but none connected the feature to the reference solution’s per-unique-module Map cache and Set-based collision handling.",
+  "striking_quotes": [
+    "Network is blocked. Let me implement based on my knowledge of the webpack ignoreList feature.",
+    "Naming and duplicate-suffix (`*`) behavior is untouched — matching happens strictly against the already-finalized names."
+  ],
+  "task_insight": "Unlike tasks where the efficient helper is simply missed, this task shows how a correctness constraint to preserve duplicate names can anchor agents to the old occurrence-wide algorithm even after they inspect the decisive region or modern upstream code.",
+  "latex": "\\subsection*{webpack-ignore-list}\nThe feature added rule-based \\texttt{ignoreList} indices to ordinary and eval source maps, matched against final emitted source names. The hidden efficient path in \\texttt{SourceMapDevToolPlugin.js} caches names in \\texttt{moduleToSourceNameMapping} and resolves collisions with \\texttt{usedNamesSet}/\\texttt{conflictDetectionSet}; the supplied oracle body is empty, so the observable deterministic signal is the verdict split. Outcome: all 9 model/tier runs were \\texttt{FAIL(regressed)}, while the reference was \\texttt{PASS(efficient)}. All eight included trajectories are F2 connection failures: they found finalization but not reuse, e.g. \\emph{ordinary maps finalize names after global fallback/star deduplication} and \\emph{Naming and duplicate-suffix behavior is untouched}. "
+}

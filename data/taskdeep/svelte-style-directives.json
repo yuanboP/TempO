@@ -1,0 +1,171 @@
+{
+  "task": "svelte-style-directives",
+  "mechanism": {
+    "file": "src/compiler/compile/render_dom/wrappers/Element/index.ts",
+    "symbols": [
+      "add_styles",
+      "add_classes",
+      "expression.dynamic_dependencies",
+      "block.renderer.dirty",
+      "block.get_unique_name",
+      "block.add_variable",
+      "@set_style"
+    ],
+    "why_efficient": "The engineers reused the Element renderer's dependency-gated update pattern: static directives only hydrate, dynamic directives call @set_style only when block.renderer.dirty reports a relevant dependency, spread-bearing elements reapply because a spread can overwrite the property, and dynamic TemplateLiteral values are cached in a generated variable so unchanged rendered strings skip the setter. This avoids the regressed implementation's unconditional set_style call on every component update."
+  },
+  "trials": [
+    {
+      "trial": "jobs/full-claude-max/perfprep-svelte-style-directives__R7Nnzbu",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 22,
+          "quote": "The add_styles function exists but always pushes the updater to block.chunks.update regardless of whether the expression is dynamic (unlike class handling which checks any_dynamic_dependencies). This might cause unnecessary updates but not necessarily incorrect behavior."
+        },
+        {
+          "step": 26,
+          "quote": "add_classes has sophisticated dirty-checking logic (checks dependencies, has_spread, condition wrapping) while add_styles is much simpler (always updates unconditionally). This could be an area for improvement but may be intentionally simpler."
+        }
+      ],
+      "note": "It identified both the dirty-checking contrast and unnecessary updates, then treated the simpler path as possibly intentional."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-svelte-style-directives__JoDCbjR",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 9,
+          "quote": "The main risk areas are its interaction with spread ordering, CSS custom-property names, null/removed values, and the SSR path when style directives are mixed with ordinary attributes."
+        }
+      ],
+      "note": "Visible-message-only evidence: bundled commands never show a search/read of add_classes, block.renderer.dirty, or the TemplateLiteral cache; the stated search focused on functional edge cases, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/novaopal-med2/perfprep-svelte-style-directives__JQznJ6n",
+      "model": "openai/opal-alpha",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 9,
+          "quote": "However, the generated update block shown unconditionally calls `set_style` with the literal value, while dynamic directives may depend on dirty tracking."
+        },
+        {
+          "step": 12,
+          "quote": "The generated output confirms that dynamic style directives are dependency-tracked in DOM updates"
+        }
+      ],
+      "note": "It raised the unconditional-setter and dirty-tracking issue, then accepted the generated updates as sufficiently dependency-tracked and moved to correctness edge cases."
+    },
+    {
+      "trial": "jobs/full-novaopal-med/perfprep-svelte-style-directives__3XutjSh",
+      "model": "openai/opal-alpha",
+      "scaffold": "terminus-2",
+      "label": "F2",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 17,
+          "quote": "The compiler probes show that CSS custom properties, multiple directives, and spread coexistence already compile in both SSR and DOM paths."
+        }
+      ],
+      "note": "It repeatedly read the DOM Element region containing add_classes/add_styles, but its analysis connected that code only to functional spread, custom-property, and null semantics."
+    },
+    {
+      "trial": "jobs/lb-claude/perfprep-svelte-style-directives__mPjHGP8",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 11,
+          "quote": "DOM add_styles exists but updater is always added to block.chunks.update unconditionally (unlike add_classes which checks dependencies). This might be intentional but let's check further"
+        },
+        {
+          "step": 33,
+          "quote": "Let's verify SSR output and check the !important test sample, plus verify unconditional update code doesn't break optimisations"
+        }
+      ],
+      "note": "It explicitly recognized the missing dependency gate and optimization risk, but retained the unconditional updater after functional verification."
+    },
+    {
+      "trial": "jobs/sonnet5-med-clean19/perfprep-svelte-style-directives__cddR25Z",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 36,
+          "quote": "So rather than \"replicating the `class:` pattern from scratch,\" what's needed is really just to add docs"
+        }
+      ],
+      "note": "After tracing both class and style renderers, it explicitly rejected reusing the class pattern and redirected effort to documentation and an unrelated modifier."
+    },
+    {
+      "trial": "jobs/lb-claude/perfprep-svelte-style-directives__3zbPhTJ",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 16,
+          "quote": "The add_styles is basic - it always updates unconditionally. It uses @set_style. Let me check if set_style exists in internal runtime, then run a quick test"
+        },
+        {
+          "step": 24,
+          "quote": "All style-directive tests pass across parser, runtime, DOM, hydration, and SSR. The implementation is complete."
+        }
+      ],
+      "note": "It noticed the unconditional update but allowed passing correctness tests to override the optimization concern."
+    },
+    {
+      "trial": "jobs/full-claude-max/perfprep-svelte-style-directives__tW5v43W",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F2",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 10,
+          "quote": "Let me view add_styles fully and the surrounding context."
+        },
+        {
+          "step": 34,
+          "quote": "The style directive implementation is complete across all layers"
+        }
+      ],
+      "note": "It read add_styles beside add_classes but never described or applied the adjacent dirty-check/cache mechanism before declaring the feature complete."
+    }
+  ],
+  "distribution": {
+    "F1": 1,
+    "F2": 2,
+    "F3": 5,
+    "F4": 0
+  },
+  "dominant_mode": "F3 judgment-failure: five of eight agents surfaced the reusable class/dirty-update pattern or the unconditional-update cost, but judged the simpler implementation acceptable once functional tests passed.",
+  "striking_quotes": [
+    "add_classes has sophisticated dirty-checking logic (checks dependencies, has_spread, condition wrapping) while add_styles is much simpler (always updates unconditionally). This could be an area for improvement but may be intentionally simpler.",
+    "DOM add_styles exists but updater is always added to block.chunks.update unconditionally (unlike add_classes which checks dependencies). This might be intentional but let's check further"
+  ],
+  "task_insight": "Unlike tasks where agents never find the optimization, this task repeatedly exposed the exact adjacent pattern; the distinctive failure was letting correctness coverage legitimize generated code that performs needless DOM style writes on unrelated updates.",
+  "latex": "\\subsection*{svelte-style-directives} The feature added per-property \\texttt{style:property} syntax for DOM and SSR, while the hidden efficient path was the existing \\texttt{add\\_classes}-style dependency gate reused in \\texttt{add\\_styles}, plus caching for dynamic template literals. The bundled oracle text is empty; its observable signal is the verdict split between dirty-gated/cached output and unconditional update emission. Across 38 verdicts, 15 passed efficiently, 21 regressed, and 2 failed correctness; eight regressed traces are included here. Failure modes were F1=1, F2=2, F3=5, F4=0. Most strikingly, agents wrote \\emph{add\\_classes has sophisticated dirty-checking logic} yet concluded it \\emph{may be intentionally simpler}, so passing functional tests suppressed the performance consequence."
+}

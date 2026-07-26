@@ -1,0 +1,32 @@
+{
+ "task": "okhttp-alpn",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-okhttp-alpn__qRmPESX",
+   "verdict": "FAIL(regressed)",
+   "rtok": 5930,
+   "ritems": 31
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-okhttp-alpn__cVwN9EK",
+   "verdict": "FAIL(correctness)",
+   "rtok": 11142,
+   "ritems": 46
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-okhttp-alpn__4gyiSgU",
+   "verdict": "FAIL(regressed)",
+   "rtok": 23379,
+   "ritems": 85
+  }
+ },
+ "spec": {
+  "library": "OkHttp",
+  "repo": "square/okhttp",
+  "feature_pr": "PR #687, commit a5b7c3b2f31164e20bc3a19187182af57bd3a330 (Add ALPN support; Configure maven to use ALPN on OpenJDK 8), merged 2014-04-28",
+  "feature_prompt": "Add support for negotiating HTTP/2 connections on OpenJDK 8 using Jetty ALPN. Configure the Maven build and test runtime to use ALPN on JDK 8 and NPN on JDK 7, while retaining NPN compatibility for peers that still require it.",
+  "hidden_prep": "Make HpackDraft05.HeaderEntry immutable and remove its mutable isStatic/referenced state and clone-on-mutation path. Replace Reader's ArrayList<HeaderEntry> dynamic table, which inserted at position zero, with a reverse-filled growable HeaderEntry[] tracked by nextHeaderIndex, headerCount, and headerTableByteCount. Track dynamic and static reference sets with bit masks, shifting them when entries are evicted or the array grows; PR #452 then generalized the masks to BitArray so tables over 64 entries remain supported. Preserve decoding, eviction, emission order, table-size accounting, and all HPACK tests. PR #423 reported static-indexed decode allocation dropping from 600 B/13 objects to 544 B/10 objects and literal-with-indexing decode dropping from 808 B/20 objects to 680 B/15 objects.",
+  "naive_impl": "Implement the Jetty ALPN reflection/proxy integration and JDK-specific Maven boot-classpath profiles from PR #687, but leave the pre-prep HpackDraft05.Reader intact: an ArrayList dynamic table with add(0), mutable HeaderEntry.referenced flags, lazy cloning of static entries, and a separate java.util.BitSet for static references.",
+  "why_naive_slow": "Each indexed literal inserted at ArrayList position zero shifts every existing table element, making insertion O(n) instead of amortized O(1) at the free end of a reverse-filled array. Reference-set mutation can also clone static HeaderEntry objects, and the collection/BitSet representation adds per-reader and per-block allocation. The careful implementation replaces those costs with array copies only on growth/compaction and bit operations for reference state."
+ }
+}

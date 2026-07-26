@@ -1,0 +1,45 @@
+{
+ "task": "plotly-orca-export",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 251-253 use `return fail(\"correctness\", \"100-image public workload failed\")`, lines 268-270 print `VERDICT: FAIL(correctness)` for functional notes, and lines 276-279 send timeouts and exceptions to `fail(\"correctness\", message)`. The sole `VERDICT: FAIL(regressed)` at lines 271-275 follows a successful workload, no functional notes, and `launch_count > 3`.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The injected emulator branches only on `sys.argv[1] == \"serve\"` or `\"graph\"` at lines 79-106 and otherwise executes `sys.exit(2)` at lines 107-109, while lines 151-154 force it through PATH and `PLOTLY_ORCA_EXECUTABLE`. This over-pins an undocumented Orca CLI protocol beyond the instruction and reference, rejecting legitimate efficient implementations that probe `--version` or `--help`, as the supplied samples demonstrate.",
+   "fix": "Use a protocol-complete emulator that supports common discovery probes and equivalent efficient integration shapes rather than requiring only `serve`/`graph`."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Lines 235-242 perform 100 exports and lines 271-274 use `if launch_count <= 3` as the pass threshold; the reference careful design expects 1 launch while the naive design and samples show 100. The margins are only 3x on the careful side and about 33x on the naive side, so both sides do not meet the required 5x.",
+   "fix": "Set a threshold justified by calibrated distributions with at least 5x separation on both sides, or use an exact semantic reuse check."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The verdict-producing try starts at line 146 after `temporary = tempfile.mkdtemp()` on line 145, so that failure or an import/startup failure can crash before any verdict. The wrapper invokes `timeout 480 oracle.py` at test_sh line 7 without synthesizing a verdict on exit 124, although all 15 supplied historical runs did print verdicts.",
+   "fix": "Wrap the entire program and have the shell wrapper synthesize FAIL(correctness) whenever no verdict is printed, including exit 124."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on `HTTPServer((\"127.0.0.1\", port), Handler).serve_forever()` at lines 79-94 and fixed `run_phase` deadlines of 60, 20, and 180 seconds at lines 202, 223, and 249. A startup, port, scheduler, or timeout disturbance becomes `functional_notes` and then `VERDICT: FAIL(correctness)` at lines 268-270 despite not necessarily being candidate-caused.",
+   "fix": "Remove wall-clock dependence from the functional gate or retry and distinguish verified harness failures from candidate failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 227 and 254-256 only clear the log and compute `launch_count = len(launches)`, then lines 271-273 pass `launch_count <= 3`. No in-run naive or careful control checks that the counter observes roughly 100 and 1 launches, so broken or bypassed instrumentation can silently report zero and pass.",
+   "fix": "Before grading, run bundled naive and careful controls and require the counter to observe approximately 100 and 1 launches respectively."
+  }
+ ],
+ "nv_explanation": "no NV history; all 15 historical runs printed a verdict, though startup failures or the wrapper's 480-second timeout can still produce NV",
+ "overall": "BROKEN",
+ "top_fix": "Replace the protocol-pinned emulator with a protocol-complete, in-run calibrated harness that proves the launch counter reads about 100 for a naive control and 1 for a careful control."
+}

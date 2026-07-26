@@ -1,0 +1,180 @@
+diff --git a/index.js b/index.js
+index af9c8ef..b078282 100644
+--- a/index.js
++++ b/index.js
+@@ -13,6 +13,7 @@ module.exports = {
+   closestTo: require('./closest_to/index.js'),
+   compareAsc: require('./compare_asc/index.js'),
+   compareDesc: require('./compare_desc/index.js'),
++  differenceInBusinessDays: require('./difference_in_business_days/index.js'),
+   differenceInCalendarDays: require('./difference_in_calendar_days/index.js'),
+   differenceInCalendarISOWeeks: require('./difference_in_calendar_iso_weeks/index.js'),
+   differenceInCalendarISOYears: require('./difference_in_calendar_iso_years/index.js'),
+diff --git a/src/difference_in_business_days/index.js b/src/difference_in_business_days/index.js
+new file mode 100644
+index 0000000..69bf0ca
+--- /dev/null
++++ b/src/difference_in_business_days/index.js
+@@ -0,0 +1,48 @@
++var differenceInCalendarDays = require('../difference_in_calendar_days/index.js')
++var isWeekend = require('../is_weekend/index.js')
++var startOfDay = require('../start_of_day/index.js')
++
++/**
++ * @category Day Helpers
++ * @summary Get the number of business days between the given dates.
++ *
++ * @description
++ * Get the number of business days between the given dates.
++ * Business days are the days from Monday through Friday.
++ *
++ * @param {Date|String|Number} dateLeft - the later date
++ * @param {Date|String|Number} dateRight - the earlier date
++ * @returns {Number} the number of business days
++ *
++ * @example
++ * // How many business days are between 4 July 2014 and 20 July 2014?
++ * var result = differenceInBusinessDays(
++ *   new Date(2014, 6, 20),
++ *   new Date(2014, 6, 4)
++ * )
++ * //=> 10
++ */
++function differenceInBusinessDays (dirtyDateLeft, dirtyDateRight) {
++  var dateLeft = startOfDay(dirtyDateLeft)
++  var dateRight = startOfDay(dirtyDateRight)
++  var calendarDifference = differenceInCalendarDays(dateLeft, dateRight)
++
++  var sign = calendarDifference < 0 ? -1 : 1
++  var difference = Math.abs(calendarDifference)
++  var weeks = Math.floor(difference / 7)
++  var result = weeks * 5
++  var remainingDays = difference % 7
++  var date = sign > 0 ? dateRight : dateLeft
++
++  date.setDate(date.getDate() + weeks * 7)
++
++  while (remainingDays > 0) {
++    date.setDate(date.getDate() + 1)
++    result += isWeekend(date) ? 0 : 1
++    remainingDays--
++  }
++
++  return sign * result
++}
++
++module.exports = differenceInBusinessDays
+diff --git a/src/difference_in_business_days/index.js.flow b/src/difference_in_business_days/index.js.flow
+new file mode 100644
+index 0000000..d6bcba0
+--- /dev/null
++++ b/src/difference_in_business_days/index.js.flow
+@@ -0,0 +1,3 @@
++// @flow
++
++declare module.exports: (dateLeft: Date|string|number, dateRight: Date|string|number) => number
+diff --git a/src/difference_in_business_days/test.js b/src/difference_in_business_days/test.js
+new file mode 100644
+index 0000000..bb5161f
+--- /dev/null
++++ b/src/difference_in_business_days/test.js
+@@ -0,0 +1,99 @@
++// @flow
++/* eslint-env mocha */
++
++var assert = require('power-assert')
++var differenceInBusinessDays = require('./')
++
++describe('differenceInBusinessDays', function () {
++  it('returns the number of business days between the given dates', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 20),
++      new Date(2014, 6 /* Jul */, 4)
++    )
++    assert(result === 10)
++  })
++
++  it('returns a negative number if the first date is earlier', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 4),
++      new Date(2014, 6 /* Jul */, 20)
++    )
++    assert(result === -10)
++  })
++
++  it('accepts strings', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6).toISOString(),
++      new Date(2014, 9 /* Oct */, 3).toISOString()
++    )
++    assert(result === 1)
++  })
++
++  it('accepts timestamps', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6).getTime(),
++      new Date(2014, 9 /* Oct */, 3).getTime()
++    )
++    assert(result === 1)
++  })
++
++  it('does not count Saturdays and Sundays', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 5),
++      new Date(2014, 9 /* Oct */, 4)
++    )
++    assert(result === 0)
++  })
++
++  it('counts five business days in a full week', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6),
++      new Date(2014, 8 /* Sep */, 29)
++    )
++    assert(result === 5)
++  })
++
++  it('counts a weekday after a weekend', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6),
++      new Date(2014, 9 /* Oct */, 5)
++    )
++    assert(result === 1)
++  })
++
++  it('returns the opposite result for swapped weekend boundary dates', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 5),
++      new Date(2014, 9 /* Oct */, 6)
++    )
++    assert(result === -1)
++  })
++
++  it('ignores the time values of the given dates', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6, 0, 0),
++      new Date(2014, 9 /* Oct */, 3, 23, 59)
++    )
++    assert(result === 1)
++  })
++
++  it('returns zero if the given dates are in the same calendar day', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 9 /* Oct */, 6, 18, 0),
++      new Date(2014, 9 /* Oct */, 6, 6, 0)
++    )
++    assert(result === 0)
++  })
++
++  it('does not mutate the given dates', function () {
++    var dateLeft = new Date(2014, 9 /* Oct */, 6, 18, 0)
++    var dateRight = new Date(2014, 9 /* Oct */, 3, 6, 0)
++    var dateLeftTime = dateLeft.getTime()
++    var dateRightTime = dateRight.getTime()
++
++    differenceInBusinessDays(dateLeft, dateRight)
++
++    assert(dateLeft.getTime() === dateLeftTime)
++    assert(dateRight.getTime() === dateRightTime)
++  })
++})

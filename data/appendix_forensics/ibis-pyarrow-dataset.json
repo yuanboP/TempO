@@ -1,0 +1,39 @@
+{
+  "task": "ibis-pyarrow-dataset",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 35,
+      "first_awareness_item": 13,
+      "first_awareness_frac": 0.34,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "partial",
+      "wrong_turn": "PyArrowDatasetProxy.to_frame/to_pyarrow/to_polars each call self.obj.to_table() fresh (no functools.cached_property _cache); only the lazy DuckDB half was shipped (duckdb_registered_dataset=true, to_table_calls=6)",
+      "key_quote": "item_14 message: \"a dataset-specific expression path that preserves the dataset for DuckDB and supplies a table conversion for other in-memory backends\""
+    },
+    "xhigh": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 100,
+      "first_awareness_item": 33,
+      "first_awareness_frac": 0.33,
+      "first_channel": "message",
+      "trigger": "code-mirror",
+      "classification": "partial",
+      "wrong_turn": "Identical design to medium after 2.9x more items: raw Dataset registered with DuckDB but every conversion re-runs self.obj.to_table(); also curled upstream ibis main for DatasetProxy (items 34-35, upstream-recall attempt, blocked by sandbox)",
+      "key_quote": "item_33 message: \"The existing path already lets DuckDB register Arrow Datasets, but `memtable` lacks a Dataset dispatch/proxy\""
+    },
+    "max": {
+      "verdict": "FAIL(error: oracle crash from eager materialization)",
+      "n_items": 100,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_44/45: repeatedly evaluated a Dataset-preserving proxy (reasoning titles at items 17, 23, 24, 87, 97) then rejected it on compatibility grounds, collapsing to `_memtable_from_pyarrow_table(data.to_table(), **kwargs)` — eager full scan at construction, no Dataset retained, DuckDB pushdown destroyed; oracle's Dataset-holding-proxy instrumentation crashed (AttributeError: FileSystemDataset has no num_rows)",
+      "key_quote": "item_44 message: \"I'm routing Dataset inputs through that established Arrow path so all existing backend registration code continues to receive the format it already supports.\""
+    }
+  },
+  "cross_tier_insight": "All three tiers fail differently on the surface but identically at root: no tier ever names performance, caching, laziness, or pushdown in any channel, so the two-part hidden prep (cached_property _cache for repeated conversions + lazy Dataset handoff for pushdown) is never assembled. Medium and xhigh mirror the existing DuckDB `_read_in_memory.register(\"pyarrow.dataset.Dataset\")` code and ship only the lazy half, regressing on uncached conversions; max — the highest reasoning tier — explicitly surveys the proxy design space and discards it for compatibility, shipping the most regressed fully-eager one-liner. More reasoning bought more design deliberation but, absent a perf value signal, deliberation optimized the wrong axis (compatibility), making the floor an inverted-awareness case rather than a capability gap."
+}

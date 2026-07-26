@@ -22,10 +22,45 @@ BASE = {  # language -> base image with git/curl/build present
 }
 APT = "RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates build-essential && rm -rf /var/lib/apt/lists/*"
 
+def _shell_vars(setup):
+    """Parse VAR=value assignments, resolving ${X:-def}, ${X}, ${X}/sub iteratively."""
+    env = {}
+    for m in re.finditer(r'^\s*([A-Za-z_][A-Za-z0-9_]*)=(["\']?)(.*?)\2\s*$', setup, re.M):
+        env[m.group(1)] = m.group(3)
+    def resolve(v, depth=0):
+        if depth > 6: return v
+        # ${X:-default}
+        v = re.sub(r'\$\{([A-Za-z_]\w*):-([^}]*)\}',
+                   lambda g: resolve(env.get(g.group(1), g.group(2)), depth+1), v)
+        # ${X} and $X
+        v = re.sub(r'\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)',
+                   lambda g: resolve(env.get(g.group(1) or g.group(2), ""), depth+1), v)
+        return v
+    return {k: resolve(v) for k, v in env.items()}
+
 def repo_workdir(setup):
-    m = (re.search(r'repo_dir=["\']?(/[^\s"\']+)', setup)
-         or re.search(r'clone[^\n]*?\s(/[^\s"\']+)\s*$', setup, re.M)
-         or re.search(r'cd\s+(/workspace/[^\s"\']+|/app/?[^\s"\']*|/root/[^\s"\']+)', setup))
+    env = _shell_vars(setup)
+    def res(s):
+        s = re.sub(r'\$\{([A-Za-z_]\w*):-([^}]*)\}', lambda g: env.get(g.group(1), g.group(2)), s)
+        s = re.sub(r'\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)', lambda g: env.get(g.group(1) or g.group(2), ""), s)
+        return s
+    # 1. a repo-dir-ish variable resolving to an absolute path (allow /app, /srv)
+    for k, v in env.items():
+        if re.search(r'repo|workdir|target|checkout|src', k, re.I) and v.startswith("/") and len(v) >= 4 and v not in ('/tmp',):
+            return v.rstrip("/")
+    # 2. git clone <url> <target> — resolve the target
+    m = re.search(r'git clone[^\n]*?\s+(\S+?)(?:\.git)?\s*$', setup, re.M)
+    if m:
+        t = res(m.group(1)).strip('"\'')
+        if t.startswith("/") and len(t) > 4 and t not in ('/app','/workspace','/root','/tmp'):
+            return t.rstrip("/")
+    # 3. cd into an absolute repo path
+    for cm in re.finditer(r'\bcd\s+(\S+)', setup):
+        t = res(cm.group(1)).strip('"\'')
+        if t.startswith("/") and t not in ('/app','/workspace','/root','/tmp') and len(t) > 4:
+            return t.rstrip("/")
+    # 4. any base dir + a plausible reponame subdir
+    m = re.search(r'(/(?:app|workspace|root)/[A-Za-z0-9._-]+)', setup)
     return m.group(1) if m else "/workspace"
 
 def lang_of(task_dir, toml):
@@ -42,19 +77,20 @@ fixed, skipped = 0, []
 for d in sorted(glob.glob(f"{SRC}/perfprep-*")):
     base = os.path.basename(d)
     root_setup = os.path.join(d, "setup.sh")
+    env_setup = os.path.join(d, "environment", "setup.sh")
+    setup_src = root_setup if os.path.exists(root_setup) else (env_setup if os.path.exists(env_setup) else None)
     oracle = glob.glob(f"{d}/tests/oracle.*")
     toml_p = os.path.join(d, "task.toml")
-    if not (os.path.exists(root_setup) and oracle and os.path.exists(toml_p)):
+    if not (setup_src and oracle and os.path.exists(toml_p)):
         skipped.append((base, "missing setup/oracle/toml")); continue
-    if os.path.exists(os.path.join(d, "environment", "Dockerfile")):
-        continue  # already normalized
-    setup = open(root_setup, errors='replace').read()
+    setup = open(setup_src, errors='replace').read()
     toml = open(toml_p, errors='replace').read()
     lang = lang_of(d, toml)
     workdir = repo_workdir(setup)
     envd = os.path.join(d, "environment")
     os.makedirs(envd, exist_ok=True)
-    shutil.copy(root_setup, os.path.join(envd, "setup.sh"))
+    if os.path.exists(root_setup):
+        shutil.copy(root_setup, os.path.join(envd, "setup.sh"))
     apt_line = "" if lang in ('Go','Rust','C++','C') else (APT + "\n")  # bookworm base already has build tools
     dockerfile = (f"FROM {BASE.get(lang,'debian:bookworm')}\n"
                   f"{apt_line}WORKDIR /root\nCOPY setup.sh /root/setup.sh\n"
@@ -96,7 +132,7 @@ memory_mb = 4096
 storage_mb = 12288
 '''
     open(toml_p, "w").write(new_toml)
-    os.remove(root_setup)  # setup now lives in environment/
+    if os.path.exists(root_setup): os.remove(root_setup)  # setup now lives in environment/
     fixed += 1
 
 print(f"normalized {fixed} tasks; skipped {len(skipped)}")

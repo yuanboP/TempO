@@ -1,0 +1,90 @@
+[
+  {
+    "key": "shypula24pie",
+    "title": "Learning Performance-Improving Code Edits",
+    "authors": "Alexander Shypula et al.",
+    "venue_year": "ICLR 2024",
+    "url": "https://arxiv.org/abs/2302.07867",
+    "bibtex": "@inproceedings{shypula24pie,\n  title = {Learning Performance-Improving Code Edits},\n  author = {Alexander Shypula and Aman Madaan and Yimeng Zeng and Uri Alon and Jacob Gardner and Milad Hashemi and Graham Neubig and Parthasarathy Ranganathan and Osbert Bastani and Amir Yazdanbakhsh},\n  booktitle = {The Twelfth International Conference on Learning Representations},\n  year = {2024},\n  url = {https://arxiv.org/abs/2302.07867}\n}",
+    "relevance": "PIE is the canonical benchmark and training resource for LLM-generated performance-improving edits, and it explicitly foregrounds reliable runtime measurement under noisy hardware.",
+    "differentiation": "PIE directly asks models to optimize competitive-programming solutions, whereas RotCodeBench asks for ordinary feature evolution with performance unstated and tests whether agents discover and reuse an existing efficient mechanism.",
+    "competitor_risk": "low — it establishes explicit optimization ability but does not evaluate preservation of implicit performance constraints during maintenance."
+  },
+  {
+    "key": "huang24effibench",
+    "title": "EffiBench: Benchmarking the Efficiency of Automatically Generated Code",
+    "authors": "Dong Huang et al.",
+    "venue_year": "NeurIPS 2024",
+    "url": "https://arxiv.org/abs/2402.02037",
+    "bibtex": "@inproceedings{huang24effibench,\n  title = {EffiBench: Benchmarking the Efficiency of Automatically Generated Code},\n  author = {Dong Huang and Yuhao Qing and Weiyi Shang and Heming Cui and Jie M. Zhang},\n  booktitle = {Advances in Neural Information Processing Systems},\n  year = {2024},\n  url = {https://arxiv.org/abs/2402.02037}\n}",
+    "relevance": "EffiBench is a widely cited large-scale evaluation showing that functionally correct LLM solutions to efficiency-critical coding problems can consume substantially more time and memory than expert solutions.",
+    "differentiation": "EffiBench evaluates fresh solutions to isolated LeetCode problems against efficient references, while RotCodeBench evaluates repository maintenance where the efficient path is an already-present cache, index, or batch mechanism that the feature request never names.",
+    "competitor_risk": "low — it supports the performance-gap premise but does not isolate blindness to implicit constraints or analyze agent trajectories."
+  },
+  {
+    "key": "du24mercury",
+    "title": "Mercury: A Code Efficiency Benchmark for Code Large Language Models",
+    "authors": "Mingzhe Du et al.",
+    "venue_year": "NeurIPS 2024",
+    "url": "https://arxiv.org/abs/2402.07844",
+    "bibtex": "@inproceedings{du24mercury,\n  title = {Mercury: A Code Efficiency Benchmark for Code Large Language Models},\n  author = {Mingzhe Du and Anh Tuan Luu and Bin Ji and Qian Liu and See-Kiong Ng},\n  booktitle = {Advances in Neural Information Processing Systems},\n  year = {2024},\n  url = {https://arxiv.org/abs/2402.07844}\n}",
+    "relevance": "Mercury is a canonical code-efficiency benchmark whose Beyond metric combines correctness with position in an empirical runtime distribution over many Python solutions.",
+    "differentiation": "Mercury scores stand-alone synthesis on algorithmic tasks, whereas RotCodeBench studies whether a coding agent making a user-facing repository change silently violates a pre-existing, unstated performance invariant.",
+    "competitor_risk": "low — its joint correctness-efficiency scoring is adjacent, but its task construction and research question do not address implicit maintenance constraints."
+  },
+  {
+    "key": "waghjale24ecco",
+    "title": "ECCO: Can We Improve Model-Generated Code Efficiency Without Sacrificing Functional Correctness?",
+    "authors": "Siddhant Waghjale et al.",
+    "venue_year": "EMNLP 2024",
+    "url": "https://arxiv.org/abs/2407.14044",
+    "bibtex": "@inproceedings{waghjale24ecco,\n  title = {{ECCO}: Can We Improve Model-Generated Code Efficiency Without Sacrificing Functional Correctness?},\n  author = {Siddhant Waghjale and Vishruth Veerendranath and Zora Zhiruo Wang and Daniel Fried},\n  booktitle = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},\n  year = {2024},\n  url = {https://arxiv.org/abs/2407.14044}\n}",
+    "relevance": "ECCO evaluates efficient code generation and history-based editing, studies explicit efficiency conditioning and feedback, and directly discusses reproducibility problems in Python efficiency measurement.",
+    "differentiation": "ECCO conditions optimization methods on efficiency or execution feedback, while RotCodeBench withholds every performance cue and uses a hinted condition to show that models can optimize once the hidden obligation is made explicit.",
+    "competitor_risk": "low — its editing paradigm is relevant, but it probes deliberate optimization rather than implicit-constraint preservation in real feature refactors."
+  },
+  {
+    "key": "shetty25gso",
+    "title": "GSO: Challenging Software Optimization Tasks for Evaluating SWE-Agents",
+    "authors": "Manish Shetty et al.",
+    "venue_year": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2505.23671",
+    "bibtex": "@article{shetty25gso,\n  title = {{GSO}: Challenging Software Optimization Tasks for Evaluating {SWE}-Agents},\n  author = {Manish Shetty and Naman Jain and Jinjian Liu and Vijay Kethanaboyina and Koushik Sen and Ion Stoica},\n  journal = {arXiv preprint arXiv:2505.23671},\n  year = {2025},\n  url = {https://arxiv.org/abs/2505.23671}\n}",
+    "relevance": "GSO is an early repository-level agent benchmark mined from expert optimizations, with executable performance tests, expert-patch comparison, and released trajectories across multiple languages.",
+    "differentiation": "GSO gives the agent a performance test as a precise specification and asks it to improve runtime, whereas RotCodeBench gives only a functional feature request and measures whether performance preservation arises without being requested.",
+    "competitor_risk": "high — its mined real-repository tasks, deterministic performance tests, expert patches, and trajectory analysis overlap strongly, though the optimization objective is explicit."
+  },
+  {
+    "key": "he26sweperf",
+    "title": "SWE-Perf: Can Language Models Optimize Code Performance on Real-World Repositories?",
+    "authors": "Xinyi He et al.",
+    "venue_year": "ICML 2026",
+    "url": "https://arxiv.org/abs/2507.12415",
+    "bibtex": "@inproceedings{he26sweperf,\n  title = {{SWE-Perf}: Can Language Models Optimize Code Performance on Real-World Repositories?},\n  author = {Xinyi He and Qian Liu and Mingzhe Du and Lin Yan and Zhijie Fan and Yiming Huang and Yin Zheng and Zejian Yuan and Zejun Ma},\n  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},\n  year = {2026},\n  url = {https://arxiv.org/abs/2507.12415}\n}",
+    "relevance": "SWE-Perf is a major repository-level benchmark of 140 performance-improving pull requests evaluated with file-level and agentic methods against performance tests and expert patches.",
+    "differentiation": "SWE-Perf explicitly frames every instance as code performance optimization and supplies performance-related tests, while RotCodeBench frames tasks as feature additions and treats failure to infer the latent efficiency obligation as the phenomenon of interest.",
+    "competitor_risk": "high — it is the closest established repository-scale performance benchmark, but its explicit optimization framing leaves RotCodeBench's central implicit-versus-hinted contrast open."
+  },
+  {
+    "key": "sehgal26formulacode",
+    "title": "FormulaCode: Evaluating Agentic Optimization on Large Codebases",
+    "authors": "Atharva Sehgal et al.",
+    "venue_year": "ICML 2026",
+    "url": "https://arxiv.org/abs/2603.16011",
+    "bibtex": "@inproceedings{sehgal26formulacode,\n  title = {{FormulaCode}: Evaluating Agentic Optimization on Large Codebases},\n  author = {Atharva Sehgal and James Hou and Akanksha Sarkar and Ishaan Mantripragada and Swarat Chaudhuri and Jennifer J. Sun and Yisong Yue},\n  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},\n  year = {2026},\n  url = {https://arxiv.org/abs/2603.16011}\n}",
+    "relevance": "FormulaCode is the largest recent agentic optimization benchmark, mining hundreds of scientific-Python bottlenecks and evaluating repository-scale optimization with many community performance workloads and multi-objective metrics.",
+    "differentiation": "FormulaCode evaluates the full explicit optimization lifecycle of triage, diagnosis, and resolution, whereas RotCodeBench asks whether agents preserve an efficient implementation strategy while pursuing a different, purely functional goal.",
+    "competitor_risk": "high — its scale, real pull requests, expert patches, and agent analysis make it a major adjacent competitor, although it does not test implicit performance obligations."
+  },
+  {
+    "key": "cui26perfopt",
+    "title": "PERFOPT-Bench: Evaluating Coding Agents on Software Performance Optimization",
+    "authors": "Yingyun Cui et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2607.07744",
+    "bibtex": "@article{cui26perfopt,\n  title = {{PERFOPT-Bench}: Evaluating Coding Agents on Software Performance Optimization},\n  author = {Yingyun Cui and Yi Xie and Piaohong Wang and Jiawei Ma and Bo Liu and Liangliang Cao},\n  journal = {arXiv preprint arXiv:2607.07744},\n  year = {2026},\n  url = {https://arxiv.org/abs/2607.07744}\n}",
+    "relevance": "PERFOPT-Bench is the newest direct agentic performance benchmark and is especially important for showing that raw speedup can reward benchmark-specific shortcuts, motivating hidden correctness checks and trajectory-level audit.",
+    "differentiation": "PERFOPT-Bench starts from deliberately slow code and explicitly asks for a target-metric improvement, while RotCodeBench starts from efficient production code and detects performance rot caused incidentally by a functionally correct feature implementation.",
+    "competitor_risk": "high — it overlaps in deterministic hidden checks and trajectory analysis and directly critiques speedup scoring, but its seven tasks probe explicit optimization rather than implicit constraint maintenance."
+  }
+]

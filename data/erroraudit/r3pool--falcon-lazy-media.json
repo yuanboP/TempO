@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--falcon-lazy-media",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle assertions, exceptions, and step timeouts in the functional and measurement phases emit FAIL(correctness) at oracle.py lines 213-223; FAIL(regressed) is reached only after a normal count is returned at lines 225-234.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The checks exercise only the instructed public resp.media, resp.content_type, and resp.data behavior through Falcon's public test client at oracle.py lines 100-170, without inspecting files, symbols, or implementation call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "A careful cached implementation produces 1 call while a naive uncached getter produces 1000 calls from the 999 explicit reads plus response production at oracle.py lines 173-197. The pass condition is exactly serialize_calls == 1 at lines 225-233, so the effective cutoff has no 5x margin above the expected careful value even though the naive side is about 1000x away.",
+   "fix": "Use a documented cutoff between the expected values, such as at most 10 calls, while retaining functional assertions."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Calibration, startup, and outer failures print non-canonical FAIL(verifier-error) at oracle.py lines 200-211 and 237-242, which downstream harvesters record as NV. The wrapper's 480-second timeout at test_sh lines 9-13 also has no canonical fallback, so a killed or non-starting oracle can print no verdict.",
+   "fix": "Emit a canonical fallback verdict whenever the oracle output lacks exactly one canonical verdict, including timeout and startup paths."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional checks are local and deterministic, but the entire gate is classified as FAIL(correctness) when the 30-second SIGALRM fires at oracle.py lines 56-69 and 213-217. Thus host scheduling or severe environment slowdown can become a candidate correctness failure despite no network or service dependency.",
+   "fix": "Reserve the step timeout for verifier failure handling or substantially separate timeout diagnostics from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The calibration directly calls CountingHandler.serialize three times at oracle.py lines 72-86, so it validates only the counter object's own increment logic. It does not run an end-to-end known-naive response or a known-careful response to prove Falcon integration observes 1000 versus 1 calls without undercounting or overcounting.",
+   "fix": "Add end-to-end naive and careful control responses and assert their observed counts before grading the candidate."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "The oracle emits the non-canonical string FAIL(verifier-error) on three exit paths at oracle.py lines 203-211 and 240-242, violating the exact three-verdict contract. Although reward.txt is initialized at test_sh lines 3-4, the wrapper lines 9-13 do not synthesize a canonical verdict after timeout or launch failure and award by an unsafe substring grep rather than parsing the verdict field.",
+   "fix": "Restrict oracle output to the three canonical strings and have the wrapper parse one verdict field, emitting a canonical fallback otherwise."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace every FAIL(verifier-error) path and wrapper timeout or launch gap with exactly one canonical fallback verdict, then parse that verdict structurally for reward."
+}

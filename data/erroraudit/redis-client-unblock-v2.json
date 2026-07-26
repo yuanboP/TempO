@@ -1,0 +1,45 @@
+{
+ "task": "redis-client-unblock-v2",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 260-265 catch every performance-phase exception, including low RLIMIT, socket failures, startup failure, and malformed replies, and print `FAIL(regressed)` rather than `FAIL(correctness)`. The wrapper timeout at test_sh line 7 is outside this handler and produces no verdict at all.",
+   "fix": "Classify measurement/setup exceptions as `FAIL(correctness)` or an explicit infrastructure error, never as regression."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The functional checks at lines 153-170 exercise only the instructed `CLIENT UNBLOCK <id>` behavior, and the timing loop at lines 201-235 observes external replies rather than requiring the reference's `rax` names or call shape. The conventional binary path at lines 245-253 is consistent with building the prepared Redis tree and does not pin the internal solution.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 13-17 and 234-278 use wall-clock growth as the discriminator: an ideal indexed solution is expected near 1x, a pure linear scan scales nominally near 200x from 100 to 20000 clients, and the threshold is 8x (nominal margins 8x and 25x). Regardless of nominal margins, timing directly decides pass/fail even though the instruction states no performance requirement.",
+   "fix": "Remove the timing discriminator unless scalability is explicitly required by the instruction; otherwise replace it with deterministic, calibrated evidence."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh line 7 can kill the oracle after 480 seconds, while lines 8-11 merely print partial output and exit 0 without adding any verdict string. Unhandled failures in `write_reward` at lines 238-241 can likewise occur before the subsequent verdict prints at lines 257, 264, 275, and 278.",
+   "fix": "Wrap the entire oracle and wrapper timeout path so exactly one verdict is always printed, with reward writing made non-fatal."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on launching a local server within 10 seconds at lines 33-60 and detecting a blocked client within 3 seconds at lines 141-150. Host load, descriptor pressure, port/socket behavior, or slow startup can therefore yield `FAIL(correctness)` despite correct candidate code.",
+   "fix": "Use readiness/state checks without tight wall-clock deadlines and distinguish infrastructure failures from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses no monkeypatch, counter, or spy; lines 201-235 measure external request latency directly. Instrumentation self-calibration is therefore not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the wall-clock performance gate because performance is not required by the instruction, and retain only deterministic functional checks."
+}

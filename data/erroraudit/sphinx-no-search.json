@@ -1,0 +1,45 @@
+{
+ "task": "sphinx-no-search",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 230-237 send every false correctness result, including `sphinx-build failed` returned at lines 89-94, to `FAIL(regressed)` via `if correctness_ok and performance_ok` / `FAIL(regressed)`. Thus an unimplemented or broken feature is mislabeled correct-but-slow rather than `FAIL(correctness)`.",
+   "fix": "Emit `FAIL(correctness)` immediately when correctness fails, and reserve `FAIL(regressed)` for correctness-passing performance failures."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Lines 157-188 require a synthetic doctree passed directly to `IndexBuilder.feed` to be pruned with the expected counters, although the instruction only requires observable HTML-search exclusion. A legitimate efficient reader transform that removes `no-search` nodes before normal indexing can pass the build gate yet fail this direct-feed call shape.",
+   "fix": "Measure an end-to-end Sphinx build or explicitly permit equivalent efficient pruning stages instead of requiring direct `IndexBuilder.feed` behavior."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "Lines 20-24 create 25,000 excluded paragraphs, and lines 198-200 require 0 split calls and at most 8 extra child iterations: careful is 0/0 while naive is about 25,000 extra/nonzero, giving over 3,000x naive-side iteration margin and deterministic exact separation at zero. Line 197 computes `time_ratio`, but lines 198-201 omit it from `efficient`, so timing is not a discriminator.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Only lines 234-237 print verdicts; imports, file operations, Sphinx setup/feed, the assertion at lines 117-119, and `parser.error` at lines 227-228 are uncaught, while the subprocess at line 63 has no timeout. Any such exception, parse exit, or outer timeout occurs before a verdict and therefore produces NV.",
+   "fix": "Wrap the full oracle in exception/timeout handling that always prints `FAIL(correctness)` with diagnostics."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate at lines 66-101 builds a deterministic local temporary Sphinx project and checks its generated search index; line 63 uses no network or external service. No flaky test selection or timing discriminator is involved in correctness.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 179-200 compare the marked tree only with a comment tree that is also supposed to be skipped, and never run an unexcluded naive control. If `CountingLanguage.split` or `CountingChildren.__iter__` silently stops observing work, both measurements can remain zero/equal and the oracle passes.",
+   "fix": "Add an in-run ordinary-container control that must show substantial traversal and nonzero splitting before trusting the marked-tree counters."
+  }
+ ],
+ "nv_explanation": "no NV history; all 9 recorded runs passed, but uncaught exceptions, parser exits, hangs, and the wrapper timeout can still terminate before either verdict print",
+ "overall": "BROKEN",
+ "top_fix": "Emit `FAIL(correctness)` immediately for failed correctness and catch every top-level exception or timeout so broken implementations never become `FAIL(regressed)` or NV."
+}

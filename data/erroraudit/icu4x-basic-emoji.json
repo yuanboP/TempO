@@ -1,0 +1,45 @@
+{
+ "task": "icu4x-basic-emoji",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "oracle.sh:67 captures every cargo failure, and oracle.sh:70-74 maps all nonzero exits\u2014including missing methods, compile errors, and failed correctness assertions\u2014to FAIL(regressed). Thus an unimplemented or incorrect candidate is mislabeled as correct-but-slow.",
+   "fix": "Run a separate functional gate first and emit FAIL(correctness) for every build, API, or assertion failure before any performance classification."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "oracle.sh:16 and oracle.sh:33-37 use the exact EmojiSet trait methods and BasicEmoji exposure required by instruction lines 3-8, without constraining candidate source paths or implementation internals. The injected test-file path is verifier-local and does not pin where the candidate implements the API.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "oracle.sh:43-61 makes wall-clock ratio <4.0 a verdict discriminator although performance is not required; observed careful ratios are 1.00-1.02, giving less than a 5x careful-side margin, while no naive value is measured at all. The required two-sided >=5x separation is therefore unproven and timing noise or a legitimate implementation can determine the verdict.",
+   "fix": "Remove timing from the verdict, or replace it with a deterministic metric having in-run naive and careful controls and verified >=5x margins."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "With set -e, failures while sourcing Cargo setup or creating/writing/changing to the test location at oracle.sh:5-15 and oracle.sh:65 exit before lines 70-74 print a verdict; test_sh:8 can also kill the oracle at 480 seconds with no verdict. The captured cargo-test path itself does print a verdict because oracle.sh:66-74 temporarily disables errexit.",
+   "fix": "Install an EXIT trap that prints FAIL(correctness) unless a verdict was already emitted, and handle wrapper timeout explicitly."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "oracle.sh:67 requires an offline Cargo build, and test_sh:8 imposes a 480-second wall-clock limit, so missing caches/toolchains or resource-dependent compilation delays can fail independently of candidate behavior. The functional assertions are therefore coupled to environment readiness and build timing.",
+   "fix": "Preflight the toolchain and offline dependencies separately, and keep infrastructure timeout failures out of candidate verdicts."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "oracle.sh:43-61 uses direct wall-clock measurements and no monkeypatch, counter, or spy whose silent failure could make all candidates pass. Instrumentation self-calibration is therefore not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history; verdict_stats records 7 PASS(efficient) verdicts and zero NV, although early shell failures or the 480-second wrapper timeout remain latent NV paths",
+ "overall": "BROKEN",
+ "top_fix": "Split correctness from performance so every compile/API/assertion failure prints FAIL(correctness), then remove wall-clock timing as a verdict discriminator."
+}

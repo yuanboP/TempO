@@ -1,0 +1,18 @@
+{
+ "task": "pyglet-layout-transform",
+ "discriminator": "mixed",
+ "threshold_source": "Allocation counts come from the in-process ShaderProgram wrappers (lines 105-128: \"counters = {\"vertex_list\": 0, \"vertex_list_indexed\": 0}\" and \"return total_allocations() - before\"); timing is an in-run relative ratio (lines 193-205: \"statistics.median(samples)\" and \"bounds_ratio = large_ns / max(small_ns, 1)\") compared with a hardcoded gate. The supplied oracle_code is truncated at line 214, so the numeric cutoff itself is not present in the bundle.",
+ "observed_separation": "Careful PASS ratios have median 1.074 (range 1.051-1.096), while the slow naive-like cluster has median 110.218 (106.283-118.097), about 102.7x separation; however seven REG runs are careful-like at 1.024-1.176.",
+ "observed_variance": "Same-job bounds_length_ratio varies by 111.4x for grok-fill15 (1.024-114.123), 104.2x for score2-claude (1.121-116.767), and 103.1x for grok-newtasks (1.031-106.283); the two careful controls vary only 1.043x.",
+ "flip_risk_samples": [
+  "job/grok-fill15#sample-5 (REG, ratio 1.024; same job also 110.218 and 114.123)",
+  "job/score2-claude#sample-8 (REG, ratio 1.121; same job also 116.767)",
+  "job/grok-newtasks#sample-14 (REG, ratio 1.031; same job also 106.283)"
+ ],
+ "verdict": "BROKEN",
+ "why": "The allocation gates are deterministic, but the bounds-performance branch can move by over 100x for the same job, spanning careful-like and naive-like clusters. A solution that passes allocation counts but computes bounds by scanning content can therefore receive a noise-dependent verdict.",
+ "fix": {
+  "type": "counting",
+  "detail": "Replace lines 193-205 and the bounds_ratio gate with spy sequences around large._lines and large._boxes that count __iter__, __getitem__, and __len__ calls; warm left/right/bottom/top once, reset the counters, read all four bounds 80 times, and require exactly 0 sequence operations, proving the getters use cached _content_width/_content_height rather than scanning text."
+ }
+}

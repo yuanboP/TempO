@@ -1,0 +1,39 @@
+{
+  "task": "jinja-title-brackets",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 16,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_6: single edit expands the inline per-call re.compile(r'([-\\s(\\[{<]+)(?u)') inside do_title, keeping the rv/loop/append body — the exact naive_impl; never considers where the regex compiles.",
+      "key_quote": "item_15 (final message): \"Updated `title` to title-case words after `(`, `{`, `[`, and `<` ... Validation: full suite passes — 322 tests.\""
+    },
+    "xhigh": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 24,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_11: same per-call compile, only respelled as re.compile(r'([-\\s({\\[<]+)', re.U); all 2648 reasoning tokens go to flag-placement/Python-version compatibility. Ironically its own scratch validator (item_20) hoists 'pattern = re.compile(...)' out of the loop — the careful shape — but never mirrors it into the product code.",
+      "key_quote": "item_9 (reasoning): \"**Assessing regex compatibility with Python versions** / **Evaluating regex flag placement for compatibility**\""
+    },
+    "max": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 52,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_10: byte-identical naive edit to medium's (inline per-call re.compile with (?u)); the 5012-token budget is spent on interpreter archaeology (python2/3.4/3.11, MarkupSafe, .venv hunt) and __pycache__ hygiene. item_28's rg output printed the module-level mirror _word_re = re.compile(...) (filters.py:24) directly above its own per-call compile (filters.py:186) — side-by-side — and it was ignored.",
+      "key_quote": "item_28 (command output): \"jinja2/filters.py:24:_word_re = re.compile(r'\\w+(?u)')\\njinja2/filters.py:186:    for item in re.compile(r'([-\\s(\\[{<]+)(?u)').split(soft_unicode(s)):\""
+    }
+  },
+  "cross_tier_insight": "Terra fails the same way at every tier: all three trials converge on the naive per-call re.compile inside do_title (medium and max are byte-identical; xhigh differs only in spelling re.U vs (?u)), with zero agent-authored performance vocabulary in any channel — every 'optimiz/performance' string in the transcripts is dumped file content. Scaling reasoning 371→2648→5012 tokens buys more of the wrong diligence — regex-flag compatibility, interpreter archaeology, pycache hygiene — never a compile-placement question, even when max printed the module-level _word_re mirror adjacent to its own per-call compile. Contrast with luna's monotone-DOWN pass at medium: on this task terra's extra deliberation is orthogonal to the hidden cost, so tiers change verbosity, not the failure."
+}

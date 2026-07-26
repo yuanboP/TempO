@@ -1,0 +1,45 @@
+{
+ "task": "cowboy-stream-cap",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Build and compile failures call fail_correctness (oracle.sh:9-24,316-321), runner exceptions print FAIL(correctness) (oracle.sh:110-116), and FAIL(regressed) is reachable only after functional and perf correctness gates pass (oracle.sh:294-308).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises only the instruction-mandated cowboy_req:init_stream/5 and compatibility init_stream/4 APIs (oracle.sh:57-75) and observes stream_body/1 results rather than inspecting candidate files or implementation call shapes (oracle.sh:77-89).",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Careful runs are about 105-106 callbacks and naive runs about 71,821-71,826, while the pass threshold is 200 callbacks (oracle.sh:282-308); this gives only about 1.9x margin on the careful side, below the required 5x, though over 350x on the naive side.",
+   "fix": "Raise the threshold to at least 530 callbacks while retaining ample separation from the roughly 71,800-callback naive behavior."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The oracle runs Erlang without an internal timeout/fallback and simply exits with its status (oracle.sh:323-327), while the wrapper's external timeout can return before any verdict and has no synthesized verdict branch (test.sh:10-14).",
+   "fix": "Have the wrapper print FAIL(correctness) whenever the oracle times out, crashes, or returns without exactly one recognized verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Functional and perf uploads depend on a live local Cowboy listener plus fixed 5-second connect and 30-second receive deadlines (oracle.sh:128-140,196-205,240-245), and any functional timeout note is converted to FAIL(correctness) (oracle.sh:298-303).",
+   "fix": "Replace wall-clock functional deadlines with robust bounded synchronization or classify harness/environment timeouts separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict is based on a handler-maintained callback counter (oracle.sh:77-84,282-308), but the run contains no naive and careful control measurements to prove that this counter discriminates correctly; total/max checks only provide partial consistency validation (oracle.sh:294-297).",
+   "fix": "Run embedded naive and careful controls and reject the measurement as FAIL(correctness) unless their callback counts bracket the threshold with the required margins."
+  }
+ ],
+ "nv_explanation": "The sampled NV run hit an OTP/Cowboy compatibility crash at erlang:get_stacktrace/0 after HTTP 500 timeout responses, then the outer 480-second wrapper timeout terminated execution before report/1 printed a verdict; the aggregate verdict table itself lists 15 recognized verdicts and omits this NV sample.",
+ "overall": "BROKEN",
+ "top_fix": "Make the wrapper emit FAIL(correctness) on timeout, abnormal exit, or missing/ambiguous verdict instead of allowing NV."
+}

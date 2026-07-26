@@ -1,0 +1,45 @@
+{
+ "task": "icu4x-litemap-entry",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "moderate",
+   "evidence": "oracle_code lines 259-266 capture cargo status but never gate on it once metric markers exist; lines 275-285 can therefore emit PASS or FAIL(regressed) after a nonzero test run. A panic or failure after printing the markers can consequently classify broken candidate behavior as correct-but-slow.",
+   "fix": "Require status zero before either performance verdict and map every nonzero run status to FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The instruction requires public entry types and generic-store support, but oracle_code lines 146, 158, and 196 require an exact four-parameter type layout and concrete Vec store spelling. The reference uses that layout, yet a behaviorally equivalent public API with defaults, aliases, or a different generic arrangement would not compile under this oracle.",
+   "fix": "Test behavior through inferred types and only assert the names and operations explicitly required by the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The 4096-element workload at oracle_code lines 203-243 performs 896 absent-key searches, giving about 11,648 comparisons for the careful single-search design and about 23,296 for a naive double search, while lines 280-285 set 15,000. The margins are only about 1.29x and 1.55x, far below 5x on both sides.",
+   "fix": "Redesign the counting workload so calibrated careful and naive controls have at least 5x clearance from the chosen threshold on each side."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "oracle_code line 260 has no internal timeout, while test_sh line 8 can kill the whole oracle after 480 seconds without synthesizing a verdict; after set -e at oracle_code line 262, a failure of cat at line 263 can also exit silently. Thus the exact-one-verdict contract is not guaranteed even though the 14 recorded runs contain no NVs.",
+   "fix": "Wrap all execution and postprocessing paths in a finalizer that always emits exactly one fallback FAIL(correctness) verdict, including timeout and shell-error cases."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "oracle_code line 260 hard-pins cargo +1.84.0 in offline mode and treats any toolchain, dependency-cache, resource, or build failure as candidate correctness at lines 268-272; test_sh line 8 adds a wall-clock timeout. The samples instead show the oracle's own invalid call at line 159, so every sampled candidate was rejected for an oracle-source compile error unrelated to its implementation.",
+   "fix": "Preflight the fixed environment and oracle against the reference, then distinguish infrastructure/oracle failures from candidate correctness failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The counter is incremented in ExpensiveKey::cmp at oracle_code lines 108-115, but lines 218-250 run only the candidate workload and never execute known careful and naive controls. A silent observation failure or changed call path can therefore produce a low count and PASS without in-run calibration.",
+   "fix": "Run fixed naive and careful control implementations in the same process and reject the measurement unless both land in calibrated ranges."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Fix oracle_code line 159 to consume an owned OccupiedEntry, then preflight the corrected oracle against the reference before grading candidates."
+}

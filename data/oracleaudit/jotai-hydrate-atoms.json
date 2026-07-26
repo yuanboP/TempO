@@ -1,0 +1,14 @@
+{
+ "task": "jotai-hydrate-atoms",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded absolute/count thresholds: oracle lines 262-264 require `metric.liveAtoms.finalized >= metric.liveAtoms.total * 0.8`, `metric.emptyStoreHeapDelta < 16 * 1024 * 1024`, and `metric.temporaryAtomHeapDelta < 64 * 1024 * 1024`; there is no in-run control or relative baseline.",
+ "observed_separation": "No naive-like metric-bearing sample is present, so direct careful-vs-naive separation cannot be computed from the bundle. The five careful-like PASS runs finalized 19000/20000 atoms (95%, 15 percentage points above the 80% cutoff), used 218384-231688 bytes for empty stores (72.4-76.8x below the 16 MiB cutoff), and 3147776-3159536 bytes for temporary atoms (21.24-21.32x below the 64 MiB cutoff).",
+ "observed_variance": "Across the five metric-bearing runs, finalization was identical at 95%; empty-store heap delta ranged 218384-231688 bytes (1.061x max/min, about 2.12% CV), and temporary-atom heap delta ranged 3147776-3159536 bytes (1.0037x max/min, about 0.13% CV).",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "The deciding metrics are retained-object/heap-byte counts rather than elapsed time, and all observed PASS measurements have low cross-run spread with at least a 15-point or 21x margin to failure. The samples do not include a naive-like run, so false-negative separation is not empirically demonstrated, but no sampled verdict is remotely noise-sensitive.",
+ "fix": {
+  "type": "counting",
+  "detail": "Delete the two `process.memoryUsage().heapUsed` delta gates at oracle lines 263-264. In both SSR workloads, create and `FinalizationRegistry.register` one unique marker atom per Provider render (hydrate that marker so any retained hydration/store bookkeeping retains it), then after unmount/GC require `finalized >= total * 0.8`, exactly like the live-atom gate at lines 176-200; this turns both leak checks into direct retained-object counts instead of noisy aggregate heap bytes."
+ }
+}

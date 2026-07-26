@@ -1,0 +1,45 @@
+{
+ "task": "celery-engine-callback",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "oracle.py:286-291 catches every exception from both functional checks and the counter gate and prints `FAIL(regressed)`; there is no `FAIL(correctness)` path, so an unimplemented API failing at oracle.py:118 is mislabeled as correct-but-slow.",
+   "fix": "Catch functional failures as `FAIL(correctness)` and reserve `FAIL(regressed)` solely for a successfully measured count above the threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "oracle.py:218-230 requires the callback to be exposed specifically as `backend.session_manager.engine_callback` and to be object-identical, although the instruction requires configuration and behavior rather than that public storage attribute.",
+   "fix": "Verify callback effects through engine creation instead of inspecting `SessionManager.engine_callback` identity."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "oracle.py:248-271 gives a careful implementation about 1 engine hash, a naive per-lookup tracking implementation about 100001 hashes, and accepts at most 5, yielding margins of 5x and roughly 20000x; `median_seconds` at oracle.py:263-266 is reported but not a discriminator.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "oracle.py:21-25 imports candidate modules before the verdict-catching block at oracle.py:285-291, and oracle.py:99-107 blocks on `receive.recv()` before reaching its 30-second join/kill logic; either path can end without any verdict string.",
+   "fix": "Wrap imports and all execution in a top-level verdict handler, and poll/join the child before receiving so every timeout prints a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "oracle.py:84-97 makes every fork-sensitive functional check depend on creating a real OS `fork` child, while oracle.py:99-107 has ineffective timeout ordering, so process-resource or hung-child failures can fail independently of candidate correctness.",
+   "fix": "Use bounded child polling with deterministic cleanup and classify infrastructure/process-launch failures separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "oracle.py:248-271 runs the hash counter only against the candidate and asserts only `engine_hashes <= 5`; it has neither a naive control that must exceed the threshold nor a careful control/lower-bound proving hashes are observed.",
+   "fix": "Run in-process naive and careful controls and assert the counter separates them before grading the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history; all 5 recorded runs printed PASS(efficient), although pre-try import failures and a blocked child receive remain latent NV paths",
+ "overall": "BROKEN",
+ "top_fix": "Split verdict handling so every functional exception prints FAIL(correctness), and emit FAIL(regressed) only after functional success when the calibrated hash count exceeds the threshold."
+}

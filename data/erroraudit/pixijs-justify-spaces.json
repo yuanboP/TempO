@@ -1,0 +1,45 @@
+{
+ "task": "pixijs-justify-spaces",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 39-43 define the only failure helper as `FAIL(correctness)`, and lines 329-350 route correctness and workload exceptions through it. The sole `FAIL(regressed)` path is the explicit over-limit branch at lines 353-362.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Lines 304-310 pin efficiency to the exact implementation detail `String.prototype.split(' ')`, and lines 353-356 reject implementations exceeding that call count although the instruction demands behavior, not this API/call shape. A legitimately efficient alternative that uses `split(' ')` can therefore be rejected.",
+   "fix": "Remove the call-shape counter or replace it with an implementation-neutral requirement and measurement explicitly stated in the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The counting workload is defined at lines 303-326 and the cutoff is 55,000 at lines 353-356; samples show careful=22,016 and naive=66,208. The cutoff is only 2.50x above careful and 1.20x below naive, so neither side has the required 5x margin.",
+   "fix": "Redesign the workload/metric to create at least 5x threshold margin on both sides before using it for verdicts."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Top-level dependency and canvas initialization at lines 9-12 and 74-86 can throw before any verdict handler, and the wrapper's wall-clock timeout can terminate the process before a verdict. Historical counts sum to all 62 runs, so this is latent rather than observed.",
+   "fix": "Wrap all top-level initialization in a catch that prints `FAIL(correctness)` and have the wrapper print that verdict on timeout or signal termination."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on a native canvas package at line 12 and host/repository font availability at lines 14-37, while the build at lines 51-52 is also inside the verdict path. Missing or differing fonts/native dependencies can fail layout assertions independently of candidate correctness.",
+   "fix": "Provision and explicitly register one verifier-owned font and preflight native dependencies before grading candidate behavior."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 304-326 monkeypatch `String.prototype.split` and count one candidate workload, then lines 353-356 compare it only with a hardcoded limit. There is no in-run naive control proving the spy increments or careful control proving acceptable overhead, so silent instrumentation failure can pass everything.",
+   "fix": "Run instrumented naive and careful controls in the same process and abort with `FAIL(correctness)` unless both calibrated count ranges are observed."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the implementation-pinned `String.prototype.split(' ')` verdict gate, or explicitly specify the performance requirement and replace it with a calibrated implementation-neutral metric."
+}

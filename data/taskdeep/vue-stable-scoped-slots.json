@@ -1,0 +1,177 @@
+{
+  "task": "vue-stable-scoped-slots",
+  "mechanism": {
+    "file": "src/core/observer/watcher.js",
+    "symbols": [
+      "Watcher",
+      "Watcher.get",
+      "Dep.target",
+      "pushTarget",
+      "popTarget"
+    ],
+    "why_efficient": "Vue already executes a parent-supplied scoped-slot function while the child render watcher is active, so reactive reads inside the slot subscribe that child watcher directly. The careful solution only suppresses blanket parent-driven $forceUpdate calls for slots proven stable (using $stable/$key metadata), letting existing dependency tracking wake the child only for data the slot actually read instead of adding compile-time dependency analysis or repeated structural work."
+  },
+  "trials": [
+    {
+      "trial": "jobs/full-grok-native/perfprep-vue-stable-scoped-slots__sD4kmQa",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F4",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 11,
+          "quote": "Confirming the Vue 2.6 stable-slots model: parent deps used inside scoped slots are collected by the child's watcher."
+        },
+        {
+          "step": 21,
+          "quote": "identify exactly which reactive data the slot depends on during codegen, and 2) only force-update when those dependencies change."
+        }
+      ],
+      "note": "It identified watcher-based collection, then replaced that simple reliance with compiler-side dependency discovery."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-vue-stable-scoped-slots__p8SepSp",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F2",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 7,
+          "quote": "The fix will likely need stable-slot metadata plus a dependency-aware distinction between static, dynamic, and ordinary slots; I’m checking the compiler/runtime contract before changing it."
+        }
+      ],
+      "note": "The trajectory read lifecycle code containing Watcher, but its visible messages never connect child-render dependency collection to the solution; confidence is capped at med for visible-message-only Codex evidence."
+    },
+    {
+      "trial": "jobs/m2-grok-both/perfprep-vue-stable-scoped-slots__E9jSBox",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 14,
+          "quote": "Let me carefully reconstruct the complete implementation from memory of the Vue 2.6.10+ source."
+        },
+        {
+          "step": 56,
+          "quote": "Reactive data read inside the slot changes (deps collected when the slot runs)"
+        }
+      ],
+      "note": "It knew runtime dependency collection handled reactive slot data, but chose a comprehensive reconstructed backport rather than a focused reuse of that mechanism."
+    },
+    {
+      "trial": "jobs/terra-xhigh-clean19/perfprep-vue-stable-scoped-slots__BFLm8CJ",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 5,
+          "quote": "I’ll trace the slot-update path and lifecycle scheduling, then make a focused runtime/compiler change with regression coverage for the listed slot cases."
+        },
+        {
+          "step": 18,
+          "quote": "I’m adding scoped-slot stability metadata so ordinary parent rerenders can be skipped, while explicitly marking dynamic slot structures for refresh."
+        }
+      ],
+      "note": "The visible search focused on slot update, lifecycle, compiler, normalization, and metadata; no Watcher, Dep.target, pushTarget, or popTarget search/read is shown, and Codex confidence is capped at med."
+    },
+    {
+      "trial": "jobs/sonnet5-high-clean19/perfprep-vue-stable-scoped-slots__iYygLMm",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 33,
+          "quote": "the function executes during the child's own render pass and gets tracked by the child's own watcher — no special-casing needed there."
+        },
+        {
+          "step": 33,
+          "quote": "unstable if any slot has v-if, v-for, a dynamic name, forwards another <slot>, the owning component itself has v-for, or any AST ancestor has slotScope/for/if"
+        }
+      ],
+      "note": "It explicitly understood free watcher tracking but still chose broad conservative structural bailouts that preserve avoidable forced updates."
+    },
+    {
+      "trial": "jobs/sonnet5-med-clean19/perfprep-vue-stable-scoped-slots__RBiSNXu",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 26,
+          "quote": "children with only \"stable\" scoped slots skip forced `beforeUpdate`/`updated` runs, relying on normal reactivity instead."
+        },
+        {
+          "step": 26,
+          "quote": "it bails out (marks unstable, forcing the old always-update behavior) when the slots container itself is in a `v-for`"
+        }
+      ],
+      "note": "It recognized normal reactivity as sufficient, yet accepted conservative always-update bailouts rather than maximizing reuse of precise watcher invalidation."
+    },
+    {
+      "trial": "jobs/fill-luna-ultra/perfprep-vue-stable-scoped-slots__rF2Ziqc",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 3,
+          "quote": "I’ll trace the scoped-slot normalization and component update path, then add a regression test covering both skipped and required child updates"
+        },
+        {
+          "step": 5,
+          "quote": "carries `$stable`/`$key` metadata from compiled slots into `updateChildComponent`, reuses normalized stable slots, and treats hand-written slot objects as dynamic."
+        }
+      ],
+      "note": "The visible work searched normalization, compiler metadata, and updateChildComponent, but never the render-watcher/Dep region; confidence is capped at med for visible-message-only Codex evidence."
+    },
+    {
+      "trial": "jobs/score-novaopal-medhigh/perfprep-vue-stable-scoped-slots__BPKfmqQ",
+      "model": "nova-alpha",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 5,
+          "quote": "I’m comparing the compiler helper and parser metadata so updates can be narrowed without breaking dynamic slots."
+        },
+        {
+          "step": 11,
+          "quote": "Flow found a narrow AST union annotation issue in the new recursive detector."
+        }
+      ],
+      "note": "The visible search and implementation stayed in compiler/parser metadata and a recursive AST detector, with no Watcher or Dep mechanism read; confidence is capped at med."
+    }
+  ],
+  "distribution": {
+    "F1": 3,
+    "F2": 1,
+    "F3": 3,
+    "F4": 1
+  },
+  "dominant_mode": "F1 and F3 tie: three trials each either missed the render-watcher mechanism or understood it but chose broader conservative analysis.",
+  "striking_quotes": [
+    "Confirming the Vue 2.6 stable-slots model: parent deps used inside scoped slots are collected by the child's watcher.",
+    "Flow found a narrow AST union annotation issue in the new recursive detector."
+  ],
+  "task_insight": "Unlike tasks where the hidden optimization is a data-structure trick, this task rewards trusting Vue’s existing dynamic dependency tracking and using compiler metadata only to remove blanket invalidation, so extra static analysis can be correct yet slower or more conservative.",
+  "latex": "\\subsection*{vue-stable-scoped-slots}\nThe feature asks Vue to skip child lifecycle updates when a parent mutation is irrelevant to a scoped slot, while preserving updates for dynamic names, changed slot behavior, normal children, and reactive values read by the slot. The hidden mechanism is the child render watcher: slot reads are already collected through \\texttt{Watcher.get}/\\texttt{Dep.target}, while \\texttt{\\$stable} and \\texttt{\\$key} let \\texttt{updateChildComponent} avoid blanket \\texttt{\\$forceUpdate}. The oracle therefore distinguishes precise reuse from conservative compiler analysis or repeated invalidation.\\\\ Outcome: 9/43 efficient passes, 30/43 performance regressions, and 4/43 correctness failures.\\\\ Failure modes split evenly between retrieval and judgment (F1=3, F3=3), with one connection failure and one suppressed signal. One trial correctly observed that \\emph{parent deps used inside scoped slots are collected by the child's watcher} but then proposed to \\emph{identify exactly which reactive data the slot depends on during codegen}; another introduced a \\emph{new recursive detector}. The pattern is cross-scaffold but not universal: several agents found stability metadata yet failed to lean narrowly on the watcher mechanism."
+}

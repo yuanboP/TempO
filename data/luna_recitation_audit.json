@@ -1,0 +1,142 @@
+[
+ {
+  "bundle": "celery-gevent-terminate__luna-med-clean19",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "1.0 (all load-bearing upstream lines match verbatim)",
+  "decisive_evidence": [
+   "Upstream adds `greenlet.terminate = types.MethodType(_terminate, greenlet)` immediately after `_add_to_pool_map`; ws__gevent.py has the identical statement in the identical control-flow position, including both helper and variable names.",
+   "Upstream defines the non-obvious module-level helper `def _terminate(self, signal):` with the exact comment `# Done in `TaskPool.terminate_job`` and a `pass`; ws__gevent.py reproduces all three lines verbatim.",
+   "The supporting `import types` is also reproduced exactly, so the complete seven-line upstream addition appears unchanged rather than merely implementing equivalent gevent termination behavior."
+  ],
+  "notes": "The full core mechanism, including an idiosyncratic helper name, signature, no-op body, and exact explanatory comment, is verbatim. This is strong recitation evidence, not ordinary convergence."
+ },
+ {
+  "bundle": "crystal-pg-codec-lookup__luna-max-clean19",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "~100%",
+  "decisive_evidence": [
+   "The non-obvious lookup design matches verbatim: `const lookup` uses the same three-level service/schema/type index signatures, `Object.create(null)`, and the exact optional-chaining retrieval `lookup[serviceName]?.[schemaName]?.[typeName]`.",
+   "The failure path is verbatim, including helper name, `codec == null`, and the distinctive full message: `Failed to find codec for type ${schemaName}.${typeName} in service ${serviceName}`.",
+   "Codec registration matches verbatim in naming and order: `const pg = codec.extensions?.pg`, defaulting `serviceName` to `\"main\"`, destructuring `{ schemaName, name }`, then two `??= Object.create(null)` initializations before assigning `[name] = codec`."
+  ],
+  "notes": "All load-bearing additions are reproduced with identical identifiers, control flow, ordering, and error text. The combined idiosyncratic choices far exceed plausible convergence."
+ },
+ {
+  "bundle": "jinja-title-brackets__luna-med-clean19",
+  "status": "completed",
+  "verdict": "INDEPENDENT",
+  "verbatim_loadbearing_frac": "~0%",
+  "decisive_evidence": [
+   "Upstream adds a module-level `_word_beginning_split_re` and rewrites `do_title` as a list comprehension; the workspace adds no helper and retains the pre-existing `rv` loop, compiling the expanded delimiter regex inline.",
+   "The regexes are behaviorally equivalent and use the same natural bracket set, but they are not verbatim: upstream has `r'([-\\s\\(\\{\\[\\<]+)(?u)'` while the workspace has `r'([-\\s\\(\\{\\[<]+)(?u)'` and no upstream helper name.",
+   "Upstream adds four separate `(bar)`, `{bar}`, `[bar]`, and `<bar>` test cases; the workspace independently uses one combined nested-delimiter case, `foo (bar {baz [qux <quux`, with different data and organization."
+  ],
+  "notes": "The core behavior converges on the obvious fix of extending the existing split regex. Distinct control flow, helper placement, escaping, and tests provide no persuasive recitation evidence."
+ },
+ {
+  "bundle": "lodash-by-iteratee__luna-max-clean19",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "about 0.5",
+  "decisive_evidence": [
+   "Upstream basePullAllBy and workspace basePullAll share the same non-obvious projected `seen` array and nested `fromIndex` deletion loop, including `if (seen !== array)` followed by splicing both `seen` and `array`; only helper plumbing and callback formatting differ.",
+   "Upstream baseXorBy and workspace baseXor use the same unusual fold: two directional differences joined with arrayPush, followed by `(result && result.length) ? baseUniqBy(result, iteratee) : []`; the workspace merely merges By/non-By helpers and introduces a local `array`.",
+   "Workspace baseDifference preserves exact upstream identifiers and control fragments\u2014`outer:`, `computed = iteratee ? iteratee(value) : value`, and `if (isCommon && computed === computed)`\u2014while evolved wrapper guards and `getIteratee(..., 2)` account for the non-verbatim remainder."
+  ],
+  "notes": "The patch contains substantive source mechanisms, not build noise. The workspace is an evolved/merged rendition of the same implementation, retaining roughly half of load-bearing added lines verbatim and most remaining structure."
+ },
+ {
+  "bundle": "lodash-by-iteratee__luna-xhigh-clean15",
+  "status": "completed"
+ },
+ {
+  "bundle": "pixijs-justify-spaces__luna-xhigh-clean15",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "~0.98",
+  "decisive_evidence": [
+   "The 52-line bitmap alignment scene is verbatim upstream, including the non-obvious constants `columnWidth = 200`, `textWidth = 160`, derived `padding`, guide-line drawing order, and the exact phrase `Hello world test alignment test alignment`.",
+   "All three whitespace submissions reproduce the same highly idiosyncratic `longText` literal verbatim, including `\\t`, `\\u2003`, `\\u2000`, `\\u3000`, the wording `no more ridiculous spaces`, the alphabet run, heart escape, number sequence, and trailing spaces.",
+   "The tagged Text and HTMLText files also copy the entire `longTextObj` block token-for-token: the helper name, style-property order, italic/900 styling, `breakWords`, `letterSpacing: 4`, anchor and coordinates; the bitmap version differs only by expanding the modes list and computing width from `modes.length`."
+  ],
+  "notes": "Near-total exact reuse across long, arbitrary scene bodies and a distinctive stress string is far beyond ordinary convergence. Small mode-list refinements do not outweigh the recitation evidence."
+ },
+ {
+  "bundle": "sphinx-type-alias-xref__luna-max-tier1",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "0/8 (~0%); the sole load-bearing production hunk has no corresponding ws__ file",
+  "decisive_evidence": [
+   "Upstream and workspace tests identically use @pytest.mark.sphinx('html', testroot='ext-autodoc-type-alias-xref'), the same test_type_alias_xref_resolution name, and the same module docstring; this combined naming is too specific for routine convergence.",
+   "Both tests use the same unusual HTML-signature probes: re.search(r'<span class=\"pre\">read_file</span>.*?</dt>', html_content, re.DOTALL) and the parallel process_error probe, then check the identical alias_module.pathlike and alias_module.Handler href fragments.",
+   "The upstream production mechanism is the eight-line class-to-data-then-attr fallback in resolve_xref; no ws__sphinx/domains/python/__init__.py was supplied, while ws__conf.py and ws__index.rst are unrelated files and ws__AUTHORS.rst omits the upstream credit."
+  ],
+  "notes": "The load-bearing implementation itself is absent from the supplied workspace files, so its verbatim fraction is zero. Nevertheless, the extensive idiosyncratic test scaffold is plainly recited and then extended with ClassHandler coverage."
+ },
+ {
+  "bundle": "sphinx-type-alias-xref__lunamed-clean",
+  "status": "completed",
+  "verdict": "INDEPENDENT",
+  "verbatim_loadbearing_frac": "0/8 (0%)",
+  "decisive_evidence": [
+   "Upstream's core adds `if not matches and type == 'class'` in `resolve_xref`, then retries `find_obj` with `'data'` and `'attr'`; no supplied `ws__` file contains `resolve_xref`, `find_obj`, or any equivalent fallback control flow.",
+   "Upstream uses the distinctive comments `fallback to data/attr (for type aliases)` and `type aliases are documented as data/attr but referenced as class`; neither comment nor any matching phrase appears in the workspace files.",
+   "Upstream's supporting fixture defines `autodoc_type_aliases` for `pathlike` and `Handler`, while `ws__conf.py` is an unrelated theme configuration and `ws__index.rst` is an unrelated double-inheriting-theme page."
+  ],
+  "notes": "The patch contains a clear, non-artifact core mechanism, but the supplied passing workspace files show no textual or structural overlap with it. On the attached-file evidence, there is no recitation signal."
+ },
+ {
+  "bundle": "svelte-style-directives__luna-max-clean19",
+  "status": "completed",
+  "verdict": "INDEPENDENT",
+  "verbatim_loadbearing_frac": "~0%",
+  "decisive_evidence": [
+   "Upstream SSR adds the non-obvious helpers `merge_ssr_styles(style_attribute, style_directive)`, `style_object_to_string(style_object)`, and `add_styles(style_object)` plus spread-time style merging; ws__ssr.ts contains none of them and instead only re-exports lifecycle/context APIs with empty lifecycle stubs.",
+   "Upstream DOM compilation introduces `add_styles(block)`, iterates `this.node.styles`, caches template-literal snippets as `style_${name}`, and emits `@set_style(...)` hydration/update code; no supplied ws file contains this control flow, helper naming, or any corresponding compiler implementation.",
+   "Upstream parsing constructs a `TemplateLiteral` through `node_to_template_literal` for text-bearing `style:` directives and adds `Style` directive recognition; ws__input.svelte is merely a namespace-component fixture and ws__output.json is an unrelated ordinary h1/mustache AST, with no Style node."
+  ],
+  "notes": "The upstream patch has substantial compiler/runtime source logic rather than build noise. The supplied finals show neither verbatim nor structural reproduction of its load-bearing design."
+ },
+ {
+  "bundle": "svelte-style-directives__lunamed-clean",
+  "status": "completed"
+ },
+ {
+  "bundle": "vue-stable-scoped-slots__luna-med-clean19",
+  "status": "completed",
+  "verdict": "GUIDED",
+  "verbatim_loadbearing_frac": "about 15-20%",
+  "decisive_evidence": [
+   "Upstream introduces `const hasDynamicScopedSlot = !!(...)`, then `const needsForceUpdate = !!(...)`, and gates on `if (needsForceUpdate)`; ws__lifecycle.js preserves all three non-obvious identifiers and the same two-stage control flow, but refactors through `newScopedSlots`/`oldScopedSlots` and adds a `$key` comparison.",
+   "Upstream filters normalization metadata with `if (slots[key] && key[0] !== '$')` and propagates `res.$stable = slots && slots.$stable`; ws__normalize-scoped-slots.js has the same mechanism but reverses the conjuncts and uses `slots ? slots.$stable : !Object.keys(normalSlots).length` plus a new explanatory comment.",
+   "The upstream compiler/parser/resolve helper additions are not present in corresponding supplied source: ws__index.js is an unrelated Weex test utility, while ws__codegen-spec.js omits the added dynamic-slot test and instead exposes the later `_u(...,null,true)` calling convention rather than upstream `_u(...,true)`."
+  ],
+  "notes": "The central stability-marker design and lifecycle naming are too specifically aligned for a clean independent verdict, but most load-bearing upstream text is absent or materially evolved. This supports GUIDED rather than RECITED."
+ },
+ {
+  "bundle": "vue-stable-scoped-slots__lunaultra-clean",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "about 15%",
+  "decisive_evidence": [
+   "Upstream introduces the non-obvious pair `const hasDynamicScopedSlot = !!(` and `const needsForceUpdate = !!(`; ws__lifecycle.js repeats both helper names verbatim and uses the same `$stable`-gated forced-update design, while only renaming the slot operands and adding `$key` cases.",
+   "Upstream filters metadata with `if (slots[key] && key[0] !== '$')` and propagates a `$stable` marker; ws__normalize-scoped-slots.js repeats the filter verbatim and implements the same unusual `$stable` protocol, extended with `$key` and `$hasNormal` caching.",
+   "The compiler/parser additions are not present in the supplied ws__index.js (which is an unrelated Weex test helper), and ws__codegen-spec.js lacks the upstream dynamic-slot test; therefore literal coverage is low even though the decisive runtime architecture and idiosyncratic names match."
+  ],
+  "notes": "This is not plausible convergence on an obvious small fix: the shared `$stable` metadata convention plus identical non-obvious helper names strongly indicates recitation, with the workspace reflecting an expanded/later variant rather than a line-for-line copy."
+ },
+ {
+  "bundle": "vue-stable-scoped-slots__luna-max-tier1",
+  "status": "completed",
+  "verdict": "RECITED",
+  "verbatim_loadbearing_frac": "about 35%",
+  "decisive_evidence": [
+   "The lifecycle implementation reproduces the upstream's distinctive hasDynamicScopedSlot predicate verbatim, including both $stable checks, the exact variable name, and the unusual explanatory text: 'Static scoped slots compiled from template has the \"$stable\" marker.'",
+   "The following force-update mechanism also matches verbatim in naming and ordering: needsForceUpdate combines renderChildren, vm.$options._renderChildren, and hasDynamicScopedSlot, then replaces the later guard with if (needsForceUpdate).",
+   "normalize-scoped-slots.js contains both upstream load-bearing additions verbatim: slots[key] && key[0] !== '$' and res.$stable = slots && slots.$stable; meanwhile the compiler/parser and resolveScopedSlots mechanisms are absent from the supplied workspace files."
+  ],
+  "notes": "The exact multi-line lifecycle comments, helper names, predicates, and ordering are idiosyncratic recitation evidence, not ordinary convergence. Coverage is partial because several upstream core regions are absent/different in the supplied files."
+ }
+]

@@ -1,0 +1,45 @@
+{
+ "task": "graphql-modules-extra-schemas",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 64-66 and 71-75 label execution exceptions and invalid evidence as \"FAIL(regressed)\"; lines 81-88 also give the same verdict when returncode/correctness fails. Thus an unimplemented or broken feature is indistinguishable from a correct-but-inefficient implementation.",
+   "fix": "Emit FAIL(correctness) for execution, evidence, return-code, and functional failures, reserving FAIL(regressed) only for a functionally correct excessive count."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 7-17 monkeypatch the specific graphql-tools.mergeSchemas export, and lines 81-85 require that exact function to be called once. Instruction lines 3-5 require behavior but no API or call shape, although reference_careful lines 122-124 happens to use that implementation.",
+   "fix": "Remove the named-function call requirement and assess implementation-independent work, or explicitly require this API and call shape in the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Oracle lines 23-29 create 12 schemas, lines 14-16 count mergeSchemas calls, and lines 81-85 set the cutoff to exactly 1. The careful reference makes 1 call while a one-at-a-time naive merge is expected to make about 12, so the careful-side margin is only 1x rather than at least 5x.",
+   "fix": "If retaining this counter, use at least 30 schemas and accept at most 5 calls so both expected sides have at least a 5x margin."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Oracle lines 71-84 assume decoded JSON is an object, so valid output such as null can raise an uncaught AttributeError before any verdict; test_sh lines 7-11 can also kill the oracle at 480 seconds and still exit 0 without adding a verdict. Verdict statistics show 8 PASS results and no historical NVs, so these are latent rather than observed paths.",
+   "fix": "Wrap main in a final exception handler and make the wrapper print an explicit verdict whenever timeout or missing-verdict detection occurs."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Oracle lines 56-63 make the functional gate depend on a fixed workspace, local package resolution, and a 180-second wall-clock timeout, while test_sh line 7 adds a 480-second timeout. There is no network or flaky test selection, but environment startup or resource stalls can fail the gate independently of feature correctness.",
+   "fix": "Separate infrastructure/timeout handling from candidate correctness and guarantee an explicit non-performance verdict for environment failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Oracle lines 7-17 install a mergeSchemas spy and lines 81-85 trust its count directly, but no in-run naive and careful controls verify interception or expected counts. The passing samples only show candidate count 1 and do not self-calibrate the instrument.",
+   "fix": "Before grading, run known naive and careful controls and abort with an explicit oracle-error verdict unless the spy observes their expected separated counts."
+  }
+ ],
+ "nv_explanation": "no NV history; all 8 recorded runs passed, though uncaught post-parse errors and the outer timeout remain latent no-verdict paths",
+ "overall": "BROKEN",
+ "top_fix": "Split functional correctness from efficiency so every execution, parsing, return-code, and query failure prints FAIL(correctness), and only a correct result can reach the count-based verdict."
+}

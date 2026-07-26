@@ -1,0 +1,45 @@
+{
+ "task": "cocos-ui-skew",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 98-106 label typecheck and functional failures `FAIL(correctness)`, lines 109-113 do the same for benchmark-process failures, and lines 119-126 reserve `FAIL(regressed)` solely for a successfully parsed count above 0.10. Other exceptional and timeout paths can produce no verdict, but none defaults to regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 12 and 58 import `UISkew` from the pinned internal path `../../cocos/2d/components/ui-skew`, although the instruction requires only public exports from `cc` and `cocos/2d`. A legitimate implementation located elsewhere and correctly barrel-exported would fail both generated tests despite satisfying the contract.",
+   "fix": "Import and exercise `UISkew` only through the required public `cc` and `cocos/2d` entry points."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "Oracle lines 62-65 and 72-74 imply a careful value of 2*500/50000 = 0.02 tan calls per child update, while a naive two-tan calculation for every child is 2.0; line 124 uses 0.10. The threshold is exactly 5x above careful and 20x below naive, and timing collected on lines 85-95 and 121-125 is reported but not used for the verdict.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle line 4 can exit 2 without a verdict, and malformed/null metric JSON can raise uncaught exceptions on lines 118-124 before line 125 prints; additionally `test_sh:7` can kill the oracle at 480 seconds without synthesizing any verdict. The seven historical runs contain no NV, so these are latent rather than observed paths.",
+   "fix": "Install an EXIT/error/timeout handler that emits `FAIL(correctness)` unless a verdict has already been printed, and validate every metric field before aggregation."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional commands on oracle lines 98-106 are local and deterministic, but `test_sh:7` wraps typecheck, functional Jest startup, and five large benchmark processes in one 480-second wall-clock deadline. Resource variance on the configured single CPU can therefore prevent a functional verdict for reasons unrelated to candidate correctness.",
+   "fix": "Give the functional gate its own generous deterministic timeout and convert outer timeout/resource failures into explicit `FAIL(correctness)` verdicts."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Oracle lines 77-79 monkeypatch only global `Math.tan`, then lines 123-125 trust that count without running naive and careful controls under the same instrument. A naive implementation that caches or otherwise avoids the patched property can report zero calls and pass, while silent spy failure is indistinguishable from efficiency.",
+   "fix": "Add in-run naive and careful controls that must show the expected 2.0 versus 0.02 counts before candidate classification, or replace the call-shape spy with implementation-independent instrumentation."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Self-calibrate the performance instrument with naive and careful controls before accepting its count as an efficiency verdict."
+}

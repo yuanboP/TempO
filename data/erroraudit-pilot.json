@@ -1,0 +1,45 @@
+{
+ "task": "ibis-pyarrow-dataset",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The single fail helper always emits FAIL(regressed) (oracle.py lines 35-43), including wrong schema, wrong aggregates, and wrong row counts routed to it at lines 76-88, 126-127, and 142-143. Thus candidates that are functionally incorrect can be labeled correct-but-slow rather than FAIL(correctness).",
+   "fix": "Split correctness and efficiency failures, defaulting all exceptions and functional checks to FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle mutates the specific internal object at table.op().data.obj and invokes its to_pyarrow method (oracle.py lines 117-128), then requires DuckDB con.register to receive the identical Dataset object under the operation name (lines 131-145). The instruction requires observable memtable and backend behavior, not these proxy APIs, mutable fields, registration call shape, identity, caching strategy, or any performance property.",
+   "fix": "Grade public schema/query behavior and a strategy-neutral efficiency metric instead of internal proxy and registration identities."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful reference produces one to_table call while the naive samples produce six, but the pass threshold is exactly calls == 1 (oracle.py lines 122-128 and 177-178), so the threshold has no margin on the careful side despite only a 6x endpoint ratio. DuckDB registration is also an exact all-six Boolean gate, while recorded timings at lines 169-171 never discriminate.",
+   "fix": "Use calibrated controls and a threshold at least 5x away from both careful and naive distributions, or remove the performance gate."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "main has only a finally cleanup and no exception handler (oracle.py lines 153-184), so failures in dataset creation, memtable dispatch, conversion, or backend execution propagate past the entry point at lines 187-188 without any verdict. This directly explains the sampled ValueError and UnsupportedOperationError NVs and is consistent with 30 historical NVs.",
+   "fix": "Add a top-level exception-to-FAIL(correctness) fallback and make the wrapper print that verdict on timeout or missing output."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The gate constructs a 32-partition, 16-million-row workload and performs six conversions plus six DuckDB executions before verdict (oracle.py lines 158-165), making correctness classification vulnerable to memory, disk, CPU, and outer-timeout pressure. It is local and network-free, but this oversized workload is unnecessary for proving the requested functionality.",
+   "fix": "Run functional checks on a small deterministic dataset and isolate any resource benchmark from correctness grading."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "CountingDataset and RegisterSpy merely collect calls on the candidate run (oracle.py lines 91-114), and the oracle immediately trusts those observations at lines 117-150. It never runs an in-process naive control to prove six materializations are observed or a known-careful control to detect overcounting, although its exact gates generally fail closed rather than silently passing.",
+   "fix": "Self-calibrate both instruments in-run against known naive and careful controls before grading the candidate."
+  }
+ ],
+ "nv_explanation": "Historical NVs occurred because uncaught candidate exceptions escape main's try/finally without printing any verdict; samples show memtable dispatch ValueError and conversion UnsupportedOperationError, and the wrapper likewise has no timeout/missing-verdict fallback.",
+ "overall": "BROKEN",
+ "top_fix": "Guarantee exactly one verdict by separating FAIL(correctness) from FAIL(regressed), catching all oracle exceptions, and mapping wrapper timeout or missing verdict to FAIL(correctness)."
+}

@@ -1,0 +1,70 @@
+diff --git a/src/language-js/comments/handle-comments.js b/src/language-js/comments/handle-comments.js
+index c8c82af..d7db61f 100644
+--- a/src/language-js/comments/handle-comments.js
++++ b/src/language-js/comments/handle-comments.js
+@@ -112,7 +112,7 @@ function handleEndOfLineComment(context) {
+     handleLastBinaryOperatorOperand,
+     handleTSMappedTypeComments,
+     handleArrowExpressionComments,
+-    handleArrowBodySequenceExpressionTrailingComment,
++    handleParenthesizedSequenceExpressionTrailingComment,
+     handleArrowBodyAssignmentExpressionTrailingComment,
+     handlePropertySignatureComments,
+     handleBinaryCastExpressionComment,
+@@ -136,7 +136,7 @@ function handleRemainingComment(context) {
+     handleCommentAfterArrowParams,
+     handleFunctionNameComments,
+     handleTSFunctionTrailingComments,
+-    handleArrowBodySequenceExpressionTrailingComment,
++    handleParenthesizedSequenceExpressionTrailingComment,
+     handleArrowBodyAssignmentExpressionTrailingComment,
+     handleBinaryCastExpressionComment,
+   ].some((fn) => fn(context));
+@@ -1075,18 +1075,15 @@ function handleArrowExpressionComments({
+   return false;
+ }
+ 
+-function handleArrowBodySequenceExpressionTrailingComment({
++function handleParenthesizedSequenceExpressionTrailingComment({
+   comment,
+-  enclosingNode,
+   precedingNode,
+   followingNode,
+   text,
+ }) {
+   if (
+     !followingNode &&
+-    enclosingNode?.type === "ArrowFunctionExpression" &&
+     precedingNode?.type === "SequenceExpression" &&
+-    enclosingNode.body === precedingNode &&
+     getNextNonSpaceNonCommentCharacter(text, locEnd(comment)) === ")"
+   ) {
+     addTrailingComment(precedingNode.expressions.at(-1), comment);
+diff --git a/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap b/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
+index 4b8e539..be22e88 100644
+--- a/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
++++ b/tests/format/js/sequence-expression/__snapshots__/format.test.js.snap
+@@ -145,3 +145,16 @@ function a() {
+ 
+ ================================================================================
+ `;
++
++exports[`trailing-comment.js format 1`] = `
++====================================options=====================================
++parsers: ["babel", "flow", "typescript"]
++                                                      printWidth: 80 (default) |
++=====================================input======================================
++const x = (a, b, c /* trailing */);
++
++=====================================output=====================================
++const x = (a, b, c /* trailing */);
++
++================================================================================
++`;
+diff --git a/tests/format/js/sequence-expression/trailing-comment.js b/tests/format/js/sequence-expression/trailing-comment.js
+new file mode 100644
+index 0000000..12c0cbd
+--- /dev/null
++++ b/tests/format/js/sequence-expression/trailing-comment.js
+@@ -0,0 +1 @@
++const x = (a, b, c /* trailing */);

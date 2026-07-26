@@ -1,0 +1,45 @@
+{
+ "task": "ibis-pyspark-partitioned-output",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 137-159 label every stress row/partition mismatch and every exception as `FAIL(regressed)`, even though a candidate that only breaks on larger input is still functionally incorrect. The only `FAIL(correctness)` handler is limited to the small checks at lines 48-118.",
+   "fix": "Classify stress mismatches and exceptions as `FAIL(correctness)` unless a separately proven efficiency-only discriminator identifies the failure."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Lines 59, 69, and 97-103 exercise the exact instructed `partitionBy` forwarding and `partition_by` string/list API, while lines 85-90 also check preserved unpartitioned Parquet behavior. The oracle performs no source-path, implementation-shape, or helper-name inspection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The discriminator is a single resource-cap scenario: 150,000 rows at lines 120-136 under `spark.driver.maxResultSize=8m` configured at line 38. No careful and naive controls are measured, so the claimed margin on either side of that threshold is unverified despite the highly compressible payload created at line 128.",
+   "fix": "Run calibrated careful and naive controls and choose stress data and a cap demonstrating at least a 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Imports, Spark creation, and backend connection occur before any handler at lines 27-46, so those failures print no verdict; `spark.stop()` in lines 160-164 can likewise abort before the PASS emit at lines 166-174. The wrapper's `timeout 480` at test_sh line 7 can also terminate the process without any verdict string.",
+   "fix": "Wrap the entire oracle lifecycle in a top-level handler that always emits exactly one verdict, including setup, cleanup, and timeout handling."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The gate requires a local JVM Spark service and warehouse/filesystem setup at lines 30-45 and is externally killed by a wall-clock timeout at test_sh line 7. Startup, JVM, disk, or scheduling failures can therefore reject or produce no verdict independently of candidate behavior.",
+   "fix": "Add explicit environment preflight/error classification and ensure the timeout wrapper emits a deterministic non-performance verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses end-to-end Spark writes and filesystem/data assertions at lines 48-159, not monkeypatches, counters, spies, or other instrumentation. Instrument self-calibration is therefore not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Reclassify all stress exceptions and output mismatches from `FAIL(regressed)` to `FAIL(correctness)` unless an independently calibrated efficiency-only signal proves the implementation is correct."
+}

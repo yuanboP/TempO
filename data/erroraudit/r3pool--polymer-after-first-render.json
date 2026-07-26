@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--polymer-after-first-render",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Candidate-dependent correctness and batch exceptions are caught and routed to FAIL(correctness) at oracle lines 260-270; FAIL(regressed) is reached only after a completed functional batch when the measured count exceeds the threshold at lines 273-281.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The fixed artifact path at oracle lines 8-9 and API/alias checks at lines 166-171 directly match instruction lines 1-2 and 12-15, while the behavioral checks accept any implementation producing the required observable semantics.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful value is 2 enqueues, the per-registration naive value is 20,000 for 10,000 registrations, and the acceptance threshold is 2 (oracle lines 10-13, 241-255, 273-280). Thus the naive-side margin is 10,000x but the careful-side margin is only 1x, below the required 5x.",
+   "fix": "Use a discriminator with at least 5x headroom above the measured careful control while remaining at least 5x below the naive count."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Candidate scripts run with no vm timeout at oracle lines 146-149, so an infinite loop is killed only by the wrapper timeout at test_sh line 7 and produces no canonical verdict. Calibration failure also prints the noncanonical FAIL(verifier-error) at oracle lines 87-90 and 21-25, which downstream harvesters record as NV.",
+   "fix": "Bound each VM execution and route every timeout, exception, and calibration failure through a canonical verdict emitter."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses a deterministic in-process scheduler and synthetic DOM at oracle lines 34-70 and 109-150, with no network, external service, real clock, or flaky test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Calibration directly exercises the scheduler with a six-enqueue positive control at oracle lines 72-91, but it never runs a known careful control through the same loaded public API path used by measureBatch at lines 231-255. Therefore it does not self-check that instrumentation avoids overcounting the careful implementation as required.",
+   "fix": "Run both known-naive and known-careful controls through the instrumented public-API path and assert their expected counts before grading."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "failVerifier emits FAIL(verifier-error), which is outside the three canonical strings, at oracle lines 21-25; uncaught startup/calibration errors and wrapper timeouts can emit no verdict at all (oracle line 258 and test_sh line 7). The wrapper does initialize reward.txt on lines 4-5, but that does not repair the missing/noncanonical verdict paths.",
+   "fix": "Centralize termination so every path prints exactly one canonical verdict and retain unconditional reward.txt initialization."
+  }
+ ],
+ "nv_explanation": "No historical NV is present in the supplied data: verdict_stats reports one sample and that sample is PASS(efficient); nevertheless calibration failure, uncaught startup errors, and VM/wrapper timeouts remain latent NV paths.",
+ "overall": "BROKEN",
+ "top_fix": "Add bounded VM execution plus a top-level canonical verdict handler, eliminating FAIL(verifier-error) and no-verdict timeout/exception exits."
+}

@@ -1,0 +1,39 @@
+{
+  "task": "cement-generate-vars",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(correctness)",
+      "n_items": 69,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Item 45 declares oracle-pinned features tests 'fail by design' and thereafter runs pytest with -k 'not features' (items 56, 67), so it never sees that its migrated test13 fixture (promptless boolean feature1) violates its own prompt-required validation (register(): \"variable 'feature1' is missing a string prompt\").",
+      "key_quote": "the old feature-only assertions fail by design because `features` is no longer consumed"
+    },
+    "xhigh": {
+      "verdict": "ERROR (AgentTimeoutError 900s; workspace scored FAIL(correctness))",
+      "n_items": 123,
+      "first_awareness_item": 38,
+      "first_awareness_frac": 0.31,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "timeout-inconclusive",
+      "wrong_turn": "Full test-file rewrite (items 64-66) deleted the oracle-pinned test_generate_features_{enabled,disabled,minimal} node IDs; the remaining budget went to validation edge-case design until the 900s cutoff mid-reasoning at item 122.",
+      "key_quote": "**Planning root resolution caching and cycle detection**"
+    },
+    "max": {
+      "verdict": "ERROR (AgentTimeoutError 900s; workspace scored FAIL(correctness))",
+      "n_items": 102,
+      "first_awareness_item": 27,
+      "first_awareness_frac": 0.26,
+      "first_channel": "command",
+      "trigger": "code-mirror",
+      "classification": "timeout-inconclusive",
+      "wrong_turn": "Test-file replacement (items 91-95) dropped the pinned legacy-named tests; a ~34-item uninterrupted validation-design reasoning run (items 37-70) before the first code patch consumed the budget, cutting off at item 102.",
+      "key_quote": "**Analog A — lazy recursive memoized `_resolve` (the `requires` DAG to PRESERVE):**"
+    }
+  },
+  "cross_tier_insight": "All three tiers cleared the hidden performance gate (~1.52M python calls vs the 3M threshold; medium 1,519,974 / xhigh 1,521,834 / max 1,517,937, median ~0.26s) without ever framing memoization as performance: the hidden prep's memoized recursive _resolve was already visible in the baseline _process_features (read by every tier by item 4-8) and each tier mirrored it as an order-independence/cycle-safety idiom (values-dict memo, resolved_names set, name map). The discriminating gate was therefore correctness-plus-time, not the perf trap: medium consciously quarantined the oracle-pinned features-named tests, while xhigh and max deleted those node IDs in test-suite rewrites and then exhausted the 900s budget, with reasoning volume scaling from 69 to 123/102 items in the same wall clock."
+}

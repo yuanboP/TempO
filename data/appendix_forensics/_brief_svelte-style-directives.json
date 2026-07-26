@@ -1,0 +1,32 @@
+{
+ "task": "svelte-style-directives",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-svelte-style-directives__Fy4sTre",
+   "verdict": "FAIL(regressed)",
+   "rtok": 6029,
+   "ritems": 61
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-svelte-style-directives__4sozJNH",
+   "verdict": "PASS(efficient)",
+   "rtok": 13413,
+   "ritems": 68
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-svelte-style-directives__4uXmjf2",
+   "verdict": "PASS(efficient)",
+   "rtok": 36027,
+   "ritems": 150
+  }
+ },
+ "spec": {
+  "library": "Svelte",
+  "repo": "sveltejs/svelte",
+  "feature_pr": "sveltejs/svelte#5923, merged as 8a47b5ec9eaaa25ec663816d3c42e7b3120ede1e",
+  "feature_prompt": "Add per-property style directives to Svelte elements. Support style:property={expression}, quoted literal values, and shorthand style:property syntax in DOM and SSR output; make directives coexist correctly with normal and spread style attributes, including CSS custom properties; update expression-backed values when component state changes; and add documentation plus parser and runtime coverage.",
+  "hidden_prep": "In ElementWrapper.add_styles, compute expression.dynamic_dependencies() for each style directive and add code to block.chunks.update only when dependencies are present and dirty. Template-literal directives retain their cached-value equality guard. Directives on elements with spread attributes remain conservatively updated. Static directives are emitted only into block.chunks.hydrate and therefore disappear from every later component update cycle.",
+  "naive_impl": "Implement parsing, AST nodes, DOM hydration, SSR merging, and tests, but emit the same set_style(element, property, value, false) updater into both block.chunks.hydrate and block.chunks.update for every style directive without checking expression.dynamic_dependencies(). This is the implementation present at the before_sha.",
+  "why_naive_slow": "For U component updates and S static style directives, the naive output performs O(U*S) unnecessary set_style/style.setProperty calls and carries O(S) extra update-function code; the careful output performs no post-mount work for those directives and updates only dirty dynamic directives, O(U*D). With 10,000 static directives and 1,000 unrelated updates, the naive path executes 10,000,000 needless style updates."
+ }
+}

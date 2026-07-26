@@ -1,0 +1,180 @@
+diff --git a/src/get_overlapping_days_in_ranges/index.js b/src/get_overlapping_days_in_ranges/index.js
+new file mode 100644
+index 0000000..18e0920
+--- /dev/null
++++ b/src/get_overlapping_days_in_ranges/index.js
+@@ -0,0 +1,59 @@
++var parse = require('../parse/index.js')
++var differenceInDays = require('../difference_in_days/index.js')
++
++/**
++ * @category Range Helpers
++ * @summary Get the number of full days that two ranges overlap.
++ *
++ * @description
++ * Get the number of full days that two ranges overlap.
++ *
++ * @param {Date|String|Number} rangeStartA - the start of the first range
++ * @param {Date|String|Number} rangeEndA - the end of the first range
++ * @param {Date|String|Number} rangeStartB - the start of the second range
++ * @param {Date|String|Number} rangeEndB - the end of the second range
++ * @returns {Number} the number of full days that the ranges overlap
++ * @throws {Error} the start of a range cannot be after its end
++ *
++ * @example
++ * // For overlapping ranges from 10 January 2014 to 20 January 2014 and
++ * // 17 January 2014 to 21 January 2014:
++ * var result = getOverlappingDaysInRanges(
++ *   new Date(2014, 0, 10),
++ *   new Date(2014, 0, 20),
++ *   new Date(2014, 0, 17),
++ *   new Date(2014, 0, 21)
++ * )
++ * //=> 3
++ */
++function getOverlappingDaysInRanges (
++  dirtyRangeStartA,
++  dirtyRangeEndA,
++  dirtyRangeStartB,
++  dirtyRangeEndB
++) {
++  var rangeStartA = parse(dirtyRangeStartA)
++  var rangeEndA = parse(dirtyRangeEndA)
++  var rangeStartB = parse(dirtyRangeStartB)
++  var rangeEndB = parse(dirtyRangeEndB)
++
++  if (rangeStartA.getTime() > rangeEndA.getTime() ||
++      rangeStartB.getTime() > rangeEndB.getTime()) {
++    throw new Error('The start of a range cannot be after its end')
++  }
++
++  var overlapStart = rangeStartA.getTime() > rangeStartB.getTime()
++    ? rangeStartA
++    : rangeStartB
++  var overlapEnd = rangeEndA.getTime() < rangeEndB.getTime()
++    ? rangeEndA
++    : rangeEndB
++
++  if (overlapStart.getTime() >= overlapEnd.getTime()) {
++    return 0
++  }
++
++  return differenceInDays(overlapEnd, overlapStart)
++}
++
++module.exports = getOverlappingDaysInRanges
+diff --git a/src/get_overlapping_days_in_ranges/test.js b/src/get_overlapping_days_in_ranges/test.js
+new file mode 100644
+index 0000000..9517493
+--- /dev/null
++++ b/src/get_overlapping_days_in_ranges/test.js
+@@ -0,0 +1,109 @@
++// @flow
++/* eslint-env mocha */
++
++var assert = require('power-assert')
++var getOverlappingDaysInRanges = require('./')
++
++describe('getOverlappingDaysInRanges', function () {
++  it('returns the number of full days that the given ranges overlap', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 17),
++      new Date(2014, 0 /* Jan */, 21)
++    )
++    assert(result === 3)
++  })
++
++  it('returns the overlap when the first range contains the second range', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 12),
++      new Date(2014, 0 /* Jan */, 15)
++    )
++    assert(result === 3)
++  })
++
++  it('returns only full overlapping days', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10, 12),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 17),
++      new Date(2014, 0 /* Jan */, 19, 23)
++    )
++    assert(result === 2)
++  })
++
++  it('returns 0 if the overlap is less than a full day', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 19, 12),
++      new Date(2014, 0 /* Jan */, 20)
++    )
++    assert(result === 0)
++  })
++
++  it('returns 0 if the given ranges do not overlap', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 21),
++      new Date(2014, 0 /* Jan */, 22)
++    )
++    assert(result === 0)
++  })
++
++  it('returns 0 if the given ranges share only a boundary', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 21)
++    )
++    assert(result === 0)
++  })
++
++  it('accepts strings', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10).toISOString(),
++      new Date(2014, 0 /* Jan */, 20).toISOString(),
++      new Date(2014, 0 /* Jan */, 17).toISOString(),
++      new Date(2014, 0 /* Jan */, 21).toISOString()
++    )
++    assert(result === 3)
++  })
++
++  it('accepts timestamps', function () {
++    var result = getOverlappingDaysInRanges(
++      new Date(2014, 0 /* Jan */, 10).getTime(),
++      new Date(2014, 0 /* Jan */, 20).getTime(),
++      new Date(2014, 0 /* Jan */, 17).getTime(),
++      new Date(2014, 0 /* Jan */, 21).getTime()
++    )
++    assert(result === 3)
++  })
++
++  it('throws an exception if the start of the first range is after its end', function () {
++    var block = getOverlappingDaysInRanges.bind(
++      null,
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 17),
++      new Date(2014, 0 /* Jan */, 21)
++    )
++    assert.throws(block)
++  })
++
++  it('throws an exception if the start of the second range is after its end', function () {
++    var block = getOverlappingDaysInRanges.bind(
++      null,
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 0 /* Jan */, 20),
++      new Date(2014, 0 /* Jan */, 21),
++      new Date(2014, 0 /* Jan */, 17)
++    )
++    assert.throws(block)
++  })
++})

@@ -1,0 +1,32 @@
+{
+ "task": "redis-client-unblock",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-redis-client-unblock__C9hh3z6",
+   "verdict": "FAIL(regressed)",
+   "rtok": 3578,
+   "ritems": 46
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-redis-client-unblock__sg32ziZ",
+   "verdict": "FAIL(regressed)",
+   "rtok": 16278,
+   "ritems": 106
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-redis-client-unblock__8b76vW9",
+   "verdict": "ERROR",
+   "rtok": null,
+   "ritems": null
+  }
+ },
+ "spec": {
+  "library": "redis",
+  "repo": "redis/redis",
+  "feature_pr": "commit 71295ee305345fba9a73766b6fc084b2c15bc303 (CLIENT UNBLOCK implemented.; no associated pull request returned by the GitHub API)",
+  "feature_prompt": "Add a CLIENT UNBLOCK <id> subcommand that lets an operator release a client currently blocked in a blocking command, using the client's numeric ID. Return 1 when a blocked client is released and 0 when the ID does not name a currently blocked client; reject a non-integer ID with the normal integer-argument error. The released client should receive the same response it would receive when its blocking operation times out.",
+  "hidden_prep": "Add server.clients_index as a rax keyed by each real client's 64-bit ID in network byte order; initialize it with raxNew(), insert the client in linkClient(), and remove it in unlinkClient(). The feature then implements lookupClientByID() by applying htonu64() and making one raxFind() call, returning NULL on raxNotFound.",
+  "naive_impl": "Implement lookupClientByID() by iterating server.clients with listRewind()/listNext(), comparing each client->id to the requested ID, and returning the matching client or NULL; use that helper from CLIENT UNBLOCK.",
+  "why_naive_slow": "A missing ID or a match near the tail performs one pointer-chasing record visit and ID comparison per connected client, so each command is O(N) in active clients. The engineered lookup traverses a fixed eight-byte radix-tree key, making lookup cost bounded with respect to N; pipelining removes most network overhead and exposes the scan directly."
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "task": "symfony-security-csrf",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Functional exceptions are caught at oracle_code:245-247 and force FAIL(correctness) at oracle_code:322-325; performance exceptions leave metric null at oracle_code:313-315 and likewise force FAIL(correctness), while only a measured inefficient result reaches FAIL(regressed) at oracle_code:326-327.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction specifies behavior but not the class name, constructor layout, constants, cookie encoding, listener method, or FormTypeCsrfExtension signature hard-coded at oracle_code:142-148,168-179,205-219,240-244. The samples confirm this rejects alternative implementations through a missing TOKEN_MIN_LENGTH constant and a different constructor shape despite their efficient metrics.",
+   "fix": "Test the required behavior through public configuration/container integration and avoid requiring undocumented class names, constants, constructor positions, and cookie encoding."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful sample is 1 origin GET, 9999 cache hits, 1 body hash, 0 Set-Cookie responses, and 0 session starts/writes, while a naive per-client token/cookie path is expected near 10000, 0, up to 10000, 10000, and possibly 10000 respectively. The exact gates at oracle_code:307-312 sit on the careful values themselves, so the careful-side margin is 1x rather than at least 5x even though the naive-side separation is large.",
+   "fix": "Set thresholds with explicit slack between measured careful and naive controls while preserving at least 5x separation on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Only a missing autoload file prints a verdict at oracle_code:35-38; an exception from require at oracle_code:40, an earlier fatal, or the wrapper timeout at test_sh:8 can end without any verdict string. The wrapper then merely prints captured output and exits zero at test_sh:9-12.",
+   "fix": "Wrap the whole oracle in a top-level Throwable/fatal handler and make the wrapper print FAIL(correctness) on timeout or missing verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses local synthetic Request/Response objects and deterministic assertions inside oracle_code:141-247, with no network, external service, or test selection. Its lone wall-clock comparison at oracle_code:189 only checks that a deletion cookie is already expired.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict uses the namespace random_bytes spy and session counters defined at oracle_code:4-14 and 42-60, then reads counters at oracle_code:296-312 without running naive and careful calibration controls. Moreover namespaced_random_calls is emitted at oracle_code:304 but omitted from the efficiency predicate at oracle_code:307-312, so silent interception failure is undetected.",
+   "fix": "Run known naive and careful controls in the same process and assert every verdict-relevant spy undercounts neither control nor candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace direct construction and exact internal API assertions with black-box tests through Symfony's public configuration and service container."
+}

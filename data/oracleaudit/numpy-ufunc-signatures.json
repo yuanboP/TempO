@@ -1,0 +1,16 @@
+{
+ "task": "numpy-ufunc-signatures",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded exact-zero count invariant: oracle line 106 says `misses += inspect.signature(obj) is not warmed[id(obj)]`, and line 117 says `return metric, misses == 0`; `elapsed_seconds` (lines 103, 107, 115) is reported only and never thresholded.",
+ "observed_separation": "Among metric-bearing samples, careful-like runs have 0 cache_misses/1,460,000 accesses (4/4), while naive-like runs have 1,460,000 cache_misses/1,460,000 accesses (20/20): an absolute gap of 1,460,000 misses and 0% versus 100% miss rate.",
+ "observed_variance": "The deciding count has zero observed cross-run variance within both groups: every careful-like run is 0 misses and every naive-like run is 1,460,000 misses. Incidental elapsed time varies 1.743151-2.184230 s (1.25x) for careful-like and 14.008325-112.116497 s (8.00x) for naive-like, but timing cannot change the verdict.",
+ "flip_risk_samples": [
+  "job/grok-alltasks"
+ ],
+ "verdict": "ROBUST",
+ "why": "Oracle lines 106 and 117 decide efficiency solely by an exact cache-miss count, and the observed groups are at opposite extremes with no count variance, so wall-clock noise cannot flip them. `job/grok-alltasks` is suspicious because it reports FAIL(regressed) with `metric:null`, apparently from a different/older verifier path rather than a near-threshold count.",
+ "fix": {
+  "type": "counting",
+  "detail": "Keep `cache_misses` as the sole discriminator and delete the `time.perf_counter()`/`elapsed_seconds` collection from `performance_gate`; after warming once, perform the existing 1,460,000 identity checks and PASS iff `cache_misses == 0`, with any inability to produce the count classified as FAIL(correctness), not FAIL(regressed)."
+ }
+}

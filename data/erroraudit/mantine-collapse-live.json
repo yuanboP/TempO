@@ -1,0 +1,45 @@
+{
+ "task": "mantine-collapse-live",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 223-236 route correctness-command failure to `FAIL(correctness)`, missing metrics to `FAIL(correctness)`, successful performance to PASS, and every metric-bearing performance failure to `FAIL(regressed)`. But lines 200-203 put feature-functionality checks (`liveCallbacks >= 9000` and even a too-low default count) in that performance exit, so an incomplete or broken implementation can be mislabeled regressed.",
+   "fix": "Parse the counts in the shell and reserve `FAIL(regressed)` solely for a valid calibrated run whose default callback count exceeds the efficiency threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The requested public prop names and values are legitimately tested at oracle lines 84, 112, 132-140, and 153, matching the instruction and reference. However, lines 89-90 require the text node's immediate `parentElement` specifically to have `display: none`, rejecting legitimate directly-mounted implementations that hide a different ancestor or use another non-visible mechanism not forbidden by the instruction.",
+   "fix": "Assert that the retained node is not visible while its ref remains attached, without pinning the hiding style to its immediate parent."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Lines 186-202 imply careful ~=100 callbacks and naive/live ~=10000, while the efficiency cutoff is 200. The cutoff is only 2x above the careful expectation (though 50x below naive), so it lacks the required 5x margin on both sides.",
+   "fix": "Use a discriminator threshold at least 5x above careful and at least 5x below naive, such as 500 callbacks."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Oracle lines 212 and 216 run two Jest processes without internal timeouts, and no verdict is printed until lines 223-236; test_sh line 7 can kill the oracle at 480 seconds before any verdict. There is no missing branch in normal completion, but a hung setup/Jest process therefore produces NV.",
+   "fix": "Have the wrapper synthesize `VERDICT FAIL(correctness)` on timeout, or apply bounded sub-step timeouts and always reach a verdict-emitting finalizer."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional tests use Jest fake timers at lines 69-78 and deterministic local test selection at line 212, with no network, external service, or real-time wait. Their assertions exercise public components locally rather than environment-dependent behavior.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The counter is incremented by the observed interval callback at lines 37-44, and the same run checks a naive/live control >=9000 plus a careful control between 90 and 200 at lines 193-202. This detects both silent under-observation and gross overcounting of the careful case.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Separate semantic/calibration count failures from the efficiency comparison so only an over-threshold default count can emit FAIL(regressed)."
+}

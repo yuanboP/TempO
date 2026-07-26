@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--svelte-boundary-c26",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 183-201 map nonzero correctness or performance-test status to exactly 'FAIL(correctness)', while 'FAIL(regressed)' is reachable only after three successful metric-producing runs at lines 211-221. Thus candidate exceptions/assertions are not defaulted to the slow verdict.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 120-180 impose a 3,000-leaf, 30-derived-level sparse-update timing workload that the instruction never demands, and reference_careful lines 13-34 implement the specific Batch.#merge traversal optimization it rewards. A legitimate alternative fix satisfying async-boundary behavior can therefore be rejected solely for missing this unstated optimization.",
+   "fix": "Remove the performance discriminator or explicitly require and implementation-neutrally test the sparse-update performance property."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 211-220 use wall-clock median time with a 1200 ms cutoff; the available careful-control observations are 536.369 and 641.377 ms, only about 2.2x and 1.9x below the threshold. No naive-control value or calibration is recorded, so a >=5x margin on either side is unproven, and timing is the verdict discriminator.",
+   "fix": "Replace timing with a calibrated deterministic count, or at minimum measure careful and naive controls in-run and require >=5x separation from the threshold."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh line 11 can terminate the oracle after 540 seconds, before oracle lines 211-221 print a verdict, and oracle lines 202-206 emit noncanonical 'FAIL(verifier-error)' when metric extraction fails. The NV sample ends during a performance run after metrics 536.369 and 641.377, consistent with termination before the median/verdict branch.",
+   "fix": "Make the wrapper print one canonical fallback verdict whenever the oracle times out, crashes, or returns without a canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The deterministic local correctness test at oracle lines 183-190 uses no network or service, but test_sh line 11 puts package-manager startup plus correctness and three heavy performance runs under one wall-clock timeout. Machine load or a hung test process can therefore prevent the functional gate from producing a verdict independently of candidate correctness.",
+   "fix": "Give the correctness gate a separate robust execution path and canonicalize infrastructure or timeout failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Oracle lines 153-180 and 192-214 use direct wall-clock measurement and no monkeypatch, counter, or spy instrumentation. Self-calibration is therefore not applicable, although the timing calibration defect is covered by E3.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle line 15 prints 'FAIL(correctness): Svelte workspace not found' and line 204 prints 'FAIL(verifier-error): performance metric missing', neither exactly one canonical verdict; timeout or shell-abort paths can print none. test_sh lines 8 and 13 normally write reward.txt, but that does not repair the missing/noncanonical verdict output.",
+   "fix": "Route every oracle and wrapper exit through one finalizer that writes reward.txt and prints exactly one canonical verdict string."
+  }
+ ],
+ "nv_explanation": "The historical NV sample was cut off during the performance loop after two metrics and before oracle lines 211-221, indicating timeout or abrupt termination with no canonical verdict; the wrapper's prewritten zero reward did not supply a verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the unstated wall-clock performance gate with an implementation-neutral deterministic oracle, and add a wrapper finalizer that emits exactly one canonical verdict on every exit."
+}

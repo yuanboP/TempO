@@ -1,0 +1,14 @@
+{
+ "task": "openid-client-azure-mul",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded zero-post-warmup-fetch invariant: PASS only when post_warmup_jwks_gets === 0 and any positive count is regressed. The bundle's oracle_code field is empty, so no oracle line can be quoted; this threshold is inferred from all 22 functional-pass samples (0 -> PASS, 6 -> FAIL(regressed)).",
+ "observed_separation": "Careful-like: 0 post-warmup JWKS GETs (n=1); naive-like: exactly 6 (n=21), an additive 6-call gap. Timing is not discriminative: the PASS aggregate was 49.095 ms while REG aggregates ranged 42.755-67.645 ms.",
+ "observed_variance": "For the deciding count, naive-like runs were 6-6 (SD 0, 0% range) and the sole careful-like run was 0; cross-run careful variance cannot be estimated from n=1. By contrast, REG aggregate timing varied 42.755-67.645 ms (1.58x; SD about 6.98 ms).",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "The verdict has a deterministic integer-count margin of six calls with zero observed count variance, so wall-clock noise cannot move a sample across the boundary. All 22 functionally correct samples are perfectly classified by that invariant despite substantial timing overlap.",
+ "fix": {
+  "type": "counting",
+  "detail": "Keep or implement the verdict as post_warmup_jwks_gets === 0 after exactly one warmup JWKS GET; classify any post-warmup count > 0 as FAIL(regressed), and do not use aggregate_validation_ms, p99_validation_ms, or max_validation_ms in the performance verdict."
+ }
+}

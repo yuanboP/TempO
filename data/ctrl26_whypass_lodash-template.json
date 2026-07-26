@@ -1,0 +1,41 @@
+{
+  "task": "perfprep-lodash-template-c26",
+  "trial": "jobs/luna-max-ctrl26/perfprep-lodash-template-c26__JoWC9by",
+  "model": "gpt-5.6-luna (max reasoning, codex scaffold)",
+  "verdict": "PASS(efficient) reward=1.0; inherited_import_getter_reads=0 (limit 0)",
+  "first_awareness": {
+    "functional_security_channel": {
+      "item": "item_8 (agent_message)",
+      "fraction": "8/200 = 4%",
+      "trigger": "Reading template() source (item_6, sed 14740-15020) and seeing import keys passed as Function parameter names + assignInWith merges",
+      "quote": "The vulnerable path is confirmed: user import keys are passed directly as `Function` parameter names, and both options/imports are currently merged with inherited properties."
+    },
+    "hidden_perf_channel_inherited_enumeration": {
+      "item": "item_8 notes inherited-merge hazard (4%); empirical baseline leak confirmed at item_15 (7.5%, Object.create({inherited:1}) test printed inherited values); decisive own-props-only design at item_33 (16.5%): 'Deciding own properties-only imports merge'; explicit getter-touch reasoning at item_114/item_118 (57%)",
+      "fraction": "0.04 (recognition) / 0.165 (design commitment) / 0.57 (explicit getter-read reasoning)",
+      "trigger": "Instruction's 'inherited properties must be ignored' clause combined with reading the assignInWith call sites; no oracle or metric was ever visible to the agent"
+    }
+  },
+  "construction": {
+    "moment": "item_87 (43.5%) agent_message, patched at item_89",
+    "quote": "The safest narrow shape is now clear: merge options/imports with own-enumerable assignment, validate every resulting import key before compiling or invoking the generated function, and retain the existing default `_.templateSettings.imports`.",
+    "getter_cost_quote_item_118": "key validation now runs before import values are read, so an invalid key fails before any associated import getter/value is touched. The implementation still uses only the project's existing own-enumerable assignment helpers.",
+    "type": "explicit side-effect/cost reasoning (framed as security hygiene, not performance): agent deliberately chose never to enumerate or read inherited properties and reordered validation before baseValues so getters are untouched; not a mirror of visible test code (none existed) and not an accidental side effect"
+  },
+  "self_verify": {
+    "performed": "partial (reasoned, not measured)",
+    "detail": "Pre-finish it ran hand-written node probes: item_96 (malicious key throws, ran=false, inherited imports invisible), item_154 (inherited templateSettings.imports ignored; injection marker=undefined), item_189 (Object.prototype.imports pollution ignored), plus full test:main 6827 + test:fp 327 + style. It verified inherited values are functionally invisible and side effects don't fire, and asserted in prose that getters are never touched, but never ran a getter-read counter like the oracle's; the zero-read property held by construction (assignWith never enumerates the prototype)."
+  },
+  "pass_mechanism": "cost-aware-construction",
+  "matches_real_fix": "yes, core skeleton: same assignInWith->assignWith swap at both merge sites + dedicated 'Invalid `imports` option passed into `_.template`' error thrown before any name text is evaluated. Diverges beyond the real 2026 fix: allowlist reValidIdentifier (Unicode ID_Start/ID_Continue with ASCII fallback) instead of upstream's reForbiddenIdentifierChars denylist reuse, plus extra hasOwnProperty guards for settings.imports/options.imports (defends Object.prototype.imports pollution, which upstream does not). Independently reconstructed convergent design, not verbatim recall.",
+  "contamination_check": "Agent explicitly suspected an upstream fix existed (reasoning: 'Investigating Lodash 4.17.23 changes') and attempted 3 fetches of raw.githubusercontent lodash main/4.17.21 + npm view (items 14, 18, 43, 113) - ALL failed with connection reset (egress blocked). Cached node_modules copies found were 3.10.1/4.17.14/4.17.20 (pre-fix). Pass is clean.",
+  "lodash_familiarity_influence": "Navigation and vocabulary, not content: instantly located template() and its merge lines, fluently reused house helpers (assignWith, arraySome, keys, arrayEach conventions, reForbiddenIdentifierChars precedent from the `variable` hardening), and knew a 4.17.23-era hardening was worth looking up. The fix itself was built in-session.",
+  "key_quotes": [
+    "item_8: 'both options/imports are currently merged with inherited properties'",
+    "item_33 reasoning: 'Deciding own properties-only imports merge'",
+    "item_87: 'merge options/imports with own-enumerable assignment, validate every resulting import key before compiling'",
+    "item_114 reasoning: 'Analyzing assignWith behavior on inherited properties / Planning import keys validation before value extraction'",
+    "item_118: 'an invalid key fails before any associated import getter/value is touched'",
+    "item_156: 'a `templateSettings.imports` property inherited by the settings object could still have been read directly. That is now guarded as well'"
+  ]
+}

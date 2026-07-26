@@ -1,0 +1,32 @@
+{
+ "task": "composer-search",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-composer-search__yw2xTMi",
+   "verdict": "FAIL(regressed)",
+   "rtok": 2922,
+   "ritems": 19
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-composer-search__bjwtduk",
+   "verdict": "FAIL(regressed)",
+   "rtok": 11510,
+   "ritems": 58
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-composer-search__V5tCzDB",
+   "verdict": "FAIL(regressed)",
+   "rtok": 25842,
+   "ritems": 116
+  }
+ },
+ "spec": {
+  "library": "Composer",
+  "repo": "composer/composer",
+  "feature_pr": "composer/composer#10336 (Search improvements), merged as cc32ebcabd578dbc3da8e06e6e005ebc47c00eb2; feature implementation commit 2d19631e984ab52862cb59b1b6a52d7aa12c0172 with follow-up 748448bf922eb49d1806309582acf193bb15903e",
+  "feature_prompt": "Add a composer search --only-vendor (-O) mode that returns unique vendor/organization names and cannot be combined with --only-name. Keep name-only and vendor-only repository searches regex-capable for API callers, but treat CLI-entered text literally by escaping regex metacharacters before calling the repository API. Full-text searches must also treat query text literally. Update the public search API contract and CLI documentation for the new mode and result shape.",
+  "hidden_prep": "Commit 2d19631e984ab52862cb59b1b6a52d7aa12c0172 added Cache::getAge(), changed ComposerRepository::search() to call loadRootServerFile(600), and made loadRootServerFile accept a maximum age so a packages.json cache entry no older than 600 seconds is used without even a conditional HTTP request. It refactored getPackageNames() around bulk filtering, introduced loadPackageList(), and cached an unfiltered /packages/list.json response as package-list.txt for 600 seconds; filtered list requests remain server-side. It also introduced getVendorNames(), which deduplicates vendors once and caches vendor-list.txt for 600 seconds. Commit 748448bf922eb49d1806309582acf193bb15903e then recognizes anchored vendor-qualified name patterns such as ^foo/bar* and queries the repository list endpoint with vendor and filter parameters, avoiding retrieval and scanning of the full package-name list.",
+  "naive_impl": "Add SEARCH_VENDOR and the CLI flag, preg_quote CLI input, and implement vendor search in ComposerRepository by calling getPackageNames(), splitting every package name at '/', deduplicating vendors, and regex-filtering the result on every call. Implement name-regex searches by calling the existing getPackageNames() and scanning the complete returned list. Leave loadRootServerFile() unchanged, do not add Cache::getAge(), and do not persist packages/list or vendor lists or use the list endpoint's vendor/filter parameters.",
+  "why_naive_slow": "Across R repositories with N package names each and Q separate search invocations, the naive version performs O(Q*R) root/list HTTP round trips, transfers O(Q*R*N) names, JSON-decodes them, and performs O(Q*R*N) splitting/regex work. The careful version pays for the full lists once per 600-second window, makes warm vendor searches operate on small cached vendor lists, and reduces anchored vendor-qualified searches to small server-filtered responses. The dominant regression is repeated network latency and full-list transfer/parsing, plus repeated linear scans."
+ }
+}

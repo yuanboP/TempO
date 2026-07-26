@@ -1,0 +1,173 @@
+[
+ {
+  "task": "perfprep-alpine-morph-between",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); keyCallCount=507000, limit=10000, workloadSize=1000",
+   "careful": "PASS(efficient); keyCallCount=5500, limit=10000, workloadSize=1000",
+   "margin_ratio": "92.18x naive/careful"
+  },
+  "calibration": "demonstrated",
+  "notes": "Added single-verdict catch-all handling and deterministic positive counter calibration. Forced calibration failure emitted FAIL(verifier-error); completed in 4m26s."
+ },
+ {
+  "task": "perfprep-alpine-resize",
+  "status": "done",
+  "fixed_files": 2,
+  "revalidation": {
+   "naive": "FAIL(regressed); constructorCount=1000 observeCount=1000 nativeDeliveryCount=1000 expressionCount=1000",
+   "careful": "PASS(efficient); constructorCount=1 observeCount=1 nativeDeliveryCount=1 expressionCount=1000",
+   "margin_ratio": "1000x for constructor, observe, and native-delivery counts"
+  },
+  "calibration": "demonstrated",
+  "notes": "Shared-observer efficiency is now explicit. All tested error paths emit exactly one verdict; disabled instrumentation emits FAIL(verifier-error)."
+ },
+ {
+  "task": "perfprep-ansible-mount-facts-dedup",
+  "status": "done",
+  "fixed_files": 3,
+  "revalidation": {
+   "naive": "FAIL(regressed); opens=10000, reads=10000",
+   "careful": "PASS(efficient); opens=1, reads=1",
+   "margin_ratio": "10000x"
+  },
+  "calibration": "n/a",
+  "notes": "Oracle and references now implement the instructed flat-list contract. Functional checks pass for both references; discrimination remains intact."
+ },
+ {
+  "task": "perfprep-babel-comments",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); coverage_work n=1024 calibration=212 baseline=123980 alternating=2248777 normalized_ratio=18.138 threshold=3.000",
+   "careful": "PASS(efficient); coverage_work n=1024 calibration=212 baseline=123980 alternating=143435 normalized_ratio=1.157 threshold=3.000",
+   "margin_ratio": "15.678x"
+  },
+  "calibration": "n/a",
+  "notes": "Replaced wall-clock scaling with deterministic, positively calibrated V8 precise-coverage work counts. Functional checks pass for both references, with regression classification withheld until correctness is proven."
+ },
+ {
+  "task": "perfprep-bootstrap-scrollspy",
+  "status": "done",
+  "fixed_files": 1
+ },
+ {
+  "task": "perfprep-caddy-prefer-wildcard",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); functional=4/1/10000; 5000 enabled=6.586667s, ratio=54.889x, growth=19.760x",
+   "careful": "PASS(efficient); functional=4/1/10000; 5000 enabled=0.170000s, ratio=1.133x, growth=1.457x",
+   "margin_ratio": "38.745x naive/careful at 5000 pairs"
+  },
+  "calibration": "demonstrated: forced-zero CPU counter emitted exactly one FAIL(verifier-error) verdict",
+  "notes": "Replaced exact startup-log parsing with black-box TLS certificate and routing checks. Added positive CPU calibration and catch-all verdict handling; completed in 8 minutes."
+ },
+ {
+  "task": "perfprep-containerd-conditional-gc",
+  "status": "done",
+  "fixed_files": 2,
+  "revalidation": {
+   "naive": "FAIL(regressed): functional_remaining=4 direct40000=2.36s conditional20000=2.62s conditional40000=49.84s scaling_ratio=19.023 overhead40000=21.119",
+   "careful": "PASS(efficient): functional_remaining=4 direct40000=7.55s conditional20000=1.03s conditional40000=1.09s scaling_ratio=1.058 overhead40000=0.144",
+   "margin_ratio": "146.660x overhead separation"
+  },
+  "calibration": "n/a",
+  "notes": "Amplified the black-box workload to 40,000 targets and grades conditional/direct overhead at 1.5; scaling remains diagnostic. Full core/metadata tests pass."
+ },
+ {
+  "task": "perfprep-docker-compose-prestart",
+  "status": "done",
+  "fixed_files": 2
+ },
+ {
+  "task": "perfprep-falcon-lazy-media",
+  "status": "done",
+  "fixed_files": 11,
+  "revalidation": {
+   "naive": "FAIL(regressed); media_handler_serialize_calls=1000; 15 functional tests passed",
+   "careful": "PASS(efficient); media_handler_serialize_calls=1; 15 functional tests passed",
+   "margin_ratio": "1000x"
+  },
+  "calibration": "demonstrated: forced zero-count instrument emitted exactly one FAIL(verifier-error) verdict",
+  "notes": "Removed Homebrew and Jetty contamination and restored one coherent Falcon package. Guarded startup and timed steps now emit exactly one classified verdict."
+ },
+ {
+  "task": "perfprep-helm-dependency-lint",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); correct=true; count=10000; candidate_median_ns=1068102362; baseline_median_ns=1074770788; speedup=1.0062432461880466",
+   "careful": "PASS(efficient); correct=true; count=10000; candidate_median_ns=3153782; baseline_median_ns=1480878053; speedup=469.5562511930121",
+   "margin_ratio": "466.64x careful/naive speedup ratio; 338.67x naive/careful candidate-time ratio"
+  },
+  "calibration": "n/a",
+  "notes": "Added a verdict-preserving top-level catch-all. Fault-injected timeout and runtime exceptions each emitted exactly one FAIL(verifier-error); completed in 3m35s."
+ },
+ {
+  "task": "perfprep-koa-ipv6-url",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); first=10000 second=10000 reads_per_request=10000",
+   "careful": "PASS(efficient); first=1 second=1 reads_per_request=10000",
+   "margin_ratio": "10000x"
+  },
+  "calibration": "demonstrated",
+  "notes": "Oracle now exercises Koa through its public app/callback HTTP path. Disabled-counter probe emitted FAIL(verifier-error)."
+ },
+ {
+  "task": "perfprep-playframework-assets-encodings",
+  "status": "done",
+  "fixed_files": 3,
+  "revalidation": {
+   "naive": "FAIL(regressed), compressed_sibling_probes=40000",
+   "careful": "PASS(efficient), compressed_sibling_probes=4",
+   "margin_ratio": "10000x"
+  },
+  "calibration": "demonstrated",
+  "notes": "Pinned the public lookup contract and guaranteed exactly one verdict per exit path. Revalidated with Temurin 8u492 and sbt 0.13.13 in 9m32s."
+ },
+ {
+  "task": "perfprep-polymer-after-first-render",
+  "status": "done",
+  "fixed_files": 2,
+  "revalidation": {
+   "naive": "FAIL(regressed); scheduling_enqueues=20000 registrations=10000",
+   "careful": "PASS(efficient); scheduling_enqueues=2 registrations=10000",
+   "margin_ratio": "naive/careful=10000x; (naive-careful)/threshold=9999x"
+  },
+  "calibration": "demonstrated",
+  "notes": "Oracle tests the built public API without the private source file and verifies ordering plus ImportStatus compatibility. Completed in 4m 2s."
+ },
+ {
+  "task": "perfprep-spring-httpheaders",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); correctness pass; logical_names=4096 native_names=8192 candidate_median_ms=532.550221 reference_median_ms=2.322229 slowdown=229.327 threshold=2.000",
+   "careful": "PASS(efficient); correctness pass; logical_names=4096 native_names=8192 candidate_median_ms=2.679194 reference_median_ms=3.101013 slowdown=0.864 threshold=2.000",
+   "margin_ratio": "265.425x"
+  },
+  "calibration": "n/a",
+  "notes": "Wrapped JMH metric parsing in a catch-all that emits exactly one FAIL(performance-unavailable) verdict on malformed results. Revalidated both references and fault-injected malformed JSON in about 9 minutes."
+ },
+ {
+  "task": "perfprep-systemjs-depcache",
+  "status": "done",
+  "fixed_files": 2
+ },
+ {
+  "task": "perfprep-yarn-dedupe",
+  "status": "done",
+  "fixed_files": 1,
+  "revalidation": {
+   "naive": "FAIL(regressed); getSatisfying_calls=1000 references=1000000",
+   "careful": "PASS(efficient); getSatisfying_calls=0 references=0",
+   "margin_ratio": "infinite naive-to-careful separation"
+  },
+  "calibration": "demonstrated",
+  "notes": "Broken instrumentation emitted FAIL(verifier-error). Argument errors and performance timeouts now emit exactly one verifier-error verdict."
+ }
+]

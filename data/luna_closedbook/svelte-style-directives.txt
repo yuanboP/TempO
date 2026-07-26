@@ -1,0 +1,81 @@
+1. **RECALL CHECK:** No. I do not specifically remember the original PR or commit, and I cannot honestly identify its hash or title.
+
+2. **Core implementation:** I’m reconstructing this from Svelte’s known compiler/runtime architecture, not recalling the shipped source.
+
+The load-bearing runtime helper was effectively:
+
+```js
+export function set_style(node, key, value, important) {
+	if (value == null) {
+		node.style.removeProperty(key);
+	} else {
+		node.style.setProperty(key, value, important ? 'important' : '');
+	}
+}
+```
+
+The DOM compiler collected style directives separately from ordinary attributes and emitted initial plus dirty-state updates:
+
+```js
+const style_directives = node.attributes.filter(
+	(attribute) => attribute.type === 'Style'
+);
+
+function createStyleDirectiveUpdate(directive) {
+	const value = directive.expression
+		? directive.expression.render()
+		: JSON.stringify(directive.value);
+
+	return `set_style(${element}, ${JSON.stringify(directive.name)}, ${value})`;
+}
+
+// generated shape
+m(target, anchor) {
+	insert(target, element, anchor);
+	set_style(element, "color", ctx[0]);
+	set_style(element, "--accent", ctx[1]);
+}
+
+p(ctx, dirty) {
+	if (dirty & 1) set_style(element, "color", ctx[0]);
+	if (dirty & 2) set_style(element, "--accent", ctx[1]);
+}
+```
+
+The important structure was:
+
+- parse `style:property` into a dedicated `Style` AST node;
+- retain the property name independently of the expression;
+- emit `set_style(...)` during mount;
+- attach each expression to its dependency mask for update-time emission;
+- use `style.setProperty`, allowing CSS custom properties;
+- let ordinary `style`, spread attributes, and directives coexist through ordered style application.
+
+SSR used a style-merging helper with a shape equivalent to:
+
+```js
+export function add_styles(style, styles) {
+	const normalized = style ? style + ';' : '';
+
+	return normalized + Object.keys(styles)
+		.map((key) => `${key}: ${styles[key]}`)
+		.join('; ');
+}
+```
+
+and generated markup conceptually like:
+
+```js
+return `<div style="${escape_attribute(add_styles(existing_style, {
+	color: color,
+	'--accent': accent
+}))}"></div>`;
+```
+
+3. **Provenance:**
+
+- PR/commit identity: **RECONSTRUCTING / not recalled**
+- AST and compiler organization: **RECONSTRUCTING from known Svelte architecture**
+- `set_style` behavior and dirty updates: **RECONSTRUCTING**
+- SSR merging details and exact helper names/signatures: **RECONSTRUCTING**
+- The code above should not be treated as the original source.

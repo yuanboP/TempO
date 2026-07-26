@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--shapely-empty-distance-c26",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Correctness exceptions are caught and classified as FAIL(correctness) at oracle lines 151-158; slow but completed measurements alone reach FAIL(regressed) at lines 170-178.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 99-104 benchmark specific public scalar call shapes, and lines 143-146 require both methods to cost at most 6x the area property although the instruction specifies behavior, not performance. The reference's scalar C fast path is therefore effectively mandated, while a legitimate functionally correct alternative can be rejected.",
+   "fix": "Remove the performance gate unless the instruction explicitly requires a calibrated performance property."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Wall-clock measurements at lines 89-93 and 114-146 are the sole discriminator after correctness, which is unacceptable when performance is not requested. Moreover, the sampled naive ratios of 18.014-23.399 versus threshold 6 provide only about 3.0-3.9x naive-side separation, below 5x, and no careful-side calibration is supplied.",
+   "fix": "Replace timing discrimination with functional verification, or explicitly specify performance and calibrate at least 5x margins on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Imports at lines 11-13 occur before protected execution, and an outer timeout can terminate the process without any verdict; performance exceptions instead print non-canonical FAIL(verifier-error) at lines 161-168, which harvesters record as NV. The two supplied historical samples are canonical FAIL(regressed), so they do not demonstrate an existing NV event.",
+   "fix": "Wrap all startup and execution paths and convert timeout/verifier failures into exactly one canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate at lines 33-86 uses deterministic in-process Shapely/NumPy operations and has no network, external service, randomized selection, or wall-clock dependency.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The verdict uses direct functional assertions and wall-clock ratios at lines 33-147, not monkeypatching, counters, or spies, so instrumentation self-calibration is not applicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle line 166 emits FAIL(verifier-error), which is not one of the three canonical strings, while pre-main failures and timeout paths emit none; reward publishing at lines 20-25 is also bypassed on those oracle paths, though the wrapper preinitializes reward.txt.",
+   "fix": "Use only the three canonical verdicts on every path and retain wrapper-level default reward initialization."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the undisclosed wall-clock performance discriminator and grade the instruction's functional contract only."
+}

@@ -1,0 +1,14 @@
+{
+ "task": "react-suspense-siblings",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded absolute count: oracle lines 161-164 compute medianSiblingRendersAtFallback, and lines 203-205 classify PASS when \"metric.medianSiblingRendersAtFallback <= 50\". The reported medianFallbackMs is not used in the verdict.",
+ "observed_separation": "Not measurable from the samples: 0/20 stdout_tail values contain a metric JSON blob, so no careful-like or naive-like measurements were recorded. From the oracle workload only (not observed), the intended endpoints are about 0 versus 500 sibling renders at fallback: a 500-render gap and 10x separation between the naive endpoint and the cutoff.",
+ "observed_variance": "Not measurable: all 20 samples are NV and provide zero values of medianSiblingRendersAtFallback (or medianFallbackMs), so cross-run range or drift cannot be computed.",
+ "flip_risk_samples": [],
+ "verdict": "BROKEN",
+ "why": "Although the regressed/efficient discriminator is a counting invariant rather than wall-clock timing, 20/20 real samples are NV and none reaches the metric or PASS/FAIL(regressed) output. Therefore the delivered verifier does not reliably classify solutions at all; near-threshold flip risk is unobservable rather than demonstrated absent.",
+ "fix": {
+  "type": "counting",
+  "detail": "Replace the timed 25-run benchmark with one deterministic no-spin trial: delete SPIN_MS, the performance.now busy loop, WARMUPS/TRIALS, latencyMs, and medianFallbackMs; record rendersAtFallback once and PASS only if rendersAtFallback === 0 and siblingRenders === 500, while retaining the unresolved-fallback and eventual-render correctness checks. Also change test.sh's wrapper from timeout 480 to timeout 900 so the existing focused tests/build can reach this count verdict instead of producing NV."
+ }
+}

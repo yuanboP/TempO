@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--ansible-mount-facts-dedup",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "oracle_code lines 172-174 initialize FAIL(correctness), and the catch at lines 213-215 preserves it for all exceptions inside main. FAIL(regressed) is assigned only on the explicit post-gate count mismatch at lines 204-212.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction only requests flat facts and matching documentation, but oracle_code lines 189-207 additionally require duplicate sources to produce exactly one open and one read. Lines 27-43 and 80-89 only instrument builtins.open plus read/iteration, so legitimate efficient implementations using io.open, readlines, mmap, or another consumption shape are misgraded.",
+   "fix": "State the deduplication requirement explicitly and measure observable source consumption without pinning the file API or read shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "oracle_code line 18 sets 10,000 repetitions, giving nominal careful versus naive counts of 1/1 versus 10,000/10,000. Lines 204-212 accept only exact 1/1, so the threshold has no 5x margin on the careful side despite a large naive-side separation.",
+   "fix": "Use a calibrated threshold between the careful and naive distributions with at least 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh line 9 can kill the oracle at 480 seconds before any verdict is printed, while oracle_code lines 114-120 place no timeout on each child invocation. That path bypasses the catch and print at oracle_code lines 213-215 and yields NV.",
+   "fix": "Handle timeout explicitly in the wrapper and print one FAIL(correctness) verdict before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "oracle_code lines 178-194 use a controlled temporary local file, and lines 112-120 clear PATH for isolated local invocation. There is no network, external service, or flaky test selection in the functional gate.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The single-source assertion at oracle_code lines 204-205 prevents a completely silent zero-count instrument, but no known-naive 10,000-repeat control and no independent known-careful control are run. Lines 189-206 instead use the candidate under test as both workload and calibration.",
+   "fix": "Run fixed naive and careful controls in-process and assert that the counter separates them without overcounting the careful control."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "test_sh line 9 has a no-verdict timeout path, and candidate-controlled child output is embedded by oracle_code lines 108 and 121-122 then reprinted at line 214. An injected PASS(efficient) can therefore create multiple canonical strings and trigger the substring grep at test_sh line 11 to write reward 1.0 despite FAIL(correctness).",
+   "fix": "Parse exactly one structured verdict record, reject extra canonical strings, and synthesize FAIL(correctness) on timeout or malformed output."
+  }
+ ],
+ "nv_explanation": "no NV history is reported in verdict_stats or the supplied samples; the 480-second wrapper timeout remains a concrete future NV path",
+ "overall": "BROKEN",
+ "top_fix": "Align the instruction and oracle around explicit duplicate-source deduplication, then replace exact builtins.open/read equality with calibrated implementation-independent measurement."
+}

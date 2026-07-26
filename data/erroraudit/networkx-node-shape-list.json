@@ -1,0 +1,45 @@
+{
+ "task": "networkx-node-shape-list",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The second handler explicitly maps every exception from `measure_counters()` or `measure_time()` to `emit(\"FAIL(regressed)\")` (oracle.py:192-197). Those routines invoke candidate code again (oracle.py:150-176), so a state-dependent or later-workload implementation failure is mislabeled as correct-but-slow.",
+   "fix": "Emit FAIL(correctness) for any candidate-code exception and reserve FAIL(regressed) solely for successfully collected counts above the threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The instruction requires list support and preserved scalar behavior, but the oracle monkeypatches the specific `Axes.scatter` and `PathCollection.__init__` call shape (oracle.py:135-149) and requires both counts to be at most two (oracle.py:198-203). A legitimate O(1)-collection implementation using three calls or an auxiliary collection would be rejected although the reference's two-call structure is not required by the instruction.",
+   "fix": "Judge a generously bounded number of produced collections rather than pinning acceptance to at most two calls of named Matplotlib internals."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The reference careful implementation makes two scatter calls/allocations for two unique markers, while a per-node naive implementation makes about 5000; the oracle threshold is exactly two (oracle.py:107-119,198). Thus the careful-side margin is only 1x, not 5x, although the naive-side margin is about 2500x; `median_seconds` is only reported and not thresholded (oracle.py:194,199-203).",
+   "fix": "Raise both count thresholds to at least 10, preserving a 5x careful-side margin and a 500x naive-side margin."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Argument handling, `chdir`, and all imports occur before the caught `main()` blocks (oracle.py:11-24), and only ordinary exceptions inside the two blocks produce verdicts (oracle.py:186-203). The wrapper's `timeout 480` captures a timeout or crash without synthesizing a verdict (test.sh:7-10), though the history contains 14 PASS results and no NVs.",
+   "fix": "Add a top-level fallback and wrapper timeout/no-output branch that always prints FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses deterministic local graphs and artist inspection (oracle.py:74-104), forces the noninteractive Agg backend (oracle.py:10,17-18), and uses no network service, wall-clock threshold, or flaky test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Acceptance depends on monkeypatched counters (oracle.py:131-160,198), but the oracle never runs known naive and careful controls to prove that the patches observe approximately 5000 and 2 operations respectively. A silent miss yielding zero counters satisfies `scatter_calls <= 2 and allocations <= 2` and passes every functionally correct candidate.",
+   "fix": "Calibrate both counters in-run with known naive and careful controls, and emit FAIL(correctness) if either observed control count is wrong."
+  }
+ ],
+ "nv_explanation": "No historical NVs: all 14 recorded runs printed PASS(efficient), but startup/import crashes, BaseException paths, and the wrapper's 480-second timeout can still finish without any verdict string.",
+ "overall": "BROKEN",
+ "top_fix": "Change the measurement exception handler so every candidate-code exception emits FAIL(correctness), and emit FAIL(regressed) only after successful counter collection proves the implementation exceeds the efficiency threshold."
+}

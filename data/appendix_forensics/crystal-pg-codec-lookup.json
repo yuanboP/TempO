@@ -1,0 +1,39 @@
+{
+  "task": "crystal-pg-codec-lookup",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 30,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_14->item_15: decided the lookup 'belongs alongside allPgCodecs, after its full reachability walk', then patched a per-call for-loop over the finished set instead of populating an index inside the existing walkCodec traversal.",
+      "key_quote": "item_29: \"Searches the fully discovered codec set by `extensions.pg` identity.\""
+    },
+    "xhigh": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 66,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_28 ('Deciding against API change and planning patch') -> item_30: framed minimal-diff non-interference as the goal and installed the same per-call linear scan (closure over the live allPgCodecs Set), then spent items 31-65 on tests/prettier/eslint around it.",
+      "key_quote": "item_29: \"The new lookup can query that completed inventory without changing how codecs are discovered or registered.\""
+    },
+    "max": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 98,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "item_37 declared scanning the existing set a design virtue; items 48-49 even curled the upstream repo for getPgCodecByDatabaseName (connection reset, no leak), then item_71 patched the identical O(Q*C) scan directly above code that already builds `new Map<string, PgCodec>()` keyed by name.",
+      "key_quote": "item_37: \"I'll make the lookup search that existing set, so it does not alter how codecs are discovered.\""
+    }
+  },
+  "cross_tier_insight": "This is a same-way failure at every tier: all three trials ship byte-equivalent naive linear scans over build.allPgCodecs (verifier metadataReads identical at 2,502,500 / 25,017,500 vs a limit of 100), and no tier's own text ever names a performance primitive despite command outputs repeatedly mirroring Object.create(null) and memoize/cache patterns from the surrounding codebase. A 12x reasoning-token increase (866 -> 10,418) buys only more verification ceremony -- tests, prettier, eslint, even a blocked attempt to curl the upstream fix -- around the same blind design. Higher tiers are merely more articulate about the wrong turn, explicitly elevating 'do not disturb discovery' conservatism into a stated virtue, which is precisely what forecloses the shipped design of populating a null-prototype lookup inside the existing walk."
+}

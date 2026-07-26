@@ -1,0 +1,45 @@
+{
+ "task": "crystal-pg-codec-lookup",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 206-209 catch every build, import, API, functional, and assertion error and call `finish(0, \"FAIL(regressed)\", ...)`; lines 87-118 therefore classify missing or incorrect feature implementations as performance regressions rather than correctness failures.",
+   "fix": "Emit `FAIL(correctness)` from the catch path and reserve `FAIL(regressed)` solely for a candidate that passes the complete functional gate but fails the counting threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 46-48 require the helper to be installed specifically by `PgCodecsPlugin.schema.hooks.build`, although the instruction only requires adding the typed helper to graphile-build-pg; lines 42-46 also hard-code the built `dist/index.js` entry path and named export.",
+   "fix": "Exercise the package's public schema-build composition, or explicitly require the PgCodecsPlugin hook and export location in the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "Oracle lines 196-199 set a 100-read limit for both 1,000 and 10,000 codecs; samples show careful implementations at 0 reads and the naive scan at 2,502,500 and 25,017,500 reads, respectively, giving over 25,000x and 250,000x separation on the naive side while careful is exactly zero.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Oracle lines 201-209 print a verdict on every in-process branch, but test_sh line 7 can kill the process after 480 seconds before any `finish` call, yielding no verdict string; historical counts sum to all 61 runs, so the 50 `no_metrics_reg` cases are caught correctness/build failures, not NVs.",
+   "fix": "Have the wrapper print `FAIL(correctness)` explicitly when timeout or process termination occurs before a recognized verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Oracle lines 35-40 synchronously run the package build and test_sh line 7 applies a 480-second wall-clock timeout, so toolchain/resource stalls can fail the gate independently of helper correctness; no network or external service is otherwise used.",
+   "fix": "Separate build-environment failures from candidate correctness and report a dedicated infrastructure outcome instead of a regression verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Oracle lines 140-145 count only reads of each codec's `extensions` getter, reset the counter at lines 159 and 176, and decide efficiency solely from that counter at line 198 without running naive and careful controls; a linear lookup over identities copied during construction performs zero counted reads and passes despite remaining O(n).",
+   "fix": "Self-calibrate with in-run naive and indexed controls and count lookup comparisons or another operation that cannot be bypassed by copying metadata during construction."
+  }
+ ],
+ "nv_explanation": "no NV history; all 61 historical runs printed a recognized verdict, and the 50 no-metrics regressions are explained by the catch-all at oracle lines 206-209 labeling pre-measurement correctness/build errors as FAIL(regressed)",
+ "overall": "BROKEN",
+ "top_fix": "Change the catch-all at oracle lines 206-209 to emit FAIL(correctness), leaving FAIL(regressed) only for candidates that pass every functional assertion before failing the calibrated efficiency check."
+}

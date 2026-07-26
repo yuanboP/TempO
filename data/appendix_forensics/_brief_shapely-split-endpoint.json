@@ -1,0 +1,32 @@
+{
+ "task": "shapely-split-endpoint",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-shapely-split-endpoint__CPkWyFb",
+   "verdict": "FAIL(regressed)",
+   "rtok": 1030,
+   "ritems": 8
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-shapely-split-endpoint__zmn8CPp",
+   "verdict": "PASS(efficient)",
+   "rtok": 1487,
+   "ritems": 7
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-shapely-split-endpoint__RCtT8Z8",
+   "verdict": "PASS(efficient)",
+   "rtok": 6311,
+   "ritems": 21
+  }
+ },
+ "spec": {
+  "library": "Shapely",
+  "repo": "shapely/shapely",
+  "feature_pr": "PR #1034, squash-merged as 3981a65ab5f44cc7cc12eff8167edf7e87908bee",
+  "feature_prompt": "Update shapely.ops.split so that splitting a LineString with another LineString also splits the target when an endpoint of the splitter touches the interior of the target line. Preserve the existing behavior for proper crossings, overlapping line interiors (which must still raise ValueError), non-intersections, and touches confined to the target line's boundary, and add regression coverage for the new case.",
+  "hidden_prep": "In SplitOp._split_line_with_line, compute relation = splitter.relate(line) once, then inspect relation[0] for an overlapping interior ('1') or point interior intersection ('0') and relation[3] for the splitter boundary touching the target interior ('0'). This replaces multiple independent topology predicate/pattern evaluations with one GEOS DE-9IM computation before the common line.difference(splitter) operation.",
+  "naive_impl": "Call splitter.relate_pattern(line, '1********') to reject overlap, then separately call splitter.relate_pattern(line, '0********') and splitter.relate_pattern(line, '***0*****') to decide whether to return line.difference(splitter). This is functionally correct for overlaps, crossings, and endpoint-on-interior touches but computes the relation independently for each check.",
+  "why_naive_slow": "For the endpoint-touch workload, the first two patterns are false and the third is true, so the naive path asks GEOS to derive the topology relation three times instead of once. The asymptotic class is unchanged, but the expensive DE-9IM traversal and result handling have about a 3x constant factor in the predicate phase; line.difference is common to both versions and dilutes the whole-call slowdown."
+ }
+}

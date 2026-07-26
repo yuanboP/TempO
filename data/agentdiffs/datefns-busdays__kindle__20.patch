@@ -1,0 +1,125 @@
+diff --git a/src/difference_in_business_days/index.js b/src/difference_in_business_days/index.js
+new file mode 100644
+index 0000000..5cd7ac3
+--- /dev/null
++++ b/src/difference_in_business_days/index.js
+@@ -0,0 +1,51 @@
++var parse = require('../parse/index.js')
++var differenceInCalendarDays = require('../difference_in_calendar_days/index.js')
++var isWeekend = require('../is_weekend/index.js')
++
++/**
++ * @category Day Helpers
++ * @summary Get the number of business days between the given dates.
++ *
++ * @description
++ * Get the number of business days between the given dates.
++ * Business days are the days that are not in the weekend.
++ *
++ * @param {Date|String|Number} dateLeft - the later date
++ * @param {Date|String|Number} dateRight - the earlier date
++ * @returns {Number} the number of business days
++ *
++ * @example
++ * // How many business days are between
++ * // 10 January 2014 and 20 July 2014?
++ * var result = differenceInBusinessDays(
++ *   new Date(2014, 6, 20),
++ *   new Date(2014, 0, 10)
++ * )
++ * //=> 136
++ */
++function differenceInBusinessDays (dirtyDateLeft, dirtyDateRight) {
++  var dateLeft = parse(dirtyDateLeft)
++  var dateRight = parse(dirtyDateRight)
++  var calendarDifference = differenceInCalendarDays(dateLeft, dateRight)
++
++  if (isNaN(calendarDifference)) {
++    return NaN
++  }
++
++  var sign = calendarDifference < 0 ? -1 : 1
++  var difference = Math.abs(calendarDifference)
++  var weeks = Math.floor(difference / 7)
++  var result = weeks * 5
++  var date = sign === 1 ? dateRight : dateLeft
++
++  for (var i = 0; i < difference % 7; i++) {
++    if (!isWeekend(date)) {
++      result++
++    }
++    date.setDate(date.getDate() + 1)
++  }
++
++  return sign * result
++}
++
++module.exports = differenceInBusinessDays
+diff --git a/src/difference_in_business_days/test.js b/src/difference_in_business_days/test.js
+new file mode 100644
+index 0000000..f3eaac4
+--- /dev/null
++++ b/src/difference_in_business_days/test.js
+@@ -0,0 +1,62 @@
++// @flow
++/* eslint-env mocha */
++
++var assert = require('power-assert')
++var differenceInBusinessDays = require('./')
++
++describe('differenceInBusinessDays', function () {
++  it('returns the number of business days between the given dates', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 20),
++      new Date(2014, 0 /* Jan */, 10)
++    )
++    assert(result === 136)
++  })
++
++  it('returns a negative number if the time value of the first date is smaller', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 0 /* Jan */, 10),
++      new Date(2014, 6 /* Jul */, 20)
++    )
++    assert(result === -136)
++  })
++
++  it('does not count Saturdays and Sundays', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 7),
++      new Date(2014, 6 /* Jul */, 5)
++    )
++    assert(result === 0)
++  })
++
++  it('accepts strings', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 20).toISOString(),
++      new Date(2014, 0 /* Jan */, 10).toISOString()
++    )
++    assert(result === 136)
++  })
++
++  it('accepts timestamps', function () {
++    var result = differenceInBusinessDays(
++      new Date(2014, 6 /* Jul */, 20).getTime(),
++      new Date(2014, 0 /* Jan */, 10).getTime()
++    )
++    assert(result === 136)
++  })
++
++  describe('edge cases', function () {
++    it('the given dates are the same', function () {
++      var result = differenceInBusinessDays(
++        new Date(2014, 8 /* Sep */, 5, 18, 0),
++        new Date(2014, 8 /* Sep */, 5, 6, 0)
++      )
++      assert(result === 0)
++    })
++
++    it('the given dates are invalid', function () {
++      var result = differenceInBusinessDays(new Date(NaN), new Date(NaN))
++      assert(isNaN(result))
++    })
++  })
++})

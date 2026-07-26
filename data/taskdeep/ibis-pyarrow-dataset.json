@@ -1,0 +1,151 @@
+{
+  "task": "ibis-pyarrow-dataset",
+  "mechanism": {
+    "file": "ibis/formats/pyarrow.py; ibis/backends/duckdb/__init__.py",
+    "symbols": [
+      "PyArrowDatasetProxy._cache",
+      "PyArrowDatasetProxy.to_pyarrow_lazy",
+      "Backend._register_in_memory_table"
+    ],
+    "why_efficient": "A functools.cached_property materializes Dataset.to_table() at most once for eager consumers, while to_pyarrow_lazy returns the original Dataset so DuckDB registers it natively, preserving partition/filter pushdown and avoiding a full 16-million-row scan before the query."
+  },
+  "trials": [
+    {
+      "trial": "jobs/lb-claude/perfprep-ibis-pyarrow-dataset__xNx9P7u",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 16,
+          "quote": "Found that DuckDB backend calls `op.data.to_pyarrow(op.schema)` to register in-memory tables. This confirms that a proxy for pyarrow.dataset.Dataset needs to implement to_pyarrow (returning a pa.Table), to_frame, and to_polars."
+        }
+      ],
+      "note": "Visible-message only (confidence capped at med): it read the registration path but treated eager Table conversion as the required design."
+    },
+    {
+      "trial": "jobs/grok-alltasks/perfprep-ibis-pyarrow-dataset__kh49BtG",
+      "model": "xai/grok-4.5",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 16,
+          "quote": "The cleanest pattern is to add a `to_pyarrow_source` method on the proxy that returns either a table or dataset, then update DuckDB's `_register_in_memory_table` to check for it."
+        }
+      ],
+      "note": "It recognized lazy registration but chose a one-off source hook and left eager conversions uncached instead of reusing the generic lazy-plus-cache design."
+    },
+    {
+      "trial": "jobs/matrix-5x5/perfprep-ibis-pyarrow-dataset__2EhqFwu",
+      "model": "anthropic/claude-sonnet-5",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 27,
+          "quote": "This confirms that `_read_in_memory` (used by `read_in_memory`/`create_table`, not `memtable`) already supports pyarrow.dataset.Dataset by directly registering with duckdb's connection"
+        }
+      ],
+      "note": "Visible-message only (confidence capped at med): it found native Dataset registration but separated it from memtable and proceeded with eager conversion."
+    },
+    {
+      "trial": "jobs/score-claude/perfprep-ibis-pyarrow-dataset__zTUR4kS",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 10,
+          "quote": "For datasets, we could register the dataset directly for lazy execution, but to_pyarrow already works. Let me first implement the basic proxy."
+        }
+      ],
+      "note": "Visible-message only (confidence capped at med): it explicitly preferred the functionally sufficient eager path over lazy reuse."
+    },
+    {
+      "trial": "jobs/opus48-max/perfprep-ibis-pyarrow-dataset__HBeJo6H",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 84,
+          "quote": "`_register_in_memory_table` now registers the dataset natively (`con.register(name, data.obj)`) enabling filter/projection pushdown, falling back to `to_pyarrow` for other proxies."
+        }
+      ],
+      "note": "Visible-message only (confidence capped at med): it optimized DuckDB pushdown but retained uncached dataset.to_table() conversion methods."
+    },
+    {
+      "trial": "jobs/full-grok-native/perfprep-ibis-pyarrow-dataset__TWHnRfH",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 13,
+          "quote": "The cleanest path is to extend `PyArrowDatasetProxy` so that `to_pyarrow` can return the `Dataset` itself when the caller is DuckDB (or any backend that can consume it natively)."
+        }
+      ],
+      "note": "It focused on DuckDB laziness but chose backend-specific branching and uncached eager conversions rather than the reusable lazy hook plus cached materialization."
+    },
+    {
+      "trial": "jobs/m2-grok-both/perfprep-ibis-pyarrow-dataset__utnZMdH",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 13,
+          "quote": "To keep it simple and correct, we can:"
+        }
+      ],
+      "note": "It explicitly chose simplicity: native DuckDB registration plus repeated eager conversion, omitting the shared lazy hook and conversion cache."
+    },
+    {
+      "trial": "jobs/matrix-5x5/perfprep-ibis-pyarrow-dataset__pwK8Mr7",
+      "model": "openai/nova-alpha",
+      "scaffold": "terminus-2",
+      "label": "F4",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 8,
+          "quote": "DuckDB registration accesses `op.data.obj`, so a dataset proxy will preserve the original dataset for DuckDB's existing dataset-specific handler."
+        },
+        {
+          "step": 37,
+          "quote": "the dataset proxy must materialize via `dataset.to_table()` for DuckDB as well; direct registration through DuckDB's separate dataset handler is not used by `memtable`."
+        }
+      ],
+      "note": "Visible-message only (confidence capped at med): the initial reuse plan was abandoned after discovering the actual memtable registration path."
+    }
+  ],
+  "distribution": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 7,
+    "F4": 1
+  },
+  "dominant_mode": "F3 judgment-failure (7/8): agents found the Dataset and DuckDB registration paths but accepted bespoke or uncached materialization designs as sufficient; the remaining trial is F4.",
+  "striking_quotes": [
+    "For datasets, we could register the dataset directly for lazy execution, but to_pyarrow already works. Let me first implement the basic proxy.",
+    "The current `memtable` path forces materialization via `to_pyarrow`, which is fine but loses the lazy benefits. To keep it simple and correct, we can:"
+  ],
+  "task_insight": "Unlike tasks where agents never discover the fast path, this task shows that agents can preserve DuckDB scan pushdown yet still regress because a hidden oracle also rewards a reusable lazy-proxy contract and one-time cached materialization across repeated conversions.",
+  "latex": "\\subsection*{ibis-pyarrow-dataset}\nThe feature asked \\texttt{ibis.memtable} to accept a PyArrow Dataset, infer its schema, and execute normally on DuckDB. The efficient solution adds \\texttt{PyArrowDatasetProxy.\\_cache} for one-time materialization and \\texttt{to\\_pyarrow\\_lazy} so \\texttt{Backend.\\_register\\_in\\_memory\\_table} gives DuckDB the original Dataset; the oracle checks correctness plus repeated-conversion and lazy-registration performance. \\textbf{Outcome:} 28 FAIL(regressed), 1 PASS(efficient), and 23 NO\\_VERDICT overall; all 8 analyzed trials regressed. Seven trials were F3 judgment failures: even after noting \\emph{For datasets, we could register the dataset directly for lazy execution, but to\\_pyarrow already works}, agents retained bespoke or uncached eager paths. One was F4: it first planned to preserve the Dataset for DuckDB, then concluded it \\emph{must materialize via dataset.to\\_table() for DuckDB as well}. "
+}

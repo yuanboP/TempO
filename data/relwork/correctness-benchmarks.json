@@ -1,0 +1,90 @@
+[
+  {
+    "key": "jimenez24swebench",
+    "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+    "authors": "Carlos E. Jimenez et al.",
+    "venue_year": "ICLR 2024",
+    "url": "https://arxiv.org/abs/2310.06770",
+    "bibtex": "@inproceedings{jimenez24swebench,\n  title = {SWE-bench: Can Language Models Resolve Real-World GitHub Issues?},\n  author = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},\n  booktitle = {The Twelfth International Conference on Learning Representations},\n  year = {2024},\n  url = {https://arxiv.org/abs/2310.06770}\n}",
+    "relevance": "SWE-bench established repository-level issue resolution with executable tests as the standard functional-correctness evaluation for coding agents.",
+    "differentiation": "RotCodeBench conditions on functionally correct patches and separately measures whether they preserve an unstated runtime-cost constraint that SWE-bench's pass/fail tests do not observe.",
+    "competitor_risk": "none — It defines the dominant correctness setting but does not study performance rot among correct solutions."
+  },
+  {
+    "key": "chowdhury24verified",
+    "title": "Introducing SWE-bench Verified",
+    "authors": "Neil Chowdhury et al.",
+    "venue_year": "OpenAI 2024",
+    "url": "https://openai.com/index/introducing-swe-bench-verified/",
+    "bibtex": "@misc{chowdhury24verified,\n  title = {Introducing SWE-bench Verified},\n  author = {Chowdhury, Neil and Aung, James and Shern, Chan Jun and Jaffe, Oliver and Sherburn, Dane and Starace, Giulio and Mays, Evan and Dias, Rachel and Aljubeh, Marwan and Glaese, Mia and Jimenez, Carlos E. and Yang, John and Ho, Leyton and Patwardhan, Tejal and Liu, Kevin and Madry, Aleksander},\n  year = {2024},\n  month = aug,\n  howpublished = {OpenAI},\n  url = {https://openai.com/index/introducing-swe-bench-verified/}\n}",
+    "relevance": "SWE-bench Verified is the widely reported human-audited subset that sharpened whether patches satisfy the explicit issue and regression-test contract.",
+    "differentiation": "Its audit targets specification and test validity for functional resolution, whereas RotCodeBench adds deterministic cost oracles that reject correct-but-inefficient implementations.",
+    "competitor_risk": "none — Its contribution is benchmark cleaning rather than evaluation of implicit non-functional constraints."
+  },
+  {
+    "key": "zhang25swebenchlive",
+    "title": "SWE-bench Goes Live!",
+    "authors": "Linghao Zhang et al.",
+    "venue_year": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2505.23419",
+    "bibtex": "@misc{zhang25swebenchlive,\n  title = {SWE-bench Goes Live!},\n  author = {Zhang, Linghao and He, Shilin and Zhang, Chaoyun and Kang, Yu and Li, Bowen and Xie, Chengxing and Wang, Junhao and Wang, Maoquan and Huang, Yufan and Fu, Shengyu and Nallipogu, Elsie and Lin, Qingwei and Dang, Yingnong and Rajmohan, Saravan and Zhang, Dongmei},\n  year = {2025},\n  eprint = {2505.23419},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  url = {https://arxiv.org/abs/2505.23419}\n}",
+    "relevance": "SWE-bench-Live is the principal fresh, continuously extensible successor for contamination-resistant evaluation of agents on real repository issues.",
+    "differentiation": "It refreshes repositories and issue dates but still scores issue resolution through executable correctness tests, while RotCodeBench isolates hidden efficiency preservation inside otherwise correct feature work.",
+    "competitor_risk": "low — Its live construction pipeline overlaps benchmark freshness and real-change mining, but not the implicit-performance question or cost-oracle design."
+  },
+  {
+    "key": "jain25livecodebench",
+    "title": "LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code",
+    "authors": "Naman Jain et al.",
+    "venue_year": "ICLR 2025",
+    "url": "https://arxiv.org/abs/2403.07974",
+    "bibtex": "@inproceedings{jain25livecodebench,\n  title = {LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code},\n  author = {Jain, Naman and Han, King and Gu, Alex and Li, Wen-Ding and Yan, Fanjia and Zhang, Tianjun and Wang, Sida and Solar-Lezama, Armando and Sen, Koushik and Stoica, Ion},\n  booktitle = {The Thirteenth International Conference on Learning Representations},\n  year = {2025},\n  url = {https://arxiv.org/abs/2403.07974}\n}",
+    "relevance": "LiveCodeBench is the canonical time-sliced benchmark for uncontaminated code generation, self-repair, execution, and output-prediction correctness.",
+    "differentiation": "Its automatically judged tasks test explicit competitive-programming behavior, whereas RotCodeBench tests whether agents infer and retain an unstated performance invariant during real library evolution.",
+    "competitor_risk": "none — It measures fresh functional coding capability rather than runtime cost among semantically correct repository patches."
+  },
+  {
+    "key": "miserendino25swelancer",
+    "title": "SWE-Lancer: Can Frontier LLMs Earn $1 Million from Real-World Freelance Software Engineering?",
+    "authors": "Samuel Miserendino et al.",
+    "venue_year": "ICML 2025",
+    "url": "https://arxiv.org/abs/2502.12115",
+    "bibtex": "@inproceedings{miserendino25swelancer,\n  title = {SWE-Lancer: Can Frontier LLMs Earn $1 Million from Real-World Freelance Software Engineering?},\n  author = {Miserendino, Samuel and Wang, Michele and Patwardhan, Tejal and Heidecke, Johannes},\n  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},\n  year = {2025},\n  url = {https://arxiv.org/abs/2502.12115}\n}",
+    "relevance": "SWE-Lancer broadens agent evaluation to economically grounded freelance bug fixes and feature implementations graded by expert-verified end-to-end tests.",
+    "differentiation": "Despite realistic feature tasks and economic framing, its independent-engineering score asks whether tests pass, while RotCodeBench asks whether a passing implementation silently discards an efficient upstream mechanism.",
+    "competitor_risk": "low — Its real paid feature tasks are adjacent in realism, but it does not measure implicit runtime-cost preservation or explain correct-but-slow trajectories."
+  },
+  {
+    "key": "deng25swebenchpro",
+    "title": "SWE-Bench Pro: Can AI Agents Solve Long-Horizon Software Engineering Tasks?",
+    "authors": "Xiang Deng et al.",
+    "venue_year": "arXiv 2025",
+    "url": "https://arxiv.org/abs/2509.16941",
+    "bibtex": "@misc{deng25swebenchpro,\n  title = {SWE-Bench Pro: Can AI Agents Solve Long-Horizon Software Engineering Tasks?},\n  author = {Deng, Xiang and Da, Jeff and Pan, Edwin and He, Yannis Yiming and Ide, Charles and Garg, Kanak and Lauffer, Niklas and Park, Andrew and Pasari, Nitin and Rane, Chetan and Sampath, Karmini and Krishnan, Maya and Kundurthy, Srivatsa and Hendryx, Sean and Wang, Zifan and Bharadwaj, Vijay and Holm, Jeff and Aluri, Raja and Zhang, Chen Bo Calvin and Jacobson, Noah and Liu, Bing and Kenstler, Brad},\n  year = {2025},\n  eprint = {2509.16941},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  url = {https://arxiv.org/abs/2509.16941}\n}",
+    "relevance": "SWE-Bench Pro is a major frontier evaluation of long-horizon, enterprise-style software engineering with public, held-out, and proprietary repository tasks.",
+    "differentiation": "It increases functional task scale and analyzes trajectories of failed resolutions, while RotCodeBench analyzes why agents that already satisfy functionality fail an implicit deterministic performance oracle.",
+    "competitor_risk": "low — Its long-horizon tasks and trajectory failure analysis are adjacent, but its novelty claim remains functional resolution rather than performance rot in correct patches."
+  },
+  {
+    "key": "merrill26terminalbench",
+    "title": "Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces",
+    "authors": "Mike A. Merrill et al.",
+    "venue_year": "arXiv 2026",
+    "url": "https://arxiv.org/abs/2601.11868",
+    "bibtex": "@misc{merrill26terminalbench,\n  title = {Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces},\n  author = {Merrill, Mike A. and Shaw, Alexander G. and Carlini, Nicholas and Li, Boxuan and Raj, Harsh and Bercovich, Ivan and Shi, Lin and Shin, Jeong Yeon and Walshe, Thomas and Buchanan, E. Kelly and Shen, Junhong and Ye, Guanghao and Lin, Haowei and Poulos, Jason and Wang, Maoyu and Nezhurina, Marianna and Jitsev, Jenia and Lu, Di and Mastromichalakis, Orfeas Menis and Xu, Zhiwei and Chen, Zizhao and Liu, Yue and Zhang, Robert and Chen, Leon Liangyu and Kashyap, Anurag and Uslu, Jan-Lucas and Li, Jeffrey and Wu, Jianbo and Yan, Minghao and Bian, Song and Sharma, Vedang and Sun, Ke and Dillmann, Steven and Anand, Akshay and Lanpouthakoun, Andrew and Koopah, Bardia and Hu, Changran and Guha, Etash and Dreiman, Gabriel H. S. and Zhu, Jiacheng and Krauth, Karl and Zhong, Li and Muennighoff, Niklas and Amanfu, Robert and Tan, Shangyin and Pimpalgaonkar, Shreyas and Aggarwal, Tushar and Lin, Xiangning and Lan, Xin and Zhao, Xuandong and Liang, Yiqing and Wang, Yuanli and Wang, Zilong and Zhou, Changzhi and Heineman, David and Liu, Hange and Trivedi, Harsh and Yang, John and Lin, Junhong and Shetty, Manish and Yang, Michael and Omi, Nabil and Raoof, Negin and Li, Shanda and Zhuo, Terry Yue and Lin, Wuwei and Dai, Yiwei and Wang, Yuxin and Chai, Wenhao and Zhou, Shang and Wahdany, Dariush and She, Ziyu and Hu, Jiaming and Dong, Zhikang and Zhu, Yuxuan and Cui, Sasha and Saiyed, Ahson and Kolbeinsson, Arinbjörn and Hu, Jesse and Rytting, Christopher Michael and Marten, Ryan and Wang, Yixin and Dimakis, Alex and Konwinski, Andy and Schmidt, Ludwig},\n  year = {2026},\n  eprint = {2601.11868},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.SE},\n  url = {https://arxiv.org/abs/2601.11868}\n}",
+    "relevance": "Terminal-Bench 2.0 is a prominent 2026 evaluation of coding and general agents on difficult end-to-end terminal workflows with task-specific environments and automated tests.",
+    "differentiation": "Its comprehensive tests verify completion of explicit terminal tasks across domains, whereas RotCodeBench constructs hidden call, allocation, request, or time budgets for correct library changes.",
+    "competitor_risk": "low — It shares deterministic environment-based grading, but does not target implicit performance constraints or correct-solution regressions."
+  },
+  {
+    "key": "harbor26framework",
+    "title": "Harbor: A framework for evaluating and optimizing agents and models in container environments",
+    "authors": "Harbor Framework Team",
+    "venue_year": "Software 2026",
+    "url": "https://github.com/harbor-framework/harbor",
+    "bibtex": "@software{harbor26framework,\n  author = {{Harbor Framework Team}},\n  title = {{Harbor: A framework for evaluating and optimizing agents and models in container environments}},\n  year = {2026},\n  version = {v0.16.1},\n  doi = {10.5281/zenodo.20953922},\n  url = {https://doi.org/10.5281/zenodo.20953922}\n}",
+    "relevance": "Harbor is the standard container harness behind Terminal-Bench 2.0 and supports running many coding-agent evaluations under a common task, environment, and verifier interface.",
+    "differentiation": "Harbor standardizes execution and reward plumbing but does not itself supply RotCodeBench's mined implicit-performance tasks, black-box cost oracles, or failure-mechanism analysis.",
+    "competitor_risk": "none — It is complementary evaluation infrastructure rather than a benchmark claiming the same phenomenon."
+  }
+]

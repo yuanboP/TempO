@@ -1,0 +1,58 @@
+[
+  {
+    "task": "jinja-title-brackets",
+    "tier": "max",
+    "code": "F2",
+    "uncertain": false,
+    "evidence": "Both trials printed filters.py head (LrMYFf2 item_6, EnGhwjW item_23 grep output shows module-level `_word_re = re.compile(...)` at filters.py:24 right beside the edited line 186), and LrMYFf2 item_4 even grepped for `_word_beginning_split_re`, yet every reasoning title/message is about the character class only ('I'll extend just that character class'); precompiling/hoisting is never related to the edit."
+  },
+  {
+    "task": "lodash-by-iteratee",
+    "tier": "medium",
+    "code": "F2",
+    "uncertain": false,
+    "evidence": "8MKjfzr items 6/7/9/13 display baseDifference/baseUniq bodies including `cache = (isCommon && values.length >= LARGE_ARRAY_SIZE) ? new SetCache(values) : null` and `seen = isLarge ? new SetCache : null`, but a scan of all reasoning/messages finds zero mentions of cache/SetCache/large-array (same for 7qWGhXf); intersectionBy then blew up to >5,000,000 iteratee calls."
+  },
+  {
+    "task": "lodash-by-iteratee",
+    "tier": "max",
+    "code": "F2",
+    "uncertain": true,
+    "evidence": "Failing trial ydBJ5dz repeatedly had the SetCache/LARGE_ARRAY_SIZE switch on screen (items 8, 23, 147) and even carried it into its new baseIntersection, yet no reasoning title/message ever connects the cache path to iteratee-invocation cost (only 'Planning NaN and large array tests', item_187); intersectionBy = 600k calls. Ambiguous with F3 since the cache was partly reused."
+  },
+  {
+    "task": "okhttp-alpn",
+    "tier": "medium",
+    "code": "F1",
+    "uncertain": false,
+    "evidence": "In both 56bibBv and qRmPESX the graded region (HpackDraft05.java header-decode allocation) is never opened: the only hits are a path in an `rg --files` listing (56bibBv item_7, qRmPESX item_4) and surefire test-run lines; no command, read or reasoning touches the decoder body."
+  },
+  {
+    "task": "okhttp-alpn",
+    "tier": "xhigh",
+    "code": "F1",
+    "uncertain": false,
+    "evidence": "cVwN9EK and 7zQU6a8 only ever surface HpackDraft05 as a filename/test-name (7zQU6a8 item_4/item_6 show just the path and its `package` line from an alpn|npn grep); zero reads of the decoder and zero reasoning about header-decode allocation."
+  },
+  {
+    "task": "okhttp-alpn",
+    "tier": "max",
+    "code": "F1",
+    "uncertain": true,
+    "evidence": "wipcyWj (258 items) never greps or reads HpackDraft05; 4gyiSgU item_6 incidentally printed two TODO comment lines from HpackDraft05.java in a protocol grep, but no read of the allocation path and no reasoning about it - borderline F1/F2, coded lower."
+  },
+  {
+    "task": "pixijs-justify-spaces",
+    "tier": "medium",
+    "code": "F2",
+    "uncertain": true,
+    "evidence": "ptWjJHS item_22 and NW9ZsPc item_15 sed the CanvasTextMetrics measureText/_measurementCache block and the existing `run.text.split(' ')` justify accounting onto the screen; reasoning mentions caches only for bitmap-font keys ('Planning font cache key generation'), never for reusing measured/tokenized words. (Both trials also died on the correctness gate - bitmap '-' wrap - before the efficiency gate.)"
+  },
+  {
+    "task": "pixijs-justify-spaces",
+    "tier": "xhigh",
+    "code": "F2",
+    "uncertain": true,
+    "evidence": "SbAWWEg item_8/item_9 and TsCe5h4 item_27 print `private static readonly _measurementCache = lru<CanvasTextMetrics>(1000)` and the `run.text.split(' ').length - 1` justify code, yet no reasoning title relates the pre-measured/cached metrics to how justify should count spaces; both failed the correctness gate first."
+  }
+]

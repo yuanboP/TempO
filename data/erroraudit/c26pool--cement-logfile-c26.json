@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--cement-logfile-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 169-184 catch all correctness and measurement probe exceptions and print `FAIL(correctness)`; `FAIL(regressed)` at lines 190-197 is reached only after a successful measurement exceeds the threshold. Uncaught setup or teardown failures are NV risks rather than default-regression paths.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle calls the existing `minimal_logger` surface at lines 79-121 and 134-149 but observes only the requested semantics: no self-enabling, additive file output, and preserved console output. The namespace assertion at lines 120-121 preserves existing log identity and matches the reference solution's formatter rather than pinning an implementation shape.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "A careful implementation produces 20 copies (1.0x), while a naive handler-per-constructor implementation produces 10,000 copies (500x); lines 11-13 and 190 set the cutoff at 30 copies (1.5x). The naive side has about 333x margin, but the careful side has only 1.5x rather than the required 5x.",
+   "fix": "Raise the cutoff to at least 5.0x while retaining at least a 5x gap below the 500x naive result."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The top-level call at lines 200-201 has no catch, so failures in `repo_path`, temporary-directory setup or cleanup, printing, or reward handling can terminate before a verdict; wrapper line 9 can likewise time out the whole oracle without a verdict. Probe failures and 120-second probe timeouts are caught at lines 169-184, and the supplied history contains no NV samples.",
+   "fix": "Add a top-level exception handler that prints `FAIL(correctness)` and writes zero reward, and make the wrapper synthesize that verdict on timeout or launch failure."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate at lines 71-121 uses only local subprocesses and temporary files, with no network or external service dependency. Its 120-second limit comes from lines 52-58 and is generous for these small probes, with probe failures classified as correctness failures.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The metric is raw `contents.count` at lines 148-156, and lines 190-193 accept every amplification at or below 1.5, including zero. There is no lower-bound or in-run control, so an implementation that loses file output after repeated construction can report zero records and pass as efficient.",
+   "fix": "Require at least `RECORDS` observed copies and add in-run careful and deliberate-naive controls that prove the counter distinguishes one handler from duplicated handlers."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Although controlled branches print canonical strings and call `write_reward`, lines 61-68 embed arbitrary probe output into errors later printed at lines 172 and 181, so candidate output can inject extra canonical strings and wrapper line 11 can award it by substring. Top-level crashes and wrapper timeouts print no canonical verdict, even though wrapper lines 3-4 normally initialize reward.txt.",
+   "fix": "Sanitize probe diagnostics, catch all top-level failures, and have the wrapper parse exactly one final canonical verdict before assigning reward."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Reject measurements below `RECORDS` and self-calibrate the counter in-run with known careful and deliberately duplicated-handler controls."
+}

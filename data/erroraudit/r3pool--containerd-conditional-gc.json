@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--containerd-conditional-gc",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 288-302 exercise only content labels with the exact dotted key and `usedat<2h`; an implementation missing image sources, slash/suffix syntax, `>`, or malformed-input handling can clear this gate. Lines 304-318 can then classify that correctness-incomplete candidate as `FAIL(regressed)` when overhead is at least 1.5.",
+   "fix": "Expand the deterministic functional gate to cover every required source, separator, suffix, operator, and malformed-input case before any efficiency verdict."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Oracle lines 175-266 construct fixtures through public content and snapshot APIs, and lines 277-284 call public `GarbageCollect`; no candidate symbol, implementation file, or internal call shape is inspected.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 268-285 measure process CPU time, and lines 304-318 make timing the verdict discriminator using a conditional/direct overhead threshold of only 1.5. This has no deterministic 5x separation and can change with runtime or filesystem noise.",
+   "fix": "Replace CPU-time classification with a deterministic, self-calibrated operation-count discriminator."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Wrapper line 10 kills the oracle after 540 seconds, while oracle lines 327-330 emit the fallback verdict only after `go test` returns. A timeout before the Go test prints a verdict therefore produces no canonical verdict at all.",
+   "fix": "Have the wrapper emit exactly one `FAIL(correctness)` when timeout returns 124 and no canonical verdict was captured."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "Oracle lines 175-201 use temporary local Bolt/content storage and an in-memory snapshotter, with predicate ages of 30 minutes and 3 hours around a 2-hour boundary; no network or external service is involved. Lines 323-324 select only the injected test deterministically.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Oracle lines 268-318 rely on direct CPU timings rather than monkeypatches, counters, or spies, so instrumentation self-calibration is not applicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle lines 6, 12, 300, 312-316, and 328 use canonical verdict strings, and wrapper lines 6-12 initialize and update `reward.txt`. However, the wrapper timeout at line 10 can terminate the oracle before lines 327-330, yielding zero verdict strings and violating the exactly-one contract.",
+   "fix": "Centralize verdict emission in the wrapper so every return code, including timeout, prints exactly one canonical verdict while preserving the initialized reward file."
+  }
+ ],
+ "nv_explanation": "No historical NV is shown in the supplied verdict_stats or samples; a latent NV remains when the 540-second wrapper timeout kills the oracle before any verdict is printed.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the CPU-time discriminator with a deterministic self-calibrated count, reached only after a comprehensive contract-level functional gate."
+}

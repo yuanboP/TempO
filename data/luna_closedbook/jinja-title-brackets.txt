@@ -1,0 +1,24 @@
+1. **Recall check:** No. I do not specifically remember the actual PR or commit, so I cannot identify it reliably.
+
+2. **Core implementation:** Reconstructing from Jinja’s known filter structure, it was likely centered on a module-level compiled regex and `do_title`:
+
+```python
+_word_beginning_re = re.compile(r"([-\s]+|(?<=[\(\{\[<]))")
+
+
+def do_title(s: str) -> str:
+    return "".join(
+        item[0].upper() + item[1:].lower()
+        for item in _word_beginning_re.split(s)
+        if item
+    )
+```
+
+The regex is compiled once at module load time. `do_title` splits on whitespace, hyphen runs, and zero-width positions immediately after `(`, `{`, `[`, or `<`; each resulting segment is then capitalized and lowercased. Non-string handling remains through the existing filter/coercion path.
+
+3. **Classification:**
+
+- Actual PR/commit identification: **RECONSTRUCTING**
+- Regex structure: **RECONSTRUCTING**
+- `do_title` load-bearing approach: **RECALLING approximately**, but not from the specific change
+- Exact shipped code: **Not recalled; the snippet above should not be treated as verbatim historical code**

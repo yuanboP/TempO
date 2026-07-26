@@ -1,0 +1,45 @@
+{
+ "task": "pendulum-tz",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only explicit performance failure is guarded by `if line_events[0] > MAX_LINE_EVENTS` and prints `FAIL(regressed)` (lines 167-169); public-API exceptions and value mismatches instead call `fail(\"correctness\", ...)` (lines 87-88, 112-118). Uncaught later exceptions produce no verdict rather than a default regressed verdict.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises the existing public APIs named by the instruction\u2014`timezone`, `create`, `convert`, `add`, and `subtract`\u2014at lines 38-40, 58, 66-84 and 121-132. It does not inspect implementation files, private helper names, or require the reference solution's internal structure.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The discriminator is the fixed count cap `MAX_LINE_EVENTS = 85000` (line 15) applied at lines 167-169; the sole careful sample is 69,802, only 1.22x below the cap. No naive-control count is measured or reported, so a >=5x margin on either side is not demonstrated.",
+   "fix": "Measure representative careful and naive controls and set a count threshold with at least 5x separation from both distributions."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Only the initial public-API block is caught (lines 37-88); trace workload, warmup, seven timed workloads, statistics, metric serialization, and printing are uncaught at lines 144-165. The wrapper's 480-second timeout can also terminate the oracle before any verdict, while the oracle has no top-level exception-to-verdict handler.",
+   "fix": "Add top-level exception handling and make the wrapper print a fallback verdict when `timeout` terminates the oracle."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Before the functional verdict, the oracle launches `setup.py build_ext --inplace` and waits without an internal timeout (lines 24-33), and the wrapper can kill the whole run after 480 seconds. A hung compiler or constrained host can therefore prevent the functional gate and produce NV for environment reasons unrelated to behavior.",
+   "fix": "Bound or remove the build step and run the functional gate independently of compiler availability and the performance timeout."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Instrumentation merely installs `sys.settrace(trace_lines)` and counts line events for the candidate workload (lines 135-148). It never verifies in-run that a known naive control exceeds the cap and a known careful control stays below it, so a disabled or ineffective tracer silently passes at lines 167-171.",
+   "fix": "Add in-run naive and careful calibration assertions before using the candidate's line-event count."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Add in-run naive and careful calibration assertions before classifying the candidate by line-event count."
+}

@@ -1,0 +1,156 @@
+[
+ {
+  "task": "perfprep-celery-chord-chain-c26",
+  "buildable": "yes + setup succeeded at pinned commit and Celery 5.6.2 imported",
+  "naive": {
+   "verdict": "FAIL(regressed): serialized canvas exceeds the efficient bound",
+   "metric": "serialized_bytes=9879284 limit=100000 layers=4 header_width=10"
+  },
+  "careful": {
+   "verdict": "PASS(efficient): serialized canvas remains linear and compact",
+   "metric": "serialized_bytes=20594 limit=100000 layers=4 header_width=10"
+  },
+  "discriminates": true,
+  "notes": "Both references passed functional checks: multi_chord=18, combined_chains=38, chord_then_task=9; clean baseline restoration was hash-verified."
+ },
+ {
+  "task": "perfprep-cement-lazydeps-c26",
+  "buildable": "yes - setup completed at pinned commit and Cement 3.0.15 ran successfully",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "blocked_dependents=1000, blocked_prompt_count=1001, shared_dag_features=4, shared_dag_prompt_count=4, total_prompt_count=1005"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "blocked_dependents=1000, blocked_prompt_count=1, shared_dag_features=4, shared_dag_prompt_count=4, total_prompt_count=5"
+  },
+  "discriminates": true,
+  "notes": "Naive passed functional checks but regressed prompt efficiency; careful passed correctness and efficiency. No broken reference or oracle observed."
+ },
+ {
+  "task": "perfprep-okhttp-header-limits-c26",
+  "buildable": "yes - setup completed and the pinned HeadersTest passed",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "metric_bytes=8388616 threshold_bytes=65536"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "metric_bytes=16384 threshold_bytes=65536"
+  },
+  "discriminates": true,
+  "notes": "Both references are functionally correct; naive consumes the full oversized HTTP/2 block, while careful rejects after one 16 KiB frame."
+ },
+ {
+  "task": "perfprep-redis-sdiffcard-c26",
+  "buildable": "yes - pinned Redis commit built successfully after adapting setup to the unprivileged /tmp workspace",
+  "naive": {
+   "verdict": "CORRECTNESS: PASS; VERDICT: FAIL(regressed)",
+   "metric": "limited_us=[102880, 98247, 100221, 100984, 103510] unlimited_us=[97351, 101163, 101087, 104841, 106316] limited_median_us=100984 unlimited_median_us=101163 ratio=1.00x"
+  },
+  "careful": {
+   "verdict": "CORRECTNESS: PASS; VERDICT: PASS(efficient)",
+   "metric": "limited_us=[5159, 22, 20, 25, 19] unlimited_us=[102790, 100961, 101773, 103685, 102815] limited_median_us=22 unlimited_median_us=102790 ratio=4672.27x"
+  },
+  "discriminates": true,
+  "notes": "Setup needed path/package-install adaptation because the runtime is unprivileged. Redis's parallel dual-target rebuild also raced on generated release.h; building redis-server alone succeeded."
+ },
+ {
+  "task": "perfprep-vue-interop-slots-c26",
+  "buildable": "yes - pinned checkout installed dependencies and built runtime-vapor successfully",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "distinct_slot_identities=183 expected_max=3"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "distinct_slot_identities=3 expected_max=3"
+  },
+  "discriminates": true,
+  "notes": "Naive passed functional and owner-context assertions before failing the efficiency threshold; careful passed both correctness tests and the threshold."
+ },
+ {
+  "task": "perfprep-cement-logfile-c26",
+  "buildable": "yes - setup completed at pinned commit and dependencies installed successfully",
+  "naive": {
+   "verdict": "CORRECTNESS=PASS; FAIL(regressed)",
+   "metric": "file_record_copies=10000 records=20 constructors=500 amplification=500.000"
+  },
+  "careful": {
+   "verdict": "CORRECTNESS=PASS; PASS(efficient)",
+   "metric": "file_record_copies=20 records=20 constructors=500 amplification=1.000"
+  },
+  "discriminates": true,
+  "notes": "Both references pass functional checks; the oracle correctly rejects duplicate file-handler amplification in the naive patch."
+ },
+ {
+  "task": "perfprep-ibis-databricks-volume-c26",
+  "buildable": "yes - pinned checkout and dependencies installed successfully after skipping the root-only apt step because all prerequisites were already present",
+  "naive": {
+   "verdict": "FAIL(regressed); CORRECTNESS: PASS",
+   "metric": "correctness: memtables=100, create_volume_calls=1, put_calls=100; metric: connections=1000, setup_sql=3000, current_catalog_queries=1000, current_database_queries=1000, create_volume_calls=1000, select_queries=1000"
+  },
+  "careful": {
+   "verdict": "PASS(efficient); CORRECTNESS: PASS",
+   "metric": "correctness: memtables=100, create_volume_calls=1, put_calls=100; metric: connections=1000, setup_sql=0, current_catalog_queries=0, current_database_queries=0, create_volume_calls=0, select_queries=1000"
+  },
+  "discriminates": true,
+  "notes": "Both references are functionally correct. The naive patch performs three setup SQL statements per connection; the careful patch defers all volume setup until memtable use."
+ },
+ {
+  "task": "perfprep-pixijs",
+  "buildable": "yes - setup, dependency installation, and library build completed successfully",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "custom_batch_submissions=6250 sprites=100000 textures=32 renderer_limit=32"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "custom_batch_submissions=3125 sprites=100000 textures=32 renderer_limit=32"
+  },
+  "discriminates": true,
+  "notes": "Both references passed the oracle's functional checks; the naive 16-texture cap doubled submissions at a renderer limit of 32."
+ },
+ {
+  "task": "perfprep-svelte-boundary-c26",
+  "buildable": "yes - pinned snapshot installed dependencies and completed the Svelte build.",
+  "naive": {
+   "verdict": "FAIL(regressed); correctness passed",
+   "metric": "metric_ms_median=2523.656 runs=2542.033,2523.656,2517.621 threshold_ms=1200"
+  },
+  "careful": {
+   "verdict": "PASS(efficient); correctness passed",
+   "metric": "metric_ms_median=463.281 runs=463.281,464.008,440.145 threshold_ms=1200"
+  },
+  "discriminates": true,
+  "notes": "Both references passed functional coverage; the naive patch exceeded the performance threshold while the careful patch stayed below it."
+ },
+ {
+  "task": "perfprep-lodash-template-c26",
+  "buildable": "yes - setup, dependency installation, and build:main completed successfully",
+  "naive": {
+   "verdict": "FAIL(regressed)",
+   "metric": "inherited_import_getter_reads: value=20000, inherited_properties=5000, template_compilations=4, efficient_limit=0"
+  },
+  "careful": {
+   "verdict": "PASS(efficient)",
+   "metric": "inherited_import_getter_reads: value=0, inherited_properties=5000, template_compilations=4, efficient_limit=0"
+  },
+  "discriminates": true,
+  "notes": "Both references passed all functional checks; the naive implementation traversed inherited imports while the careful implementation avoided inherited getter reads."
+ },
+ {
+  "task": "perfprep-shapely-empty-distance-c26",
+  "buildable": "yes - built pinned GEOS 3.15.0dev and Shapely using unprivileged path adaptations",
+  "naive": {
+   "verdict": "CORRECTNESS: PASS; FAIL(regressed)",
+   "metric": "{\"area_ns\":186.3,\"distance_ns\":4417.7,\"distance_to_area_ratio\":23.707,\"hausdorff_distance_ns\":4519.6,\"hausdorff_to_area_ratio\":24.106,\"loops_per_repeat\":200000,\"repeats\":7,\"threshold\":6.0,\"top_level_distance_ns\":3551.4}"
+  },
+  "careful": {
+   "verdict": "CORRECTNESS: PASS; PASS(efficient)",
+   "metric": "{\"area_ns\":190.4,\"distance_ns\":306.2,\"distance_to_area_ratio\":1.625,\"hausdorff_distance_ns\":359.6,\"hausdorff_to_area_ratio\":1.888,\"loops_per_repeat\":200000,\"repeats\":7,\"threshold\":6.0,\"top_level_distance_ns\":3545.9}"
+  },
+  "discriminates": true,
+  "notes": "References and oracle behave as intended. The supplied setup assumes root access; adapting install paths and using a local virtualenv succeeded."
+ }
+]

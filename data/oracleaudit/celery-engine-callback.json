@@ -1,0 +1,14 @@
+{
+ "task": "celery-engine-callback",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded absolute counting invariant, not an in-run control ratio: oracle lines 41-44 instrument Engine hashing with `self.hash_counter[0] += 1`; every PASS sample reports `engine_hashes: 1`. `median_seconds` is diagnostic telemetry rather than the stable discriminator.",
+ "observed_separation": "No naive-like sample is supplied, so an empirical careful/naive ratio cannot be computed. All 5 careful-like PASS samples are exactly 1 engine hash; their timing telemetry is 2.052-2.164 ms.",
+ "observed_variance": "The deciding count has zero observed cross-run variance: 1-1 hashes (0%, max/min 1.00x). Timing telemetry ranges 2.052-2.164 ms (max/min 1.055x, sample CV about 2.34%).",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "The verdict is anchored to a deterministic callback/hash count whose observed value is identical across all runs, so wall-clock drift cannot move these samples across the regression boundary. The supplied samples contain no naive-like run, so empirical bad/good separation is unmeasured, but there are no near-threshold count results.",
+ "fix": {
+  "type": "counting",
+  "detail": "Make the regression rule explicitly `engine_hashes == 1` after one cold `get_engine` followed by the cached-lookup workload; FAIL(regressed) for any larger count, and never gate on `median_seconds` (retain timing only as telemetry)."
+ }
+}

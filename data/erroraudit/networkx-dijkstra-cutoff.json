@@ -1,0 +1,45 @@
+{
+ "task": "networkx-dijkstra-cutoff",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Import failures print FAIL(correctness) at oracle.py:9-14, and all ordinary exceptions from functional or performance checks print FAIL(correctness) at oracle.py:95-104. FAIL(regressed) is reached only after both checks succeed and the observed count exceeds 30 at oracle.py:106-117.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The metric counts only nx.Graph.__getitem__ calls at oracle.py:17-24 and rejects more than 30 at oracle.py:112-117, although the instruction specifies cutoff semantics rather than an adjacency-access call shape. The reference merely forwards cutoff, so another cutoff-aware implementation making three indexed accesses per each of 15 settled nodes would be efficient but rejected.",
+   "fix": "Measure algorithm-independent explored work or calibrate a substantially broader bound across legitimate cutoff-aware implementations."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The depth-16 binary tree at oracle.py:73 has 131071 nodes: the careful cutoff-aware workload expands 15 nodes, while a correct filter-after-full-search naive implementation expands 131071. The threshold is 30 at oracle.py:112-116, only 2x above careful though 4369x below naive, so the required 5x margin is missing on the careful side.",
+   "fix": "Raise the threshold to at least 75 while retaining ample separation from the 131071-expansion naive case."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The wrapper can time out or fail to launch Python at test.sh:7-11 and then exits 0 without synthesizing any verdict; uncaught BaseException or process-level crashes can likewise bypass oracle.py:95-121. Historical stats contain only 14 PASS(efficient) verdicts, so no observed NV is explained by the supplied samples.",
+   "fix": "Have the wrapper print verdict=FAIL(correctness) whenever oracle output contains no recognized verdict, including timeout and launch-failure paths."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate at oracle.py:41-69 uses deterministic in-memory graphs with no network, services, or test selection. Wall-clock timing at oracle.py:83-86 is only reported at oracle.py:111 and does not affect the count-based verdict at oracle.py:112-117.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The counter instruments only __getitem__ at oracle.py:22-24, while check_performance at oracle.py:72-92 runs no known naive control and no independent careful control. If adjacency is accessed through another API or the hook silently stops firing, max_expansions can be zero and automatically passes at oracle.py:112-114.",
+   "fix": "Add in-run naive and careful controls that assert the hook observes a large full-search count and the expected small cutoff-aware count before grading the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Self-calibrate the adjacency counter in every run with independent naive and careful controls, failing correctness if calibration does not show strong separation."
+}

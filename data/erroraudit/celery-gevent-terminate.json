@@ -1,0 +1,45 @@
+{
+ "task": "celery-gevent-terminate",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 162-170 map every caught exception from both checks to FAIL(correctness), while lines 172-180 reserve FAIL(regressed) only for a successfully returned metric whose kill count exceeds TASK_COUNT; timeout paths can produce NV but not FAIL(regressed).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Although the instruction requires clean termination and preservation of the normal result handle, oracle lines 111-137 instrument the exact Greenlet.kill call shape and lines 175-176 reject more than one call per request; a focused implementation using two idempotent kills remains functionally correct and O(n) but is misgraded.",
+   "fix": "Remove the exact kill-call verdict unless the instruction explicitly requires a single kill attempt."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "With TASK_COUNT defaulting to 20,000 at line 15, the careful solution yields 20,000 effective attempts and the naive solution 40,000, while lines 175-176 place the threshold at 20,000; the margins are only 1x on the careful side and 2x on the naive side, not at least 5x on both sides.",
+   "fix": "Redesign the metric so calibrated careful and naive controls lie at least 5x below and above the threshold."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Imports and Celery/message construction occur before main at lines 9-41, so an initialization crash prints no verdict, and the 20,000-item submission/cleanup work at lines 107-150 can be killed by the wrapper timeout before lines 182-183 print a verdict.",
+   "fix": "Make the wrapper emit FAIL(correctness) whenever the oracle times out, crashes, or returns without a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses only in-memory Celery services at lines 27-32 and one local gevent task at lines 77-97; its 60-second start guard at lines 61-67 does not depend on network or external services and is not a plausible flaky selector.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 111-129 monkeypatch Greenlet.kill and gevent.kill, but lines 137 and 175 trust the resulting counter without running known naive and careful controls; silent undercounting therefore makes every terminating candidate pass, while overcounting can falsely regress it.",
+   "fix": "Run in-process naive and careful controls and assert the instrument detects and separates both before grading the candidate."
+  }
+ ],
+ "nv_explanation": "No historical NVs occurred (the 60 recorded verdicts equal n=60), but the wrapper's 480-second timeout or a pre-main initialization crash can still end without any verdict string.",
+ "overall": "BROKEN",
+ "top_fix": "Remove the hidden exact-one-kill performance verdict and grade only the functional behavior required by the instruction."
+}

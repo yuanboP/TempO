@@ -1,0 +1,45 @@
+{
+ "task": "composer-audit-unreachable",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "`fail()` prints \"FAIL(regressed)\" unconditionally (oracle_code:3-9), and every functional rejection\u2014including invalid JSON, wrong exit status, lost advisories, and missing unreachable reporting\u2014uses it (oracle_code:173-185). Thus candidates that fail correctness are mislabeled correct-but-slow.",
+   "fix": "Split correctness failures from count regressions and default all exceptions and pre-metric failures to FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle hard-codes the JSON key `unreachable-repositories` and coerces its entries to strings before searching for a URL and `503` (oracle_code:183-185), although the instruction specifies no JSON field name or record shape. The samples show semantically suitable object records and an `unreachable` key being rejected.",
+   "fix": "Validate unreachable failures semantically while accepting reasonable JSON keys and string or object record shapes."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "With 80 packages (oracle_code:120-128), the expected batched implementation makes 1 request per repository while a per-package naive implementation makes about 80, but the oracle requires exactly 1 (oracle_code:188-192). The threshold therefore has 1x careful-side margin and about 80x naive-side margin, not at least 5x on both sides.",
+   "fix": "Use a threshold with at least 5x separation from both measured controls, rather than exact equality to one."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Composer subprocesses are read and closed without an internal timeout (oracle_code:36-54), and the top level has `finally` but no `catch` around the audit (oracle_code:168-204), so hangs or uncaught errors can print no verdict. The wrapper's 480-second `timeout` can therefore terminate the oracle before any verdict (test_sh:7).",
+   "fix": "Add a top-level Throwable handler and bounded subprocess execution that always emits FAIL(correctness) on timeout or infrastructure errors."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate selects an unreserved random port (oracle_code:62), launches a PHP loopback server (oracle_code:158-165), and gives readiness only 100 short probes (oracle_code:20-33). Port races, process limits, or slow startup can fail independently of candidate correctness.",
+   "fix": "Reserve the port atomically and handle server lifecycle failures as deterministic infrastructure errors."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The router counter increments requests (oracle_code:68-79) and its values directly decide efficiency (oracle_code:188-192), but no in-run naive and careful controls validate observation and overcount behavior. A counter or client-behavior change can therefore produce false efficiency verdicts without calibration.",
+   "fix": "Run known naive and careful controls through the same counter and assert the required separation before grading the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the unconditional FAIL(regressed) helper with separate correctness and regression verdict paths, with all exceptions and timeouts defaulting to FAIL(correctness)."
+}

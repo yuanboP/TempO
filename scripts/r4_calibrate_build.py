@@ -16,8 +16,8 @@ def find(d, *names):
             return p
     return None
 
-made = 0; skipped = []
-for d in sorted(glob.glob(f"{SRC}/perfprep-*")):
+made = 0; skipped = []; NAMEMAP = {}
+for idx, d in enumerate(sorted(glob.glob(f"{SRC}/perfprep-*"))):
     base = os.path.basename(d)
     oracle = find(d, "tests/oracle.*", "oracle.*")
     testsh = find(d, "tests/test.sh")
@@ -28,8 +28,9 @@ for d in sorted(glob.glob(f"{SRC}/perfprep-*")):
         skipped.append((base, f"missing oracle={bool(oracle)} careful={bool(careful)} naive={bool(naive)}"))
         continue
     for side, ref in (("careful", careful), ("naive", naive)):
-        tag = "-cal-c" if side == "careful" else "-cal-n"
-        name = base[:40 - len(tag)] + tag
+        # short, collision-free name (harbor truncates long names in job dirs)
+        name = f"r4cal-{idx:03d}-{'c' if side=='careful' else 'n'}"
+        NAMEMAP[name] = {"base": base, "side": side}
         dst = os.path.join(OUT, name)
         if os.path.exists(dst): shutil.rmtree(dst)
         shutil.copytree(d, dst)
@@ -39,18 +40,30 @@ for d in sorted(glob.glob(f"{SRC}/perfprep-*")):
         refrel = os.path.relpath(ref, d)
         # apply: if patch -> git apply; else the ref is a full file the setup names — safest is to
         # let the reference script self-apply. We copy the ref and run it if executable, else patch.
-        # real repo dir = the Dockerfile WORKDIR baked at image build
-        wd = "/workspace"
-        dfp = os.path.join(d, "environment", "Dockerfile")
-        if os.path.exists(dfp):
-            wm = [l for l in open(dfp) if l.startswith("WORKDIR")]
-            if wm: wd = wm[-1].split(None, 1)[1].strip()
+        # real repo dir: resolve from setup.sh (authoritative), fall back to Dockerfile WORKDIR
+        import sys as _sys; _sys.path.insert(0, "scripts")
+        from r4_normalize import repo_workdir
+        sp = os.path.join(d, "environment", "setup.sh")
+        wd = repo_workdir(open(sp, errors="replace").read()) if os.path.exists(sp) else "/workspace"
+        if wd == "/workspace":
+            dfp = os.path.join(d, "environment", "Dockerfile")
+            if os.path.exists(dfp):
+                wm = [l for l in open(dfp) if l.startswith("WORKDIR")]
+                if wm: wd = wm[-1].split(None, 1)[1].strip()
         solve = ["#!/usr/bin/env bash", "set -uo pipefail", 'HERE="$(cd "$(dirname "$0")" && pwd)"',
                  f'R="{wd}"']
-        if ext == ".patch":
-            solve.append(f'cd "$R" && (git apply "$HERE/../{refrel}" 2>/dev/null || git apply -p1 "$HERE/../{refrel}" 2>/dev/null || patch -p1 < "$HERE/../{refrel}")')
+        # references are SELF-APPLYING scripts (run with the right interpreter) or raw patches
+        interp = {".py":"python3", ".js":"node", ".mjs":"node", ".cjs":"node", ".rb":"ruby",
+                  ".php":"php", ".sh":"bash", ".ts":"node"}.get(ext)
+        rp = f'"$HERE/../{refrel}"'
+        if ext in (".patch", ".diff"):
+            solve.append(f'cd "$R" && (git apply {rp} 2>/dev/null || git apply -p1 {rp} 2>/dev/null || patch -p1 < {rp})')
+        elif interp:
+            # run the self-applier from the repo root; fall back across interpreter names
+            fb = "python" if interp == "python3" else interp
+            solve.append(f'cd "$R" && ({interp} {rp} || {fb} {rp})')
         else:
-            solve.append(f'cd "$R" && bash "$HERE/../{refrel}" 2>/dev/null || true')
+            solve.append(f'cd "$R" && (bash {rp} || git apply {rp} 2>/dev/null || patch -p1 < {rp} 2>/dev/null || true)')
         solve.append("echo applied-" + side)
         open(os.path.join(dst, "solution", "solve.sh"), "w").write("\n".join(solve) + "\n")
         os.chmod(os.path.join(dst, "solution", "solve.sh"), 0o755)
@@ -58,6 +71,7 @@ for d in sorted(glob.glob(f"{SRC}/perfprep-*")):
         s = re.sub(r'name = "[^"]*"', f'name = "nodus/{name}"', s, count=1)
         open(os.path.join(dst, "task.toml"), "w").write(s)
         made += 1
+json.dump(NAMEMAP, open("data/r4_cal_namemap.json", "w"), indent=1)
 print(f"built {made} calibration variants ({made//2} tasks) -> {OUT}/")
 if skipped:
     print(f"skipped {len(skipped)} tasks missing pieces:")

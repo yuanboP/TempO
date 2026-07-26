@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--ibis-databricks-volume-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 95-117 catch exceptions in both required functional phases and call `fail_correctness`, whose lines 87-91 print `VERDICT: FAIL(correctness)`. The only `FAIL(regressed)` path is the explicit nonzero metric branch at lines 160-166, not an exception default.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 140-160 count `CURRENT_CATALOG`, `CURRENT_DATABASE`, and `CREATE VOLUME` setup statements and require their sum to equal exactly zero. The instruction requires read-only connectivity and working repeated memtables, not zero metadata queries, so a legitimate alternative can pass correctness yet be misgraded, as the supplied 2,000-query samples demonstrate.",
+   "fix": "Remove the exact SQL-call-shape requirement and grade only the required read-only and repeated-memtable behavior."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 130-150 measure 1,000 connections, while lines 160-166 set the threshold at exactly 0 setup statements. The reference careful value is 0 and the original naive path is 3,000 (one catalog, database, and volume statement per connection), so the zero threshold has no buffer on the careful side and fails the required 5x margin.",
+   "fix": "Use a positive buffered threshold well above careful noise and at least 5x below the 3,000-statement naive baseline."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Imports at lines 17-20 and the entire metric loop at lines 130-156 can raise outside any top-level handler, producing no verdict. The wrapper's `timeout 480` at test_sh line 10 only captures output and lines 11-13 never synthesize a canonical verdict after a crash or timeout.",
+   "fix": "Wrap all oracle execution in a top-level exception handler and make the wrapper emit `FAIL(correctness)` when no verdict was produced."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "Oracle lines 23-70 use an in-process fake connection, and lines 94-127 exercise read-only SQL and memtables without network or an external Databricks service. The functional gate has deterministic fixed workloads and no flaky test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The substring counter at lines 73-75 feeds the metric at lines 140-150, but the oracle never runs known naive and careful controls to prove those three counters discriminate correctly. Lines 123-126 only sanity-check `CREATE VOLUME` during memtables and do not validate the `CURRENT_CATALOG` or `CURRENT_DATABASE` metric instrumentation.",
+   "fix": "Run explicit naive and careful controls in-process and assert their observed counts bracket the threshold before grading the candidate."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Normal branches print canonical strings at lines 90 and 162-165, but unhandled import, metric, and timeout paths print none. Although test_sh lines 3-4 initialize reward.txt and line 12 updates it on pass, the wrapper does not guarantee exactly one canonical verdict on every exit path.",
+   "fix": "Centralize verdict emission so every path prints exactly one canonical string while always writing reward.txt."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the exact-zero setup-SQL discriminator, which is not required by the instruction and rejects behaviorally correct alternative implementations."
+}

@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--celery-chord-chain-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "All functional mismatches and caught exceptions use `fail(\"correctness\", ...)` at oracle lines 42-65 and 86-87; only the explicit size breach at lines 94-96 emits `FAIL(regressed)`. The external timeout is an NV path, not a default-regressed path.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 70-95 require one exact hidden call shape\u2014`chain(*parts)`, `freeze()`, compact JSON\u2014and an absolute 100,000-byte representation bound that the instruction never demands. A semantically correct alternative that preserves ordered chords but adds legitimate serialized metadata can therefore be rejected.",
+   "fix": "State the serialization-efficiency requirement in the instruction and grade a representation-tolerant growth property rather than only this absolute byte shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "For the workload built at oracle lines 70-85, the careful/reference value is 20,594 bytes and the naive value is 9,879,284 bytes, while lines 6 and 94 set the threshold at 100,000. The margins are 4.86x on the careful side and 98.79x on the naive side, so the required 5x margin is missed on one side.",
+   "fix": "Raise the limit to at least 102,970 bytes while retaining ample separation from the naive value."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The wrapper timeout at test_sh line 9 can kill the process before oracle lines 95 or 98 print a verdict, and crashes such as OOM or signals bypass the `Exception` handlers at oracle lines 64 and 86. Because test_sh line 13 still exits zero without synthesizing a correctness verdict, these paths produce NV.",
+   "fix": "After execution, have the wrapper emit `FAIL(correctness)` when the process timed out, crashed, or produced no anchored canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "Oracle lines 21-26 use the in-memory backend and eager execution, and lines 36-63 run deterministic local canvas operations without network, external services, or test selection. The 480-second wrapper timeout is not the functional discriminator under normal operation.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Oracle lines 81-85 directly freeze and serialize the actual canvas; no monkeypatch, spy, or counter instrumentation can silently fail to observe operations. The supplied values also show the direct metric distinguishes naive and careful behavior.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle line 12 appends attacker-controlled exception text to verdict output, while test_sh line 11 accepts any substring `PASS(efficient)` rather than one anchored canonical verdict line. Candidate code can raise an exception whose message contains `PASS(efficient)`, yielding a printed `FAIL(correctness)` yet reward 1.0; reward initialization itself occurs on test_sh lines 3-4.",
+   "fix": "Parse exactly one anchored verdict line and award only when it is exactly `PASS(efficient)` with a successful oracle exit, while mapping every other path to an anchored failure verdict."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the substring reward check with strict parsing of exactly one anchored canonical verdict and require oracle exit code 0 before awarding 1.0."
+}

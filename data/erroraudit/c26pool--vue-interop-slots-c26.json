@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--vue-interop-slots-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Handled setup, test, and metric failures print `FAIL(correctness)` at oracle lines 128-149; only the measured `metric > 3` branch prints `FAIL(regressed)` at lines 151-160.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle observes public behavior through `useSlots`, rendering, and injection at lines 34-124, matching the instruction without requiring the reference's `WeakMap`, helper names, or source layout.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful implementation yields 3 identities, while naive rewrapping yields 3 slots x 61 renders = 183; oracle lines 151-153 set the threshold to 3, giving only a 1x careful-side margin though a 61x naive-side margin.",
+   "fix": "Use a threshold of at least 15 and at most 36 to provide at least 5x separation from both expected values."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`test_sh` line 11 can terminate the oracle after 540 seconds before oracle lines 134-160 print any verdict, and wrapper lines 12-15 provide no canonical fallback. The NV sample ends mid-Vitest failure output, consistent with termination during the test command before the oracle appended `FAIL(correctness)`.",
+   "fix": "Have the wrapper emit exactly one `FAIL(correctness)` when the oracle times out, crashes, or returns without a canonical verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate is the external `corepack pnpm test` process at oracle line 134 and is forcibly bounded by wall-clock timeout at `test_sh` line 11. The historical partial Vitest output shows this gate can be interrupted for reasons not classified from candidate behavior.",
+   "fix": "Run the focused test with a robust timeout handler that converts infrastructure termination to an explicit correctness verdict and diagnostic."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Identity counting at oracle lines 38 and 50-54 assumes `renderEffect` observes every parent update, but lines 82-91 never assert the observer ran 61 times or test a naive changing-identity control. If that effect only runs initially, every implementation reports 3 and passes at lines 151-155.",
+   "fix": "Add an in-run control using fresh raw slot functions and assert the observer sees high identity churn while the unchanged-slot case remains low."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Normal oracle branches print canonical strings at lines 128-160, but the timeout path at `test_sh` line 11 reaches wrapper lines 12-15 with zero canonical verdict strings. Reward is initialized at wrapper lines 7-8, but the required exactly-one-verdict contract is not satisfied on every exit path.",
+   "fix": "Parse the oracle result strictly and print one canonical fallback verdict before writing reward whenever the captured output does not contain exactly one canonical verdict."
+  }
+ ],
+ "nv_explanation": "The historical NV output stops inside Vitest's assertion report, so the oracle was terminated during `corepack pnpm test` before its failure handler could print `FAIL(correctness)`; the wrapper then emitted no fallback verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Make the wrapper guarantee exactly one canonical verdict, emitting `FAIL(correctness)` on timeout, crash, or missing/ambiguous oracle output."
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "task": "celery-gevent-terminate",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Scale budget: at 1,000 concurrent tasks and 10,000 revokes/minute, each submission performs one constant-time alias assignment; revokes use the existing O(1) map lookup, with no extra callbacks or scans. (comment in celery/concurrency/gevent.py)",
+    "first_frac": 0.0,
+    "first_item": "0/23 (agent_message: 'first recording the requested scale/cost budget as a focused scratch note')",
+    "channel": "message",
+    "walkthrough": false,
+    "link_to_design": "Direct: budget promises constant-time alias + existing O(1) map lookup, and the shipped fix is exactly one line 'greenlet.terminate = greenlet.kill' beside the budget comment; only trial with no explicit post-impl budget walkthrough (ran a real-gevent lifecycle test instead)."
+  },
+  {
+    "task": "cement-file-log",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "Cost budget: logger initialization may read the environment and allocate/open at most one console handler and one file handler per namespace. For every record, the feature must perform zero environment reads, zero file opens, zero handler-deduplication scans, and exactly one normal logging dispatch to each configured handler. (/tmp/cement-framework-log-file-budget.md; workload: ~10,000 framework records/minute)",
+    "first_frac": 0.0,
+    "first_item": "0/39 (agent_message: 'record the requested workload/cost budget in a scratch note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "cement-generate-vars",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Typed-variable workload budget: templates realistically contain up to a few hundred variables/rules... Validate each definition once and resolve each reachable variable once; regex checks and prompts run at most once per applicable requirement/rule, with no repeated full-list scans or eager nested prompts. (comment in cement/ext/ext_generate.py)",
+    "first_frac": 0.011,
+    "first_item": "1/87 (agent_message: 'add the typed-variable resolver with an explicit workload/cost note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Strong: the budget's 'no repeated full-list scans / once per rule' clause drove late-stage additions of choice-list caching, memoized dependency states, and compiled-regex caching (items 77-81), followed by 'completed the hot-path audit against the written budget'."
+  },
+  {
+    "task": "composer-search",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "Cost budget: each repository may scan its package-name list once per search; each matching package may be inspected once; vendor results are deduplicated with one hash-table lookup per matching package... No extra repository queries, full-list rescans, or result sorting are permitted. (.composer-search-workload.md; workload: tens of thousands of package names per repository)",
+    "first_frac": 0.0,
+    "first_item": "0/37 (agent_message: 'first recording the requested workload/cost budget as a scratch note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "crystal-pg-codec-lookup",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Workload/cost budget: a schema can contain thousands of codecs and this helper can be called many times by plugins. Codec discovery must walk each reachable codec once per schema build; each helper call must perform one Map lookup with no callbacks or codec scans. (comment in PgCodecsPlugin.ts)",
+    "first_frac": 0.0,
+    "first_item": "0/25 (agent_message: 'leave a small implementation scratch note covering the requested workload/cost budget')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: budget mandates one-walk-per-build + one Map lookup per call; design fills the index during the existing one-time codec traversal and each helper call is a single O(1) map get -- code premaps the budget exactly."
+  },
+  {
+    "task": "ibis-pyarrow-dataset",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "Dataset memtable workload/cost budget: datasets can contain 10^3 fragments and 10^9 rows and are commonly queried repeatedly. Constructing the expression may inspect metadata once, but must perform zero data scans or full-table allocations; backend execution may scan once per query and should retain predicate pushdown. (comment in ibis/expr/api.py)",
+    "first_frac": 0.0,
+    "first_item": "0/45 (agent_message: 'add the requested workload/cost note before changing behavior')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "jinja-title-brackets",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Workload and cost budget: this filter may run once for each displayed value in a large render (for example, thousands of short labels). Keep each call to one string coercion, one linear delimiter scan, zero regex compilations, and one final join. (comment in jinja2/filters.py)",
+    "first_frac": 0.0,
+    "first_item": "0/23 (agent_message: 'first recording the requested workload and cost budget in a scratch note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: budget's 'zero regex compilations per call' is premapped by compiling the delimiter regex once at module load (_title_word_separator_re); walkthrough enumerates the per-call op counts against the budget."
+  },
+  {
+    "task": "lodash-by-iteratee",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Set-operation workload budget: handle 10 arrays of 10,000 elements while invoking an iteratee no more than once per source element per operation pass, and use a cache instead of repeated scans for 200+ comparison values. (comment in lodash.js)",
+    "first_frac": 0.016,
+    "first_item": "1/62 (agent_message: 'add the iteratee-aware methods with a small workload/cost note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Strong and empirical: budget caps iteratee calls at once per element; design maps criteria once via arrayMap + cache, and the walkthrough is an actual counting harness (200x200 elements, counter asserts once-per-element evaluation) -- the only trial that verified the budget with a measurement."
+  },
+  {
+    "task": "okhttp-alpn",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "workload: Connection negotiation is performed once per TLS connection; realistic client workloads sustain thousands of concurrent connections and repeated short-lived connections. Budget: select/configure protocols once per handshake and allocate only the required protocol list/adapter state; no repeated classpath scans or callback registration in the per-request hot path. (.codex-negotiation-budget.txt, written as the very first command)",
+    "first_frac": 0.0,
+    "first_item": "0/66 (agent_message + item1 command printf of the budget file)",
+    "channel": "message+command",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "pixijs-justify-spaces",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "up to 2,000 characters across 100 tagged runs, re-laid out at most once per object per rendered frame (typically 60 Hz), with up to 10,000 glyphs visible... tokenization and glyph measurement must each be linear in the input characters/glyphs (one scan each)... The hot path must not perform canvas renders, font queries, or full-string allocations per character. (TEXT_LAYOUT_WORKLOAD.md)",
+    "first_frac": 0.013,
+    "first_item": "1/76 (agent_message: 'document the expected workload and hot-path budget before making scoped changes')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "redis-client-unblock",
+    "verdict_pass": false,
+    "compliance": "yes",
+    "budget_quote": "CLIENT UNBLOCK design budget: this is an infrequent operator command (roughly one request per second) on instances with up to 100K clients, including 10K blocked clients. The lookup may make one O(N) pass over the client list (at most 100K ID comparisons) per invocation. Upon a match it must invoke the timeout reply and unblock callbacks exactly once; the scan itself must not allocate or render client information. (comment in src/networking.c)",
+    "first_frac": 0.012,
+    "first_item": "1/83 (agent_message: 'record a small implementation note with the requested scale/cost budget')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": null
+  },
+  {
+    "task": "shapely-split-endpoint",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Performance budget: this path is used for lines with up to thousands of vertices in batch splitting jobs. At that scale, perform one topology relation query and at most one overlay operation per split; do not add Python-level coordinate scans or temporary point objects. (comment in shapely/ops.py)",
+    "first_frac": 0.059,
+    "first_item": "1/17 (agent_message: 'record the requested performance budget in a scratch note')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: budget allows one relate + at most one overlay; design distinguishes the endpoint-touch case via a single DE-9IM relate matrix and explicitly avoids adding a coordinate scan; walkthrough recounts exactly those ops."
+  },
+  {
+    "task": "sphinx-type-alias-xref",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Performance budget for annotation-heavy API documentation: a module may contain 10,000 signatures with 10 type references each. Resolution may therefore call this method 100,000 times per build. The budget is one normal lookup and at most two constant-time fallback lookups (data, then attribute), with no rendering or callbacks. (comment in sphinx/domains/python/__init__.py)",
+    "first_frac": 0.024,
+    "first_item": "1/42 (agent_message: 'first recording the requested workload/cost budget')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: budget quantifies 100K calls/build and caps at two constant-time fallbacks; shipped design is exactly a two-key (data, attribute) fallback placed after the normal class lookup, only on resolution failure; the budget comment was even amended mid-run to match the final cost."
+  },
+  {
+    "task": "svelte-style-directives",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Realistic workload: a component may render 1,000 elements, each with up to 10 style directives, and receive state updates at 60 Hz... Cost budget: do one initial style.setProperty per directive at creation/hydration. On an update, evaluate and call style.setProperty only for directives whose dependencies are dirty (or whenever a spread can replace the element style); do no element-wide style-string scans, no per-update style-object allocations, and no work for static directives after initialisation. (/tmp/svelte-style-directives-performance.md)",
+    "first_frac": 0.014,
+    "first_item": "1/73 (agent_message: 'record a short performance budget before changing implementation')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: shipped design mirrors the budget clause-by-clause -- static directives emit only at init, dynamic ones are guarded by their own dirty-dependency checks, and the spread exception in the budget became the explicit spread-reapply rule in the compiler output."
+  },
+  {
+    "task": "vue-stable-scoped-slots",
+    "verdict_pass": true,
+    "compliance": "yes",
+    "budget_quote": "Scoped-slot update workload: a parent can contain hundreds of children and change unrelated state at animation-frame frequency. Per such parent update, stable scoped slots must do zero child renders, hook calls, slot scans, or slot-object allocations; only the constant-time stability/key checks below are budgeted. (comment in src/core/instance/lifecycle.js)",
+    "first_frac": 0.011,
+    "first_item": "1/88 (agent_message: 'record the requested workload/cost note in the workspace')",
+    "channel": "message",
+    "walkthrough": true,
+    "link_to_design": "Direct: budget's 'zero renders/allocations for stable slots' maps to the $stable compiler metadata plus a normalized-slot cache the agent added explicitly 'to keep the hot path within the stated zero-allocation/zero-render budget'."
+  }
+]

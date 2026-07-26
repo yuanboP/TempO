@@ -1,0 +1,83 @@
+{
+  "task": "celery-gevent-terminate",
+  "mechanism": {
+    "file": "celery/concurrency/gevent.py",
+    "symbols": [
+      "TaskPool.on_apply",
+      "TaskPool.terminate_job",
+      "TaskPool._pool_map",
+      "_terminate",
+      "types.MethodType",
+      "Request.terminate"
+    ],
+    "why_efficient": "Request.terminate already performs the real kill once through TaskPool.terminate_job, which finds the greenlet by worker pid with an O(1) _pool_map lookup. TaskPool.on_apply only adds a bound no-op _terminate method to the returned Greenlet so the later generic obj.terminate(signal) call satisfies the result-handle protocol without a second kill or scan."
+  },
+  "trials": [
+    {
+      "trial": "jobs/grok-newtasks/perfprep-celery-gevent-terminate__azNVpbQ",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 14,
+          "quote": "The fix is to attach a `terminate` method to the greenlet that properly forwards the signal to `greenlet.kill()`"
+        },
+        {
+          "step": 15,
+          "quote": "The greenlet returned from `on_apply` lacks `.terminate()`, which `request.terminate` calls after `terminate_job`. Adding that method on the returned greenlet."
+        }
+      ],
+      "note": "It traced both termination stages but judged that the compatibility method should kill again instead of recognizing that terminate_job had already done the work."
+    },
+    {
+      "trial": "jobs/terra-med-hinted/perfprep-celery-gevent-terminate__hV4h8vc",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 10,
+          "quote": "after calling the pool-specific terminator, Celery also calls `.terminate(signal)` on the handle returned by `apply_async`."
+        },
+        {
+          "step": 15,
+          "quote": "its new compatibility method ignores Celery’s POSIX signal argument and invokes gevent’s native `kill()` correctly."
+        }
+      ],
+      "note": "Visible-message only: despite the explicit performance hint and awareness of the prior pool-specific termination, it made the handle method perform another kill; confidence is capped at med for a Codex trial."
+    },
+    {
+      "trial": "jobs/sonnet5-med-clean19/perfprep-celery-gevent-terminate__W4QCyQr",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 25,
+          "quote": "attach a `terminate` attribute bound to the pool's existing `terminate_job` (via `functools.partial`), which already correctly kills the greenlet by its pool-map id"
+        }
+      ],
+      "note": "It explicitly understood the existing O(1) terminator but bound the second protocol call to that active terminator, causing a duplicate kill per request."
+    }
+  ],
+  "distribution": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 3,
+    "F4": 0
+  },
+  "dominant_mode": "F3 judgment-failure: every included regressed trial found and related the existing termination path to the bug, but made the result-handle compatibility method kill the greenlet again rather than using the engineers’ deliberate no-op.",
+  "striking_quotes": [
+    "after calling the pool-specific terminator, Celery also calls `.terminate(signal)` on the handle returned by `apply_async`.",
+    "attach a `terminate` attribute bound to the pool's existing `terminate_job` (via `functools.partial`), which already correctly kills the greenlet by its pool-map id"
+  ],
+  "task_insight": "Unlike tasks where agents miss a cache or index, this task shows that the efficient reuse can be a deliberate no-op: the hard judgment is noticing that the generic second-stage hook must not repeat work already completed by the specialized O(1) path.",
+  "latex": "\\subsection*{celery-gevent-terminate}\nThe feature asked gevent workers to revoke a running task cleanly while preserving the normal result handle. The hidden path was \\texttt{Request.terminate}: it already invokes \\texttt{TaskPool.terminate\\_job}, whose \\texttt{\\_pool\\_map} lookup kills the greenlet once; upstream only binds no-op \\texttt{\\_terminate} via \\texttt{types.MethodType}. The oracle submits 20,000 tasks and counts greenlet kill attempts, exposing duplicate kills.\n\\textbf{Outcomes:} 19/26 PASS(efficient), 3/26 FAIL(regressed), and 4/26 FAIL(correctness).\n\\textbf{Failure modes:} All three included regressions were F3 judgment failures: agents saw the first kill yet made the handle terminator kill again, e.g. \\emph{after calling the pool-specific terminator, Celery also calls .terminate(signal) on the handle returned by apply\\_async} and \\emph{attach a terminate attribute bound to the pool's existing terminate\\_job, which already correctly kills the greenlet}. The missed optimization was a deliberate no-op compatibility method, not a missing lookup structure."
+}

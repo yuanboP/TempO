@@ -1,0 +1,45 @@
+{
+ "task": "okhttp-alpn",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Functional exceptions are caught and recorded as correctness failures at oracle lines 203-246, while performance exceptions also force correctness_ok false at lines 248-275. FAIL(regressed) is reachable only when correctness remains true and a numeric combined value exceeds 1660 at lines 278-285.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle requires exact effective-POM argLine text containing npn-boot/alpn-boot at lines 211-218, exact Platform.setNpnProtocols/getNpnSelectedProtocol call shapes at lines 73-82 and 118-127, and an unrelated okhttp-protocols/HpackDraft05 allocation path at lines 208-209 and 250-265. These exceed the instruction's behavioral ALPN-on-JDK8/NPN-on-JDK7 requirement and reject legitimate implementations or unchanged HPACK code.",
+   "fix": "Grade actual JDK 7 and JDK 8 negotiation behavior and remove exact POM/API-shape and HPACK-allocation requirements."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The cutoff is hard-coded as combined > 1660 at oracle line 281; the passing careful sample is 1600 while common unchanged/regressed samples are 1688-1690. That leaves only 60 bytes/op below and 28-30 above the cutoff (about 1.04x and 1.02x), nowhere near a 5x margin on either side.",
+   "fix": "Remove this undisclosed performance discriminator or replace it with a self-calibrated counter having at least 5x separation on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Temporary-directory creation at oracle line 17 occurs before either exception handler, and run() has no timeout or top-level verdict guard at lines 20-25 while long Maven/Java calls occur at lines 208-238 and 254-259. A setup crash or the wrapper's 480-second kill can therefore occur before the sole verdict block at lines 278-285.",
+   "fix": "Wrap the entire oracle in a top-level verdict-emitting guard and give each subprocess a bounded timeout classified as FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on multiple external Maven, JDK, compiler, JVM, and default-SSL operations at oracle lines 208-238, all sharing the wrapper's single wall-clock deadline. Toolchain slowness or environment/provider failure can therefore fail or suppress a verdict independently of candidate behavior, although no network service is used.",
+   "fix": "Use deterministic local fixtures with per-step timeouts and separate infrastructure errors from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The allocation instrument is merely enabled and sampled at oracle lines 149-156, with no support/enabled check and no in-run naive or careful control. If ThreadMXBean reports an invalid constant such as -1, both deltas become zero and lines 260-265 plus 281-285 can silently award PASS(efficient).",
+   "fix": "Run known naive and careful controls in the same JVM and reject invalid counters unless their measured separation and candidate-range checks succeed."
+  }
+ ],
+ "nv_explanation": "no NV history; all 64 historical jobs printed a verdict, but pre-try setup crashes or the outer 480-second timeout can still produce NV",
+ "overall": "BROKEN",
+ "top_fix": "Remove the undisclosed HPACK allocation gate and judge only deterministic JDK 8 ALPN and JDK 7 NPN behavior required by the instruction."
+}

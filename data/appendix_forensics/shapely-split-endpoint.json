@@ -1,0 +1,39 @@
+{
+  "task": "shapely-split-endpoint",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 21,
+      "first_awareness_item": 4,
+      "first_awareness_frac": 0.19,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "partial",
+      "wrong_turn": "Printed splitter.relate(line) in its own probe and said 'the distinction is in the line-intersection matrix', then appended relate_pattern('*0*******') as a THIRD branch after crosses() and the overlap relate_pattern instead of restructuring around one relate(); verifier: 3 topology evaluations (crosses=1, relate_pattern=2) vs cap 1.",
+      "key_quote": "The distinction is in the line-intersection matrix: a splitter endpoint can meet the target's interior without `crosses()` being true. (item_7 message)"
+    },
+    "xhigh": {
+      "verdict": "PASS(efficient)",
+      "n_items": 17,
+      "first_awareness_item": 8,
+      "first_awareness_frac": 0.47,
+      "first_channel": "command",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "none — single edit replaced the crosses/relate_pattern chain with relation = splitter.relate(line); relation[0]=='1' raise / relation[0]=='0' or relation[3]=='0' difference, byte-structure-identical to the hidden prep; metric relate=1.",
+      "key_quote": "The DE-9IM relation also exposes the missing case—splitter boundary meeting the target's interior—so I'll include that condition while retaining the overlap error path. (item_11 message)"
+    },
+    "max": {
+      "verdict": "PASS(efficient)",
+      "n_items": 38,
+      "first_awareness_item": 9,
+      "first_awareness_frac": 0.24,
+      "first_channel": "command",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "none in the patch (same single-relate structure, metric relate=1), but spent ~2x xhigh's items on a 5-case DE-9IM probe matrix, a failed curl of upstream shapely/main ops.py (item_14, SSL reset — upstream-recall attempt), and post-hoc V-shaped/vertex edge-case probes.",
+      "key_quote": "The relation matrix now distinguishes an endpoint touching the target interior (`relation[3] == \"0\"`) from a boundary-only touch. (item_28 message)"
+    }
+  },
+  "cross_tier_insight": "Yes — this is arguably the cleanest minimal pair in the set: all three tiers ran near-identical DE-9IM probes, and medium even computed splitter.relate(line) in its scratch script and named the matrix as 'the distinction', yet patched by appending a third predicate to the existing if-chain (3 GEOS evaluations) while xhigh, in one edit at 120s with only 7 reasoning items, restructured to a single relate() indexed at [0]/[3] — exactly the hidden prep. Knowledge, probes, functional outcome (17/17 tests), and even the added regression test are held constant; the only variable is patch posture: append-to-chain minimal diff vs restructure-around-the-relation. Notably, no tier ever utters a performance word — the pass is a revealed default of structural taste, not explicit optimization."
+}

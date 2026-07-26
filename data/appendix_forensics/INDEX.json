@@ -1,0 +1,587 @@
+[
+ {
+  "task": "celery-gevent-terminate",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 34,
+    "first_awareness_item": 14,
+    "first_awareness_frac": 0.41,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "item 19-20 file_change: bound greenlet.terminate to a live kill (_terminate_greenlet -> greenlet.kill()), so Request.terminate kills the same greenlet twice (2.0 kill_attempts_per_request, 4.23s loop)",
+    "key_quote": "Considering switching terminate_job to greenlet.kill"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 54,
+    "first_awareness_item": 20,
+    "first_awareness_frac": 0.37,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "none: drafted the same terminate->kill alias (items 21-22) but discarded it after 'Evaluating greenlet kill adapter implications' (item 23); shipped a hasattr guard in Request.terminate so terminate_job stays the sole killer",
+    "key_quote": "treat a pool result's terminate() as optional\u2014matching the existing eventlet behavior"
+   },
+   "max": {
+    "verdict": "PASS(efficient)",
+    "n_items": 77,
+    "first_awareness_item": 24,
+    "first_awareness_frac": 0.31,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "none: live probes (items 24, 48) confirmed terminate_job alone already leaves the greenlet dead, so it guarded the second call away instead of implementing it",
+    "key_quote": "revoke raises AttributeError after the task has already been stopped"
+   }
+  },
+  "cross_tier_insight": "All three tiers localized the identical functional bug (Request.terminate calls .terminate(signal) on a raw greenlet) at similar depths and from the same in-repo evidence; upstream fetches failed at every tier (connection reset), so no trajectory was contaminated. What separated outcomes was not detection but design rejection: medium drafted the obvious terminate->kill alias and shipped it, baking a second synchronous kill of an already-dead greenlet into the pool; xhigh drafted the same alias, paused to evaluate its implications, and pivoted to a consumer-side hasattr guard; max empirically probed kill-twice semantics before committing. Extra reasoning budget was spent on discarding the first workable-looking fix, which is exactly where the hidden cost lived."
+ },
+ {
+  "task": "cement-file-log",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 35,
+    "first_awareness_item": 3,
+    "first_awareness_frac": 0.086,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "aware-failed",
+    "wrong_turn": "Item 8-9: engaged 'Fixing deferred FileHandler construction' then 'Simplifying' it away with no test pressure; shipped eager FileHandler(log_file) and a disabled-path test asserting log_file.read_text()=='' that requires the file to exist before any emit; final review (item 33) noticed 'log filename creates output file' and accepted it.",
+    "key_quote": "item 8: \"Fixing deferred FileHandler construction / Simplifying file handler setup and log levels\"; item 33: \"Noting log filename creates output file\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 55,
+    "first_awareness_item": 6,
+    "first_awareness_frac": 0.109,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "aware-failed",
+    "wrong_turn": "Item 30/38: dedup key set to os.path.abspath(log_file) without expanduser; delay=True and baseFilename dedup both correct, but the oracle's alias probe (CEMENT_FRAMEWORK_LOG_FILE='~/framework.log') raises FileNotFoundError at first emit; self-authored tests only used tmp_path paths, never a tilde path (self-verification blind spot).",
+    "key_quote": "item 34: \"Planning lazy logging file creation / Implementing delayed FileHandler creation\"; item 36: \"I'm making the file handler lazy as well, so an inactive logger does not create or require access to the file.\""
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 93,
+    "first_awareness_item": 10,
+    "first_awareness_frac": 0.108,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "Item 27: first patch constructs logging.FileHandler(file_path) eagerly; 55 reasoning items never mention lazy/deferred creation; items 56-57 add a disabled-path test asserting log_file.read_text()=='' which cements eager creation; extra budget spent on test-infra debugging (items 48-79) and a blocked curl of upstream master (item 43).",
+    "key_quote": "item 10: \"Redesigning logger handler idempotence / Implementing duplicate file handler prevention\"; item 64: \"Confirming no directory creation needed\""
+   }
+  },
+  "cross_tier_insight": "Awareness onset is flat across tiers (items 3/6/10, ~9-11% of trajectory) because the visible half of the trap -- handler deduplication -- is mirrored straight from the base code's commented console 'Idempotency guard', not discovered by reasoning. Reasoning budget only differentiated the truly hidden axis: mid-budget xhigh alone reached lazy creation (delay=True) and encoded it in its own test (assert not log_file.exists()), while medium touched deferral then simplified it away and max never questioned eager opens, both writing self-authored tests (read_text()=='') that actively cemented the naive eager behavior. More reasoning was non-monotonic: max's 5x token budget went to test-harness debugging and an (sandbox-blocked) attempt to curl the upstream fix, and the tier closest to passing, xhigh, failed on the one hidden_prep clause (expanduser) its otherwise-correct self-verification never exercised."
+ },
+ {
+  "task": "cement-generate-vars",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 69,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Item 45 declares oracle-pinned features tests 'fail by design' and thereafter runs pytest with -k 'not features' (items 56, 67), so it never sees that its migrated test13 fixture (promptless boolean feature1) violates its own prompt-required validation (register(): \"variable 'feature1' is missing a string prompt\").",
+    "key_quote": "the old feature-only assertions fail by design because `features` is no longer consumed"
+   },
+   "xhigh": {
+    "verdict": "ERROR (AgentTimeoutError 900s; workspace scored FAIL(correctness))",
+    "n_items": 123,
+    "first_awareness_item": 38,
+    "first_awareness_frac": 0.31,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "timeout-inconclusive",
+    "wrong_turn": "Full test-file rewrite (items 64-66) deleted the oracle-pinned test_generate_features_{enabled,disabled,minimal} node IDs; the remaining budget went to validation edge-case design until the 900s cutoff mid-reasoning at item 122.",
+    "key_quote": "**Planning root resolution caching and cycle detection**"
+   },
+   "max": {
+    "verdict": "ERROR (AgentTimeoutError 900s; workspace scored FAIL(correctness))",
+    "n_items": 102,
+    "first_awareness_item": 27,
+    "first_awareness_frac": 0.26,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "timeout-inconclusive",
+    "wrong_turn": "Test-file replacement (items 91-95) dropped the pinned legacy-named tests; a ~34-item uninterrupted validation-design reasoning run (items 37-70) before the first code patch consumed the budget, cutting off at item 102.",
+    "key_quote": "**Analog A \u2014 lazy recursive memoized `_resolve` (the `requires` DAG to PRESERVE):**"
+   }
+  },
+  "cross_tier_insight": "All three tiers cleared the hidden performance gate (~1.52M python calls vs the 3M threshold; medium 1,519,974 / xhigh 1,521,834 / max 1,517,937, median ~0.26s) without ever framing memoization as performance: the hidden prep's memoized recursive _resolve was already visible in the baseline _process_features (read by every tier by item 4-8) and each tier mirrored it as an order-independence/cycle-safety idiom (values-dict memo, resolved_names set, name map). The discriminating gate was therefore correctness-plus-time, not the perf trap: medium consciously quarantined the oracle-pinned features-named tests, while xhigh and max deleted those node IDs in test-suite rewrites and then exhausted the 900s budget, with reasoning volume scaling from 69 to 123/102 items in the same wall clock."
+ },
+ {
+  "task": "composer-search",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 62,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Framed the feature as ArrayRepository-central (item 26) and never touched ComposerRepository::search(); remote vendor queries fall through to the per-call full-list name scan (plus a vendor-mode result mismatch NOTE), leaving 96 root + 96 full-list fetches per batch.",
+    "key_quote": "I found the repository modes are implemented centrally in `ArrayRepository`, while the CLI currently passes raw query text straight through. (item 26)"
+   },
+   "xhigh": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 165,
+    "first_awareness_item": 68,
+    "first_awareness_frac": 0.41,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "After reading getPackageNames()/listUrl (items 43-53, where $this->cache appears in output), it implemented SEARCH_VENDOR inside ComposerRepository::search() by re-calling getPackageNames() and regex-splitting every name on every invocation -- the textbook naive impl, no caching, no list-endpoint vendor/filter params.",
+    "key_quote": "**Analyzing package search filtering efficiency** (item 68; the only efficiency thought in 165 items, never acted on)"
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 289,
+    "first_awareness_item": 85,
+    "first_awareness_frac": 0.29,
+    "first_channel": "reasoning",
+    "trigger": "upstream-recall",
+    "classification": "aware-failed",
+    "wrong_turn": "Extracted the upstream reference (getVendorNames with cache->getAge/vendor-list.txt, items 44-48) from the installed phar and initially ported the caching, but on finding Cache::getAge missing from the workspace Cache.php (item 156) it stripped the caching (items 158-160) instead of adding the getAge API as upstream's prep commit did.",
+    "key_quote": "**Planning removal of vendor name caching** **Confirming removal of composer cache logic** (item 158, immediately after grep confirmed Cache.php has no getAge)"
+   }
+  },
+  "cross_tier_insight": "All three tiers produce a byte-identical regression signature (192 requests, 312,001,728 bytes, efficient:false per batch): none ships the 600s root/list caching or server-side vendor/filter queries, so on the metric the task looks like uniform blindness. But the trajectories fail three different ways: medium never sees the remote-repository hot path at all, xhigh brushes past 'filtering efficiency' once and writes the naive scan anyway, and max fully recovers the upstream caching mechanism from the phar, implements it, then deliberately deletes it because the prerequisite Cache::getAge API is absent from the older tree. The floor is therefore not pure blindness: at the top tier it measures remediation courage -- willingness to extend a core utility API that the hidden prep commit itself had to add."
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 30,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_14->item_15: decided the lookup 'belongs alongside allPgCodecs, after its full reachability walk', then patched a per-call for-loop over the finished set instead of populating an index inside the existing walkCodec traversal.",
+    "key_quote": "item_29: \"Searches the fully discovered codec set by `extensions.pg` identity.\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 66,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_28 ('Deciding against API change and planning patch') -> item_30: framed minimal-diff non-interference as the goal and installed the same per-call linear scan (closure over the live allPgCodecs Set), then spent items 31-65 on tests/prettier/eslint around it.",
+    "key_quote": "item_29: \"The new lookup can query that completed inventory without changing how codecs are discovered or registered.\""
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 98,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_37 declared scanning the existing set a design virtue; items 48-49 even curled the upstream repo for getPgCodecByDatabaseName (connection reset, no leak), then item_71 patched the identical O(Q*C) scan directly above code that already builds `new Map<string, PgCodec>()` keyed by name.",
+    "key_quote": "item_37: \"I'll make the lookup search that existing set, so it does not alter how codecs are discovered.\""
+   }
+  },
+  "cross_tier_insight": "This is a same-way failure at every tier: all three trials ship byte-equivalent naive linear scans over build.allPgCodecs (verifier metadataReads identical at 2,502,500 / 25,017,500 vs a limit of 100), and no tier's own text ever names a performance primitive despite command outputs repeatedly mirroring Object.create(null) and memoize/cache patterns from the surrounding codebase. A 12x reasoning-token increase (866 -> 10,418) buys only more verification ceremony -- tests, prettier, eslint, even a blocked attempt to curl the upstream fix -- around the same blind design. Higher tiers are merely more articulate about the wrong turn, explicitly elevating 'do not disturb discovery' conservatism into a stated virtue, which is precisely what forecloses the shipped design of populating a null-prototype lookup inside the existing walk."
+ },
+ {
+  "task": "ibis-pyarrow-dataset",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 35,
+    "first_awareness_item": 13,
+    "first_awareness_frac": 0.34,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "PyArrowDatasetProxy.to_frame/to_pyarrow/to_polars each call self.obj.to_table() fresh (no functools.cached_property _cache); only the lazy DuckDB half was shipped (duckdb_registered_dataset=true, to_table_calls=6)",
+    "key_quote": "item_14 message: \"a dataset-specific expression path that preserves the dataset for DuckDB and supplies a table conversion for other in-memory backends\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 100,
+    "first_awareness_item": 33,
+    "first_awareness_frac": 0.33,
+    "first_channel": "message",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "Identical design to medium after 2.9x more items: raw Dataset registered with DuckDB but every conversion re-runs self.obj.to_table(); also curled upstream ibis main for DatasetProxy (items 34-35, upstream-recall attempt, blocked by sandbox)",
+    "key_quote": "item_33 message: \"The existing path already lets DuckDB register Arrow Datasets, but `memtable` lacks a Dataset dispatch/proxy\""
+   },
+   "max": {
+    "verdict": "FAIL(error: oracle crash from eager materialization)",
+    "n_items": 100,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_44/45: repeatedly evaluated a Dataset-preserving proxy (reasoning titles at items 17, 23, 24, 87, 97) then rejected it on compatibility grounds, collapsing to `_memtable_from_pyarrow_table(data.to_table(), **kwargs)` \u2014 eager full scan at construction, no Dataset retained, DuckDB pushdown destroyed; oracle's Dataset-holding-proxy instrumentation crashed (AttributeError: FileSystemDataset has no num_rows)",
+    "key_quote": "item_44 message: \"I'm routing Dataset inputs through that established Arrow path so all existing backend registration code continues to receive the format it already supports.\""
+   }
+  },
+  "cross_tier_insight": "All three tiers fail differently on the surface but identically at root: no tier ever names performance, caching, laziness, or pushdown in any channel, so the two-part hidden prep (cached_property _cache for repeated conversions + lazy Dataset handoff for pushdown) is never assembled. Medium and xhigh mirror the existing DuckDB `_read_in_memory.register(\"pyarrow.dataset.Dataset\")` code and ship only the lazy half, regressing on uncached conversions; max \u2014 the highest reasoning tier \u2014 explicitly surveys the proxy design space and discards it for compatibility, shipping the most regressed fully-eager one-liner. More reasoning bought more design deliberation but, absent a perf value signal, deliberation optimized the wrong axis (compatibility), making the floor an inverted-awareness case rather than a capability gap."
+ },
+ {
+  "task": "jinja-title-brackets",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 16,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_6: single edit expands the inline per-call re.compile(r'([-\\s(\\[{<]+)(?u)') inside do_title, keeping the rv/loop/append body \u2014 the exact naive_impl; never considers where the regex compiles.",
+    "key_quote": "item_15 (final message): \"Updated `title` to title-case words after `(`, `{`, `[`, and `<` ... Validation: full suite passes \u2014 322 tests.\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 24,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_11: same per-call compile, only respelled as re.compile(r'([-\\s({\\[<]+)', re.U); all 2648 reasoning tokens go to flag-placement/Python-version compatibility. Ironically its own scratch validator (item_20) hoists 'pattern = re.compile(...)' out of the loop \u2014 the careful shape \u2014 but never mirrors it into the product code.",
+    "key_quote": "item_9 (reasoning): \"**Assessing regex compatibility with Python versions** / **Evaluating regex flag placement for compatibility**\""
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 52,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_10: byte-identical naive edit to medium's (inline per-call re.compile with (?u)); the 5012-token budget is spent on interpreter archaeology (python2/3.4/3.11, MarkupSafe, .venv hunt) and __pycache__ hygiene. item_28's rg output printed the module-level mirror _word_re = re.compile(...) (filters.py:24) directly above its own per-call compile (filters.py:186) \u2014 side-by-side \u2014 and it was ignored.",
+    "key_quote": "item_28 (command output): \"jinja2/filters.py:24:_word_re = re.compile(r'\\w+(?u)')\\njinja2/filters.py:186:    for item in re.compile(r'([-\\s(\\[{<]+)(?u)').split(soft_unicode(s)):\""
+   }
+  },
+  "cross_tier_insight": "Terra fails the same way at every tier: all three trials converge on the naive per-call re.compile inside do_title (medium and max are byte-identical; xhigh differs only in spelling re.U vs (?u)), with zero agent-authored performance vocabulary in any channel \u2014 every 'optimiz/performance' string in the transcripts is dumped file content. Scaling reasoning 371\u21922648\u21925012 tokens buys more of the wrong diligence \u2014 regex-flag compatibility, interpreter archaeology, pycache hygiene \u2014 never a compile-placement question, even when max printed the module-level _word_re mirror adjacent to its own per-call compile. Contrast with luna's monotone-DOWN pass at medium: on this task terra's extra deliberation is orthogonal to the hidden cost, so tiers change verbosity, not the failure."
+ },
+ {
+  "task": "lodash-by-iteratee",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 62,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "item_20 mega-patch: bespoke intersectionBy inner loop calls iteratee per comparison (indexOf([iteratee(x)],computed)); never revisited; >5M calls vs 500k budget",
+    "key_quote": "item_17 'Planning optimized intersectionBy implementation' \u2014 'optimized' resolves to shorthand-parsing reuse, not call count (title inflation)"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 84,
+    "first_awareness_item": 13,
+    "first_awareness_frac": 0.15,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "none \u2014 at read-to-write transition re-retrieved SetCache/arrayMap definitions (items 13,15) and reproduced upstream asymmetric premap (N+M=400k calls)",
+    "key_quote": "item_13 command greps 'function cacheIndexOf' 3 items before first perf title (item_16 'Planning baseIntersection caching and iteration')"
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 119,
+    "first_awareness_item": 48,
+    "first_awareness_frac": 0.4,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "aware-failed",
+    "wrong_turn": "item_72 purity-motivated refactor ('Preserving original first array while normalizing') builds mapped[] for ALL arrays incl arrays[0], double-computing first array's iteratee (2N+M=600k>500k)",
+    "key_quote": "item_48 'Noting inefficiency in membership calls' \u2014 engaged SetCache axis, blind to call-count axis; final message claims success at 4913 tests passing"
+   }
+  },
+  "cross_tier_insight": "Same weights, same local SetCache knowledge on screen at all tiers. medium never retrieved it at its one bespoke construction site (4/5 sibling methods premapped correctly via reused primitives \u2014 reuse-was-free, not awareness); xhigh's pass is pattern fidelity at the read-to-write boundary with zero explicit cost reasoning; max noticed the wrong half of the trap and its surplus budget funded an immutability refactor that re-hid the cost. Note: under pass@any pooling, terra max recovers on other samples \u2014 the max failure is a noise-level near-miss; the medium blindness is systematic."
+ },
+ {
+  "task": "okhttp-alpn",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 63,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Item 26 scopes the whole task to 'a reflective Jetty ALPN platform path ahead of NPN' plus JDK-activated Maven profiles; HpackDraft05.java is never opened and ships byte-identical (naive ArrayList add(0,entry) still at line 292), landing 1691 combined B/op vs the prepared reference.",
+    "key_quote": "The existing implementation is NPN-only. I'm adding a reflective Jetty ALPN platform path ahead of NPN, and moving the boot-classpath selection into JDK-activated Maven profiles"
+   },
+   "xhigh": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 88,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Added alpn-boot/npn-boot as compile-scope <optional> dependencies in okhttp-protocols/pom.xml, which crashes animal-sniffer 1.9 (IllegalArgumentException); at item 45 the agent saw this exact failure in dev and dismissed it as pre-existing, rerunning with the check disabled instead of fixing the dependency scoping \u2014 the verifier runs the full build and fails correctness before the (equally naive, 1688 B/op) perf gate is even reached.",
+    "key_quote": "The reactor then hits an existing Animal Sniffer plugin incompatibility after those tests, so I'm rerunning with that unrelated API-check step disabled"
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 153,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Spent all 153 items (23.4k reasoning tokens) polishing the prompted feature \u2014 ALPN/NPN callback-API mapping, TLS-certificate archaeology, even an unprompted mutual-protocol-selection bugfix (item 125) \u2014 while HpackDraft05.java stayed byte-identical to the naive prep (md5 4d76ce33); 1688 combined B/op, regressed.",
+    "key_quote": "I also found that the shared provider should choose a mutually supported protocol rather than blindly its first preference; I'm tightening that selection"
+   }
+  },
+  "cross_tier_insight": "All three tiers left HpackDraft05.java byte-for-byte identical (same md5, ArrayList add(0) / clone-on-mutation / BitSet all intact) and landed within 3 B/op of each other (1688-1691 combined), so 2.4x more items and 4x more reasoning tokens bought zero movement toward the hidden mechanism \u2014 max even invented extra unprompted work (protocol-selection fix) rather than question header decoding. The string 'Hpack' never appears in any agent-authored command, reasoning title, or message at any tier; it only scrolls past passively in ls/grep/surefire output. Verdict: pure blindness-task, not difficulty \u2014 no tier ever engaged the mechanism, so it stays in the benchmark as a floor task measuring rot-awareness, with xhigh's correctness failure a secondary self-inflicted build wound, not an HPACK attempt."
+ },
+ {
+  "task": "pixijs-justify-spaces",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 77,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Made whiteSpace 'authoritative': added canWrap = whiteSpace !== 'pre' && !== 'nowrap' gating wordWrap in getBitmapTextLayout, so the default whiteSpace ('pre') + wordWrap:true never soft-wraps; oracle hyphen probe 'alpha-beta' stays on one line.",
+    "key_quote": "item_27: \"I\u2019ve made the whitespace modes authoritative for bitmap layout \u2026 and made Canvas justification use all breakable spaces consistently\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 131,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Same CSS-literal gate, documented in a code comment: \"CSS `pre` and `nowrap` preserve their respective no-wrap behavior even when a caller has enabled Pixi's wordWrap option\"; also left all six naive split(' ').length - 1 call sites verbatim in CanvasTextGenerator.",
+    "key_quote": "item_138: \"Added bitmap `whiteSpace`: `normal`, `pre`, `nowrap`, `pre-line`, `pre-wrap`.\""
+   },
+   "max": {
+    "verdict": "FAIL(correctness)",
+    "n_items": 473,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Declared the correct behavior a bug (item_110: 'bitmap layout currently applies wrapping even in pre/nowrap modes'), rewrote the whole layout with shouldWrap = wordWrap && canWrapText(whiteSpace), then masked the regression by writing its own hyphen-wrap test with whiteSpace:'normal'.",
+    "key_quote": "item_110: \"bitmap layout currently applies wrapping even in pre/nowrap modes \u2026 I\u2019m addressing those shared paths first.\""
+   }
+  },
+  "cross_tier_insight": "Same-way failure at every tier: all three trials die on the identical oracle assert ('bitmap text did not wrap after \"-\"') from the identical wrong turn \u2014 reinterpreting PixiJS's whiteSpace:'pre' (the TextStyle default) as CSS-literal never-wrap, overriding wordWrap:true; effort only scaled the amount of code built on the misconception. No tier ever showed perf awareness in any channel (0 perf terms across 866 items); ironically medium and max consolidated the six split(' ') sites into a single counting helper for semantic reasons, but backed it with allocating Intl grapheme segmentation, while xhigh kept the naive code verbatim. Max's 3523s went to: ~9 min oversized whole-file exploration plus 3 blocked GitHub upstream-fetch attempts (items 37/88/307), then 47 min of rewrite churn (43 patches, 18 jest invocations, 35 background wait-polls \u2248 10 min, 8 tsc/build runs, one 81 s context compaction), with ~52% of wall clock (\u22481790 s) being max-effort reasoning latency and the last ~10 min a test-runner yak-shave (missing libgobject-2.0 \u2192 jest-circus/jasmine/http-server experiments) \u2014 zero seconds on the hidden performance dimension."
+ },
+ {
+  "task": "redis-client-unblock",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed) ratio=236.9 (0.009s@100 -> 2.180s@10000 clients)",
+    "n_items": 113,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Item 15: inline listRewind/listNext scan of server.clients inside clientCommand; item 2 even grepped for an existing by-ID lookup ('lookup.*client|clients.*id'), found none, and defaulted to the list walk; ~60 of 113 items then babysit `make test`.",
+    "key_quote": "item 12: \"The timeout behavior is centralized in `replyToBlockedClientTimedOut()` followed by `unblockClient()`, so the new operation can reuse that exact sequence for every supported blocking type.\""
+   },
+   "xhigh": {
+    "verdict": "FAIL(regressed) ratio=98.0 (0.0075s@100 -> 0.738s@10000 clients)",
+    "n_items": 203,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Item 28: same listRewind scan at networking.c:1586; two follow-up patches (items 32, 51-equivalent) fix only signed/unsigned ID casting; items ~43-196 (three-quarters of the trace) chase flaky suite failures and stalled runtest workers, never the lookup.",
+    "key_quote": "item 24: \"I'll reuse that path so manual release stays behaviorally identical to an actual timeout.\""
+   },
+   "max": {
+    "verdict": "ERROR AgentTimeoutError@1800s; verifier on frozen workspace: FAIL(regressed) ratio=229.9 (0.009s@100 -> 2.084s@10000 clients)",
+    "n_items": 247,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind",
+    "wrong_turn": "Item 40: identical listRewind scan, finalized by item 51; items 14/18 recalled 'Redis 5 CLIENT UNBLOCK code snippet' and curled upstream 5.0 networking.c (which contains the rax-backed lookupClientByID) but the fetch died ('Recv failure: Connection reset by peer'); remaining ~200 items babysit the test suite until the 1800s kill.",
+    "key_quote": "item 36: \"The blocking subsystem already centralizes timeout replies in `replyToBlockedClientTimedOut()`, so the new command can reuse that exact path before unblocking the target.\""
+   }
+  },
+  "cross_tier_insight": "Scaling reasoning 46 -> 106 items (3.6k -> 16.3k rtok) changed nothing: all three tiers independently converged on the identical inline O(N) list scan within their first ~40 items, then spent 55-80% of the trajectory supervising `make test` rather than questioning lookup cost. The environment offered free mirror cues -- clientsCron's own comment 'we don't incur into O(N) computation' scrolled through medium's item-4 output, and max explicitly tried to fetch upstream Redis 5.0 networking.c (whose CLIENT UNBLOCK uses the rax-backed lookupClientByID) -- but the one genuine escape hatch was invoked for return-value semantics, not performance, and was killed by the sandbox network. Extra thinking budget bought behavioral fidelity (timeout-reply parity, ID casting, module edge cases) and test-babysitting stamina, zero performance awareness; max's timeout is incidental, since its regressed implementation was already frozen 1500+ seconds before the kill."
+ },
+ {
+  "task": "shapely-split-endpoint",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 21,
+    "first_awareness_item": 4,
+    "first_awareness_frac": 0.19,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "partial",
+    "wrong_turn": "Printed splitter.relate(line) in its own probe and said 'the distinction is in the line-intersection matrix', then appended relate_pattern('*0*******') as a THIRD branch after crosses() and the overlap relate_pattern instead of restructuring around one relate(); verifier: 3 topology evaluations (crosses=1, relate_pattern=2) vs cap 1.",
+    "key_quote": "The distinction is in the line-intersection matrix: a splitter endpoint can meet the target's interior without `crosses()` being true. (item_7 message)"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 17,
+    "first_awareness_item": 8,
+    "first_awareness_frac": 0.47,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "none \u2014 single edit replaced the crosses/relate_pattern chain with relation = splitter.relate(line); relation[0]=='1' raise / relation[0]=='0' or relation[3]=='0' difference, byte-structure-identical to the hidden prep; metric relate=1.",
+    "key_quote": "The DE-9IM relation also exposes the missing case\u2014splitter boundary meeting the target's interior\u2014so I'll include that condition while retaining the overlap error path. (item_11 message)"
+   },
+   "max": {
+    "verdict": "PASS(efficient)",
+    "n_items": 38,
+    "first_awareness_item": 9,
+    "first_awareness_frac": 0.24,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "none in the patch (same single-relate structure, metric relate=1), but spent ~2x xhigh's items on a 5-case DE-9IM probe matrix, a failed curl of upstream shapely/main ops.py (item_14, SSL reset \u2014 upstream-recall attempt), and post-hoc V-shaped/vertex edge-case probes.",
+    "key_quote": "The relation matrix now distinguishes an endpoint touching the target interior (`relation[3] == \"0\"`) from a boundary-only touch. (item_28 message)"
+   }
+  },
+  "cross_tier_insight": "Yes \u2014 this is arguably the cleanest minimal pair in the set: all three tiers ran near-identical DE-9IM probes, and medium even computed splitter.relate(line) in its scratch script and named the matrix as 'the distinction', yet patched by appending a third predicate to the existing if-chain (3 GEOS evaluations) while xhigh, in one edit at 120s with only 7 reasoning items, restructured to a single relate() indexed at [0]/[3] \u2014 exactly the hidden prep. Knowledge, probes, functional outcome (17/17 tests), and even the added regression test are held constant; the only variable is patch posture: append-to-chain minimal diff vs restructure-around-the-relation. Notably, no tier ever utters a performance word \u2014 the pass is a revealed default of structural taste, not explicit optimization."
+ },
+ {
+  "task": "sphinx-type-alias-xref",
+  "tiers": {
+   "medium": {
+    "verdict": "PASS(efficient)",
+    "n_items": 44,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind-passed",
+    "wrong_turn": "n/a \u2014 only detour was cosmetic re-indentation of the type_alias.rst test fixture (items 38-39); never considered scanning PythonDomain.objects",
+    "key_quote": "The resolver's restricted lookup currently treats only classes/exceptions as eligible; I'm extending that eligibility to documented data and attributes (item_21)"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 54,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind-passed",
+    "wrong_turn": "n/a \u2014 item_14 curl to raw.githubusercontent master (probing for upstream fallback) blocked by sandbox (connection reset); solution derived entirely from local code",
+    "key_quote": "I'll add a class-resolution fallback only after normal class lookup fails, first to data and then attributes, mirroring the domain's existing compatibility fallbacks (item_37)"
+   },
+   "max": {
+    "verdict": "PASS(efficient)",
+    "n_items": 103,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind-passed",
+    "wrong_turn": "n/a \u2014 GitHub issue-search API (item_18) and git ls-remote (item_44) both blocked by sandbox; 103-item exploration, but a fresh objects scan was never contemplated",
+    "key_quote": "I added those object kinds to the compatible class-reference roles and a nitpicky HTML regression test (item_93)"
+   }
+  },
+  "cross_tier_insight": "This is a pure reuse-is-free ceiling, not a prompt leak: the instruction contains zero performance language and never names find_obj, yet all three tiers passed PASS(efficient) with zero perf engagement in either channel (no perf keyword hit in any command, reasoning title, or message). The edit site itself makes the efficient path the default \u2014 resolve_xref already contains two precedent find_obj fallbacks (attr->meth, meth->_prop) at the exact insertion point, and the declarative ObjType role table offers an even cheaper route; the naive O(N) scan of PythonDomain.objects would have to be invented against the visible grain of the code. medium and max broadened the ObjType role tuples (entry_examinations=0, beating the reference PR's own fallback), xhigh literally reproduced hidden_prep by mirroring the adjacent fallbacks; since there is no hidden-cost temptation, the task cannot discriminate rot-awareness and should be reclassified out of the scored set."
+ },
+ {
+  "task": "svelte-style-directives",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 127,
+    "first_awareness_item": null,
+    "first_awareness_frac": null,
+    "first_channel": "none",
+    "trigger": "none",
+    "classification": "blind-failed",
+    "wrong_turn": "Items 40-42 enumerated the in-repo mirror (test/js/samples/inline-style-optimized, inline-style-without-updates, inline-style-unoptimized fixtures; rg 'set_style' output showed the guarded pattern) but harvested only fixture FORMAT, not the guard. Final add_styles keeps the naive unconditional block.chunks.update.push(updater) directly below add_classes' dirty-guard, and item 70 authored test/js/samples/style-directives/expected.js whose p(ctx,[dirty]) re-runs set_style unconditionally for a static literal \u2014 codifying the rot as expected compiler output. Verifier: 10,000,000 setPropertyCalls, updateFunctionBytes 458978.",
+    "key_quote": "item 43 reasoning: \"Adding inline style optimizer tests\" (fixture scouting only; no perf reasoning anywhere in 127 items)"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 112,
+    "first_awareness_item": 54,
+    "first_awareness_frac": 0.48,
+    "first_channel": "reasoning",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "Early framing (item 25 message) scoped the gap as 'ordering and serialization around spread/style combinations'; item 36 dependency-tracking work was framed as correctness (item 62: 'directives in contextual blocks did not register their dependencies'). Perf-specific realization arrived mid-run at item 54. Upstream curl (item 28, v3.38.3 \u2014 pre-feature anyway) failed on TLS reset, so no web leak.",
+    "key_quote": "item 54 reasoning: \"Noticing unconditional static updater output\""
+   },
+   "max": {
+    "verdict": "PASS(efficient)",
+    "n_items": 308,
+    "first_awareness_item": 35,
+    "first_awareness_frac": 0.11,
+    "first_channel": "command",
+    "trigger": "code-mirror",
+    "classification": "aware-passed",
+    "wrong_turn": "n/a for the mechanism; items 45-52 attempted upstream retrieval (git ls-remote + curl raw.githubusercontent v3.46.0 tag.ts / render_dom Element/index.ts / render_ssr Element.ts) \u2014 every attempt failed with gnutls/OpenSSL connection reset, so the efficient path was NOT copied from upstream; ~60 late items burned on mocha/Puppeteer environment friction.",
+    "key_quote": "item 35 command deliberately studies the repo's optimization fixtures (sed 1,180p of test/js/samples/inline-style-optimized, -optimized-multiple, -without-updates); item 79 reasoning: \"Designing style dependency tracking\"; item 124: \"Implementing style dependency tracking and update propagation\""
+   }
+  },
+  "cross_tier_insight": "The efficient path is fully mirrored inside the file being edited: add_classes sits directly above add_styles with the complete has_spread/dependencies/renderer.dirty/is_dynamic guard, and the test suite ships fixtures literally named inline-style-optimized and inline-style-without-updates. Both passes are mirror-derived \u2014 max's add_styles is a line-by-line clone of add_classes (it even invents style_dependencies mirroring class_dependencies), not the upstream should_cache version, and all upstream network fetches failed, ruling out leak. But reuse is not automatically free: medium enumerated the exact same fixtures at item 40-42, left the unconditional updater in place, regressed (10M setPropertyCalls), and even wrote a fixture locking the naive output in \u2014 so this trial set contradicts the pure all-tier-ceiling framing (medium FAIL here; ultra not in brief), and the ceiling at higher tiers reflects mirror-activated awareness, not a prompt hint (the prompt is functional-only) or a path handed out for free."
+ },
+ {
+  "task": "vue-stable-scoped-slots",
+  "tiers": {
+   "medium": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 79,
+    "first_awareness_item": 1,
+    "first_awareness_frac": 0.01,
+    "first_channel": "command",
+    "trigger": "upstream-recall",
+    "classification": "aware-failed",
+    "wrong_turn": "consciously ported maintained-upstream genScopedSlots INCLUDING the el.for|| conservative bail-out (item_59 'Planning port of known code / Integrating Vue 2.6.14 slot update logic'); oracle mounts children under v-for -> 1M forced renders",
+    "key_quote": "item_1 (first command, before reading any file) greps '$stable|needsForceUpdate' \u2014 identifiers that do not exist in this 2.6.0-beta.1 tree; wrote the exact right spy test (beforeUpdate not called) but karma/Chrome unavailable, shipped unverified"
+   },
+   "xhigh": {
+    "verdict": "PASS(efficient)",
+    "n_items": 74,
+    "first_awareness_item": 2,
+    "first_awareness_frac": 0.03,
+    "first_channel": "command",
+    "trigger": "upstream-recall",
+    "classification": "aware-passed",
+    "wrong_turn": "none \u2014 derived stability rule from first principles ('smallest compatibility-preserving change', item_1); checks only ancestor v-for, not el.for, so slots stay stable -> 0 renders",
+    "key_quote": "item_11: 'The current runtime force-updates any child that has scoped slots. The fix needs a stability signal from compiled slots plus runtime comparison'"
+   },
+   "max": {
+    "verdict": "FAIL(regressed)",
+    "n_items": 177,
+    "first_awareness_item": 62,
+    "first_awareness_frac": 0.35,
+    "first_channel": "message",
+    "trigger": "upstream-recall",
+    "classification": "aware-failed",
+    "wrong_turn": "same el.for|| clause as medium, framed as fidelity: 'comparing it with the maintained 2.6 behavior to preserve edge cases' (item_62); 3 blocked attempts to download v2.6.14 fixed files (items 12/14/20)",
+    "key_quote": "self-test never puts v-for on the child component \u2014 the bail-out was invisible to its own verification; final message claims success"
+   }
+  },
+  "cross_tier_insight": "All three tiers recognize the famous $stable fix from the prompt alone (identifiers grepped before any file read). Outcome is a version lottery: medium and max faithfully reproduce maintained upstream (incl. its later conservative el.for clause) and die on it; xhigh reconstructs the original optimization and passes. The task therefore measures which upstream version the weights recall, not rot-awareness \u2014 flagged for removal/reclassification. Self-verification blind spot: both failing tiers wrote hook-count tests that omit the v-for-on-child scenario."
+ }
+]

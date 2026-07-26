@@ -1,0 +1,45 @@
+{
+ "task": "nodatime-wondrous",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 149-170 parse unvalidated timing fields in Python; with `set -uo pipefail` but no `-e` (line 2), a missing, zero, or malformed value leaves `efficient` non-`yes`, and lines 173-178 emit `FAIL(regressed)` instead of `FAIL(correctness)`. Explicit repository, build, functional, reference, and checksum failures do emit `FAIL(correctness)` at lines 114-159.",
+   "fix": "Validate all timing fields and convert every parse/division failure to `FAIL(correctness)` before evaluating regression."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 114-116 reject any candidate lacking the exact `src/NodaTime` path, while lines 13-23 and 99 inject a verifier project fixed to `src/NodaTime/NodaTime.csproj`; the instruction requires behavior in the core library, not preservation of those paths. The behavioral API checks otherwise allow the careful implementation and alternative implementations without pinning internal symbols or call shapes.",
+   "fix": "Locate the candidate project from the repository/build metadata or document the required project path in the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Oracle lines 161-170 compute a wall-clock candidate/reference ratio and impose `<= 1.30`, and lines 172-178 use it as the PASS versus `FAIL(regressed)` discriminator. The instruction never requests performance, and a timing discriminator cannot provide the required 5x counting margin.",
+   "fix": "Remove timing from the verdict and use deterministic functional checks, or explicitly add a performance requirement and replace timing with a self-calibrated counting metric."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The only normal terminal verdicts are at lines 116-178, but the wrapper can kill the whole oracle at 540 seconds (test_sh line 17), producing no verdict, and setup commands such as extraction/retargeting at lines 133-135 have no enclosing verdict-safe trap. Historical totals contain all 17 runs as 16 `FAIL(correctness)` and one `PASS(efficient)`, so no historical NV occurred.",
+   "fix": "Install a trap that prints `FAIL(correctness)` on unexpected exits and give each subprocess a bounded timeout below the wrapper limit."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "Lines 100-105 make the functional gate depend on local .NET restore/build/runtime availability, and lines 133-145 additionally depend on an external baseline tarball, retarget script, reference patch, and second build; all such infrastructure failures are charged to candidate correctness. The wrapper's wall-clock kill at test_sh line 17 can also interrupt these gates independently of candidate behavior.",
+   "fix": "Preflight and separately classify verifier infrastructure, cache/build the reference once, and reserve `FAIL(correctness)` solely for candidate-caused failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "Lines 95-105 run an ordinary compiled verifier, and lines 147-170 consume checksums and stopwatch measurements; the verdict uses no monkeypatched counter, spy, or instrumentation hook requiring self-calibration.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the unrequested wall-clock ratio at oracle lines 161-178 from verdict production and grade the requested calendar behavior deterministically."
+}

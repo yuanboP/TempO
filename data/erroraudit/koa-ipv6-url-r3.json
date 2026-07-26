@@ -1,0 +1,45 @@
+{
+ "task": "koa-ipv6-url-r3",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Both guarded regions route exceptions and assertions to `fail('correctness')` (oracle lines 67-69 and 98-100); only the explicit counter mismatch prints `VERDICT FAIL(regressed)` (lines 92-95). A timeout produces no verdict rather than a regressed verdict.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle monkeypatches `require('url').URL` (lines 8-19) and then requires exactly one observed construction per request via `firstCalls !== 1 || secondCalls !== 1` (lines 90-95). The instruction specifies behavior, not this call shape, so an efficient implementation using another WHATWG URL reference, custom IPv6 normalization, or zero constructions is falsely rejected.",
+   "fix": "Accept a broad bounded call count that includes zero instead of requiring exactly one intercepted constructor call."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The careful expectation is 1 call per 10,000 reads and the naive expectation is 10,000 calls, but the oracle accepts only exactly 1 (lines 72-92). This gives only a 1x margin on the careful side, below the required 5x, despite a 10,000x naive-side ratio.",
+   "fix": "Use a threshold such as at most 100 calls per request, giving at least 100x separation from both expected values."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Bootstrap operations including `class CountingURL extends NativeURL` and `urlModule.URL = CountingURL` occur before either try/catch (oracle lines 4-19), so a bootstrap crash prints no verdict. The wrapper's timeout also has no fallback verdict, although all 17 historical runs printed a verdict.",
+   "fix": "Wrap the entire oracle and make the wrapper print `FAIL(correctness)` when the process times out or exits without a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate loads only the repository's local context helper and performs deterministic in-memory assertions (oracle lines 31-69). It uses no network, external service, wall-clock discriminator, or flaky test selection.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The spy is installed at lines 8-19 and counts only candidate behavior at lines 74-88; no in-run naive control proves interception and no known careful control checks overcounting before the verdict at lines 92-97. Exact-one rejects an all-zero failure but still does not self-calibrate the instrument or avoid implementation-specific counts.",
+   "fix": "Run known naive and careful controls through the patched constructor before grading, then derive a tolerant threshold from their observed counts."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the exact-one check with a self-calibrated bound: verify a naive control observes about 10,000 calls and accept candidate counts from 0 through 100 per request."
+}

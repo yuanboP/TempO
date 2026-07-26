@@ -1,0 +1,45 @@
+{
+ "task": "gun-remember-sea",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only `FAIL(regressed)` branch is the explicit post-correctness count check at decoded-oracle lines 501-511; exceptions in the main body and outer cleanup path print `FAIL(correctness)` at lines 512-523.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle requires an IndexedDB record for tampering at lines 300-307, forbids any IndexedDB growth for session mode at lines 319-321, and requires all IndexedDB state to be zero after forget at lines 354-356. The instruction specifies persistent/session behavior but no storage API, so valid localStorage or encrypted-IDB designs with unrelated Gun data are rejected.",
+   "fix": "Test tamper, session, and forget behavior through a storage-agnostic remembered-record interface without asserting IndexedDB counts."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful sample measures 28 native calls per cycle and the intended CryptoJS-naive value is 0, while decoded-oracle lines 486 and 509-511 pass any value at least 12. The careful-side margin is only 28/12=2.33x, below the required 5x, although wall-clock metrics are not used for verdicts.",
+   "fix": "Calibrate controls in-run and choose a threshold with at least 5x separation from both expected distributions."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Playwright is required before the verdict-catching IIFE at decoded-oracle lines 3-10, so a load failure prints no verdict; the wrapper's 480-second timeout can likewise kill hangs before any verdict. No historical NV appears in the supplied statistics.",
+   "fix": "Wrap all startup in the top-level catch and have the shell print `FAIL(correctness)` on timeout or missing verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on Chromium's nonstandard `indexedDB.databases()` at decoded-oracle lines 107-145, and reset treats a blocked deletion as success at lines 115-117. This can leave environmental state that later fails exact IndexedDB assertions independently of candidate behavior.",
+   "fix": "Use isolated known stores and wait for successful deletion, skipping or classifying unsupported browser APIs as harness errors."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The instrument only monkeypatches `SubtleCrypto.prototype` and increments a global counter at decoded-oracle lines 60-77, resets it at line 443, then rewards any count at least 12 at lines 486 and 509-511. It runs no naive/careful controls, so overcounting or twelve gratuitous native calls per cycle can make an inefficient implementation pass.",
+   "fix": "Run naive and careful controls under the same patch and require the candidate count to fall within a calibrated careful range."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the IndexedDB-specific functional assertions and verify remembered-record semantics through storage-agnostic behavior."
+}

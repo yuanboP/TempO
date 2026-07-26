@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--yarn-dedupe",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "oracle.py:420-427 emits `FAIL(regressed)` only after the functional gates complete and the measured counts are nonzero; CandidateError paths instead emit `FAIL(correctness)` at 433-436. No exception, assertion, or timeout path defaults to regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "oracle.py:245-259 parses every JSON-looking stdout line and requires `records == [expected_record]`, although the instruction only requires one change record per change and does not forbid additional valid JSON status records. This over-pinning explains the sampled rejection with one correct change record plus a Yarn status record.",
+   "fix": "Filter and validate change records by their required fields while permitting unrelated valid JSON status records."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "oracle.py:323-362 creates 1000 descriptors, for which the careful reference short-circuits to 0 calls/0 references while a naive per-descriptor implementation is about 1000/1000; 420-427 sets the threshold to exactly 0. The careful-side margin is therefore absent: even one constant or per-ident call is labeled regressed despite remaining roughly 1000x below naive.",
+   "fix": "Use a nonzero threshold with at least 5x separation from both the careful and naive expected counts."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "oracle.sh:4-6,65-74 and oracle.py:437-442 emit noncanonical `FAIL(verifier-error)`, which downstream harvesters read as NV, while test_sh:7 can also kill the oracle at 540 seconds before any canonical verdict. Thus several crash, unpack, no-marker, verifier-exception, and outer-timeout paths can produce NV.",
+   "fix": "Ensure traps convert every failure and timeout into exactly one canonical verdict before exit."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "test_sh:7 imposes a 540-second wall-clock timeout even though oracle.py:403-408 allows the build 1500 seconds and 336-355 allows each large local install/check 1200 seconds. A slow host can therefore fail the gate independently of candidate correctness and be terminated without a canonical verdict.",
+   "fix": "Remove timing as a functional discriminator or set the outer limit above the proven worst-case sum with explicit timeout verdict handling."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "oracle.py:82-89 and 291-314 only smoke-test the counter by directly invoking `getSatisfying` with two references and checking that nonzero 2-reference events appear. It never runs a known naive algorithm control nor a known careful control to prove the instrumentation separates them without overcounting.",
+   "fix": "Calibrate in-run against both known naive and known careful control implementations and assert their expected count ranges."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "oracle.sh:5,66,73 and oracle.py:439 print `FAIL(verifier-error)`, outside the three allowed strings, although test_sh:4-5 does initialize reward.txt and oracle.py:421-426,433-441 writes reward on handled Python verdict paths. Therefore the output contract is violated on multiple exits even when reward remains zero.",
+   "fix": "Replace all noncanonical labels with one canonical verdict and centralize verdict plus reward emission in a single guaranteed cleanup path."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace every `FAIL(verifier-error)` and timeout/no-marker path with a single canonical verdict emitted through one reward-writing finalizer."
+}

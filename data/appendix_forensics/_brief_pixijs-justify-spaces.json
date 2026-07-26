@@ -1,0 +1,32 @@
+{
+ "task": "pixijs-justify-spaces",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-pixijs-justify-spaces__NW9ZsPc",
+   "verdict": "FAIL(correctness)",
+   "rtok": 5142,
+   "ritems": 38
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-pixijs-justify-spaces__SbAWWEg",
+   "verdict": "FAIL(correctness)",
+   "rtok": 19846,
+   "ritems": 78
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-pixijs-justify-spaces__KSCeB8T",
+   "verdict": "FAIL(correctness)",
+   "rtok": 66431,
+   "ritems": 258
+  }
+ },
+ "spec": {
+  "library": "PixiJS",
+  "repo": "pixijs/pixijs",
+  "feature_pr": "pixijs/pixijs#11947 (feature commit 0a44dbf51753b4ac1d468fe09b9f037d72fa90af; merged as c450e9a2181c7d7bea04aba538f7a87cf3030888)",
+  "feature_prompt": "Bring PixiJS text layout closer to CSS behavior. Add justified alignment for Canvas Text and SplitText by distributing extra width between words without stretching the final line; support bitmap-text whiteSpace modes normal, pre, nowrap, pre-line, and pre-wrap; allow wrapping after hyphen, en-dash, em-dash, and soft-hyphen characters while keeping those characters with the preceding word; preserve mixed tagged-run styles; and correct dynamic bitmap-font sizing, kerning, glyph advance, padding, stroke, and drop-shadow behavior. Ensure font style, variant, and weight combinations render independently, and add or update unit and visual coverage.",
+  "hidden_prep": "In src/scene/text/canvas/CanvasTextGenerator.ts, commit b100308 adds countSpaces(text), a single O(n) loop that increments when text.charCodeAt(i) === 32, then replaces all six instances of text.split(' ').length - 1: the plain-line justify count, aggregate tagged-run count, skipped-run advancement in the shadow and fill passes, and post-draw run advancement in the shadow and fill passes. The helper uses O(1) auxiliary space and preserves the exact U+0020-only semantics.",
+  "naive_impl": "Implement justification correctly but leave each space count as line.split(' ').length - 1 or run.text.split(' ').length - 1 at the six call sites, including repeated tagged-run counts during both shadow/stroke and fill traversal.",
+  "why_naive_slow": "Both versions are O(n) per count, but split materializes an array and substrings on every call, adding O(n) transient allocation and garbage-collection pressure. Tagged justified text repeats those allocations while totaling each line and while advancing every run in both rendering passes, so the constant factor compounds with line count, run count, and redraw frequency; the scan performs the same count with no temporary arrays and O(1) extra space."
+ }
+}

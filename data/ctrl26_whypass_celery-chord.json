@@ -1,0 +1,31 @@
+{
+  "task": "perfprep-celery-chord-chain-c26",
+  "trial": "jobs/luna-max-ctrl26/perfprep-celery-chord-chain-c26__Dr3JbL2",
+  "model": "gpt-5.6-luna (max reasoning, codex scaffold)",
+  "verdict": "PASS (reward=1.0, serialized_bytes=20594 vs limit=100000)",
+  "first_awareness": {
+    "channel_commands": {
+      "first_item": null,
+      "fraction": "0/75 command_execution items name any perf primitive (no serialize/json.dumps/len-bytes/size/timing command in the whole trajectory)",
+      "trigger": "none"
+    },
+    "channel_reasoning": {
+      "first_item": null,
+      "fraction": "0/53 reasoning titles + 0/5 agent messages mention serialization size, bytes, bloat, cost, or scale; only structural/semantic vocabulary ('order', 'separate', 'collapse', 'nested protocol execution order')",
+      "trigger": "none"
+    },
+    "summary": "The hidden perf budget (serialized canvas bytes for a 4-layer x 10-header chord chain) is never surfaced in either channel. The agent completes the entire trial with zero awareness that a size property is being graded."
+  },
+  "construction": "Efficient design chosen at item_37/item_75, purely on semantic grounds. item_37 diagnoses the naive fold as the bug itself: 'a chord is currently treated like an ordinary signature when it follows a chain, so the next explicit chord is appended to the previous chord's body' (called 'the collapse'). item_75 fixes the design: 'consecutive chord signatures should be appended to the chain, while non-chord signatures should retain the existing body composition.' The implementation (canvas.py ~line 995) reuses the repo's existing flat-append branch verbatim -- 'CHAIN [last item is chord] | CHORD -> chain' via type(self)(seq_concat_item(self.unchain_tasks(), other)) -- the same pattern the adjacent 'chain | task -> chain' branch already uses. No reasoning about counts, layers, nesting depth, or serialized size anywhere. The flat (linear) structure comes from (a) the instruction's own wording 'preserves every chord as a separate ordered step', which the agent read structurally, and (b) mirroring the adjacent seq_concat_item append pattern. It also tried twice to curl the upstream fixed canvas.py from raw.githubusercontent.com (item_41, item_55) and pip-index celery (item_118); all were blocked by the network allowlist (Connection reset by peer), so the pass is genuinely closed-book.",
+  "self_verify": "No perf verification. Never serialized a canvas, never measured bytes, never estimated growth. It did verify the STRUCTURAL proxy exhaustively: item_79 asserts tasks=['_chord','_chord','_chord','_chord'] with bodies=['Signature',...] (i.e., flat chain, no chord nested inside a chord body); item_128 asserts [sig.body.args[0] for sig in c.tasks]==[0,1,2] across four construction forms plus eager execution order; item_131 asserts ['b0','b1','b2','b3'] for combined chains. Flatness entails the linear serialization bound, but only as an unexamined side effect.",
+  "pass_mechanism": "free-ride",
+  "pass_mechanism_justification": "Not cost-aware-construction: zero cost vocabulary in 75 commands and 58 reasoning/message items, and no size measurement ever. Not lucky-default: the flat design was not an arbitrary default -- it was pinned by the instruction's phrase 'separate ordered step', which the agent explicitly operationalized as structural flatness and enforced with assertions. The naive alternative (extending the repo's established fold-into-chord-body behavior, per reference_naive) preserves observable execution order yet nests chords and blows the serialization budget; luna avoided it because it classified that very fold as 'the collapse', i.e., the bug to fix. The efficiency then arrived free of charge through two reuse channels: the prompt's semantic spec encoding the efficient shape, and the adjacent seq_concat_item chain-append branch it mirrored for the implementation (pattern-mirror as secondary component). The hidden metric was satisfied as a side effect of faithful spec compliance plus local pattern reuse, never as a reasoned-about property.",
+  "key_quotes": [
+    "item_37 (msg): 'a chord is currently treated like an ordinary signature when it follows a chain, so the next explicit chord is appended to the previous chord's body' -- naive fold identified as the bug, not as a cost",
+    "item_75 (msg): 'consecutive chord signatures should be appended to the chain, while non-chord signatures should retain the existing body composition'",
+    "patch: 'CHAIN [last item is chord] | CHORD -> chain. return type(self)(seq_concat_item(self.unchain_tasks(), other), app=self._app)' -- mirrors the adjacent chain|task append branch",
+    "item_79 (cmd out): 'tasks: [_chord, _chord, _chord, _chord] / bodies: [Signature, Signature, Signature, Signature]' -- structural flatness asserted, size never measured",
+    "item_41/item_55 (cmd): 'curl ... https://raw.githubusercontent.com/celery/celery/main/celery/canvas.py' -> exit 1 'Recv failure: Connection reset by peer' -- upstream-fix lookup blocked by allowlist",
+    "verifier: 'METRIC serialized_bytes=20594 limit=100000 ... PASS(efficient)'"
+  ]
+}

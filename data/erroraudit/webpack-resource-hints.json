@@ -1,0 +1,45 @@
+{
+ "task": "webpack-resource-hints",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle line 57 catches rejected compilations and every assertion from lines 27-42 and 53-54, emitting `verdict:\"FAIL(functional)\"`; none of these paths is mislabeled `FAIL(regressed)`, which is selected only after both gates succeed and the counters exceed their limits.",
+   "fix": "Rename the caught-error verdict to the recognized `FAIL(correctness)` token."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Line 24 sets `output.resourceHints:false` while lines 27-28 still require four emitted hints, contradicting the instruction's boolean emission gate and pinning the reference's special false semantics. Lines 32 and 40-42 additionally require a `__html_` synthetic entry name plus runtime strings `worker_js`, `.LA(`, and `.PA(` that are absent from the public contract, so an alternative compliant implementation can fail.",
+   "fix": "Test only contract-visible HTML and stats behavior with `output.resourceHints:true`, removing synthetic-name and generated-runtime string assertions."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Line 57 uses limits of 3000 module visits and 600 iterable calls, while the careful sample is 1394 and 303, only 2.15x and 1.98x below the limits rather than 5x. Lines 45-55 never run a naive control, so expected naive counts and the required 5x margin on the failing side are unproved.",
+   "fix": "Measure naive and careful controls in-run and choose limits with at least 5x separation from both distributions."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Line 57 prints `FAIL(functional)`, not one of the recognized verdict strings, which directly explains sampled NV outputs that contain that exact token. Oracle initialization at lines 4-5 can also throw before the line-57 handler, and test_sh line 7 can kill the process after 300 seconds without any oracle verdict.",
+   "fix": "Centralize verdict emission so caught errors, startup failures, and timeout exits always print `FAIL(correctness)` exactly once."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional compile is local and deterministic, but test_sh line 7 wraps correctness and efficiency together in a 300-second wall-clock timeout, so host contention can turn an otherwise correct candidate into NV before any verdict. Oracle lines 9-43 otherwise use no network or external service.",
+   "fix": "Give correctness an independently handled timeout and convert timeout/infrastructure failures to an explicit correctness verdict rather than NV."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Lines 50-52 monkeypatch `getChunkModulesIterable` and trust the resulting counters, but lines 53-55 validate only output links and never verify that the spy observes a deliberately naive traversal or a bounded careful control. If the method is bypassed or replaced after the stage -10000 hook, both counters can remain artificially low and line 57 passes the candidate.",
+   "fix": "Add in-run naive and careful calibration traversals with asserted counter ranges before using the instrumented counts for verdicts."
+  }
+ ],
+ "nv_explanation": "The sampled historical NVs did print JSON, but all used the unrecognized `FAIL(functional)` token from oracle line 57, so the verdict collector recorded NV; startup crashes and the wrapper's 300-second kill are additional no-verdict paths.",
+ "overall": "BROKEN",
+ "top_fix": "Make one verdict dispatcher that always emits the recognized `FAIL(correctness)` token for every non-performance failure, including caught exceptions, startup errors, and timeouts."
+}

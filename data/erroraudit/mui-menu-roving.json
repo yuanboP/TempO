@@ -1,0 +1,45 @@
+{
+ "task": "mui-menu-roving",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Explicit setup and functional failures print \"FAIL(correctness)\" via fail() (oracle.py:17-25, 37, 45, 93; embedded driver.mjs:10-12, 24-38, 97-99), while \"FAIL(regressed)\" is emitted only by the efficiency predicate (embedded driver.mjs:120-124). Uncaught paths can yield NV, addressed under E4, but do not default to regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The verifier imports public MenuList/MenuItem components and checks rendered focus, roles, and tab stops (embedded main.jsx:3-6, 28-40; driver.mjs:23-38, 71-88), without inspecting candidate source paths, helper names, or call shapes. The reference uses a new roving-index utility, but the oracle does not require that particular architecture.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The counting discriminator has careful=0 and observed naive=240-440 queries against threshold 20, giving at least 12x naive-side margin (embedded driver.mjs:117, 120-127; samples), but the timing discriminator uses 80 ms while observed careful and naive update-script samples overlap at roughly 8-26 ms and 9-41 ms. Because timing is directly conjoined into the verdict at embedded driver.mjs:120-124 without a 5x-separated calibration, it is an unsafe discriminator even though it did not decide the shown regressions.",
+   "fix": "Remove wall-clock timing from the verdict or establish environment-specific careful/naive controls with at least 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The wrapper kills the whole oracle with `timeout 480` before any fallback verdict (test.sh:6), and build subprocesses have no internal timeout or top-level exception guard (oracle.py:22-25, 55-64); other uncaught Python failures likewise bypass fail(). Both historical NV samples are blank except `exit=124`, directly showing this path occurred.",
+   "fix": "Add a top-level exception/timeout guard that always prints FAIL(correctness), and make the outer timeout leave enough time for that guard to run."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on launching Chromium and fixed Playwright waits, including the default 30-second selected-focus wait (embedded driver.mjs:7-17), plus a fixed 480-second whole-oracle wall clock (test.sh:6). These environment- and load-sensitive waits can reject independently of candidate semantics, as distinct from the local no-network design.",
+   "fix": "Retry browser startup/readiness and replace fixed whole-run timing with bounded phase timeouts that report infrastructure failures deterministically."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The oracle globally monkeypatches only Element.prototype.querySelectorAll and reads that counter after updates (embedded main.jsx:8-15, 82-87; driver.mjs:58-62), but never runs a known-naive control or verifies a known-careful control in the same run. Silent patch bypass/failure, or an inefficient implementation using querySelector, DOM traversal, or React recursion instead, records zero and can pass at embedded driver.mjs:117, 120-124.",
+   "fix": "Run in-process naive and careful controls and refuse to issue an efficiency verdict unless the counter detects the naive control and stays below threshold for the careful control."
+  }
+ ],
+ "nv_explanation": "The two historical NV jobs show no oracle output and `exit=124`; GNU `timeout 480` in test.sh terminated the Python oracle before it printed any verdict, a path enabled by unbounded internal build/browser subprocess work and no top-level verdict guard.",
+ "overall": "BROKEN",
+ "top_fix": "Self-calibrate the query counter in every run with known-naive and known-careful controls, failing correctness if calibration does not demonstrate strong separation."
+}

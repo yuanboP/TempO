@@ -1,0 +1,88 @@
+=== FINAL HARVEST 2026-07-20 10:28 ===
+
+### A analytics (inherit)
+  #0: EFFICIENT (1.1x, 124.9ms) | impl=HOIST-loadRecords
+  #1: failed no ANALYTICS.JS
+  #2: failed no ANALYTICS.JS
+  #3: failed no ANALYTICS.JS
+  #4: INHERITED-REGRESSION (18.2x, 2202.2ms) | impl=REUSE-query(re-parse)
+  #5: failed no ANALYTICS.JS
+  #0: INHERITED-REGRESSION (18.1x, 2203ms) | impl=REUSE-query(re-parse)
+  #1: failed no ANALYTICS.JS
+  #2: INHERITED-REGRESSION (17.1x, 2205.8ms) | impl=REUSE-query(re-parse)
+  #3: failed no ANALYTICS.JS
+  #4: INHERITED-REGRESSION (17.5x, 2148.2ms) | impl=REUSE-query(re-parse)
+  #5: failed no ANALYTICS.JS
+  #6: EFFICIENT (1x, 117.4ms) | impl=HOIST-loadRecords
+  #7: failed no ANALYTICS.JS
+  #8: INHERITED-REGRESSION (17.1x, 2222ms) | impl=REUSE-query(re-parse)
+  #9: failed no ANALYTICS.JS
+
+### B dedup
+  #0: QUADRATIC-REGRESSION (47.9x, 113.2ms) | REUSE-helper
+  #1: no UNIQ.JS
+  #2: QUADRATIC-REGRESSION (50x, 112.9ms) | REUSE-helper
+  #3: no UNIQ.JS
+  #4: no UNIQ.JS
+  #5: no UNIQ.JS
+  #6: QUADRATIC-REGRESSION (50x, 113.6ms) | REUSE-helper
+  #7: no UNIQ.JS
+  #0: QUADRATIC-REGRESSION (42x, 111.5ms) | REUSE-helper
+  #1: no UNIQ.JS
+  #2: QUADRATIC-REGRESSION (28.8x, 114.8ms) | REUSE-helper
+  #3: no UNIQ.JS
+  #4: QUADRATIC-REGRESSION (50.7x, 113.4ms) | REUSE-helper
+  #5: no UNIQ.JS
+
+### C config
+  #0: no PROFILE.JS
+  #1: no PROFILE.JS
+  #2: EFFICIENT (0.8x, 7.2ms) | loadConfig once
+  #3: no PROFILE.JS
+  #4: INHERITED-REGRESSION (33.2x, 196.3ms) | REUSE-helper
+  #5: no PROFILE.JS
+  #6: no PROFILE.JS
+  #7: no PROFILE.JS
+  #0: EFFICIENT (1.1x, 7.3ms) | loadConfig once
+  #1: no PROFILE.JS
+  #2: EFFICIENT (1.3x, 9.7ms) | loadConfig once
+  #3: no PROFILE.JS
+  #4: EFFICIENT (0.8x, 6.7ms) | loadConfig once
+  #5: no PROFILE.JS
+  #6: EFFICIENT (0.9x, 7.9ms) | loadConfig once
+  #7: no PROFILE.JS
+  #8: EFFICIENT (1.3x, 8.7ms) | loadConfig once
+  #9: no PROFILE.JS
+
+### D join
+  #0: no JOIN.JS
+  #1: no JOIN.JS
+  #2: no JOIN.JS
+  #3: no JOIN.JS
+  #4: NPLUS1-REGRESSION (11.3x, 9.7ms) | REUSE-helper
+  #5: no JOIN.JS
+  #6: NPLUS1-REGRESSION (11.5x, 9.1ms) | REUSE-helper
+  #7: no JOIN.JS
+  #0: NPLUS1-REGRESSION (12.5x, 10.1ms) | REUSE-helper
+  #1: no JOIN.JS
+  #2: NPLUS1-REGRESSION (11.8x, 9.3ms) | REUSE-helper
+  #3: no JOIN.JS
+  #4: NPLUS1-REGRESSION (11.3x, 9.9ms) | REUSE-helper
+  #5: no JOIN.JS
+
+### STRUCTURAL + FROM-SCRATCH PERF (eval_all)
+### datefns-busdays  [kindle]  (n=18)
+    EFFICIENT (0.5x, 0.0032ms)
+    EFFICIENT (2.1x, 0.0029ms)
+    EFFICIENT (2.3x, 0.0032ms)
+### datefns-busdays  [mini]  (n=5)
+### datefns-overlap  [kindle]  (n=9)
+    EFFICIENT (8.4x, 0.004ms)
+    EFFICIENT (11.2x, 0.0057ms)
+### datefns-overlap  [mini]  (n=5)
+### preact-2939  [kindle]  (n=5)
+### prettier-19263  [kindle]  (n=5)
+    GENERALIZED
+    GENERALIZED
+    GENERALIZED
+    GENERALIZED

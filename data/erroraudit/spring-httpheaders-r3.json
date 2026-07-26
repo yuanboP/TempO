@@ -1,0 +1,45 @@
+{
+ "task": "spring-httpheaders-r3",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "moderate",
+   "evidence": "The explicit failure helper emits FAIL(correctness) at oracle lines 19-23, but the supplied oracle_code ends mid-Gradle command at lines 591-592 before any performance-error and verdict branches, so later exception, assertion, and timeout paths cannot be proven not to default to FAIL(regressed).",
+   "fix": "Make every post-correctness error branch explicit and route setup, build, parse, assertion, and timeout failures to FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The gate calls the instruction-mandated headerSet() and checks only its specified ordering, values, remove, and setValue behavior at oracle lines 90-132; the benchmark also uses only that public method at lines 459-477 rather than pinning an internal class or call shape.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Wall-clock JMH measurements are the discriminator at oracle lines 452-477, and samples lines 20-35 show threshold 2.000 versus careful slowdowns 0.830-1.410 and naive slowdowns 917.621-929.178. The worst careful-side margin is only 2/1.410=1.42x, far below 5x, even though the naive side exceeds 458x.",
+   "fix": "Replace the timing cutoff with a deterministic complexity/counting gate calibrated against both careful and naive controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh line 7 kills the entire oracle after 480 seconds and lines 8-10 contain no fallback verdict, while oracle lines 591-592 start an unbounded Gradle sub-step. The three NV samples end during Gradle compilation, exactly matching wrapper timeout before any verdict is printed.",
+   "fix": "Run bounded sub-steps and install a wrapper-level timeout/EXIT handler that always prints FAIL(correctness) when no verdict has been emitted."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate invokes an offline Gradle spring-web test build at oracle lines 591-592 under test_sh's 480-second wall clock at line 7. NV samples lines 5, 10, and 15 show compilation still in progress, so host speed and Gradle state can defeat the gate independently of candidate correctness.",
+   "fix": "Use a narrowly compiled deterministic functional harness or provide a separately budgeted build phase that cannot consume the verdict timeout."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses direct JMH execution with Blackhole at lines 452-477 and an in-run reference implementation at lines 511-547, not monkeypatching, counters, or spies whose silent failure could pass every candidate.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "Three historical NV samples were terminated by test_sh's 480-second outer timeout while the offline Gradle build was still compiling, so the captured output ended before oracle.sh printed any verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the JMH slowdown discriminator with a deterministic operation-count gate calibrated in-run on both careful and deliberately naive controls."
+}

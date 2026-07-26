@@ -1,0 +1,14 @@
+{
+ "task": "caddy-prefer-wildcard-r3",
+ "discriminator": "timing",
+ "threshold_source": "Hardcoded constants at oracle lines 19-20 (`MAX_ENABLED_TO_CONTROL = 2.5`, `MAX_ENABLED_GROWTH = 3.5`) applied to relative CPU-time ratios: lines 320-321 compute the 5000 enabled/control ratio and enabled 5000/1000 growth, and line 331 says `efficient = largest_ratio <= MAX_ENABLED_TO_CONTROL and growth <= MAX_ENABLED_GROWTH`. CPU time itself is measured at lines 277-290 and medians are taken at lines 312-313; the `naive_comparisons_at_5000` value on line 325 is only reported, not measured or used.",
+ "observed_separation": "Among 13 usable metric samples, careful-like PASSes have 5000-pair enabled/control ratios 0.942-1.135 and growth 1.324-1.405; naive-like REGs have ratios 5.524-183.824 and growth 6.444-25.542. The closest cluster separation is therefore 5.524/1.135 = 4.87x by enabled/control and 6.444/1.405 = 4.59x by growth (raw 5000 enabled CPU: 0.163-0.197 s versus 0.773-27.67 s, nearest gap 3.93x).",
+ "observed_variance": "The same 5000 control workload ranges from 0.060 to 0.220 CPU-s across usable runs, a 3.67x cross-run span. Pairing largely cancels that drift: the two careful-like runs vary only 1.20x in 5000 enabled/control ratio (0.942-1.135) and 1.06x in growth (1.324-1.405).",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "No usable sample is near a cutoff: the closest PASS reaches only 0.454x of the ratio limit and 0.401x of the growth limit, while the closest REG is 2.210x and 1.841x above them respectively. Despite 3.67x raw control drift, paired ratios plus the second growth gate leave a clear observed margin.",
+ "fix": {
+  "type": "paired-control",
+  "detail": "Keep the black-box approach but compute the median of per-repeat enabled/control pairs at 5000 (rather than a ratio of separate medians), randomize each pair's execution order, and use a 2.5 ratio cutoff with a 2.0-3.0 guard band; any result in the band must rerun 15 fresh pairs and classify from the combined 30-pair median. Apply the same paired-median treatment to 5000/1000 enabled growth with the existing 3.5 cutoff and a 3.0-4.0 guard band."
+ }
+}

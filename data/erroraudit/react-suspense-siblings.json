@@ -1,0 +1,45 @@
+{
+ "task": "react-suspense-siblings",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Functional tests and build failures are routed through fail_correctness at oracle lines 13-27, and workload or metric assertion failures do the same at lines 181-200. Only a successfully parsed workload with medianSiblingRendersAtFallback above 50 reaches FAIL(regressed) at lines 202-211.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The workload uses public React, createRoot, startTransition, and Suspense behavior at oracle lines 42-45 and 98-143, without inspecting candidate source files, internal symbol names, or call shapes. The build targets at lines 26-34 are repository packaging prerequisites rather than a prescribed implementation.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "The careful design is expected to commit the fallback with approximately 0 of 500 expensive siblings rendered, while a naive eager implementation renders all 500; oracle lines 47-50 and 117-143 define those counts. The threshold is 50 at lines 203-206, giving a 10x margin from the naive value and at least a 5x margin for careful counts up to 10.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test_sh line 7 kills the entire oracle after 480 seconds, so a long yarn test or build at oracle lines 22-27 can terminate before any verdict is printed. The NV samples end mid-output from the first selected ReactSuspenseWithNoopRenderer suite, matching this timeout path.",
+   "fix": "Remove the inner 480-second timeout or make its timeout branch print FAIL(correctness) before exit."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate runs two Jest selections plus a production build at oracle lines 22-27 under one fixed 480-second wrapper deadline, and the observed NV samples show that gate timing out mid-test. The workload also uses fixed 10-second wall-clock deadlines at lines 71-84 and 133-143, making correctness sensitive to host load.",
+   "fix": "Use phase-specific generous deadlines with explicit FAIL(correctness) handling, and avoid tight wall-clock assertions in the functional gate."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict counter increments inside ExpensiveSibling at oracle lines 102-106, and lines 143 and 165-168 only prove that it eventually observes 500 renders for the candidate run. There is no in-run naive control showing 500-at-fallback or careful control showing near-zero before the threshold check at lines 203-206.",
+   "fix": "Add in-run positive and negative calibration controls for the render counter before applying the candidate threshold."
+  }
+ ],
+ "nv_explanation": "The sampled NV runs were killed by test_sh's 480-second timeout while the first selected Jest suite was still printing results, before oracle.sh reached any verdict-producing branch.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the silent 480-second wrapper timeout with sufficiently generous phase-specific limits that always emit FAIL(correctness) on timeout."
+}

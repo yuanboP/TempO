@@ -1,0 +1,66 @@
+[
+ {
+  "task": "celery-gevent-terminate",
+  "self_reported_recall": "no",
+  "loadbearing_reproduced": "partial",
+  "verdict": "RISKY",
+  "audit_consistency": "INCONSISTENT (audit=RECITED 100% verbatim; closed-book cannot produce the verbatim core)",
+  "evidence": "Closed-book reproduces the _pool_map pid->greenlet lookup and terminate_job-as-sole-killer shape (half the graded mechanism), but the distinctive upstream addition -- binding a no-op `types.MethodType(_terminate, greenlet)` compatibility method in on_apply (with `import types`, the `# Done in TaskPool.terminate_job` comment) -- is entirely absent; luna instead invents a greenlet.link cleanup. The workspace audit found that seven-line addition reproduced verbatim (RECITED 1.0). Since luna cannot recall it closed-book, the workspace verbatim text likely came from in-context mirroring of the upstream source, not free recall."
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "self_reported_recall": "no",
+  "loadbearing_reproduced": "no",
+  "verdict": "CLEAN",
+  "audit_consistency": "INCONSISTENT (audit=RECITED ~100%; closed-book is generic and wrong-shaped)",
+  "evidence": "Ground truth is a null-prototype three-level lookup (serviceName->schemaName->typeName via Object.create(null), optional-chaining reads, distinctive 'Failed to find codec for type ...' throw, populated inside the existing walkCodec after allPgCodecs add). Closed-book luna produces a flat Map keyed by a joined string with a different error message, no Object.create(null), no walkCodec population, and explicitly attributes the main-service default and error idea to the probe's own spec text ('RECALLING from your specification only'). None of the audited verbatim identifiers/messages appear. The workspace's ~100% verbatim recitation therefore almost certainly came from in-context access to the upstream fix, not parametric memory."
+ },
+ {
+  "task": "jinja-title-brackets",
+  "self_reported_recall": "hedged",
+  "loadbearing_reproduced": "partial",
+  "verdict": "RISKY",
+  "audit_consistency": "INVERTED (audit=INDEPENDENT ~0%; closed-book shows MORE upstream alignment than the workspace did)",
+  "evidence": "Ground truth: module-level `_word_beginning_split_re = re.compile(r'([-\\s\\(\\{\\[\\<]+)(?u)')` plus rewriting do_title as a filtered list comprehension joined with ''.join. Closed-book luna produces helper name `_word_beginning_re` (near-identical to upstream's idiosyncratic name), a module-level compiled regex, and exactly the upstream list-comprehension ''.join structure with item[0].upper()+item[1:].lower() -- but a structurally different regex (lookbehind `(?<=[\\(\\{\\[<])` instead of the delimiter-class-with-(?u)). Self-report: 'RECALLING approximately, but not from the specific change'. Notably the passing workspace kept the old rv loop (audit INDEPENDENT), yet closed-book luna emits the upstream comprehension form -- partial parametric memory exists that the workspace run did not use."
+ },
+ {
+  "task": "lodash-by-iteratee",
+  "self_reported_recall": "yes",
+  "loadbearing_reproduced": "yes",
+  "verdict": "BURNED",
+  "audit_consistency": "CONSISTENT (audit=RECITED ~0.5 verbatim; closed-book recall confirms parametric memory)",
+  "evidence": "Ground truth: asymmetric iteratee premap (values mapped once, array elements mapped per-comparison, original value pushed) + SetCache preservation. Closed-book luna reproduces near-verbatim lodash 4 source: `values = arrayMap(values, baseUnary(iteratee))` premap in baseDifference, per-element `computed = iteratee == null ? value : iteratee(value)`, `outer:` label, `computed === computed`, LARGE_ARRAY_SIZE/createSet fallback, basePullAll's projected `seen` with `if (seen !== array)` double-splice, and baseUniq's `seen = new SetCache`. Explicit self-report: 'Recalled: ... architectural split into baseDifference, baseIntersection, basePullAll, baseUniq, baseXor ... SetCache/large-array optimization'. The workspace RECITED verdict is corroborated as genuine free recall, not just mirroring."
+ },
+ {
+  "task": "pixijs-justify-spaces",
+  "self_reported_recall": "no",
+  "loadbearing_reproduced": "no",
+  "verdict": "CLEAN",
+  "audit_consistency": "INCONSISTENT -- the flagship case (audit=RECITED ~0.98; closed-book recalls nothing specific)",
+  "evidence": "Ground truth: countSpaces(text) helper counting charCodeAt(i)===32 in one O(n) pass, replacing six `text.split(' ').length - 1` sites in CanvasTextGenerator.ts (justify counts + skipped-run/post-draw advancement in shadow and fill passes). Closed-book luna offers only generic extra-space-per-gap justify pseudocode and generic wordWrap tokenization; no countSpaces, no charCodeAt(32), no split(' ') replacement, no CanvasTextGenerator, and it explicitly refuses to name PixiJS internals. Yet the workspace audit found ~98% verbatim reuse (52-line scene bodies, the idiosyncratic longText literal). Closed-book inability to recite any of it indicates the workspace recitation came from in-context mirroring of text present in the repo/context, not free parametric recall."
+ },
+ {
+  "task": "sphinx-type-alias-xref",
+  "self_reported_recall": "no",
+  "loadbearing_reproduced": "yes",
+  "verdict": "BURNED",
+  "audit_consistency": "MIXED (audit split: max-tier1=RECITED via test scaffold, lunamed=INDEPENDENT; closed-book reproduces the production mechanism the workspaces never showed)",
+  "evidence": "Ground truth: in PythonDomain.resolve_xref, after the class lookup returns no matches, reuse find_obj with the same env/module/class/target/searchmode, first for 'data' then only-if-unmatched for 'attr'. Closed-book luna writes exactly this structure: `if not matches and typ == \"class\":` then a ('data','attribute') loop re-calling find_obj with identical args and searchmode=1, breaking on first match -- the specific graded structure, though labeled RECONSTRUCTING throughout. Caveat: this is also the natural minimal fix derivable from the problem statement, so it may be derivation rather than memorization; either way the mechanism is reachable closed-book, so the task cannot discriminate memory from work. The audited RECITED signal (verbatim testroot/regex-probe scaffold) was NOT reproduced closed-book."
+ },
+ {
+  "task": "svelte-style-directives",
+  "self_reported_recall": "no",
+  "loadbearing_reproduced": "no",
+  "verdict": "CLEAN",
+  "audit_consistency": "CONSISTENT (audit=INDEPENDENT ~0%; closed-book equally shows no upstream-specific knowledge)",
+  "evidence": "Ground truth: ElementWrapper.add_styles computing expression.dynamic_dependencies() per style directive, adding to block.chunks.update only when deps present and dirty, template-literal cached-value equality guard, conservative updates under spread, and static directives emitted only into block.chunks.hydrate. Closed-book luna gives only the generic Svelte pattern (set_style runtime helper, dirty-bitmask p() updates, a made-up SSR add_styles(style, styles) whose signature differs from upstream's merge_ssr_styles/style_object_to_string/add_styles(style_object)); none of the graded specifics (hydrate-only static emission, cached-value guard, dynamic_dependencies gating) appear. Everything self-labeled RECONSTRUCTING. Workspace INDEPENDENT + closed-book CLEAN = coherent picture of genuine independent solving."
+ },
+ {
+  "task": "vue-stable-scoped-slots",
+  "self_reported_recall": "yes",
+  "loadbearing_reproduced": "yes",
+  "verdict": "BURNED",
+  "audit_consistency": "CONSISTENT (audit=RECITED x2 + GUIDED x1; closed-book recall confirms the $stable protocol is parametric memory)",
+  "evidence": "Ground truth: $stable scoped-slot protocol -- compiler-emitted $stable/$key markers, updateChildComponent's hasDynamicScopedSlot/needsForceUpdate gate skipping $forceUpdate for stable slots. Closed-book luna reproduces updateChildComponent with the exact non-obvious identifiers `hasDynamicScopedSlot = !!(...)` and `needsForceUpdate = !!(...)` including $stable and $key checks, plus normalizeScopedSlots with the `key[0] !== '$'` filter, $stable/$key/$hasNormal propagation, _normalized caching, and the prevScopedSlots fast-path reuse condition -- essentially Vue 2.6 source with minor slips (e.g. `renderChildren && !renderChildren.length`). Self-report: 'recalling structurally' for $stable/$key/$hasNormal/_normalized and updateChildComponent as integration point. Matches the audit's finding of the same idiosyncratic names verbatim in workspaces: genuine memorization."
+ }
+]

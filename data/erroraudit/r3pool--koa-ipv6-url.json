@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--koa-ipv6-url",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "`oracle_code:146-157` maps load and functional exceptions to `fail('correctness', error)`, and `oracle_code:182-184` does the same for measurement exceptions. Only an explicit completed count mismatch reaches `VERDICT FAIL(regressed)` at `oracle_code:176-179`.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction requires observable URL behavior, but `oracle_code:9-20` spies specifically on `require('url').URL` and `oracle_code:176-179` requires exactly one call per request. A legitimate memoized implementation using `global.URL`, another parser, or no constructor can be efficient yet receive `FAIL(regressed)`.",
+   "fix": "Grade bounded growth across repeated reads rather than requiring one call to a specific constructor."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful samples produce 1 call and naive samples 10000 calls for 10000 reads, but `oracle_code:176-179` uses exact equality to 1 rather than a threshold between those values. Thus the naive-side gap is 10000x while the careful-side margin is zero, not at least 5x on both sides.",
+   "fix": "Use a generously separated constant upper bound and accept zero or other constant counts."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`oracle_code:143` and `oracle_code:187` emit noncanonical `VERDICT FAIL(verifier-error)`, which downstream records as NV. Also `test_sh:9-13` lets `timeout 540` return without synthesizing a verdict, so a hung request can produce NV despite reward.txt being initialized.",
+   "fix": "Convert verifier-error and timeout exits into one canonical `VERDICT FAIL(correctness)` path."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses only an ephemeral local server on `127.0.0.1` at `oracle_code:53-86`; it uses no external service, public network, clock measurement, or randomized test selection. The wrapper timeout is a termination guard, not the functional discriminator.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "`oracle_code:29-35` calibrates only two direct calls to the patched constructor. It never runs a naive Koa control to prove the real request path is observed or a careful control to prove the spy does not overcount, despite exact-count grading at `oracle_code:176-179`.",
+   "fix": "Run in-process naive and careful controls and assert their counts are well separated before grading."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "`fail('verifier-error', error)` at `oracle_code:143` and `oracle_code:187` prints `VERDICT FAIL(verifier-error)` via `oracle_code:22-26`, outside the three canonical strings. `test_sh:4-5` writes reward.txt initially, but `test_sh:9-13` does not print a canonical verdict when timeout or pre-verdict crash occurs.",
+   "fix": "Centralize all oracle and wrapper exits so exactly one canonical verdict is printed and reward.txt is finalized on every path."
+  }
+ ],
+ "nv_explanation": "no NV history; the bundle reports only samples_found=19 and provides no NV sample or per-verdict counts",
+ "overall": "BROKEN",
+ "top_fix": "Funnel calibration failures, uncaught crashes, and wrapper timeouts through a single canonical FAIL(correctness) verdict while always finalizing reward.txt."
+}

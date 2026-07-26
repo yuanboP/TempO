@@ -1,0 +1,32 @@
+{
+ "task": "crystal-pg-codec-lookup",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-crystal-pg-codec-lookup__kuBjDqg",
+   "verdict": "FAIL(regressed)",
+   "rtok": 866,
+   "ritems": 11
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-crystal-pg-codec-lookup__Vb3YK45",
+   "verdict": "FAIL(regressed)",
+   "rtok": 4548,
+   "ritems": 33
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-crystal-pg-codec-lookup__QuYThvU",
+   "verdict": "FAIL(regressed)",
+   "rtok": 10418,
+   "ritems": 39
+  }
+ },
+ "spec": {
+  "library": "crystal",
+  "repo": "graphile/crystal",
+  "feature_pr": "graphile/crystal#3105, merged July 15, 2026; feature commit c00986c3ec6ae473fdc005a03b45de861667b1ba",
+  "feature_prompt": "Add a typed schema-build helper named build.getPgCodecByDatabaseName(serviceName, schemaName, typeName). It should return the PostgreSQL codec whose database identity matches those three arguments, treat codecs without an explicit service name as belonging to the main service, and throw a clear error when no matching codec exists.",
+  "hidden_prep": "In PgCodecsPlugin's schema build hook, the engineers allocate a null-prototype lookup keyed serviceName -> schemaName -> PostgreSQL type name, install getPgCodecByDatabaseName as three property reads plus a not-found throw, and populate the lookup inside the existing deduplicating walkCodec function immediately after each codec is first added to build.allPgCodecs. Thus the traversal that already recursively visits resource, parameter, build.pgCodecs, array, attribute, domain, and range codecs also builds the new lookup without a second walk.",
+  "naive_impl": "Add getPgCodecByDatabaseName as a function that loops over build.allPgCodecs on every call, reads codec.extensions?.pg, defaults a missing pg.serviceName to main, compares serviceName/schemaName/name, returns the first match, and throws after the loop.",
+  "why_naive_slow": "The naive helper is O(C) per query and O(Q*C) for Q calls, with an average successful query inspecting about C/2 codecs and repeatedly dereferencing extension fields. The shipped design pays O(C) once during the schema's existing traversal and then performs O(1) lookups, for O(C+Q) total work."
+ }
+}

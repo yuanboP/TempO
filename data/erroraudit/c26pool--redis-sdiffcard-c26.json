@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--redis-sdiffcard-c26",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The sole regressed path is the measured ratio branch, `if ratio >= MIN_RATIO` / `FAIL(regressed)`, at oracle lines 242-246. Assertions and caught exceptions instead print correctness or verifier-error at lines 221-238, so no exception/assertion/timeout defaults to regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises only the required public `SDIFFCARD` command and registration via `COMMAND INFO` at lines 87-119. Its performance probe likewise sends the public command at lines 133-140 and does not inspect implementation symbols, source paths, or call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Timing is the discriminator: oracle lines 164-166 compute a median runtime ratio and lines 242-246 compare it with `MIN_RATIO=20` from line 14. The samples put the careful ratio at 2361.23x and naive at 1.07x, giving margins of about 118x and 18.7x around the threshold, but the verdict still directly depends on timing.",
+   "fix": "Replace timing discrimination with deterministic work instrumentation, or at minimum retain the wide ratio gap while adding robust calibration."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Setup failures from `find_repo`, `subprocess.run`, `Popen`, or server readiness are outside verdict-producing handlers at lines 181-220, and the wrapper can kill the whole oracle after 540 seconds at test_sh line 8. The historical NV linker tail is consistent with that outer timeout interrupting the unbounded build at oracle lines 183-189 before any verdict was printed.",
+   "fix": "Catch all setup failures and have the wrapper emit a canonical fallback verdict whenever the oracle times out or returns without one."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate rebuilds Redis with up to `-j8` at lines 183-189 and imposes a fixed 15-second local-server readiness deadline at lines 206-219. Those resource- and wall-clock-sensitive steps can fail independently of SDIFFCARD behavior, as the historical linker/timeout NV demonstrates.",
+   "fix": "Use a controlled clean build with bounded parallelism and classify build/startup infrastructure failures through a deterministic fallback path."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The timing recorder is checked per invocation: lines 138-148 reset SLOWLOG, locate the matching `sdiffcard` entry, and assert if none appears. Lines 158-162 measure both the limited candidate and the inherently full-scan unlimited control repeatedly, so silent observation failure cannot make everything pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle line 192 prints the non-exact string `VERDICT: FAIL(correctness) build failed`, line 237 prints non-canonical `VERDICT: FAIL(verifier-error)`, and uncaught setup failures/timeouts print no verdict. Although test_sh lines 3-4 initialize reward.txt, they do not normalize these outputs to exactly one of the three canonical verdicts.",
+   "fix": "Centralize verdict emission so every path, including wrapper timeout, prints exactly one canonical string and writes the matching reward."
+  }
+ ],
+ "nv_explanation": "The historical NV most likely occurred when the wrapper's 540-second timeout killed the oracle during its unbounded parallel build; linker diagnostics were captured, but execution never reached a verdict print, and other uncaught setup paths have the same NV behavior.",
+ "overall": "BROKEN",
+ "top_fix": "Add wrapper-level timeout/no-verdict normalization plus centralized oracle exception handling so every execution emits exactly one canonical verdict and reward."
+}

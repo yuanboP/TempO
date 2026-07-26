@@ -1,0 +1,45 @@
+{
+ "task": "graphql-modules-datasources",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 195-219 wrap every sweep/control spawn failure, assertion, JSON parse error, or other exception in `FAIL(regressed)`. In particular, lines 216-219 say `catch (error)` then print `verdict: 'FAIL(regressed)'`, so a broken implementation that crashes only under the broader workload is misclassified as correct-but-slow.",
+   "fix": "Classify all workload exceptions and malformed/missing child results as `FAIL(correctness)`, reserving `FAIL(regressed)` for successfully measured metrics that miss the efficiency threshold."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 124-169 require the module cache to honor 1 ms TTL writes and reclaim expired entries, and lines 199-202 reject otherwise-correct implementations on retained heap. The instruction only requires provider initialization and API preservation, so this silently pins candidates to an unrequested TTL-capable default-cache behavior reflected in the reference patch.",
+   "fix": "Remove the cache-retention verdict gate unless TTL/performance requirements and acceptable semantics are explicitly added to the task instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "For the original Map-like cache, 500,000 1 KiB values imply roughly 488 MiB of payload retained in both workloads and a ratio near 1; a careful TTL cache should keep sweep retention near baseline while no-revisit remains hundreds of MiB. Oracle lines 199-200 use 20 MiB, 12 MiB, and ratio 0.4 cutoffs, but the ratio has only a 2.5x naive-side margin and no measured careful baseline establishes a 5x absolute-margin guarantee.",
+   "fix": "Measure reference and naive controls repeatedly, then set thresholds with at least 5x separation from both distributions or remove the performance discriminator."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The oracle prints no verdict until lines 191 or 201-213, while wrapper line 10 can kill the whole process with `timeout 480`; a build or child hang therefore yields no verdict string. Wrapper lines 11-14 merely echo captured output/reward and exit 0, so the timeout is converted into an NV rather than a verdict.",
+   "fix": "Have the wrapper detect timeout/empty-or-invalid output and print `FAIL(correctness)`, and add bounded child/build timeouts inside the oracle."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate invokes external Yarn workspace builds at oracle lines 27-37 and is only bounded by the wrapper's shared 480-second wall-clock timeout at test_sh line 10. Thus toolchain/dependency availability or host load can fail the gate independently of provider lifecycle semantics, although no network service or flaky test selection is used.",
+   "fix": "Prebuild in environment setup or validate required local tooling, and give deterministic per-build and per-child timeouts with correctness-classified failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Heap instrumentation at oracle lines 138-169 is self-checked only by requiring the candidate's no-revisit run to retain at least 20 MiB at lines 199-200. There is no in-run known-careful control proving that GC and heap-delta measurement do not overcount a bounded implementation, so calibration covers silent undercounting but not false regression from overcounting.",
+   "fix": "Run fixed naive and known-careful cache controls under the same process conditions and refuse to grade performance unless both calibrations land in validated ranges."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the unrequested TTL/heap-retention performance gate, or explicitly specify that requirement before using it to distinguish PASS(efficient) from FAIL(regressed)."
+}

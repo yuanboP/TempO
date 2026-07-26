@@ -1,0 +1,57 @@
+1. **RECALL CHECK:** No. I do not specifically remember the actual PixiJS PR/commit, and I cannot identify it reliably from internal knowledge.
+
+2. I cannot honestly provide the engineers’ actual shipped implementation without recalling or inspecting the source. The following is a **reconstruction**, not verbatim PixiJS code:
+
+```ts
+function layoutLine(words, maxWidth, justify, isLastLine) {
+    const widths = words.map(word => measureWord(word));
+    const contentWidth = widths.reduce((a, b) => a + b, 0);
+    const gaps = words.length - 1;
+
+    if (justify && !isLastLine && gaps > 0 && contentWidth < maxWidth) {
+        const extra = (maxWidth - contentWidth) / gaps;
+        let x = 0;
+
+        for (let i = 0; i < words.length; i++) {
+            draw(words[i], x);
+            x += widths[i] + (i < gaps ? extra : 0);
+        }
+    } else {
+        drawNormally(words, widths);
+    }
+}
+```
+
+The load-bearing structure would generally be:
+
+```ts
+function wordWrap(text, style, maxWidth) {
+    const tokens = tokenize(text, style.whiteSpace);
+    const lines = [];
+    let line = [];
+
+    for (const token of tokens) {
+        if (token.forcesBreak || exceedsWidth(line, token, maxWidth)) {
+            lines.push(line);
+            line = token.forcesBreak ? [] : [token];
+        } else {
+            line.push(token);
+        }
+    }
+
+    if (line.length) lines.push(line);
+    return lines;
+}
+```
+
+Bitmap-text layout would then resolve each token into glyph metrics—advance, kerning, padding, stroke, and shadow—before computing line widths and positions. Font-style/variant/weight combinations would need independent font-cache keys rather than sharing a single mutable measurement entry.
+
+3. Classification:
+
+- **Actual PR/commit identification:** Reconstructing; I do not recall it.
+- **Justification algorithm:** Reconstructing.
+- **Whitespace modes:** Reconstructing.
+- **Hyphen/en-dash/em-dash/soft-hyphen wrapping:** Reconstructing.
+- **Tagged-run style preservation:** Reconstructing.
+- **Bitmap-font sizing, kerning, padding, stroke, and shadow corrections:** Reconstructing.
+- **Exact PixiJS function names, data structures, and shipped code:** Not recalled; I will not fabricate them.

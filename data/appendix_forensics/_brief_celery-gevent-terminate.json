@@ -1,0 +1,32 @@
+{
+ "task": "celery-gevent-terminate",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-celery-gevent-terminate__75uMwqr",
+   "verdict": "FAIL(regressed)",
+   "rtok": 2457,
+   "ritems": 16
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-celery-gevent-terminate__JRAhQh6",
+   "verdict": "PASS(efficient)",
+   "rtok": 6465,
+   "ritems": 28
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-celery-gevent-terminate__j9gn7WB",
+   "verdict": "PASS(efficient)",
+   "rtok": 9099,
+   "ritems": 45
+  }
+ },
+ "spec": {
+  "library": "celery",
+  "repo": "celery/celery",
+  "feature_pr": "PR #9440 (merged as 4d129fde1b037f4d5ab6b546f055d02b5e2a3c3c)",
+  "feature_prompt": "Make revoking a running task with terminate=True work correctly when a Celery worker uses the gevent pool. The task should stop cleanly without an AttributeError, and the pool should continue returning its normal result handle from task submission.",
+  "hidden_prep": "Keep the existing TaskPool.terminate_job path as the sole killer: it looks up the greenlet by its synthetic pid in TaskPool._pool_map and calls gevent.kill once. In TaskPool.on_apply, bind a types.MethodType compatibility method named terminate to the returned greenlet, but make that method a no-op because Request.terminate has already called pool.terminate_job before it invokes the result object's terminate hook.",
+  "naive_impl": "Bind greenlet.terminate in TaskPool.on_apply, but implement it as self.kill(). This is exactly what commit 69feb31c1bf3a89d56bb32917cf9fcdcebd1ef3c initially did: Request.terminate first kills through pool.terminate_job and then kills the same greenlet again through the returned result handle.",
+  "why_naive_slow": "Both implementations retain O(1) pid lookup, but the naive version performs two synchronous greenlet kill/hub operations per revoke instead of one. The second operation targets an already-killed greenlet and adds substantial constant-factor scheduler work; it can also interfere with the GreenletExit cleanup path noted in the PR discussion."
+ }
+}

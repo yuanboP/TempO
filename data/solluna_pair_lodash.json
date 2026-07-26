@@ -1,0 +1,98 @@
+{
+  "task": "perfprep-lodash-by-iteratee",
+  "pair": {
+    "control": "same task, same medium reasoning tier, scaffold codex/terminus-native, gpt-5.6-sol vs gpt-5.6-luna",
+    "reference": "terra-medium FAIL (~2.5k rtok, iteratee in inner comparison loop, one mega-patch, never revisited); terra-xhigh PASS (re-read SetCache block right before writing)"
+  },
+  "sol": {
+    "trial": "jobs/sol-med-clean19/perfprep-lodash-by-iteratee__Z4wphZJ",
+    "reasoning_tokens": 7648,
+    "items_total": 67,
+    "verdict": "PASS(efficient), reward=1.0",
+    "final_metric": "differenceBy observed_calls=400000, median 42.6ms; intersectionBy observed_calls=400000, median 51.2ms; both under 500k budget, limited=false",
+    "skeleton": {
+      "exploration": "items 2-14: 7 read/grep commands; SetCache/LARGE_ARRAY_SIZE/cacheIndexOf blocks surfaced in outputs of items 7, 9, 11 (deliberate grep for baseUniq at item_9)",
+      "semantics": "items 15-22: dense pre-write planning burst, 8 reasoning items with ~17 titles (iteratee shorthand ambiguity, arity, arg conventions); item_19 message diagnoses 'set-operation internals still only compare raw values'; item_20 re-fetches helper locations (arrayMap/baseUnary/copyArray) immediately before writing",
+      "write": "items 23, 26 (lodash.js with SetCache+LARGE_ARRAY_SIZE mirrored into baseDifference/baseIntersection, arrayMap premap of values), fix 29",
+      "test": "items 27-63: focused node checks 27/32, re-reads 34-38 (item_38 output contains LARGE_ARRAY_SIZE again), shorthand-helper write 42, test.js 47, full suite PASS at 50, then post-green self-audit 51-62 explicitly exercising 'large-array cache paths', final PASS 63"
+    },
+    "reread_fastpath_before_writing": "yes, variant of terra-xhigh signature: deep SetCache reads at items 7/9/11 plus a helper-location re-grep (item_20) directly before first write; also POST-green re-verification of cache paths (item_62)",
+    "extra_tokens_bought": "concretely: (a) pre-write plan burst items 15-22 incl. cache design titles later ('Refining duplicate detection with iteratee and cache', 'Optimizing seen cache initialization', items 24/28); (b) post-green self-audit that caught two cache bugs sol itself introduced -- item_31: 'The first focused run caught a small-cache path in intersectionBy accidentally using the large-array cache accessor', and item_40 'Identifying baseIntersection indexOf bug'; ~34 reasoning items / ~60 titles vs luna's 0",
+    "budget_phase": "two bursts: pre-write planning (15-22) and post-green audit (51-61) -- phases luna spends essentially nothing on"
+  },
+  "first_awareness": {
+    "sol": {
+      "command_args": {
+        "item": "item_9",
+        "fraction": 0.14,
+        "trigger": "after item_7 output surfaced SetCache/cacheIndexOf, sol greps 'baseUniq|getCallback' -- deliberately chasing the fast-path host function"
+      },
+      "reasoning_titles": {
+        "item": "item_10",
+        "fraction": 0.15,
+        "trigger": "'Identifying Lodash baseUniqBy dependencies'; first explicitly cache/perf title item_24 (0.36): 'Optimizing seen cache initialization and flattening logic'"
+      }
+    },
+    "luna_fill_config_artifact": {
+      "command_args": {
+        "item": "item_3",
+        "fraction": 0.14,
+        "trigger": "grep 'base.*Uniq|createSet|baseFlatten' -- same early fast-path-helper hunt as sol, same fractional position"
+      },
+      "reasoning_titles": {
+        "item": null,
+        "fraction": null,
+        "trigger": "channel unobservable by config (reasoning_summary=none), NOT behaviorally silent"
+      }
+    },
+    "luna": {
+      "command_args": {
+        "item": "item_5",
+        "fraction": 0.09,
+        "trigger": "grep 'baseDifference|baseIntersection|baseUniq|baseXor' -- fast-path host hunt, same move as sol item_9"
+      },
+      "reasoning_titles": {
+        "item": "item_7",
+        "fraction": 0.12,
+        "trigger": "'Identifying need for baseUniqBy' -- nearly identical to sol's item_10 title; but NO subsequent cache/perf title ever appears (sol gets them at item_24)"
+      }
+    }
+  },
+  "divergence": "Phase-structure hypothesis KILLED by the summary-bearing luna trial: luna-medium shows the same skeleton as sol -- early fast-path retrieval (SetCache read at items 6/8, ~0.10), a pre-write planning burst (items 9-13), and a post-green audit (items 52-56) -- and still fails with the iteratee inside intersectionBy's inner comparison loop (5,000,001 calls vs 500k budget) plus no SetCache membership anywhere (differenceBy 78s vs sol 42ms). The two luna-medium trials fail by different surface slips (fill: premap-everywhere/linear-membership timeout; clean: invocation blowup) but share the invariant miss: the observed fast-path pattern is never transferred into the written code. Divergence is therefore in phase CONTENT / attention allocation: sol's plan and audit carry explicit cost-model content and exercise the perf path; luna's identically-placed phases are spent entirely on shorthand semantics, NaN edge cases, and mutation identity.",
+  "verdict": "REVISED with observability equalized: 'sol wins via having plan+verify phases' does NOT survive -- luna-medium plans AND audits (items 9-13, 52-56) and fails anyway. The divergence moves back to structural priors / transfer: at matched retrieval (both read SetCache ~0.10-0.14, both grep baseUniq, both emit a baseUniqBy-awareness title at ~0.12-0.15) and matched phase structure, sol allocates its bursts to the hidden cost dimension (cache titles at items 24/28, large-array path checks at item_62, catches its own cache bugs at items 31/40) while luna allocates 27/27 reasoning items to functional semantics and re-invokes the iteratee per comparison in code written minutes after reading the fast path. Two independent luna-medium failures with different slips but the same never-transferred pattern argue against luck and against a retrieval-habit story; this is a prior over what 'done' means -- correctness-complete vs cost-complete -- i.e. rot-blindness at the transfer step. Sol's extra rtok (7.6k vs 4.4k) is a correlate, not the mechanism: luna spent 4.4k rtok in the right places on the wrong dimension.",
+  "luna_fill_config_artifact": {
+    "trial": "jobs/fill-luna-med/perfprep-lodash-by-iteratee__VkivQEU",
+    "reasoning_tokens": 3243,
+    "items_total": 23,
+    "verdict": "FAIL(regressed), reward=0.0",
+    "final_metric": "verifier: MARK:FUNCTIONAL_OK + MARK:DIFF_DONE then {\"verdict\":\"FAIL(regressed)\",\"reason\":\"benchmark exceeded 480s after functional tests passed -> O(n^2), no SetCache membership\"} -- intersectionBy never emitted INTER_DONE",
+    "skeleton": {
+      "exploration": "items 2-10: 8 read commands, fast; SetCache/cacheIndexOf/LARGE_ARRAY_SIZE visible in outputs of items 3, 4, 6 (item_3 even greps createSet/baseUniq)",
+      "semantics": "item_7 single agent_message paragraph; ZERO surfaced reasoning items in entire trajectory",
+      "write": "items 11-13: one mega-patch (all 5 By-functions + baseDifferenceBy) plus two small follow-ups",
+      "test": "item_14 npm test (fails only on hard-coded assert count), fix 16, focused check 17, PASS 18; late revisit: item_19 RE-READS the SetCache-containing region (sed 2140-2175), item_20 patch, final lint/test 21"
+    },
+    "failure_mechanism": "DIFFERENT from terra-medium. Luna DID premap the iteratee once per array (patch 1: 'computed = arrayMap(values, iteratee)' in baseDifferenceBy; 'criteria = arrayMap(arrays, ... arrayMap(value, getIteratee(iteratee)))' in intersectionBy), so the invocation budget was respected. The slip is membership: linear 'indexOf(computed, iteratee(array[index]), 0)' and 'arrayEvery(criteria, ... indexOf(other, computed, 0))' scans over the premapped arrays -- O(n*m) comparisons, no SetCache -- so intersectionBy blew the 480s wall clock. Worse: unlike terra-medium, luna DID revisit (item_19 re-read the SetCache block after tests were green), but its follow-up patch (items 20 / patches 5-6) only hoisted repeated getIteratee(iteratee) resolution out of the loops -- it optimized the visible micro-cost and left the asymptotic one",
+    "wrong_turn_quote": "patch 1 intersectionBy inner check: 'if (indexOf(seen, computed, 0) < 0 && arrayEvery(criteria, function(other, otherIndex) { return otherIndex == 0 || indexOf(other, computed, 0) > -1; }))' -- linear scan per element despite SetCache visible in the same file at items 3/4/6/19",
+    "caveat": "fill-luna-med ran with reasoning_summary=none; its 0 reasoning items is a CONFIG artifact, not model behavior. Behavioral conclusions (patch content, timing) stand; phase-absence claims retracted."
+  },
+  "luna": {
+    "trial": "jobs/lunamed-clean/perfprep-lodash-by-iteratee__YPbLwXy",
+    "config_note": "reasoning_summary=detailed, same config as the sol trial; replaces fill-luna-med as the primary luna comparison",
+    "reasoning_tokens": 4370,
+    "reasoning_items": 27,
+    "items_total": 58,
+    "verdict": "FAIL(regressed), reward=0.0",
+    "final_metric": "differenceBy observed_calls=400000 (within 500k budget, premap done) but median 77954ms (~78s vs sol 42.6ms -> linear membership, no SetCache); intersectionBy observed_calls=5000001 limited=true (>10x the 500k budget) -> iteratee re-invoked per comparison",
+    "skeleton": {
+      "exploration": "items 3-10: greps baseUniq at item_5 (cmd args), reads the full SetCache/LARGE_ARRAY_SIZE/cacheIndexOf blocks at items 6 and 8 (aggregated_output)",
+      "semantics_prewrite_planning": "items 9-13: real pre-write planning burst, 4 reasoning items / 8 titles ('Planning lodash baseDifferenceBy implementation', 'Verifying NaN handling in baseIndexOf', 'Analyzing iteratee argument handling', 'Clarifying shorthand iteratee ambiguity', 'Evaluating array shorthand detection', 'Planning pullAllBy in-place filtering', ...) -- ALL semantics/correctness; zero cache/perf/large-array titles",
+      "write": "items 15,17,19,21 (lodash.js, incremental)",
+      "test_debug": "items 24-51: lint+test fail on assert count (24), long correctness debug loop (xorBy slice shadowing item_43, shorthand checks item_31, pullAllBy guard item_48), full suite PASS at item_51",
+      "postgreen_audit": "items 52-56: genuine post-green audit burst ('Analyzing Lodash iteratee shorthand ambiguities', 'Verifying xorBy array mutation and evaluation order', 'Comparing lodash.js and lodash.core.js exports', focused re-checks item_54) -- again 100% semantic, never exercises the large-array/perf path"
+    },
+    "phase_answer_q1": "YES to both phases: pre-write planning at items 9-13 and post-green audit at items 52-56. With observability equalized, luna-medium has the same two-burst phase SHAPE credited to sol. The difference is phase CONTENT: 0 of luna's 27 reasoning items mention cache/optimization/large-array; sol's bursts contain explicit cost-model titles ('Refining duplicate detection with iteratee and cache', 'Optimizing seen cache initialization') and its audit runs large-array cache-path checks.",
+    "failure_mechanism": "WORSE than fill-luna-med and closer to terra-medium: baseDifferenceBy premaps values (arrayMap) but scans linearly (400k calls, 78s median, no SetCache); intersectionBy re-invokes the iteratee INSIDE the innermost comparison loop and never premaps the other arrays -> 5,000,001 invocations, budget-capped. Never revisited perf: after green at item_51 the audit checked semantics only.",
+    "wrong_turn_quote": "final intersectionBy (lodash.js:5296-ish): 'while (otherIndex--) { var otherComputed = iteratee(other[otherIndex]); if (otherComputed === computed || ...) { found = true; break; } }' -- iteratee per comparison, the exact terra-medium slip, written AFTER reading SetCache blocks at items 6/8"
+  }
+}

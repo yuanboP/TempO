@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--pixijs",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Repository, build, import, and workload failures are routed to FAIL(correctness) at oracle_code:35-50, oracle_code:70-76, and oracle_code:147-178; only submissions above the threshold reach FAIL(regressed) at oracle_code:170-176. Exceptions outside those guarded regions become NV rather than regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises a registered custom batcher through the existing extension API at oracle_code:88-100 and varies renderer limits behaviorally at oracle_code:121-160. It does not require the reference's getBatcher signature or constructor call shape, so alternative implementations that preserve correct batching can pass.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The careful result is 3125 submissions (100000/32), the default-16 naive result is 6250, and oracle_code:162-175 sets the cutoff at 3500. The margins are only 1.12x above careful and 1.79x below naive, both far short of the required 5x.",
+   "fix": "Redesign the workload or metric so careful and naive values permit a threshold with at least 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Destructuring/registration/texture setup at oracle_code:78-105 and spawnSync invocation at oracle_code:41-45 are outside a top-level catch, so an exception can terminate without a verdict. The wrapper's hard timeout at test_sh:10 also kills the oracle without printing any canonical verdict.",
+   "fix": "Wrap the entire oracle in a top-level catch and have the wrapper emit FAIL(correctness) when timeout or abnormal termination produced no verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The gate performs a full npm build at oracle_code:41-50 and is bounded by a 540-second wall-clock timeout at test_sh:10. Resource pressure or environment-related build delay can therefore fail or time out independently of the batching change.",
+   "fix": "Use a targeted deterministic build/test path and convert infrastructure timeout evidence separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The adaptor counter at oracle_code:107-144 is checked for nonzero output and represented sprites at oracle_code:147-166, but no known naive and known careful controls are run. Thus the submission-count discriminator is not self-calibrated in-run against its expected 6250 and 3125 values.",
+   "fix": "Run fixed naive and careful controls in the same process and assert their expected counter ranges before grading the candidate."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "correctnessFailure prints a suffixed line rather than exactly FAIL(correctness) at oracle_code:28-30, while uncaught and timeout paths print no canonical verdict at all. Although reward.txt is initialized and rewritten at test_sh:6-13, those oracle exits violate the exact-one-canonical-verdict contract.",
+   "fix": "Print only the canonical verdict on its own line for every exit and put diagnostic text on a separate non-verdict line."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Add a top-level/wrapper fallback that emits exactly FAIL(correctness) on every exception, abnormal exit, or timeout, with diagnostics on separate lines."
+}

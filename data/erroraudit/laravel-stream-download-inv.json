@@ -1,0 +1,45 @@
+{
+ "task": "laravel-stream-download-inv",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only resource-threshold exit is `if delta > RSS_LIMIT_KIB: finish(False, 'FAIL(violated) ...')` (oracle_code lines 202-204), while functional-request exceptions are explicitly sent to `FAIL(correctness)` (lines 162-167 and 181-191). Uncaught setup failures yield no verdict rather than being mislabeled as a regression.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The router calls `$factory->streamDownload(...)` and validates its HTTP behavior (oracle_code lines 42-48 and 97-110), matching the exact public API required by the instruction and used by reference_careful. It does not inspect candidate file paths or internal call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "`CHUNK_BYTES = 1 MiB`, `LARGE_CHUNKS = 256`, and `RSS_LIMIT_KIB = 32 MiB` (oracle_code lines 14-16) make the expected careful delta about one chunk (~1 MiB) and a naive full-buffer delta about 256 MiB. The threshold therefore has roughly 32x margin above careful and 8x below naive, exceeding 5x on both sides.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The success and resource-failure branches print `PASS(preserved)` and `FAIL(violated)` (oracle_code lines 202-204), not the benchmark's recognized verdict strings; the sole sample was consequently recorded as NV despite containing `PASS(preserved)` and reward 1. Additionally, uncaught failures in `subprocess.Popen(...)` or top-level `main()` (lines 150-156 and 213-214) can print no verdict at all.",
+   "fix": "Emit only canonical verdict strings on every branch and wrap all of `main()` in a final exception-to-`FAIL(correctness)` handler."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on a hard 15-second PHP startup deadline and 90-second HTTP timeouts (oracle_code lines 77 and 114-129), so host scheduling or local-server stalls can become `FAIL(correctness)` at lines 158-167. No external network service is used, which limits but does not remove this fragility.",
+   "fix": "Use a more robust readiness/request budget and classify verified infrastructure timeouts separately from candidate correctness failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "`rss_kib` silently returns 0 when `/proc` sampling fails (oracle_code lines 60-67), after which `delta` becomes 0 and the oracle passes at lines 193-204. There is no in-run naive control or validity assertion proving that the RSS sampler can observe a large allocation.",
+   "fix": "Fail closed on invalid RSS reads and self-calibrate with isolated known-streaming and known-buffering controls before grading the candidate."
+  }
+ ],
+ "nv_explanation": "The historical NV contained `PASS(preserved)`, but that noncanonical label was not recognized by verdict extraction even though test_sh independently set reward 1.0; uncaught setup errors and the wrapper's 480-second timeout are additional NV paths.",
+ "overall": "BROKEN",
+ "top_fix": "Replace `PASS(preserved)` and `FAIL(violated)` with the canonical pass and regression verdict strings, and add a top-level catch that always emits `FAIL(correctness)` for oracle exceptions."
+}

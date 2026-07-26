@@ -1,0 +1,45 @@
+{
+ "task": "ionic-vue-tabs",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "`oracle_code` line 2 catches all feature assertions into `functionalNote` and later calls `fail(\"correctness\",functionalNote)`, while performance exceptions likewise call `fail(\"correctness\",$perfNote)`. The only deliberate `FAIL(regressed)` is the failed identity-count gate; pre-gate uncaught errors use `correctnessPassed?\"regressed\":\"correctness\"`, but no candidate-facing assertion or awaited operation remains outside the two guarded blocks.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "`oracle_code` line 2 requires event payload identity with `assert(e===u,\"IonTabsWillChange received the wrong route target\")` and the same check for `IonTabsDidChange`, although instruction lines 8-9 specify preservation and ordering but not an event payload contract. It also accepts documentation only when exact Vue spellings such as `:routes`, `:to`, and `@click` occur, rejecting equivalent documented usage or prose.",
+   "fix": "Test only the instructed event ordering/navigation semantics and make documentation checks semantic rather than exact-syntax regexes."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "`oracle_code` line 2 performs 40,000 `$ionic` accesses per measured run and accepts only `apiCount===1`, `modalCount===1`, and `menuCount===1`; samples show the careful values are 1/1/1 and naive values are 40000/20000/20000. The naive side has over 5x separation, but the threshold equals the careful value, giving only a 1x careful-side margin; `median_ms` is reported but is not a discriminator.",
+   "fix": "Use a deterministic allocation counter with calibrated slack of at least 5x above the careful count while remaining at least 5x below naive."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`oracle_code` line 2 allows `npm run build` up to 600000 ms, but `test_sh` line 10 kills the entire oracle after 480 seconds, so a long build exits with no verdict string before the oracle can print `FAIL(correctness)`. Process crashes, OOM kills, or termination during setup before the final catches can likewise produce NV, though the supplied stats record zero historical NVs.",
+   "fix": "Make the outer timeout longer than every internal timeout and have the wrapper print `VERDICT FAIL(correctness)` when timeout or signal termination yields no verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "`oracle_code` line 2 makes a full production `npm run build` part of the functional gate with a wall-clock timeout, and `test_sh` line 10 imposes an even shorter whole-process timeout. The gate is otherwise local and deterministic, but resource contention can therefore fail or suppress a verdict independently of feature correctness.",
+   "fix": "Align generous timeouts and convert wrapper timeouts into explicit correctness failures, or separate build validation from the timed oracle process."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "`oracle_code` line 2 derives identity counts from `new Set(...)` over only the candidate workload and immediately accepts exact 1/1/1; it never runs an in-process known-naive control or known-careful control. Historical samples demonstrate expected separation externally, but they do not self-calibrate each verifier run as required.",
+   "fix": "Run bundled naive and careful controls through the same identity-count workload before grading and abort with `FAIL(correctness)` if their counts do not separate as expected."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "NEEDS-FIX",
+ "top_fix": "Make the wrapper timeout exceed the oracle's 600-second build timeout and always emit `VERDICT FAIL(correctness)` when the child exits without a verdict."
+}

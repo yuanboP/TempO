@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--alpine-resize",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 77-85 classify every non-1 constructor/observe/delivery count as FAIL(regressed), even though the instruction explicitly requires one observer and one observation; thus an implementation that violates a required feature but still fires 1000 expressions is labeled correct-but-slow.",
+   "fix": "Classify violations of the mandated one-observer/one-observation invariant as FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Oracle lines 192-201 require the normal built Alpine and @alpinejs/resize CommonJS package entry points and a plugin function, matching the instruction's official-package and standard-distribution requirements and the reference implementation lines 7-40.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful reference is expected to produce 1/1/1 and the sampled naive implementations produce 1000/1000/1000, but oracle lines 77-82 use exact equality at 1, giving only a 1x careful-to-threshold margin rather than the required 5x margin on both sides.",
+   "fix": "Use a documented counting threshold between the careful and naive values with at least 5x separation from each."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "Oracle lines 11, 20-21, and 44-45 print noncanonical FAIL(verifier-error), which harvesters record as NV; additionally test_sh line 7 can kill the oracle at 540 seconds while the oracle's sequential limits can total 780 seconds (lines 30-34 and 88-94), leaving no verdict string.",
+   "fix": "Emit a canonical verdict for verifier-error and wrapper-timeout paths, and make the outer timeout exceed all possible inner timeouts."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional cases use local JSDOM, a deterministic fake ResizeObserver, and a zero-delay mutation flush (lines 119-190 and 230-304), with no network or external service dependency; the build gate at lines 30-40 directly checks the required build integration.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Calibration lines 168-189 proves the raw fake counters can record two direct observer operations, including detecting ORACLE_BREAK_INSTRUMENT, but it never runs a naive candidate control and a careful control through the actual plugin path to prove 1000 and 1 are observed without overcounting.",
+   "fix": "Calibrate in-run against explicit naive and careful plugin-path controls before grading the candidate."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Oracle lines 11, 21, and 45 emit FAIL(verifier-error), outside the three allowed strings, and test_sh line 7 may produce no verdict on timeout; although test_sh lines 4-5 initialize reward.txt, not every exit prints exactly one canonical verdict.",
+   "fix": "Normalize every oracle and wrapper exit to exactly one canonical verdict while retaining unconditional reward.txt initialization."
+  }
+ ],
+ "nv_explanation": "No historical NV count or NV sample is provided, but latent NVs arise from noncanonical FAIL(verifier-error) exits and the wrapper's 540-second timeout producing no verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Replace every FAIL(verifier-error) and no-verdict timeout path with one canonical verdict, then reserve FAIL(regressed) only for implementations that satisfy every instructed correctness invariant."
+}

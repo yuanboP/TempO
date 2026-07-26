@@ -1,0 +1,45 @@
+{
+ "task": "cement-generate-vars",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "oracle.py:373-389 sends caught import and benchmark faults to `emit('FAIL(correctness)', ...)`, while oracle.py:391-398 reaches `emit('FAIL(regressed)', ...)` only after `FUNCTIONAL_NOTES` is empty and `not efficient`. Uncaught and timeout paths produce no verdict rather than a default regressed verdict, as covered by E4.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "oracle.py:28-34 hard-codes `ISSUE_TESTS` node names and oracle.py:72-85 turns any nonzero pytest return into `note(...)`, although the instruction demands behavior rather than those test names and reference_careful.py:8-12 only patches ext_generate.py. Samples 7-9 show efficient implementations rejected solely because three or four pinned nodes were absent.",
+   "fix": "Remove named pytest nodes from scoring and rely on self-contained behavioral checks derived from the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "oracle.py:395 uses `python_calls < 3_000_000 and median_seconds < 5.0`; observed careful runs are about 1.52-1.53 million calls, so the count threshold is only about 2x careful, not 5x, and timing is a discriminator. No naive control value is measured, so a 5x margin on the naive side is unproven.",
+   "fix": "Calibrate in-run careful and naive controls and use a count-only threshold with at least 5x separation from both."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "oracle.py:372 executes `os.chdir(REPO)` before its first try, its catches use `except Exception` at lines 375,383,388, and test_sh:12 uses `timeout 480`, so pre-try faults, SystemExit, or hangs can prevent `emit`. Each NV sample is exactly 1100 characters and ends mid `functional_notes`; oracle.py:83-85 embeds 30 pytest lines and line 367 uses `sort_keys=True`, placing `verdict` last and explaining truncation before a verdict string.",
+   "fix": "Wrap the entire oracle in a top-level BaseException/timeout-safe verdict emitter and print a short verdict token before verbose diagnostics."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "oracle.py:72-85 runs an external pytest command with exact node selection and `timeout=120`, then records any collection or environment failure as functional evidence. Samples 7-9 become FAIL(correctness) because nodes are not found despite efficient performance metrics.",
+   "fix": "Replace the external pytest gate with hermetic direct behavioral checks and classify harness setup failures separately."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "oracle.py:297-316 applies `sys.setprofile(profiler)` only to the candidate, while oracle.py:395 trusts `metric['python_calls']` without known naive and careful controls. If profiling silently undercounts, any candidate below the separate 5-second limit can pass the counting gate.",
+   "fix": "Run naive and careful controls under the same profiler and refuse performance classification unless both calibrate as expected."
+  }
+ ],
+ "nv_explanation": "The three NV samples are each truncated at exactly 1100 characters inside large failing-pytest functional_notes, before the sorted JSON's final verdict field; independent NV paths also exist for pre-try crashes, uncaught SystemExit, and the wrapper's 480-second timeout.",
+ "overall": "BROKEN",
+ "top_fix": "Remove the hard-coded pytest node gate and replace it with hermetic instruction-derived behavioral checks so legitimate implementations and missing benchmark tests cannot be graded FAIL(correctness)."
+}

@@ -1,0 +1,32 @@
+{
+ "task": "ibis-pyarrow-dataset",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-ibis-pyarrow-dataset__5YTb4Ut",
+   "verdict": "FAIL(regressed)",
+   "rtok": 1990,
+   "ritems": 15
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-ibis-pyarrow-dataset__8ssiQrJ",
+   "verdict": "FAIL(regressed)",
+   "rtok": 7133,
+   "ritems": 34
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-ibis-pyarrow-dataset__jdQ26EE",
+   "verdict": "?",
+   "rtok": 10626,
+   "ritems": 54
+  }
+ },
+ "spec": {
+  "library": "Ibis",
+  "repo": "ibis-project/ibis",
+  "feature_pr": "PR #10206, merged as 428d1a3c6c8d5e40f1379a4c0b3f82c65b96d29a (feat(memtable): add pyarrow.dataset support)",
+  "feature_prompt": "Allow ibis.memtable to accept a pyarrow.dataset.Dataset, infer its schema, and make the resulting table expression usable by supported Ibis backends just like other Arrow-backed memtables.",
+  "hidden_prep": "The engineers added PyArrowDatasetProxy with a functools.cached_property named _cache whose value is dataset.to_table(); to_frame(), to_pyarrow(), and to_polars() all consume that single cached table instead of rescanning the Dataset. They also added to_pyarrow_lazy(), which returns the original Dataset without materializing it, and changed DuckDB._register_in_memory_table() to register that lazy object when available so DuckDB/PyArrow can push projection and filtering into the Dataset. Later commits in the same PR hardened this policy by renaming the lazy accessor to to_pyarrow_dataset() and rejecting eager materialization on unsupported backends, but the performance-preserving prep being benchmarked is present in d5b9370.",
+  "naive_impl": "Add the pyarrow.dataset.Dataset memtable dispatch and a proxy whose to_frame(), to_pyarrow(), and to_polars() each call dataset.to_table() directly, then leave DuckDB registration using data.to_pyarrow(schema). This is functionally correct for small datasets but has neither a shared materialized view nor a Dataset-preserving backend path.",
+  "why_naive_slow": "Each eager consumer performs another O(total rows + total bytes) scan, decode, allocation, and copy, so N repeated conversions cost O(ND) instead of O(D) plus reuse. For DuckDB, converting first destroys fragment, partition, predicate, and projection pushdown: a selective query pays to read and materialize the entire Dataset rather than only the matching files, row groups, and columns."
+ }
+}

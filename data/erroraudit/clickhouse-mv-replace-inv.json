@@ -1,0 +1,45 @@
+{
+ "task": "clickhouse-mv-replace-inv",
+ "oracle_type": "mixed",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 280-282 send every exception from `check_invariant` to `FAIL(violated)`, while lines 206-222 also convert a failed successful-replacement query into a violated result at lines 278-279. Thus an unimplemented or broken feature path after the initial gate can be reported as invariant regression rather than correctness failure.",
+   "fix": "Emit `FAIL(correctness)` for invariant-probe exceptions or required replacement failures, reserving `FAIL(violated)` for a fully observed semantic mismatch."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle lines 195-196 and 236-245 require exact `SHOW CREATE` text preservation and exactly one target, source, and auxiliary table before and after replacement. Those catalog-shape and serialization requirements exceed the instruction's form-support contract and can reject a semantically correct implementation with different internal metadata organization or formatting.",
+   "fix": "Grade observable replacement and data-flow semantics without requiring exact catalog topology or byte-identical `SHOW CREATE` output."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "The counts at lines 166-176 and 236-245 are exact catalog invariants with expected careful values of 1/1/1, not a careful-versus-naive performance counter, and no timing threshold is used. Therefore no 5x performance margin is applicable.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`test_sh` line 7 kills the oracle after 480 seconds, while build and client subprocesses at oracle lines 42 and 99 have no timeout, so termination can occur before any verdict is printed. The unguarded filesystem writes before `print` at lines 251-255 can also raise and bypass all three verdict strings.",
+   "fix": "Add bounded subprocess timeouts and a wrapper fallback that always prints `FAIL(correctness)` when the oracle times out, crashes, or emits no verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate compiles a full ClickHouse binary at lines 39-45 and launches a local server with a fixed 90-second readiness deadline at lines 64-92 before testing candidate behavior. Resource pressure or slow startup can therefore produce correctness failure independently of the patch, despite no network dependency.",
+   "fix": "Use a prebuilt controlled binary or separate build/start infrastructure failures from candidate correctness with generous bounded diagnostics."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses direct SQL results and `system.tables` queries at lines 117-118 and 166-176; it does not monkeypatch, spy, or rely on an instrumentation counter. Self-calibration is therefore not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Reclassify all invariant-phase exceptions and required-operation failures as `FAIL(correctness)`, emitting `FAIL(violated)` only after complete measurements prove the invariant was violated."
+}

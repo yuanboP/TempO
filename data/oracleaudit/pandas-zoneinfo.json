@@ -1,0 +1,17 @@
+{
+ "task": "pandas-zoneinfo",
+ "discriminator": "timing",
+ "threshold_source": "Hardcoded normalized timing cutoff: line 82 computes \"normalized\": elapsed / calibration, lines 181-193 take the median of three fresh-process runs, line 197 sets \"threshold_normalized\": 3.0, and line 210 passes when median_normalized <= threshold_normalized. The calibration is an in-run Python datetime/ZoneInfo timing, not a paired pandas control, so the cutoff is still a hardcoded constant applied to a relative timing ratio.",
+ "observed_separation": "There is no labeled FAIL(regressed) measurement, so a true careful-vs-naive separation is not established. Among measured PASS runs, median_normalized spans 0.328-0.654 (1.99x); the central careful-like band is about 0.418-0.439 (median about 0.429), while the slowest naive-like PASS is 0.654, only about 1.52x slower and still 4.59x below the 3.0 cutoff.",
+ "observed_variance": "The same full-claude-max job label ranges from median_normalized 0.328 to 0.654 across runs (1.99x drift), and all 27 normalized trial values span 0.318-0.667 (2.10x; about 18.6% CV). Raw median_seconds vary 0.122-0.347 (2.85x), showing that lines 52-54 and 72-82's timing normalization reduces but does not remove machine/run variance.",
+ "flip_risk_samples": [
+  "job/full-claude-max",
+  "job/grok-3t"
+ ],
+ "verdict": "BROKEN",
+ "why": "No observed run is near 3.0, so immediate noise flips at the literal cutoff are unlikely; instead, the oracle is worse: slow/naive-like runs at 0.523 and 0.654 receive PASS with enormous headroom. The observed implementation separation is no larger than the 1.99x same-job drift, so the timing verdict does not reliably discriminate efficiency.",
+ "fix": {
+  "type": "counting",
+  "detail": "Replace the elapsed/calibration test with a test-only counter incremented on every call to pandas._libs.tslibs.tzconversion._tz_localize_using_tzinfo_api during index.tz_localize(zone). Reset immediately before localizing the 5,000,000-element workload, then require count <= 500: the 100 distant-future elements need at most four fallback calls each (400 total, plus guard), whereas a whole-array naive fallback produces about 20,000,000 calls; keep the existing result equality/hash checks for correctness."
+ }
+}

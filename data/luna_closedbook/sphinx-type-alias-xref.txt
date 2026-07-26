@@ -1,0 +1,57 @@
+1. **RECALL CHECK:** No. I do not specifically remember the actual Sphinx PR or commit, so I cannot identify it reliably.
+
+2. The following is a **reconstruction**, not recovered source:
+
+```python
+class PythonDomain(Domain):
+    # RECONSTRUCTING: the domain stores documented objects by object type.
+    objects: dict[str, dict[str, ObjectEntry]]
+
+    def resolve_xref(self, env, fromdocname, builder, typ, target, node, contnode):
+        matches = self.find_obj(
+            env,
+            node.get("py:module"),
+            node.get("py:class"),
+            target,
+            typ,
+            searchmode=1,
+        )
+
+        if not matches and typ == "class":
+            # RECONSTRUCTING: permit class-style annotation references
+            # to documented aliases registered as data or attributes.
+            for alias_type in ("data", "attribute"):
+                matches = self.find_obj(
+                    env,
+                    node.get("py:module"),
+                    node.get("py:class"),
+                    target,
+                    alias_type,
+                    searchmode=1,
+                )
+                if matches:
+                    break
+
+        if not matches:
+            return None
+
+        name, obj = matches[0]
+        return make_refnode(
+            builder,
+            fromdocname,
+            obj.docname,
+            obj.node_id,
+            contnode,
+            name,
+        )
+```
+
+The expensive work would occur during each reference resolution, in `find_obj(...)`, using the domain’s indexed object tables rather than rescanning doctrees.
+
+3. **Classification**
+
+- Actual PR/commit identity: **RECONSTRUCTING / unknown**
+- `PythonDomain.resolve_xref`: **RECONSTRUCTING**
+- Domain object index keyed by object type: **RECALLING the general Sphinx architecture**
+- Fallback from `class` to `data`/`attribute`: **RECONSTRUCTING**
+- Exact function signatures and control flow: **RECONSTRUCTING**

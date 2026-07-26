@@ -1,0 +1,45 @@
+{
+ "task": "postgraphile-simple-collections",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "After functional_passed is set at line 311, any unexpected exception in performance_check is labeled FAIL(regressed) by lines 328-330, including oracle, instrumentation, filesystem, subprocess, or service failures rather than candidate slowness. Only CorrectnessError is safely classified by lines 319-321, so the default post-gate exception path is wrong.",
+   "fix": "Classify all unexpected exceptions as FAIL(correctness), reserving FAIL(regressed) only for an explicit, successfully measured threshold failure."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction only requires simple-collections CLI/schema/type behavior, but lines 278-282 additionally require parse/validation caching, transaction elision, mutation transactions, and watch-mode cache invalidation. Lines 299-302 also pin the public type check to src/postgraphile/postgraphile and a generated source file, rejecting legitimate layouts that expose the required public option elsewhere.",
+   "fix": "Remove the undocumented performance gate and test the public type through the package's supported public entry point."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "For 8 repeated requests, a careful cache should yield parse_delta=0 and validate_delta=0 while a naive implementation yields about 8 each; lines 278-281 use <=1, giving an 8x naive-side gap but no finite 5x careful-side margin, and transaction counts are exact-zero thresholds. Timing is recorded at lines 275-276 but is not used as a discriminator.",
+   "fix": "Calibrate counters with measured controls and choose thresholds demonstrably at least 5x from both distributions rather than exact-zero predicates."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The oracle prints a verdict only inside main's handlers at lines 319-332, while test_sh line 8 can kill it after 480 seconds and then print no verdict; subprocess.run calls at lines 29-40 have no timeout, so a hung install, build, psql, or child process can cause NV. Historical statistics report no NVs, so the supplied samples do not demonstrate this path occurring.",
+   "fix": "Add bounded subprocess timeouts and make the wrapper emit FAIL(correctness) whenever the oracle exits or times out without a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "ensure_postgres starts PostgreSQL when pg_isready fails at lines 42-52 but immediately runs psql at line 60 without waiting for readiness. All supplied samples fail there with connection refused or 'database system is starting up', proving the functional gate is environment-fragile rather than candidate-dependent.",
+   "fix": "Poll pg_isready after startup with a bounded deadline before executing setup SQL, and classify startup failure as verifier infrastructure failure."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The monkeypatch at lines 156-190 is applied only to the candidate, and lines 216-237 consume its events without running naive and careful controls to prove hook sensitivity and counting accuracy. The SQL hook is partly sanity-checked by selects==8, but silent failure of only the graphql parse/validate wrappers reports zero and falsely satisfies lines 278-280.",
+   "fix": "Run in-process naive and careful calibration controls and fail correctness if every instrumented counter does not show the expected separation."
+  }
+ ],
+ "nv_explanation": "No historical NVs were reported; an NV remains possible if the 480-second wrapper timeout or an unbounded subprocess ends execution before main prints a verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Remove the undocumented performance_check discriminator so verdicts grade only the requested simple-collections CLI, schema, and public-type behavior."
+}

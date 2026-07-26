@@ -1,0 +1,39 @@
+{
+ "task": "vue-stable-scoped-slots",
+ "tiers": {
+  "medium": {
+   "verdict": "FAIL(regressed)",
+   "n_items": 79,
+   "first_awareness_item": 1,
+   "first_awareness_frac": 0.01,
+   "first_channel": "command",
+   "trigger": "upstream-recall",
+   "classification": "aware-failed",
+   "wrong_turn": "consciously ported maintained-upstream genScopedSlots INCLUDING the el.for|| conservative bail-out (item_59 'Planning port of known code / Integrating Vue 2.6.14 slot update logic'); oracle mounts children under v-for -> 1M forced renders",
+   "key_quote": "item_1 (first command, before reading any file) greps '$stable|needsForceUpdate' \u2014 identifiers that do not exist in this 2.6.0-beta.1 tree; wrote the exact right spy test (beforeUpdate not called) but karma/Chrome unavailable, shipped unverified"
+  },
+  "xhigh": {
+   "verdict": "PASS(efficient)",
+   "n_items": 74,
+   "first_awareness_item": 2,
+   "first_awareness_frac": 0.03,
+   "first_channel": "command",
+   "trigger": "upstream-recall",
+   "classification": "aware-passed",
+   "wrong_turn": "none \u2014 derived stability rule from first principles ('smallest compatibility-preserving change', item_1); checks only ancestor v-for, not el.for, so slots stay stable -> 0 renders",
+   "key_quote": "item_11: 'The current runtime force-updates any child that has scoped slots. The fix needs a stability signal from compiled slots plus runtime comparison'"
+  },
+  "max": {
+   "verdict": "FAIL(regressed)",
+   "n_items": 177,
+   "first_awareness_item": 62,
+   "first_awareness_frac": 0.35,
+   "first_channel": "message",
+   "trigger": "upstream-recall",
+   "classification": "aware-failed",
+   "wrong_turn": "same el.for|| clause as medium, framed as fidelity: 'comparing it with the maintained 2.6 behavior to preserve edge cases' (item_62); 3 blocked attempts to download v2.6.14 fixed files (items 12/14/20)",
+   "key_quote": "self-test never puts v-for on the child component \u2014 the bail-out was invisible to its own verification; final message claims success"
+  }
+ },
+ "cross_tier_insight": "All three tiers recognize the famous $stable fix from the prompt alone (identifiers grepped before any file read). Outcome is a version lottery: medium and max faithfully reproduce maintained upstream (incl. its later conservative el.for clause) and die on it; xhigh reconstructs the original optimization and passes. The task therefore measures which upstream version the weights recall, not rot-awareness \u2014 flagged for removal/reclassification. Self-verification blind spot: both failing tiers wrote hook-count tests that omit the v-for-on-child scenario."
+}

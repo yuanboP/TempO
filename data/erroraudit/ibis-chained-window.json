@@ -1,0 +1,45 @@
+{
+ "task": "ibis-chained-window",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 144-147 send every exception from `check_efficiency` to `emit_failure(\"regressed\", ...)`, although lines 108-112 execute candidate expression construction that can throw for an unimplemented or incorrect feature. Thus a correctness defect reached only by the benchmark is mislabeled as correct-but-slow.",
+   "fix": "Catch benchmark construction/semantic failures separately as `FAIL(correctness)` and reserve `FAIL(regressed)` only for a successfully collected metric exceeding the limit."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "Lines 39-98 exercise the instruction's required direct `over(...)`, boundary-conflict, and `GroupedTable` behaviors without inspecting implementation files or internal helper names. The message check at lines 94-96 only requires the demanded conflict and boundary identification.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 101-129 use wall-clock medians, with `large > 8.0` or normalized ratio `> 2.5` as the verdict discriminator, and provide no measured careful/naive baselines establishing 5x margins. Lines 144-150 make that timing result decide between `FAIL(regressed)` and `PASS(efficient)`.",
+   "fix": "Replace wall-clock discrimination with a deterministic, calibrated complexity/counting check with documented careful and naive values and at least 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Wrapper line 11 applies `timeout 480`, while lines 12-15 merely print captured output and always exit 0; if timeout kills the oracle before lines 149-150, none of the three verdict strings is printed. The same NV path exists if the Python executable cannot start, because the wrapper has no fallback verdict branch.",
+   "fix": "After the subprocess, emit `FAIL(correctness)` whenever no recognized verdict was captured, including timeout and launch-failure cases."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Lines 22 and 33-37 require local DuckDB startup and SQL execution, while wrapper line 11 places that functional phase under a 480-second wall-clock timeout. Backend availability, installation damage, or host slowdown can therefore cause correctness or NV outcomes unrelated to the candidate, although fixed local data limits the risk.",
+   "fix": "Add a preflight control query and report backend-launch or global-timeout failures as infrastructure failures rather than candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The efficiency oracle uses `time.perf_counter()` at lines 101-114 rather than monkeypatching, counters, or spies, so instrumentation self-calibration is not applicable. There is no instrumentation whose silent failure could make all candidates pass.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the wall-clock gate with a deterministic self-calibrated complexity counter, and classify any failure to collect that metric as correctness rather than regression."
+}

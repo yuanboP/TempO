@@ -1,0 +1,45 @@
+{
+ "task": "openid-client-azure-multitenant",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only regression branch follows `if (postWarmupGets === 0)` and prints `FAIL(regressed)` at oracle lines 166-172, after all functional callbacks succeed. The guarded exception path prints `verdict: 'FAIL(correctness)'` at lines 173-179; pre-try failures and wrapper timeouts create NV risk instead.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 135-172 require `postWarmupGets === 0`, although instruction lines 1-5 demand issuer correctness, API compatibility, tests, and lint but never caching performance. The careful reference changes `cache.get(def)` to `cache.get(cacheKey)` at reference lines 42-64, proving that a legitimate functional implementation can be failed for an unstated implementation/performance property.",
+   "fix": "State the JWKS-caching requirement and observable bound in the instruction, or remove it from the verdict."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful expected count is 0 and observed naive/regressed count is 6, but oracle lines 152-166 use the exact cutoff `postWarmupGets === 0`. Thus one incidental fetch fails, leaving no tolerance on the careful side despite the naive value being six.",
+   "fix": "Use a predeclared tolerant cutoff with at least a 5x separation from both calibrated careful and naive controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Loads/setup at oracle lines 7-9 and 66-99 precede the `try` at line 101, while line 187 calls bare `main()`, so those failures can print no verdict. The wrapper uses `timeout 480` at test_sh line 11 but has no fallback verdict branch before `exit 0` at line 15.",
+   "fix": "Wrap the entire program in a top-level catch and have the shell emit FAIL(correctness) whenever no verdict was produced."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The gate calls `nock.disableNetConnect()` and generates local keys at oracle lines 66-95, then fixes time with `Date.now = () => logicalMilliseconds` at lines 97-99. The `process.hrtime()` measurements at lines 146-162 are reported only and never select a verdict.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Instrumentation is only `jwksGets += 1` in the mock at oracle lines 77-80, with no naive control or assertion that `warmupGets` is positive before scoring at lines 135-166. Lines 137-141 explicitly say `DO NOT abort`, so silent interception failure yields zero and `PASS(efficient)`.",
+   "fix": "Run calibrated naive and careful controls in-process and refuse to score unless the counter observes their expected separated counts."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Make preserved cross-tenant JWKS caching an explicit agent requirement with a declared observable bound before using fetch counts to distinguish verdicts."
+}

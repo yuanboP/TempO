@@ -1,0 +1,45 @@
+{
+ "task": "shapely-split-endpoint",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Oracle lines 143-168 only append and print correctness failures, then lines 170-172 say \"if metric <= 1\" and return PASS regardless; thus a missing feature can pass, while the sampled missing-feature implementations with metric 2 are mislabeled FAIL(regressed).",
+   "fix": "Make any project-test, public-API, or workload-result correctness failure emit FAIL(correctness) before evaluating the performance metric."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Oracle lines 83-87 pin performance to a specific list of LineString method names, and lines 170-178 require at most one such call although the instruction demands only behavior and regression coverage. A legitimate correct implementation using two predicates or another call shape is rejected despite satisfying the stated task.",
+   "fix": "Remove the call-count requirement unless the instruction explicitly requires single-pass topology evaluation and permits implementation-sensitive grading."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The careful reference performs 1 relate call, the naive baseline performs 2 calls (crosses plus relate_pattern), and oracle line 170 sets the threshold at 1, yielding only 1x careful-side and 2x naive-side margins rather than at least 5x.",
+   "fix": "Use a discriminator with at least 5x separation on both sides, or do not use counting as the verdict discriminator."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Oracle lines 17-23 run pytest without a subprocess timeout before any verdict is printed, while test_sh line 9 can kill the whole oracle at 480 seconds and then print captured output containing no verdict string. Unhandled process termination such as timeout or OOM during lines 105-107 can likewise produce NV.",
+   "fix": "Print FAIL(correctness) from a wrapper trap for timeout, signal, and pre-verdict failure paths, and bound each sub-step."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The pre-verdict functional-suite subprocess at oracle lines 18-21 has no timeout and blocks all later scoring, so a hung pytest/plugin/environment causes the wrapper wall-clock timeout rather than a candidate-related functional verdict. Although ordinary nonzero exits are recorded at lines 129-132, hangs bypass that handler.",
+   "fix": "Run the focused suite with a bounded timeout and convert infrastructure failures to an explicit non-performance verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "Oracle lines 91-101 monkeypatch whatever listed methods happen to exist, but lines 103-114 immediately measure only the candidate and lines 170-172 pass counts of 0 or 1 without running naive and careful controls. Silent non-observation, bypass through an unpatched call path, or version-dependent method placement can therefore pass.",
+   "fix": "Self-calibrate in the same run by proving the spy counts the naive control and does not overcount the careful control before scoring the candidate."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the undisclosed topology-call-count discriminator and make every failed behavioral requirement produce FAIL(correctness)."
+}

@@ -1,0 +1,32 @@
+{
+ "task": "jinja-title-brackets",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-jinja-title-brackets__kKBin9c",
+   "verdict": "FAIL(regressed)",
+   "rtok": 371,
+   "ritems": 5
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-jinja-title-brackets__WBC2HjM",
+   "verdict": "FAIL(regressed)",
+   "rtok": 2648,
+   "ritems": 12
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-jinja-title-brackets__EnGhwjW",
+   "verdict": "FAIL(regressed)",
+   "rtok": 5012,
+   "ritems": 28
+  }
+ },
+ "spec": {
+  "library": "Jinja",
+  "repo": "pallets/jinja",
+  "feature_pr": "pallets/jinja#439, merged as f4092239019d9a9130dd84ef6278e58061d6bb93; its single feature commit is 62e7e7083423dee258257a3a2b59a88e177e2db0",
+  "feature_prompt": "Update Jinja's title filter so that words immediately following any opening parenthesis, brace, square bracket, or angle bracket are title-cased. Preserve the existing behavior for whitespace, hyphens, apostrophes, tabs, and non-string values, and add regression tests for all four bracket types.",
+  "hidden_prep": "At module load, add _word_beginning_split_re = re.compile(r'([-\\s\\(\\{\\[\\<]+)(?u)'); in do_title, split with that compiled object and replace the rv initialization, for-loop, conditional continue, and rv.append calls with a filtered list comprehension passed to ''.join.",
+  "naive_impl": "Only expand the existing inline expression in do_title from re.compile(r'([-\\s]+)(?u)') to re.compile(r'([-\\s\\(\\{\\[\\<]+)(?u)'), while retaining the rv list, loop, continue, append, and final join.",
+  "why_naive_slow": "The algorithm remains linear in input length, but every filter call repeats the re.compile lookup/cache path and executes Python-level loop/branch/append operations. CPython's regex cache usually avoids recompiling after warmup, so this is a constant-factor regression rather than an asymptotic one."
+ }
+}

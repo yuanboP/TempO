@@ -1,0 +1,45 @@
+{
+ "task": "svelte-style-directives",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Correctness exceptions set `functionalOk = false` at oracle lines 204-209 and then print `FAIL(correctness)` at lines 225-227, while performance exceptions print `FAIL(correctness)` at lines 213-217; the uncaught re-exec exits at lines 25-26 can be NV but cannot become `FAIL(regressed)`. The only `FAIL(regressed)` route is after `functionalOk` passed and `metric.setPropertyCalls !== 0` at lines 225-231.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The gate requires the internal parser representation `attribute.type === 'Style'` and exact names at oracle lines 91-93, although the instruction requires syntax and behavior rather than that AST node type. A legitimate compiler implementation with a different internal AST shape could satisfy DOM/SSR behavior yet fail this assertion.",
+   "fix": "Replace the internal AST-shape assertion with behavior-level parser/compiler checks, or explicitly require that public AST contract in the instruction."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "With defaults at oracle lines 36-38, the naive workload is 10,000 directives times 1,000 updates = 10,000,000 calls as computed at line 220, while the careful value and threshold are both exactly zero because line 230 uses `metric.setPropertyCalls === 0`. Thus there is no margin at all on the careful side, so even one incidental observed call is classified as regressed despite being 10,000,000x below naive.",
+   "fix": "Use a positive threshold separated by at least 5x from both calibrated careful and naive control counts."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The outer re-exec can `throw child.error` or exit with the child's nonzero status without printing a verdict at oracle lines 19-26, and the wrapper can kill the whole run at its 480-second timeout before lines 216, 226, or 231 print one. Historical counts cover all 60 runs, so these are latent NV paths rather than an explanation of observed NVs.",
+   "fix": "Wrap the entire process, including re-exec and timeout handling, so every failure prints `FAIL(correctness)` before exit."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate runs only a local Mocha grep for directly relevant style-directive tests at oracle lines 75-85 and local compiler/jsdom assertions at lines 88-149. It uses no network or external service, and the sole wall-clock timeout is the wrapper-level NV risk covered by E4 rather than a flaky functional verdict discriminator.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The verdict relies on monkeypatching `CSSStyleDeclaration.prototype.setProperty` and counting calls at oracle lines 165-171, but it immediately measures the candidate at lines 173-191 without any positive naive control or negative careful control. If jsdom or the generated update path bypasses this method, `calls` silently remains zero and line 230 passes every candidate.",
+   "fix": "Before scoring, require an in-run positive control to produce the exact expected count and a negative control to remain zero using the same monkeypatch."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Self-calibrate the setProperty instrumentation in every run with exact positive and negative controls, failing as correctness if either control disagrees."
+}

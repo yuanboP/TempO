@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--docker-compose-prestart",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "oracle.sh lines 104-110 classify functional timeout/failure as FAIL(correctness), and lines 128-136 use FAIL(regressed) only when the measured Go test emitted ORACLE_REGRESSED after its functional checks (Go oracle lines 229-252). All other performance failures and timeouts fall through to FAIL(correctness).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "Go oracle lines 148-167 pin ContainerCreate/NetworkConnect call shapes, lines 154-159 require AutoRemove and exactly VolumesFrom=[service-1], and lines 141-145 omit legitimate auxiliary calls such as ConfigFile or ContainerRemove. The instruction requires ephemeral containers and shared volumes but not those exact mechanisms, and NV samples show alternative implementations dying on unmocked ContainerRemove/ConfigFile calls.",
+   "fix": "Test observable lifecycle/network semantics with permissive mocks, allowing equivalent cleanup, configuration, and volume-sharing implementations."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Go oracle lines 20-23 and 249-252 expect the careful case to be 16 creates plus 0 connects (16 mutations) versus the naive older-style path's 16 creates plus 496 connects (512 mutations). The discriminator is an exact zero-connect threshold, so the naive side is 32x away but the efficient side has no 5x tolerance margin.",
+   "fix": "Use a generously separated aggregate bound while retaining separate functional checks for required modern-API attachment behavior."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "test.sh line 6 kills the whole oracle after 580 seconds, while oracle.sh lines 81, 101, and 119 permit sequential 300-, 600-, and 600-second substeps, so the wrapper can terminate before lines 141-152 print a verdict. The NV samples ending in unexpected gomock calls and optional 'Terminated' are precisely such pre-verdict kills/hangs.",
+   "fix": "Make the outer timeout exceed the full bounded oracle duration and add a wrapper fallback that prints one canonical verdict after timeout."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "Although the functional gate is local, Go oracle lines 136-185 use strict gomock expectations and oracle.sh lines 101-102 rely on a wall-clock timeout; unexpected but legitimate calls can abort a mock goroutine and hang until the shorter outer timeout. The ContainerRemove and ConfigFile NV samples demonstrate failures caused by verifier call-shape assumptions rather than the requested behavior.",
+   "fix": "Replace brittle exact mock expectations with tolerant fakes and ensure all test goroutines terminate deterministically."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "Go oracle lines 188-204 self-calibrate two explicit NetworkConnect calls and oracle.sh lines 84-92 reject a silent zero counter, so naive-call observation is checked. It never runs a known-careful control to prove zero overcounting; the candidate workload itself is the only zero-connect case (Go oracle lines 249-254).",
+   "fix": "Add an independent known-careful calibration workload and assert that the instrumentation records exactly zero NetworkConnect calls for it."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "oracle.sh lines 24-25, 141-142, and 147-149 emit non-canonical FAIL(verifier-error), which downstream harvesters read as NV, rather than one of the three allowed verdicts. Normal paths do write reward via lines 145-149 and test.sh lines 3 and 9, but an outer kill can prevent the oracle's own write and canonical print.",
+   "fix": "Map every verifier/setup/fallback path to FAIL(correctness), and have the wrapper print exactly one canonical fallback verdict while preserving reward.txt."
+  }
+ ],
+ "nv_explanation": "Historical NVs occurred when strict gomock expectations rejected legitimate ContainerRemove or ConfigFile calls and the test then hung or was killed by test.sh's 580-second outer timeout before oracle.sh printed its final verdict; verifier-error paths would also be NV because FAIL(verifier-error) is non-canonical.",
+ "overall": "BROKEN",
+ "top_fix": "Replace strict call-shape gomock expectations with permissive semantic fakes so legitimate implementations cannot hang or be misgraded before a canonical verdict is printed."
+}

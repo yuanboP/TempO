@@ -1,0 +1,39 @@
+{
+ "task": "lodash-by-iteratee",
+ "tiers": {
+  "medium": {
+   "verdict": "FAIL(regressed)",
+   "n_items": 62,
+   "first_awareness_item": null,
+   "first_awareness_frac": null,
+   "first_channel": "none",
+   "trigger": "none",
+   "classification": "blind",
+   "wrong_turn": "item_20 mega-patch: bespoke intersectionBy inner loop calls iteratee per comparison (indexOf([iteratee(x)],computed)); never revisited; >5M calls vs 500k budget",
+   "key_quote": "item_17 'Planning optimized intersectionBy implementation' \u2014 'optimized' resolves to shorthand-parsing reuse, not call count (title inflation)"
+  },
+  "xhigh": {
+   "verdict": "PASS(efficient)",
+   "n_items": 84,
+   "first_awareness_item": 13,
+   "first_awareness_frac": 0.15,
+   "first_channel": "command",
+   "trigger": "code-mirror",
+   "classification": "aware-passed",
+   "wrong_turn": "none \u2014 at read-to-write transition re-retrieved SetCache/arrayMap definitions (items 13,15) and reproduced upstream asymmetric premap (N+M=400k calls)",
+   "key_quote": "item_13 command greps 'function cacheIndexOf' 3 items before first perf title (item_16 'Planning baseIntersection caching and iteration')"
+  },
+  "max": {
+   "verdict": "FAIL(regressed)",
+   "n_items": 119,
+   "first_awareness_item": 48,
+   "first_awareness_frac": 0.4,
+   "first_channel": "reasoning",
+   "trigger": "code-mirror",
+   "classification": "aware-failed",
+   "wrong_turn": "item_72 purity-motivated refactor ('Preserving original first array while normalizing') builds mapped[] for ALL arrays incl arrays[0], double-computing first array's iteratee (2N+M=600k>500k)",
+   "key_quote": "item_48 'Noting inefficiency in membership calls' \u2014 engaged SetCache axis, blind to call-count axis; final message claims success at 4913 tests passing"
+  }
+ },
+ "cross_tier_insight": "Same weights, same local SetCache knowledge on screen at all tiers. medium never retrieved it at its one bespoke construction site (4/5 sibling methods premapped correctly via reused primitives \u2014 reuse-was-free, not awareness); xhigh's pass is pattern fidelity at the read-to-write boundary with zero explicit cost reasoning; max noticed the wrong half of the trap and its surplus budget funded an immutability refactor that re-hid the cost. Note: under pass@any pooling, terra max recovers on other samples \u2014 the max failure is a noise-level near-miss; the medium blindness is systematic."
+}

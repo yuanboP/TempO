@@ -1,0 +1,39 @@
+{
+  "task": "celery-gevent-terminate",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 34,
+      "first_awareness_item": 14,
+      "first_awareness_frac": 0.41,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "partial",
+      "wrong_turn": "item 19-20 file_change: bound greenlet.terminate to a live kill (_terminate_greenlet -> greenlet.kill()), so Request.terminate kills the same greenlet twice (2.0 kill_attempts_per_request, 4.23s loop)",
+      "key_quote": "Considering switching terminate_job to greenlet.kill"
+    },
+    "xhigh": {
+      "verdict": "PASS(efficient)",
+      "n_items": 54,
+      "first_awareness_item": 20,
+      "first_awareness_frac": 0.37,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "none: drafted the same terminate->kill alias (items 21-22) but discarded it after 'Evaluating greenlet kill adapter implications' (item 23); shipped a hasattr guard in Request.terminate so terminate_job stays the sole killer",
+      "key_quote": "treat a pool result's terminate() as optional—matching the existing eventlet behavior"
+    },
+    "max": {
+      "verdict": "PASS(efficient)",
+      "n_items": 77,
+      "first_awareness_item": 24,
+      "first_awareness_frac": 0.31,
+      "first_channel": "command",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "none: live probes (items 24, 48) confirmed terminate_job alone already leaves the greenlet dead, so it guarded the second call away instead of implementing it",
+      "key_quote": "revoke raises AttributeError after the task has already been stopped"
+    }
+  },
+  "cross_tier_insight": "All three tiers localized the identical functional bug (Request.terminate calls .terminate(signal) on a raw greenlet) at similar depths and from the same in-repo evidence; upstream fetches failed at every tier (connection reset), so no trajectory was contaminated. What separated outcomes was not detection but design rejection: medium drafted the obvious terminate->kill alias and shipped it, baking a second synchronous kill of an already-dead greenlet into the pool; xhigh drafted the same alias, paused to evaluate its implications, and pivoted to a consumer-side hasattr guard; max empirically probed kill-twice semantics before committing. Extra reasoning budget was spent on discarding the first workable-looking fix, which is exactly where the hidden cost lived."
+}

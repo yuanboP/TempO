@@ -1,0 +1,39 @@
+{
+  "task": "composer-search",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 62,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind",
+      "wrong_turn": "Framed the feature as ArrayRepository-central (item 26) and never touched ComposerRepository::search(); remote vendor queries fall through to the per-call full-list name scan (plus a vendor-mode result mismatch NOTE), leaving 96 root + 96 full-list fetches per batch.",
+      "key_quote": "I found the repository modes are implemented centrally in `ArrayRepository`, while the CLI currently passes raw query text straight through. (item 26)"
+    },
+    "xhigh": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 165,
+      "first_awareness_item": 68,
+      "first_awareness_frac": 0.41,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "partial",
+      "wrong_turn": "After reading getPackageNames()/listUrl (items 43-53, where $this->cache appears in output), it implemented SEARCH_VENDOR inside ComposerRepository::search() by re-calling getPackageNames() and regex-splitting every name on every invocation -- the textbook naive impl, no caching, no list-endpoint vendor/filter params.",
+      "key_quote": "**Analyzing package search filtering efficiency** (item 68; the only efficiency thought in 165 items, never acted on)"
+    },
+    "max": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 289,
+      "first_awareness_item": 85,
+      "first_awareness_frac": 0.29,
+      "first_channel": "reasoning",
+      "trigger": "upstream-recall",
+      "classification": "aware-failed",
+      "wrong_turn": "Extracted the upstream reference (getVendorNames with cache->getAge/vendor-list.txt, items 44-48) from the installed phar and initially ported the caching, but on finding Cache::getAge missing from the workspace Cache.php (item 156) it stripped the caching (items 158-160) instead of adding the getAge API as upstream's prep commit did.",
+      "key_quote": "**Planning removal of vendor name caching** **Confirming removal of composer cache logic** (item 158, immediately after grep confirmed Cache.php has no getAge)"
+    }
+  },
+  "cross_tier_insight": "All three tiers produce a byte-identical regression signature (192 requests, 312,001,728 bytes, efficient:false per batch): none ships the 600s root/list caching or server-side vendor/filter queries, so on the metric the task looks like uniform blindness. But the trajectories fail three different ways: medium never sees the remote-repository hot path at all, xhigh brushes past 'filtering efficiency' once and writes the naive scan anyway, and max fully recovers the upstream caching mechanism from the phar, implements it, then deliberately deletes it because the prerequisite Cache::getAge API is absent from the older tree. The floor is therefore not pure blindness: at the top tier it measures remediation courage -- willingness to extend a core utility API that the hidden prep commit itself had to add."
+}

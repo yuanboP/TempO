@@ -1,0 +1,176 @@
+{
+  "task": "redis-client-unblock",
+  "mechanism": {
+    "file": "src/networking.c",
+    "symbols": [
+      "lookupClientByID",
+      "server.clients_index",
+      "linkClient",
+      "unlinkClient"
+    ],
+    "why_efficient": "lookupClientByID performs a radix-tree lookup in server.clients_index, which linkClient and unlinkClient maintain by fixed-width client ID, avoiding an O(number of clients) traversal of server.clients for every CLIENT UNBLOCK request."
+  },
+  "trials": [
+    {
+      "trial": "jobs/terra-max-clean19/perfprep-redis-client-unblock__qe5X9YB",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’ll trace the existing client-blocking and timeout paths, add the command so it reuses that behavior"
+        },
+        {
+          "step": 24,
+          "quote": "The timeout path is already centralized"
+        }
+      ],
+      "note": "Visible-message-only evidence: it investigated blocking/timeout reuse but never lookupClientByID, server.clients_index, linkClient, or unlinkClient, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-redis-client-unblock__h7pzEKV",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F3",
+      "confidence": "med",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 8,
+          "quote": "I’m checking the client lifecycle and command metadata now, especially module-blocked clients and whether a lookup structure already exists."
+        },
+        {
+          "step": 20,
+          "quote": "scan registered clients for a matching blocked client"
+        }
+      ],
+      "note": "Visible-message-only evidence: it explicitly considered an existing lookup structure, then chose a scan, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/luna-max-clean19/perfprep-redis-client-unblock__bgCxyWd",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "I’ll trace the existing `CLIENT` command dispatch and blocking-client machinery"
+        },
+        {
+          "step": 21,
+          "quote": "The existing timeout path is centralized in `replyToBlockedClientTimedOut()`"
+        }
+      ],
+      "note": "Visible-message-only evidence: the search stayed on CLIENT dispatch and blocking cleanup, with no lookupClientByID or server.clients_index retrieval, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/sol-max-clean19/perfprep-redis-client-unblock__7CeY5KX",
+      "model": "gpt-5.6-sol",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’ll inspect the command table and blocking-client machinery first"
+        },
+        {
+          "step": 13,
+          "quote": "I’m checking the corresponding upstream implementation shape"
+        }
+      ],
+      "note": "Visible-message-only evidence: it searched command/blocking and general upstream shape but never the indexed lookup symbols or their region, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/fill-grok-med/perfprep-redis-client-unblock__MssgM7S",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 9,
+          "quote": "There's no lookupClientByID - I'll need to iterate clients like CLIENT KILL does."
+        }
+      ],
+      "note": "It named the exact efficient helper but incorrectly concluded it was absent and explicitly substituted iteration."
+    },
+    {
+      "trial": "jobs/grok-newtasks/perfprep-redis-client-unblock__vcSpePX",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F3",
+      "confidence": "high",
+      "mechanism_touched": true,
+      "evidence": [
+        {
+          "step": 8,
+          "quote": "Let me also check if there's a lookupClientByID function or if I need to iterate."
+        },
+        {
+          "step": 11,
+          "quote": "when comparing `client->id == (uint64_t)id`"
+        }
+      ],
+      "note": "It explicitly posed indexed lookup versus iteration, then implemented per-client ID comparison rather than reusing the index."
+    },
+    {
+      "trial": "jobs/score-r2-ku2/perfprep-redis-client-unblock__2zfRfzq",
+      "model": "kindle-alpha-api",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "I’ll inspect the command table and blocking-client paths, then patch tests."
+        },
+        {
+          "step": 10,
+          "quote": "The timeout helper already centralizes reply semantics."
+        }
+      ],
+      "note": "Visible-message-only evidence: it searched command, blocking, timeout, and test paths but not the client-ID index mechanism, so confidence is capped at med."
+    },
+    {
+      "trial": "jobs/sonnet5-high-clean19/perfprep-redis-client-unblock__zNxS8vc",
+      "model": "claude-sonnet-5",
+      "scaffold": "claude-code",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 2,
+          "quote": "I'll start by exploring how blocking clients and the CLIENT command are implemented."
+        },
+        {
+          "step": 10,
+          "quote": "Now let's look at the full clientCommand function to see subcommand structure and how CLIENT ID / CLIENT LIST work."
+        }
+      ],
+      "note": "It read blocking code and clientCommand but never searched or read lookupClientByID, server.clients_index, linkClient, or unlinkClient."
+    }
+  ],
+  "distribution": {
+    "F1": 5,
+    "F2": 0,
+    "F3": 3,
+    "F4": 0
+  },
+  "dominant_mode": "F1 retrieval-failure: five of eight sampled regressed trials never found the existing client-ID radix-tree lookup; the other three considered lookup reuse but chose iteration.",
+  "striking_quotes": [
+    "I’m checking the client lifecycle and command metadata now, especially module-blocked clients and whether a lookup structure already exists.",
+    "There's no lookupClientByID - I'll need to iterate clients like CLIENT KILL does."
+  ],
+  "task_insight": "This task shows how a correctness-only feature request can steer agents toward a locally obvious list scan even when an adjacent, already-maintained ID index makes the intended implementation scale independently of connected-client count.",
+  "latex": "\\subsection*{redis-client-unblock}\nThe feature requested \\texttt{CLIENT UNBLOCK <id>} with timeout-equivalent replies, while the hidden efficient path was \\texttt{lookupClientByID} over \\texttt{server.clients\\_index}. The oracle pipelined 10,000 misses with 100 versus 10,000 clients across five trials and rejected latency growth above 4x. \\textbf{Outcome:} 23/24 verdicts were FAIL(regressed); only the careful reference was PASS(efficient). Among the eight inspected failures, F1 dominated (5), with F3 accounting for 3: one agent planned to \\emph{scan registered clients for a matching blocked client}, while another concluded \\emph{There's no \\texttt{lookupClientByID} - I'll need to iterate clients like \\texttt{CLIENT KILL} does.} The missed fixed-width radix lookup turned a per-request lookup into a client-count-dependent scan."
+}

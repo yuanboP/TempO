@@ -1,0 +1,45 @@
+{
+ "task": "prest-profiles-inv",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "All classified setup, routing, and request failures call `fail_correctness` (for example, \"build_failed\" at lines 145-146 and \"concurrent_requests_failed\" at lines 330-335), while only `peak_sessions > POOL_LIMIT` emits `FAIL(violated)` at lines 343-346. Exceptions raised inside the main try are converted to `FAIL(correctness)` at lines 348-351.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle hard-codes `go build -o <path> ./cmd/prestd` and `PREST_CONF` at lines 137-143 and 237-245, exact `[[databases]]` TOML fields at lines 198-234, and URL/status/body shapes at lines 260-271, although the instruction only requires named profiles and selected-profile routing. It also imposes an undocumented two-connection resource invariant through `POOL_LIMIT = 2` at line 20 and lines 343-346, so legitimate implementations using different configuration, routes, or efficient pool sizing are rejected.",
+   "fix": "Specify the required public configuration/routing contract and performance bound, or grade behavior through an implementation-neutral adapter without fixed repository APIs."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "A careful implementation is expected to peak at 2 sessions because the configured pool limit is 2 at lines 210-211 and 223-224, while a naive connection-per-request implementation can reach 20 from `REQUESTS = 20` at line 19. The threshold is exactly 2 at lines 343-346, giving only 1x headroom over careful and 10x separation from naive, not at least 5x on both sides.",
+   "fix": "Use a calibrated workload with at least a 25x careful-to-naive gap and place the threshold at least 5x from both expected values."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The verdict-protected try starts only at line 135, so exceptions from `postgres_bin_dir`'s checked subprocess at lines 63-68, temporary workspace/log creation at lines 84-92, user lookup/chown at lines 94-100, or port allocation at lines 110-111 can terminate without any verdict. The wrapper's outer `timeout 480` can likewise kill a hung oracle before `emit` is reached.",
+   "fix": "Wrap all initialization and cleanup in a top-level exception/timeout handler that always emits `FAIL(correctness)` before exit."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate builds with `go build` at lines 137-146 despite the verifier being offline, and the supplied sample actually failed when Go attempted to download modules from `proxy.golang.org`. It also depends on installed PostgreSQL binaries and a local PostgreSQL process with fixed 30/90-second startup timeouts at lines 148-170, so environment failures are graded as candidate correctness failures.",
+   "fix": "Prevendor/cache dependencies and provision a verified database fixture before candidate grading, separating infrastructure failures from correctness verdicts."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The verdict trusts a single `pg_stat_activity` count filtered by exact database/user strings at lines 306-316 and passes any observed value at or below 2 at lines 343-347. No in-run naive control proves the counter can observe 20 sessions and no known-careful control bounds overcounting, so a broken filter or missed observation can silently produce zero and pass everything.",
+   "fix": "Run naive and careful calibration controls in the same environment and refuse to grade unless both observed counts fall in validated ranges."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove the undocumented, uncalibrated two-session gate or explicitly specify it and add in-run naive/careful counter calibration with a threshold having at least 5x margin on both sides."
+}

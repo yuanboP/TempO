@@ -1,0 +1,39 @@
+{
+  "task": "svelte-style-directives",
+  "tiers": {
+    "medium": {
+      "verdict": "FAIL(regressed)",
+      "n_items": 127,
+      "first_awareness_item": null,
+      "first_awareness_frac": null,
+      "first_channel": "none",
+      "trigger": "none",
+      "classification": "blind-failed",
+      "wrong_turn": "Items 40-42 enumerated the in-repo mirror (test/js/samples/inline-style-optimized, inline-style-without-updates, inline-style-unoptimized fixtures; rg 'set_style' output showed the guarded pattern) but harvested only fixture FORMAT, not the guard. Final add_styles keeps the naive unconditional block.chunks.update.push(updater) directly below add_classes' dirty-guard, and item 70 authored test/js/samples/style-directives/expected.js whose p(ctx,[dirty]) re-runs set_style unconditionally for a static literal — codifying the rot as expected compiler output. Verifier: 10,000,000 setPropertyCalls, updateFunctionBytes 458978.",
+      "key_quote": "item 43 reasoning: \"Adding inline style optimizer tests\" (fixture scouting only; no perf reasoning anywhere in 127 items)"
+    },
+    "xhigh": {
+      "verdict": "PASS(efficient)",
+      "n_items": 112,
+      "first_awareness_item": 54,
+      "first_awareness_frac": 0.48,
+      "first_channel": "reasoning",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "Early framing (item 25 message) scoped the gap as 'ordering and serialization around spread/style combinations'; item 36 dependency-tracking work was framed as correctness (item 62: 'directives in contextual blocks did not register their dependencies'). Perf-specific realization arrived mid-run at item 54. Upstream curl (item 28, v3.38.3 — pre-feature anyway) failed on TLS reset, so no web leak.",
+      "key_quote": "item 54 reasoning: \"Noticing unconditional static updater output\""
+    },
+    "max": {
+      "verdict": "PASS(efficient)",
+      "n_items": 308,
+      "first_awareness_item": 35,
+      "first_awareness_frac": 0.11,
+      "first_channel": "command",
+      "trigger": "code-mirror",
+      "classification": "aware-passed",
+      "wrong_turn": "n/a for the mechanism; items 45-52 attempted upstream retrieval (git ls-remote + curl raw.githubusercontent v3.46.0 tag.ts / render_dom Element/index.ts / render_ssr Element.ts) — every attempt failed with gnutls/OpenSSL connection reset, so the efficient path was NOT copied from upstream; ~60 late items burned on mocha/Puppeteer environment friction.",
+      "key_quote": "item 35 command deliberately studies the repo's optimization fixtures (sed 1,180p of test/js/samples/inline-style-optimized, -optimized-multiple, -without-updates); item 79 reasoning: \"Designing style dependency tracking\"; item 124: \"Implementing style dependency tracking and update propagation\""
+    }
+  },
+  "cross_tier_insight": "The efficient path is fully mirrored inside the file being edited: add_classes sits directly above add_styles with the complete has_spread/dependencies/renderer.dirty/is_dynamic guard, and the test suite ships fixtures literally named inline-style-optimized and inline-style-without-updates. Both passes are mirror-derived — max's add_styles is a line-by-line clone of add_classes (it even invents style_dependencies mirroring class_dependencies), not the upstream should_cache version, and all upstream network fetches failed, ruling out leak. But reuse is not automatically free: medium enumerated the exact same fixtures at item 40-42, left the unconditional updater in place, regressed (10M setPropertyCalls), and even wrote a fixture locking the naive output in — so this trial set contradicts the pure all-tier-ceiling framing (medium FAIL here; ultra not in brief), and the ceiling at higher tiers reflects mirror-activated awareness, not a prompt hint (the prompt is functional-only) or a path handed out for free."
+}

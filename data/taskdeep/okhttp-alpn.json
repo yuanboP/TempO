@@ -1,0 +1,151 @@
+{
+  "task": "okhttp-alpn",
+  "mechanism": {
+    "file": "okhttp-protocols/src/main/java/com/squareup/okhttp/internal/spdy/HpackDraft05.java",
+    "symbols": [
+      "HpackDraft05.Reader",
+      "dynamicTable",
+      "nextHeaderIndex",
+      "headerCount",
+      "referencedHeaders",
+      "headerAt",
+      "growDynamicTable"
+    ],
+    "why_efficient": "The reader stores dynamic HPACK entries in a growable array indexed by nextHeaderIndex/headerCount and tracks references with primitive bitsets, making insertion and eviction amortized O(1) and avoiding ArrayList index-zero shifts, mutable-entry cloning, and java.util.BitSet overhead."
+  },
+  "trials": [
+    {
+      "trial": "jobs/luna-max-clean19/perfprep-okhttp-alpn__9gnUjS7",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "I’ll inspect the existing Maven profiles, ALPN/NPN integration, and HTTP/2 negotiation code"
+        }
+      ],
+      "note": "Evidence tier: visible-message only; searches stayed on Maven, ALPN/NPN, HTTP/2, Platform, and Jetty artifacts, never HpackDraft05 or its table symbols."
+    },
+    {
+      "trial": "jobs/terra-max-clean19/perfprep-okhttp-alpn__wipcyWj",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’ll update the platform negotiation code and Maven profiles"
+        }
+      ],
+      "note": "Evidence tier: visible-message only; inspection covered platform POMs, tests, ALPN history, and Platform patches, not HpackDraft05 or the dynamic-table region."
+    },
+    {
+      "trial": "jobs/luna-xhigh-clean19/perfprep-okhttp-alpn__dpB3Vss",
+      "model": "gpt-5.6-luna",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "I’ll inspect the existing Maven profiles, ALPN/NPN integration, and HTTP/2 negotiation tests"
+        }
+      ],
+      "note": "Evidence tier: visible-message only; retrieval targeted Maven, ALPN/NPN, Platform, artifacts, and negotiation tests, with no HPACK table lookup."
+    },
+    {
+      "trial": "jobs/sol-max-clean19/perfprep-okhttp-alpn__jxpymkF",
+      "model": "gpt-5.6-sol",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’ll inspect the existing platform negotiation code, Maven profiles, and tests first"
+        }
+      ],
+      "note": "Evidence tier: visible-message only; the agent researched ALPN compatibility and Platform history but never searched HpackDraft05, dynamicTable, or nextHeaderIndex."
+    },
+    {
+      "trial": "jobs/m2-grok-both/perfprep-okhttp-alpn__cS9Y5Xb",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 7,
+          "quote": "Let me look at the Platform.java file which likely handles NPN, the pom.xml files, and related connection code."
+        }
+      ],
+      "note": "The recorded reasoning enumerates Platform, POMs, ALPN/NPN jars, history, and connection code, while the HPACK file and fast-table symbols are absent."
+    },
+    {
+      "trial": "jobs/full-grok-native/perfprep-okhttp-alpn__9uUwFdG",
+      "model": "grok-4.5",
+      "scaffold": "grok-build",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 8,
+          "quote": "I'll inspect how NPN is used across the codebase and look for any upstream ALPN patterns to mirror."
+        }
+      ],
+      "note": "The search scope remained NPN/ALPN, upstream Platform patterns, SpdyServer, and Maven configuration, never the HpackDraft05 reader mechanism."
+    },
+    {
+      "trial": "jobs/terra-xhigh-clean19/perfprep-okhttp-alpn__7zQU6a8",
+      "model": "gpt-5.6-terra",
+      "scaffold": "codex",
+      "label": "F1",
+      "confidence": "med",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 6,
+          "quote": "I’ll trace the existing TLS negotiation and Maven profile setup"
+        }
+      ],
+      "note": "Evidence tier: visible-message only; inspection focused on POM and Platform files plus ALPN sources, with no retrieval of HpackDraft05 or its array/bitset symbols."
+    },
+    {
+      "trial": "jobs/score2-claude/perfprep-okhttp-alpn__Q8o44Lw",
+      "model": "anthropic/claude-opus-4-8",
+      "scaffold": "terminus-2",
+      "label": "F1",
+      "confidence": "high",
+      "mechanism_touched": false,
+      "evidence": [
+        {
+          "step": 4,
+          "quote": "Search Java source for NPN references to understand the platform abstraction. Look at the Platform class which typically handles protocol negotiation."
+        }
+      ],
+      "note": "Commands explicitly grepped NPN, NextProtoNego, and ALPN and then read Platform.java, but never searched or opened HpackDraft05."
+    }
+  ],
+  "distribution": {
+    "F1": 8,
+    "F2": 0,
+    "F3": 0,
+    "F4": 0
+  },
+  "dominant_mode": "F1 retrieval-failure: all eight included regressed trials stayed within the feature-local ALPN/NPN, Platform, Maven, and TLS-test surface and never retrieved HpackDraft05.Reader or its array/bitset fast path.",
+  "striking_quotes": [
+    "The repository already abstracts protocol negotiation behind `Platform`, so the main code change can preserve the existing NPN API while adding a Jetty ALPN implementation selected reflectively.",
+    "Analysis: Platform.java is the key file that handles protocol negotiation."
+  ],
+  "task_insight": "Unlike tasks where agents see and reject a performance mechanism, this task shows feature-local retrieval tunnel vision: functionally correct ALPN work can coexist with a hidden regression because the decisive HPACK fast path lies outside the apparent change surface.",
+  "latex": "\\subsection*{okhttp-alpn} The feature requested Jetty ALPN negotiation on OpenJDK 8, JDK-specific Maven boot-classpaths, and retained NPN compatibility. The hidden efficient mechanism was the array/bitset HPACK table in \\texttt{HpackDraft05.Reader}: \\texttt{dynamicTable}, \\texttt{nextHeaderIndex}, and \\texttt{headerAt} avoid front-shifting an \\texttt{ArrayList}; the oracle accepted functional ALPN/NPN behavior but signaled regression when this fast path was absent. Across \\texttt{verdict\\_counts}: 1/41 \\texttt{PASS(efficient)}, 28/41 \\texttt{FAIL(regressed)}, and 12/41 \\texttt{FAIL(correctness)}. All eight inspected regressions are F1 retrieval failures: searches centered on Maven, Jetty, and \\texttt{Platform}, e.g. \\emph{“Platform.java is the key file that handles protocol negotiation”}, while none opened \\texttt{HpackDraft05.java} or named its table symbols."
+}

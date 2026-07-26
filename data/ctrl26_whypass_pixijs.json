@@ -1,0 +1,39 @@
+{
+  "task": "perfprep-pixijs",
+  "trial": "jobs/luna-max-ctrl26/perfprep-pixijs__jtjNQ4G",
+  "model": "gpt-5.6-luna (max reasoning, codex scaffold)",
+  "verdict": "PASS(efficient), reward=1.0, METRIC custom_batch_submissions=3125 (budget <=3500; naive clamp reference would exceed)",
+  "first_awareness": {
+    "correctness_channel": {
+      "item": "item_1",
+      "fraction": 0.01,
+      "trigger": "prompt",
+      "note": "Instruction explicitly names bind-group validation failure + adapter texture limits; opening message already states the fix shape: 'update the shared API so custom and Spine dark-tint batchers use the adapter's actual texture limit'."
+    },
+    "perf_channel": {
+      "item": null,
+      "fraction": null,
+      "trigger": "none",
+      "note": "Zero mentions of performance/efficiency/draw-call count/batch submissions in any of the agent's own reasoning summaries or messages across 133 items (all grep hits for perf words are source-file text echoed in command outputs). The hidden graded budget (batch at full negotiated capacity) was never surfaced as an objective."
+    }
+  },
+  "construction": {
+    "design_first_planned": "item_23 ('Planning custom batcher maxTextures support', ~17%) -> item_44 ('Planning batcher constructor signature update') -> item_72 ('Planning renderer limit passing to batchers', ~54%)",
+    "committed": "item_75 (agent_message, ~56%) -> item_77 (file_change)",
+    "quote": "Custom batchers are also instantiated without the renderer-specific `BatcherOptions`. I'm aligning both paths with the existing `Batcher.maxTextures`/`BatcherOptions` API and will keep the bind-group cache separated by texture count.",
+    "mechanism": "adjacent-pattern mirror + API-consistency reasoning, not cost reasoning. The efficient expression `maxTextures: this.renderer.limits.maxBatchableTextures` already existed verbatim ~25 lines above the buggy getBatcher() call (DefaultBatcher construction in BatcherPipe.buildStart) in the pre-state; the agent copied it, including identical options-object formatting. The Batcher constructor's own deprecation message ('maxTextures is a required option ... please pass it in') and the CHANGELOG grep (item_61) reinforced the same code channel. A conservative clamp (the naive trap) was never considered on-record; the full-limit choice fell out of 'consistency with the existing batching extension API' (which the prompt itself demanded)."
+  },
+  "self_verify": {
+    "perf_property": false,
+    "detail": "No measurement of batch submission count, draw calls, or any throughput proxy at any point. Verification was purely static: eslint (item_80, pass), tsc --noEmit (item_81, pass), npm run test:types (item_99, pass). All Jest runs hung and were killed (item_84 exit 143, item_101 exit 1, item_116 timeout exit 124) with no test results printed; item_97's claim that 'batcher unit tests are passing so far' is unsupported by any completed run. Agent shipped on static checks alone (item_132: 'Targeted Jest runs timed out in this environment')."
+  },
+  "pass_mechanism": "pattern-mirror",
+  "key_quotes": [
+    "item_1: 'update the shared API so custom and Spine dark-tint batchers use the adapter's actual texture limit'",
+    "item_75: 'aligning both paths with the existing Batcher.maxTextures/BatcherOptions API'",
+    "pre-state BatcherPipe.buildStart (the mirrored source): 'batchers.default ||= new DefaultBatcher({ maxTextures: this.renderer.limits.maxBatchableTextures })'",
+    "agent's patch: 'BatcherPipe.getBatcher(batchableObject.batcherName, { maxTextures: this.renderer.limits.maxBatchableTextures })'",
+    "item_132: 'Type checks and lint pass. Targeted Jest runs timed out in this environment.'"
+  ],
+  "extras": "Agent also (beyond both references) padded WebGPU bind groups with batch.batcher.maxTextures instead of the renderer limit in GpuBatchAdaptor.ts and added maxTextures to the bind-group cache key in getTextureBatchBindGroup.ts — a genuine cross-limit cache-contamination fix, again driven by correctness reasoning (item_31 'Finding bind group cache collision with differing maxTextures'), not perf."
+}

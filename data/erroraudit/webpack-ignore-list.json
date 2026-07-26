@@ -1,0 +1,45 @@
+{
+ "task": "webpack-ignore-list",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only FAIL(regressed) branch is reached after both correctness phases resolve and checks only metric.calls (oracle.js:281-285); promise-chain errors are sent to FAIL(correctness) at oracle.js:287.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The instruction requires a clear validation error but does not require constructor-time rejection, while assertInvalidOptions explicitly requires both public constructors to throw (oracle.js:73-80); the careful reference happens to validate there, but a legitimate apply/compile-time validator would be rejected.",
+   "fix": "Accept validation failure during construction or plugin application/compilation, provided it clearly identifies ignoreList."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "Historical careful and naive counts are 545 and 16448, with threshold 1200 (oracle.js:9-12,266-275 and samples): naive/threshold is 13.7x, but threshold/careful is only 2.2x, below the required 5x margin.",
+   "fix": "Use a threshold of at least 2725 while retaining at least a 5x gap below the naive count."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "assertInvalidOptions is called synchronously before verifyRuleForms returns a promise (oracle.js:73-80,167-181), so its throw bypasses the catch at oracle.js:287; test_sh:7-10 also has no fallback verdict for crashes or the 480-second timeout. The sampled NV traces terminate exactly at oracle.js:79, explaining the observed no-verdict runs.",
+   "fix": "Wrap all setup and verification in one top-level try/await/catch and make the shell wrapper print FAIL(correctness) when the oracle exits or times out without a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Although the functional fixtures are local and deterministic (oracle.js:82-180), test_sh:7 places the entire functional-plus-six-build run under a 480-second wall-clock timeout, so host slowness can fail independently of candidate correctness.",
+   "fix": "Separate the small functional gate from performance work and convert infrastructure timeouts to an explicit non-candidate outcome or a guarded FAIL(correctness)."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The verdict relies on a closure counter incremented by moduleFilenameTemplate (oracle.js:222-246), but the oracle never runs a known-naive control or asserts a plausible lower bound before PASS at oracle.js:266-285. If the callback is silently bypassed, correct-looking default source names can yield zero calls and pass.",
+   "fix": "In the same run, execute a known-naive control that must approach 16448 calls and assert the careful path is nonzero and near the expected 545 count."
+  }
+ ],
+ "nv_explanation": "The sampled historical NVs occurred because assertInvalidOptions threw synchronously at oracle.js:79 before the promise catch at oracle.js:287; the wrapper printed the stack trace but no verdict, and its crash/timeout paths likewise lack a fallback verdict.",
+ "overall": "BROKEN",
+ "top_fix": "Guarantee exactly one verdict by wrapping every synchronous and asynchronous oracle step in a top-level catch and adding a shell fallback that maps crash or timeout without output to FAIL(correctness)."
+}

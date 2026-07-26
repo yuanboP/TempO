@@ -1,0 +1,45 @@
+{
+ "task": "spark-bucketizer-multicol",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only FAIL(regressed) assignment is after all functional assertions and measurements complete (`oracle_code:217`), while Maven failure or a missing result explicitly prints FAIL(correctness) (`oracle_code:230-237`).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle parses the exact `explain(true)` text shape `Project [` (`oracle_code:70-79`) and labels project delta above 3 FAIL(regressed) (`oracle_code:214-217`), but the instruction requires functional multi-column behavior and named public APIs without any performance or plan-node requirement. Thus a legitimate sequential `withColumn` implementation can satisfy the stated task yet be rejected solely for an unrequested call shape.",
+   "fix": "Remove the project-count discriminator from grading unless the instruction is amended to require a concrete, implementation-neutral efficiency bound."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "For 137 outputs (`oracle_code:173-175`), the reference's bulk-column approach is expected to add about 1 Project while naive repeated `withColumn` adds about 137, but the cutoff is delta <=3 (`oracle_code:214-217`). The naive side is about 45.7x beyond the cutoff, but the careful side has only a 3x margin, below the required 5x.",
+   "fix": "Use a cutoff of 5 only if the careful count is proven to stay <=1, or redesign the workload/count so both margins are at least 5x."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The wrapper kills the whole oracle after 480 seconds without synthesizing a verdict (`test_sh:7-10`), so the oracle never reaches its fallback prints at `oracle_code:230-237`; the exit-124 samples directly match this path. The classpath-only NV sample is likewise consistent with termination during Maven before any PERFPREP_RESULT line.",
+   "fix": "On timeout, signal, or absent recognized result, have the wrapper always print FAIL(correctness) before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate is a full Maven mllib test invocation (`oracle_code:225-227`) nested under a fixed 480-second wall-clock timeout (`test_sh:7`) on the constrained verifier, so dependency startup, compilation, JVM/Spark startup, or host load can fail independently of candidate correctness. Five NVs among nine historical runs, including explicit exit 124 cases, demonstrate the fragility.",
+   "fix": "Prebuild dependencies and run the narrow suites with a separately handled, generously calibrated timeout that maps infrastructure failure to FAIL(correctness)."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The verdict depends entirely on parsing `explain(true)` and counting `Project [` lines (`oracle_code:70-79,214-217`), but no in-run naive control or known-careful control verifies that this text instrument detects 137 sequential projections and approximately one bulk projection. A formatting or optimizer change that yields zero counted lines makes every functionally correct candidate pass silently.",
+   "fix": "Run asserted naive and careful controls in the same Spark session and refuse to issue an efficiency verdict unless their observed counts bracket the threshold with the required margins."
+  }
+ ],
+ "nv_explanation": "Historical NVs occurred when the wrapper's 480-second timeout killed Maven/oracle execution before any verdict was printed; the two exit-124 samples prove this, and the classpath-only sample indicates the same pre-verdict Maven phase.",
+ "overall": "BROKEN",
+ "top_fix": "Remove the unrequested project-count efficiency discriminator so every implementation satisfying the stated functional contract receives a correctness pass."
+}

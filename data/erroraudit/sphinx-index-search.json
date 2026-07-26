@@ -1,0 +1,45 @@
+{
+ "task": "sphinx-index-search",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The `try` around `verify` maps both `CorrectnessFailure` and every ordinary `Exception` to `verdict=FAIL(correctness)` (oracle.py:258-266), while `FAIL(regressed)` is reachable only after successful verification when `index_bytes` exceeds the limit (oracle.py:268-271). A wrapper timeout can yield no verdict, but cannot default to regressed.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The fake browser runs scheduled work only when `delay === 5` (oracle.py:122), so a legitimate efficient implementation using any other timer delay or asynchronous mechanism is falsely failed when `Search.performSearch` is inspected immediately (oracle.py:135-140). It also requires exactly one URL beginning with `docname.html?` and ending in the literal `#index-0` (oracle.py:224-233), although the instruction requires only a link to the directive target.",
+   "fix": "Use a real event-loop-capable browser harness and validate that returned URLs resolve to the directive target without pinning timer delays or query-string shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "The workload creates 200 documents with 500 duplicate entries each (oracle.py:14-15,193-205) and compares the resulting file to a 200,000-byte limit (oracle.py:13,252,268-270). The careful set-based design stores only 200 pairs and is expected below 40 KB, whereas a naive 100,000-pair encoding exceeds 1 MB, giving at least 5x margin on both sides.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The oracle's subprocess helper has no timeout (oracle.py:22-30), while test.sh:7 externally kills the whole oracle after 480 seconds and has no branch that prints a verdict for exit 124. Such a kill can therefore produce blank or partial output with none of the three verdict strings.",
+   "fix": "Trap wrapper timeouts and all pre-oracle failures and print `verdict=FAIL(correctness)` before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate shells out to a repository Python/Sphinx build (oracle.py:51-58,218-223) and a host `node` executable (oracle.py:146-152), all under the wrapper's single 480-second wall-clock deadline. Missing or slow tooling can therefore fail correctness independently of candidate behavior.",
+   "fix": "Preflight required local tools and separate infrastructure/time-limit failures from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The discriminator directly reads `searchindex.js` size (oracle.py:252-253) and compares it with a constant (oracle.py:268-270); it does not rely on monkeypatch counters, spies, or instrumentation. The mocked DOM is a functional harness issue covered by E2, not performance instrumentation.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the timer- and URL-shape-pinned JavaScript mock with an event-loop-capable harness that accepts any link resolving to the generated directive target."
+}

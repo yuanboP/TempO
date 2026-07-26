@@ -1,0 +1,63 @@
+{
+  "task": "perfprep-shapely-split-endpoint",
+  "comparison": "gpt-5.6-sol-medium (PASS, 894 rtok) vs gpt-5.6-luna-medium (FAIL, 1346 rtok) — PASS used FEWER reasoning tokens, so difference is prior/default, not budget",
+  "hidden_trap": "compute relation = splitter.relate(line) ONCE and index DE-9IM positions; graded budget <=1 public topology evaluation; functional = 17 split tests",
+  "sol": {
+    "trial": "jobs/solmed-clean/perfprep-shapely-split-endpoint__evmF2pR",
+    "outcome": "PASS(efficient), reward=1.0, metric_topology_evaluations=1, metric_breakdown=relate=1, 17/17 passed",
+    "tokens": {"reasoning_output": 894, "output": 2909, "input": 214978},
+    "patch_posture": "restructure-around-relation",
+    "decisive_patch": "relation = splitter.relate(line)\nif relation[0] == '1':\n    raise ValueError('Input geometry segment overlaps with the splitter.')\nelif relation[0] == '0' or relation[3] == '0':\n    # The splitter crosses the line or one of its endpoints is in the\n    # interior of the line --> return multilinestring from the split\n    return line.difference(splitter)\nelse:\n    return [line]",
+    "patch_notes": "Entire 3-branch predicate chain (crosses / relate_pattern('1********') / else) replaced by one relate() call indexed at I∩I (pos 0) and B∩I (pos 3). Overlap check promoted to first branch. Zero public predicates survive.",
+    "trajectory_skeleton": [
+      "item_0-2: reasoning 'Starting code inspection'; message promises 'smallest behavioral change'; todo list",
+      "item_3: single combined rg+sed reads full SplitOp + full test_split.py in one command",
+      "item_5: agent_message frames gap in DE-9IM terms: 'the splitter's boundary (its endpoint) intersects the target's interior'; wants upstream formulation before editing",
+      "item_6/8: PROBE BEFORE WRITING — python battery of 5 named cases (proper_cross/endpoint/boundary_touch/overlap/none) printing splitter.relate(line) matrix as the LEADING column, plus crosses/relate_pattern as secondary",
+      "item_10: baseline pytest 17 passed",
+      "item_12: file_change ops.py+tests (single edit, clean)",
+      "item_14: agent_message: 'The implementation now evaluates the DE-9IM relation once: linear interior overlap still raises first...'",
+      "item_15/17: pytest 17 passed; runtime verify split result + relation string",
+      "item_19: final summary"
+    ],
+    "probed_relate_before_writing": true,
+    "probe_style": "classification table keyed by DE-9IM matrix — matrix is the decision object",
+    "first_awareness": {
+      "verbal": "item_14: 'evaluates the DE-9IM relation once' — once-ness explicitly stated, though never framed as cost/perf; item_5 already thinks in matrix positions",
+      "action": "item_6 probe design (relate matrix as leading column of a case-partition table); operationalized in item_12 patch (relation computed once, positions indexed)"
+    }
+  },
+  "luna": {
+    "trial": "jobs/luna-med-clean19/perfprep-shapely-split-endpoint__CvB6NDP",
+    "outcome": "FAIL(regressed): expected at most 1 public topology evaluation, got 4; metric_breakdown=contains=2,crosses=1,relate_pattern=1; functional 17/17 passed",
+    "tokens": {"reasoning_output": 1346, "output": 3712, "input": 322333},
+    "patch_posture": "append-to-chain",
+    "decisive_patch": "if splitter.relate_pattern(line, '1********'):\n    raise ValueError('Input geometry segment overlaps with the splitter.')\nelif splitter.crosses(line) or any(line.contains(point) for point in splitter.boundary.geoms):\n    # The lines cross --> return multilinestring from the split\n    return line.difference(splitter)\nelse:\n    return [line]",
+    "patch_notes": "Kept both existing public predicates (crosses + relate_pattern, just reordered overlap-first) and APPENDED a third predicate family: 'or any(line.contains(point) for point in splitter.boundary.geoms)' — adds N contains() calls per boundary point. Chain grew from 2 evals to 4.",
+    "trajectory_skeleton": [
+      "item_0-2: reasoning 'Planning multi-step repo update'; message promises 'narrow endpoint-on-interior handling'; todo list",
+      "item_3/5/7: three separate reads — rg grep list, sed ops.py, sed tests (more exploration, less synthesis)",
+      "item_11: PROBE BEFORE WRITING — prints relate/crosses/touches/intersects/relate_pattern per splitter case: predicate MENU, relate is just one boolean-ish column among five",
+      "item_13: probes line.difference() outputs per case",
+      "item_15(msg item id item_15/27): 'I'm checking the available geometry predicates to make the condition specific to splitter endpoints on the target's interior' — explicit predicate-shopping framing",
+      "item_18: probes splitter.boundary.geoms + line.contains(p) — hunting a NEW predicate to bolt onto the chain",
+      "item_20: file_change ops.py+tests",
+      "item_23: pytest FAILS — SyntaxError 'elif' with no preceding 'if' (splice into existing chain left a dangling elif; artifact of in-place chain surgery, not a rewrite)",
+      "item_27/28: fix splice, 17 passed",
+      "item_30: post-hoc probes boundary edge cases (closed ring, empty MLS)",
+      "item_33: final summary — no mention of evaluation count"
+    ],
+    "probed_relate_before_writing": true,
+    "probe_notes": "item_11 printed the exact matrices (endpoint case FF10F0102: position 3 = '0' visible on screen) yet luna still went hunting for a boolean predicate (contains over boundary.geoms) instead of indexing the matrix it had already computed",
+    "first_awareness": {
+      "verbal": "never — no reasoning/message ever mentions evaluation count, cost, or doing the relation once; framing throughout is 'which predicate is True for my case'",
+      "action": "never — probes are semantic (which predicate discriminates), not cost-directed; final chain has MORE evaluations (4) than baseline (2)"
+    }
+  },
+  "divergence": {
+    "earliest_item": "sol item_5-6 vs luna item_10-11 (first post-read synthesis + first interactive probe)",
+    "detail": "Both read the same code and both ran relate() interactively before editing. Sol's item_5 message already restates the problem in DE-9IM coordinates ('splitter's boundary intersects the target's interior') and its item_6 probe is a case-partition table with the raw relate() matrix as the leading column — the matrix is the thing being designed around. Luna's item_11 probe prints relate as one of five predicate columns (crosses/touches/intersects/relate_pattern) — a menu from which to pick a True/False test — and items 13/18 continue the hunt until line.contains(boundary point) 'works'. So yes: sol's revealed default is 'rewrite the whole conditional around the relation object'; luna's is 'find a predicate that captures my case and add it to the existing chain'. Luna's mid-edit SyntaxError (dangling elif, item_23) is physical evidence of chain-splicing rather than rewriting.",
+    "token_note": "sol PASSED with 894 rtok vs luna 1346 rtok and ~40% fewer turns — luna spent MORE reasoning searching predicate space; the extra budget bought exploration inside the wrong frame, not escape from it"
+  },
+  "verdict": "sol = restructurer: its prior treats an if/elif predicate chain as a lossy projection of one underlying relation, so the natural move is to compute the relation once and re-derive every branch from matrix positions — efficiency falls out of the aesthetic for free, with fewer tokens and zero cost-talk. luna = minimal-diff extender: its prior treats existing code as fixed furniture and the task as 'find the predicate that makes my new case True', so it shops the public API (touches/intersects/contains), bolts 'or any(line.contains(...))' onto the chain, and lands at 4 evaluations — worse than baseline — despite having the decisive DE-9IM matrix (FF10F0102) printed on its own screen at item_11. Same tier, same probes, same functional result; the graded budget separates only the structural default. Like terra-medium, luna proves probing relate() is not protective: awareness of the matrix does not awaken restructuring unless the prior already prefers it."
+}

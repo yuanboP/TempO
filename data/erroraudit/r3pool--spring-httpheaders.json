@@ -1,0 +1,51 @@
+{
+ "task": "r3pool--spring-httpheaders",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "moderate",
+   "evidence": "The only visible classifier sends explicit functional failures to FAIL(correctness) at oracle_code lines 19-23, and the performance assertion at lines 186-188 throws rather than directly emitting FAIL(regressed). Because oracle_code ends mid-command at line 591, the missing classification tail makes exception and benchmark-failure routing impossible to verify fully.",
+   "fix": "Restore the complete decision tail and route every pre-metric exception, assertion, build failure, and timeout to FAIL(correctness)."
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The functional test calls the instruction-mandated public headerSet() API at oracle_code lines 90-133 and checks its specified ordering, value, remove, and setValue semantics. Candidate implementation files or internal call shapes are not inspected; the injected source paths at lines 5-6 are only verifier test and benchmark locations.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Timing is the discriminator: oracle_code lines 135-177 measure candidate and in-run reference medians, and samples show a 2.000 slowdown threshold with careful ratios 0.830-1.410 versus naive ratios 917.621-929.178. The careful-side margin is only 2/1.410=1.42x, not 5x, and wall-clock timing is used despite performance being absent from the instruction.",
+   "fix": "Replace timing classification with a deterministic operation-count or complexity oracle calibrated against naive and careful controls with at least 5x margin on both sides."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The supplied oracle_code terminates in the middle of an if command at line 591 and fails bash parsing with unexpected EOF, so it prints no verdict at all. Independently, test_sh line 10 applies a 540-second timeout without a fallback verdict; the historical NV tails ending during Gradle tasks are consistent with that timeout path.",
+   "fix": "Ship a complete parseable oracle and add a wrapper trap that converts timeout, signal, and crash exits into exactly one FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "test_sh line 10 places the entire offline Gradle correctness/build/benchmark sequence under one 540-second wall-clock timeout, while oracle_code lines 588-591 begin a clean test invocation that can spend the budget compiling unrelated project infrastructure. Multiple historical NV samples stop amid Gradle build tasks, demonstrating environment/build-speed failures unrelated to candidate semantics.",
+   "fix": "Separate a deterministic functional gate from performance work, provision dependencies ahead of time, and give each phase explicit failure handling rather than one global timeout."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The discriminator uses direct System.nanoTime measurements at oracle_code lines 135-177 rather than monkeypatches, spies, or operation counters. Therefore instrumentation self-calibration is not applicable, although the timing design itself is fragile under E3.",
+   "fix": "none"
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "The malformed oracle_code at line 591 yields zero canonical verdicts, and test_sh lines 3-4 explicitly recognize the non-canonical FAIL(performance-unavailable) variant while line 10 has no timeout-to-verdict branch. test_sh lines 6-7 do initialize reward.txt on wrapper paths, but canonical exactly-once output is still violated.",
+   "fix": "Normalize every oracle outcome in the wrapper to exactly one canonical verdict and always write the matching reward before exiting."
+  }
+ ],
+ "nv_explanation": "Historical NV outputs end during Gradle tasks because test_sh kills the whole oracle after 540 seconds and merely echoes captured output without adding a canonical verdict; the supplied truncated oracle would also produce NV immediately from a shell parse error.",
+ "overall": "BROKEN",
+ "top_fix": "Restore the missing oracle tail, then make the wrapper map every timeout, crash, parse error, build failure, and unavailable-performance path to exactly one FAIL(correctness) while writing reward.txt."
+}

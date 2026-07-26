@@ -1,0 +1,45 @@
+{
+ "task": "svelte-each-no-as",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "After `functionalPassed = true` at line 168, every exception from `performanceCheck()`\u2014including the correctness assertion at line 130\u2014is mapped by lines 190-192 to `VERDICT: FAIL(regressed)`. Thus an incomplete implementation that passes the narrow functional cases but fails the larger omitted-`as` case is mislabeled correct-but-slow.",
+   "fix": "Classify workload compile/render/assertion exceptions as FAIL(correctness), reserving FAIL(regressed) only for successfully collected and calibrated performance metrics."
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "The instruction requires rendering semantics, but line 158 additionally mandates exactly zero added, removed, or cloned nodes plus identity at three selected positions. A legitimate O(1) implementation that replaces one inert row would be efficient yet fail this undocumented call/identity shape.",
+   "fix": "Grade an instruction-aligned asymptotic bound with tolerance instead of requiring an exact zero-mutation implementation shape."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 149-158 set the only counting threshold to exact zeros and identity retention; no careful or naive control values are measured. Careful is nominally 0/0/0/true, but a naive O(n) reconciliation can also preserve static DOM with 0/0/0/true, while the measured `updateMs` at lines 142-144 is never used, so no 5x separation is established.",
+   "fix": "Measure known careful and naive controls in-run and choose a counter with demonstrated at-least-5x separation and nonzero tolerance."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "All setup and condition-sensitive imports at lines 8-43 occur before the first verdict-protected `try` at line 166, so any startup failure prints no verdict. A wrapper timeout during correctness or performance can likewise terminate before lines 172, 183, 187, or 192 print one.",
+   "fix": "Wrap the entire oracle in a top-level timeout/error handler that always emits exactly one FAIL(correctness) or infrastructure verdict before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "Lines 36-43 import condition-sensitive Svelte public APIs without establishing browser and production/development export conditions, while line 72 assumes `mount` is client-capable. The supplied sample fails with `mount(...) is not available on the server`, proving the functional gate can fail from environment export selection rather than candidate code.",
+   "fix": "Run or bundle the oracle with explicit browser and production/development conditions and verify the selected runtime before testing the candidate."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The MutationObserver and `cloneNode` spy are installed only on the candidate at lines 134-147, and line 158 trusts their zero readings without running naive and careful controls. Silent observer/spy failure therefore makes an inefficient reconciliation indistinguishable from the intended no-work update.",
+   "fix": "Self-calibrate both instruments in the same run using forced mutations/clones plus known naive and careful compiler controls."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Launch or bundle the oracle with explicit browser and production/development export conditions, and fail fast with a printed infrastructure/correctness verdict if client `mount` is unavailable."
+}

@@ -1,0 +1,45 @@
+{
+ "task": "crossplane-provider-protection",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Oracle lines 15-28 and 233-242 route build, CLI, test, integration, panic, and metric-parse failures to FAIL(correctness); lines 245-250 reach FAIL(regressed) only after FUNCTIONAL=PASS and a numeric metric above one. The wrapper timeout at test_sh line 11 can yield no verdict, but it cannot yield FAIL(regressed).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "moderate",
+   "evidence": "Oracle line 26 requires the literal text '--enable-provider-deletion-protection requires --enable-usages', although instruction line 8 asks only for helpful validation text and the reference's matching wording does not make it a required public contract. A legitimate implementation with equally clear different wording is therefore rejected.",
+   "fix": "Check for a nonzero start and a semantic error mentioning both provider deletion protection and usages, not one exact sentence."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "The single-GVK run samples active watches at oracle line 205, then lines 245-249 accept at most one and reject two or more; the careful shared-watch design is expected at 1 while a naive extra-watch design is expected at 2. Those adjacent values provide only a 2x separation and no 5x safety margin on either side of the threshold.",
+   "fix": "Use a calibrated feature-disabled baseline and measure added watch streams across repeated controlled trials instead of a raw 1-versus-2 boundary."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "Although handled oracle failures print FAIL(correctness), test_sh line 11 kills the entire oracle after 480 seconds, so a hung or resource-starved build, test, go-run, or envtest step exits 124 before oracle lines 244-250 print any verdict. There is no missing branch after a successful metric parse.",
+   "fix": "Have the wrapper translate timeout and signal exits into metric=unavailable plus FAIL(correctness), with enough timeout headroom."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "Oracle lines 74-77 depend on fixed local envtest assets, lines 164-169 spawn a subprocess, and line 230 uses 60-second wall-clock polling; asset, startup, CPU, or scheduling delays become FAIL(correctness) at lines 233-235 or an outer timeout NV. The gate does not require external network service, but it remains environment- and timeout-sensitive.",
+   "fix": "Preflight envtest assets and process health, increase/adapt readiness deadlines, and distinguish harness failures from candidate functional failures."
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "The URL-filtered transport at oracle lines 217-223 is never calibrated, while lines 240-246 accept metric 0 as efficient, so a proxy, path, query, or counting failure can silently pass every candidate. The oracle neither injects a known control watch nor compares against a feature-disabled baseline.",
+   "fix": "Assert in-run that a control watch increments and decrements the counter exactly once, then compare the candidate against a measured baseline."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Measure a feature-disabled baseline, assert that an injected control watch changes the counter by exactly one, then verdict on calibrated feature-enabled excess streams."
+}

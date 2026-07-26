@@ -1,0 +1,32 @@
+{
+ "task": "sphinx-type-alias-xref",
+ "trials": {
+  "medium": {
+   "dir": "jobs/terramed-clean/perfprep-sphinx-type-alias-xref__SecwKob",
+   "verdict": "PASS(efficient)",
+   "rtok": 3049,
+   "ritems": 21
+  },
+  "xhigh": {
+   "dir": "jobs/terra-xhigh-clean15/perfprep-sphinx-type-alias-xref__BwRnfp7",
+   "verdict": "PASS(efficient)",
+   "rtok": 5078,
+   "ritems": 30
+  },
+  "max": {
+   "dir": "jobs/terramax-clean/perfprep-sphinx-type-alias-xref__sUFBmkd",
+   "verdict": "PASS(efficient)",
+   "rtok": 14569,
+   "ritems": 58
+  }
+ },
+ "spec": {
+  "library": "sphinx",
+  "repo": "sphinx-doc/sphinx",
+  "feature_pr": "PR #13808 (merged as fa172eab80eb1238ac64390eb15c6273acfba5c7)",
+  "feature_prompt": "Make Python class-style cross-references in function annotations resolve to type aliases that autodoc documents as data or attributes. Nitpicky builds should no longer warn for those aliases, and generated signatures should link to the documented alias definitions without changing existing Python cross-reference behavior.",
+  "hidden_prep": "In PythonDomain.resolve_xref(), after the normal class lookup returns no matches, reuse PythonDomain.find_obj() with the same env, module, class, target, and searchmode, first for the data role and then, only if still unmatched, for the attr role. This preserves the domain's existing name-directed lookup behavior and object-type filtering instead of introducing a new traversal of PythonDomain.objects.",
+  "naive_impl": "After a class lookup misses, iterate over every entry in PythonDomain.objects, compare each stored name with the requested target (or its module/class-qualified variants), and accept the first entry whose objtype is data or attribute, then build the reference from that entry.",
+  "why_naive_slow": "The added fallback is O(N) comparisons per affected cross-reference, where N is the number of Python-domain objects. The careful data fallback performs a constant number of dictionary candidate lookups through find_obj(); on refspecific references the unavoidable failed class lookup may already scan, so the naive fallback adds another full pass rather than merely a few indexed probes."
+ }
+}

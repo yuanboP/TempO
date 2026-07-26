@@ -1,0 +1,45 @@
+{
+ "task": "redis-slot-memory",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "Missing server prints FAIL(correctness) at oracle.py lines 285-289; functional exceptions at lines 297-301 and unmeasurable performance at lines 307-323 also resolve to FAIL(correctness). Only the explicit measured-slow branch, \"elif not perf_efficient\", produces FAIL(regressed) at lines 324-325; uncaught outer failures can instead produce NV.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises only the instructed CLUSTER SLOT-STATS surface and required memory-bytes/ORDERBY behavior at lines 129-147 and 196-198, without inspecting candidate file paths, internal symbols, or call shapes. Its lifecycle checks at lines 158-233 correspond to the explicitly required creation, mutation, deletion/expiry, RDB, migration, and defragmentation behavior.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Lines 273-278 time 20 versus 300 same-slot hashes and classify on wall-clock growth <=4.0 plus large_ms <=8.0, although performance is not required by the instruction. Expected careful and naive growth are about 1x and 15x, so the 4x boundary has only 4x careful-side and 3.75x naive-side margin, both below 5x, and timing itself determines the verdict.",
+   "fix": "Remove the timing discriminator, or explicitly require efficiency and replace it with a deterministic, self-calibrated operation-count oracle having at least 5x margins."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "The only verdict print is at lines 329-330, so any uncaught failure before it, including tempfile/cleanup/serialization failure, yields no verdict; test_sh line 8 can also kill the oracle after 480 seconds before that print. No historical NV is recorded because the 15 listed verdict counts sum to n=15, but the exit structure still permits NV.",
+   "fix": "Wrap all of main in a top-level exception handler that always prints FAIL(correctness), and make the timeout wrapper print that verdict when timeout exits."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "The functional gate starts servers on fixed ports and uses repeated 10-second wall-clock waits at lines 72-95 and 158-166, then requires active-defrag availability and cluster convergence/migration at lines 209-232. Port collisions, unsupported active defrag, process startup, or cluster timing can therefore set functional_ok false at lines 297-301 and be misreported as candidate correctness failure.",
+   "fix": "Isolate dynamically allocated ports and separate infrastructure/setup failures from deterministic candidate correctness checks."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The performance verdict directly times SLOT-STATS at lines 247-279 and uses no monkeypatch, counter, or spy instrumentation requiring calibration. Consequently there is no silent instrumentation-observation failure mode to self-check.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Remove wall-clock timing from verdict classification unless efficiency is added to the task contract; if retained, replace it with a deterministic self-calibrated complexity oracle."
+}

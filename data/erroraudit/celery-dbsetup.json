@@ -1,0 +1,45 @@
+{
+ "task": "celery-dbsetup",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "Any exception in the 30 trial children, including assertion, import, JSON-decoding, or candidate correctness failures, is caught at oracle.py:193-205 and printed as FAIL(regressed) at oracle.py:206. Only the earlier functional loop maps exceptions to FAIL(correctness) at oracle.py:184-191, so a broken implementation that happens to pass those four cases can be mislabeled slow.",
+   "fix": "Classify every trial exception or malformed result as FAIL(correctness), reserving FAIL(regressed) only for successfully collected calibrated performance counts."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The instruction requires immediate table existence but not a SQLAlchemy call shape, while oracle.py:33-45 patches only MetaData.create_all and oracle.py:220 requires exactly one observed call in every trial. The reference happens to use ResultSession to trigger that call (reference_careful:31-41), but legitimate implementations using direct DDL, per-table create, or an idempotent zero-call path would be rejected.",
+   "fix": "Grade observable eager/lazy table behavior and use implementation-agnostic work accounting rather than requiring one MetaData.create_all call."
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Careful runs produce 1 call and the sampled naive run produces 2, while oracle.py:220 uses the exact threshold of 1; the separation is only 2x, not at least 5x. Elapsed time is collected at oracle.py:209-217 but never participates in the verdict.",
+   "fix": "Redesign and calibrate the workload so naive and careful controls differ by at least 5x before setting a count threshold."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "run_child has no timeout at oracle.py:164-179, so a hung child is killed only by the wrapper's 480-second timeout at test_sh:7 and no verdict string is printed. Post-trial extraction and statistics at oracle.py:209-218 are also outside either exception handler and can crash verdictlessly on malformed child JSON; verdict_stats contains no explicit NV verdict history.",
+   "fix": "Add bounded child timeouts and wrap all verification/postprocessing in a top-level handler that always emits FAIL(correctness)."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate uses per-case temporary SQLite databases at oracle.py:61-63 and local SQLAlchemy inspection/store-result checks at oracle.py:65-142, with no network or external service. Its only wall-clock dependency is the generous whole-oracle wrapper timeout at test_sh:7.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict depends on a MetaData.create_all monkeypatch counter at oracle.py:33-45 and exact counts at oracle.py:209-223, but no in-run naive control demonstrates that two redundant calls are observed. Functional-case counts are merely returned at oracle.py:75,86,103,142 rather than asserted as careful and naive calibration controls.",
+   "fix": "Run known naive and careful controls under the same patch and abort with FAIL(correctness) unless their observed counts match calibrated expectations."
+  }
+ ],
+ "nv_explanation": "no NV history; however, an unbounded child hang reaching test_sh:7 or an exception in oracle.py:209-218 can still terminate without any verdict string",
+ "overall": "BROKEN",
+ "top_fix": "Change the trial exception path at oracle.py:193-207 to emit FAIL(correctness), never FAIL(regressed), unless valid performance metrics were collected."
+}

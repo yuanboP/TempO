@@ -1,0 +1,45 @@
+{
+ "task": "sphinx-type-alias-xref",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The only regression verdict is guarded by `if metric['extra_fallback_examinations'] > MAX_EXTRA_EXAMINATIONS` after both correctness stages return (lines 193-196); all explicit feature failures call `fail('correctness', ...)` (lines 112-125, 155-175).",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle checks the required public behavior through a nitpicky build and `PythonDomain.resolve_xref` (lines 84-125, 142-168), without inspecting implementation files, helper names, or internal call shapes.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "none",
+   "evidence": "The careful result is 50,100,000 total examinations and 0 extra, while the sampled naive result is 100,200,000 total and 50,100,000 extra; the 100,000-extra cutoff from lines 20-24 and 177-185 leaves a zero-versus-cutoff efficient margin and a 501x naive-side margin.",
+   "fix": "none"
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "There is no top-level exception handler around `main()` (lines 189-206), and the wrapper's `timeout 480` can terminate the oracle before any verdict; filesystem, subprocess-launch, import, or unexpected resolver exceptions likewise produce no verdict.",
+   "fix": "Wrap the full oracle in exception and timeout handling that prints `FAIL(correctness)` before exiting."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional gate is a deterministic local Sphinx build in a fresh temporary directory with no network or external service (lines 84-125), and it does not select tests or use an internal wall-clock threshold.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "critical",
+   "evidence": "`CountingDict` only increments through `__iter__`, `items`, and `values` (lines 28-65), but the measured workload merely resets the counter and trusts `total - EXPECTED_CLASS_SCAN` (lines 171-185). It never asserts that a forced naive control is counted or that a known careful access is not, so a bypass or silent counter failure can report zero extra and pass.",
+   "fix": "Add in-run naive-scan and careful-lookup controls that assert the counter records the expected extra scan and zero extra respectively before grading."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "NEEDS-FIX",
+ "top_fix": "Self-calibrate CountingDict in every run with forced naive and careful controls, failing correctness if their observed counts do not match expectations."
+}

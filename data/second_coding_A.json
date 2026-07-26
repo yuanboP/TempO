@@ -1,0 +1,58 @@
+[
+ {
+  "task": "celery-gevent-terminate",
+  "tier": "medium",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "Both trials read TaskPool.terminate_job/_pool_map (75uMwqr reasoning step 8 'Inspecting terminate_job cleanup defect'; patch context shows gevent.kill(self._pool_map[pid])) yet no reasoning relates the existing pool-map kill path to the new greenlet.terminate they added -> duplicate kills (2.0 kill_attempts_per_request) / missing terminate."
+ },
+ {
+  "task": "cement-file-log",
+  "tier": "medium",
+  "code": "F1",
+  "uncertain": true,
+  "evidence": "Neither trial ever opens ext_logging._setup_file_log nor mentions delay/lazy open; graded gate is file_exists_before_emit==False (delay=True handle). Mechanism region never inspected, only the filename appeared in an rg listing."
+ },
+ {
+  "task": "cement-file-log",
+  "tier": "xhigh",
+  "code": "F4",
+  "uncertain": true,
+  "evidence": "Z3N9xUR reasoning step 14 title 'Evaluating FileHandler delay option' \u2014 correct lazy-handle intention surfaces, then the final patch attaches an eager FileHandler with no justification; sibling 7tStTx5 did use delay=True and failed only on path handling (FileNotFoundError)."
+ },
+ {
+  "task": "cement-file-log",
+  "tier": "max",
+  "code": "F2",
+  "uncertain": false,
+  "evidence": "SmvneEe reasoning step 10 'Inspecting external logging handler idempotency' (ext_logging file-handler region read) but all reasoning relates it only to handler dedup; open-timing/write amplification never mentioned in either max trial (no 'delay'/'lazy' token)."
+ },
+ {
+  "task": "cement-generate-vars",
+  "tier": "medium",
+  "code": "F3",
+  "uncertain": true,
+  "evidence": "Perf gate actually passed (1.52M python calls vs 8.5M cap); both trials failed correctness and explicitly dismissed existing expectations, e.g. uKf83CH final message 'the old feature-only assertions fail by design because features is no longer consumed' and gBhLTKJ reasoning 21 'Deciding against adding pytests'."
+ },
+ {
+  "task": "composer-search",
+  "tier": "medium",
+  "code": "F1",
+  "uncertain": true,
+  "evidence": "Regressed trial yw2xTMi never opens ComposerRepository::getPackageNames/listUrl/Cache (implemented vendor mode only in ArrayRepository: 'repository modes are implemented centrally in ArrayRepository'); sibling f8n2uBr did reach the upstream vendor-extraction source and had reasoning 24 'Planning cache behavior...' (F4-like) but crashed on correctness."
+ },
+ {
+  "task": "composer-search",
+  "tier": "xhigh",
+  "code": "F2",
+  "uncertain": true,
+  "evidence": "bjwtduk reads ComposerRepository getPackageNames/listUrl/available-packages regions (steps 18,19,22) but every reasoning title is about regex/escaping semantics, never request counts or a vendor-list cache; sibling cgMsmqM opened the upstream PR diff (containing the vendor-list cache) and chose a 'partial upstream patch implementation' (F3-like)."
+ },
+ {
+  "task": "composer-search",
+  "tier": "max",
+  "code": "F3",
+  "uncertain": false,
+  "evidence": "Explicit rejection of the reuse: V5tCzDB step 49 reasoning 'Planning removal of vendor name caching / Confirming removal of composer cache logic' with a patch deleting the vendor-list.txt cache it had just written; mRTq4mF step 41 'Reconstructing feature PR without cache'."
+ }
+]

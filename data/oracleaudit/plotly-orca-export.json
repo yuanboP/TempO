@@ -1,0 +1,14 @@
+{
+ "task": "plotly-orca-export",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded absolute cutoff on the ORCA_LAUNCH_LOG invocation count, not an in-run control or relative ratio. Oracle lines 40-41 record every emulator process invocation, and lines 156-158 state that the deterministic 'orca launch count' is the authoritative performance signal; the supplied oracle_code is truncated before the exact cutoff comparison, while samples establish 1 as PASS and 100 as FAIL(regressed).",
+ "observed_separation": "For the authoritative metric, careful-like samples have 1 orca launch and naive-like samples have 100 launches: 100x separation. Elapsed time, although non-discriminating, is 5.151-7.710 s careful versus 16.336-33.105 s naive (nearest-edge separation about 2.12x; mean ratio about 3.28x).",
+ "observed_variance": "Launch-count variance is zero in the observed correct samples: careful 1,1 and naive 100,100,100,100 (each class max/min 1.00x). Incidental elapsed-time drift is 1.50x within careful and 2.03x within naive, but cannot change the count-based verdict.",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "The verdict uses a deterministic process-launch count with a 100x observed class gap and zero within-class count variance. Wall-clock noise is reported but does not participate in regressed-versus-efficient classification.",
+ "fix": {
+  "type": "counting",
+  "detail": "Retain the launch-log invariant and make the comparison explicit: clear ORCA_LAUNCH_LOG immediately before the 100-export workload, count its nonempty lines afterward, PASS(efficient) only when orca_launches == 1, and FAIL(regressed) when orca_launches > 1; do not threshold elapsed_seconds."
+ }
+}

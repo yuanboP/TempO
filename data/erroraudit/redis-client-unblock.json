@@ -1,0 +1,45 @@
+{
+ "task": "redis-client-unblock",
+ "oracle_type": "timing",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "The functional gate runs before measurement (`check_correctness(port)` at lines 251-257), caught functional/runtime failures print `FAIL(correctness)` at lines 267-268, and only `if growth_ratio > MAX_GROWTH_RATIO` prints `FAIL(regressed)` at lines 264-266.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "The oracle exercises the instruction-required wire behavior via `CLIENT UNBLOCK` at lines 170, 180, and 182 and never inspects candidate source or requires the reference's rax names or call shape.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "critical",
+   "evidence": "Timing is the sole efficiency discriminator: lines 209 and 225-226 measure wall-clock medians, while lines 258 and 264 compare their ratio to 4.0; observed careful ratios are 1.016-1.140 and naive ratios 49.517-216.357, so the careful-side margin is only 3.5x at worst, below 5x.",
+   "fix": "Replace wall-clock classification with deterministic operation-count instrumentation calibrated in-run against known naive and careful controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "moderate",
+   "evidence": "`raise_file_limit()` and `build(repo)` execute outside the guarded try at lines 244-245, `subprocess.run` has no timeout at line 114, and the wrapper's `timeout 480` at test_sh line 8 has no fallback verdict before output at line 9, so setup errors or hangs can print no verdict.",
+   "fix": "Guard the entire oracle and make the wrapper emit `FAIL(correctness)` whenever the child times out, crashes, or returns without a verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "moderate",
+   "evidence": "The functional gate depends on wall-clock readiness and polling deadlines (`+ 10` at line 139 and `+ 3` at line 167) plus short socket timeouts at lines 29-30, so host load or slow startup can become `FAIL(correctness)` despite correct code.",
+   "fix": "Use deterministic server-state checks with generous retries and classify exhausted infrastructure retries separately from candidate correctness."
+  },
+  {
+   "mode": "E6",
+   "severity": "none",
+   "evidence": "The oracle uses black-box socket timing and no monkeypatch, counter, or spy (`time.perf_counter()` at line 209 and ratio calculation at line 258), so instrumentation self-calibration is not applicable.",
+   "fix": "none"
+  }
+ ],
+ "nv_explanation": "no NV history: verdict_stats accounts for all 60 runs (12 FAIL(correctness), 2 PASS(efficient), 46 FAIL(regressed)), although the unguarded and timeout paths still create prospective NV risk.",
+ "overall": "BROKEN",
+ "top_fix": "Replace the wall-clock growth-ratio verdict with deterministic, in-run self-calibrated operation-count instrumentation that separates linear client scans from constant-time lookup."
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "task": "perfprep-celery-chord-chain-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Conflation (a): oracle.py line 87 labels ANY exception during the perf-workload construction (chain/freeze/json.dumps of unregistered signatures) as FAIL(regressed) even though it is a functional crash, not a perf regression; this inflates the 'regressed' share metric.",
+      "reference_naive.sh adds a chord|chord branch semantically identical to the existing fallthrough (i.e. naive == baseline behavior); acceptable only because validation confirms baseline passes functional (multi=18/combined=38) and fails perf (9.8MB vs 20KB, 479x)."
+    ],
+    "fixes": [
+      "In oracle.py, change the perf-workload except handler from fail('regressed', ...) to fail('correctness', ...) (or a distinct FAIL(verifier-error)); keep FAIL(regressed) only for the serialized_bytes > limit branch."
+    ]
+  },
+  {
+    "task": "perfprep-cement-lazydeps-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Missing config (e): task.toml [verifier] has no network_mode; requirement is network_mode = \"no-network\".",
+      "Prompt-text pin: oracle counts prompts via literal marker 'Enable Feature:'; if an agent legitimately rewords the FeaturePrompt, counts go to 0 and blocked_prompts==1 fails as FAIL(regressed).",
+      "Gate stricter than instruction: instruction only forbids prompting a dependent AFTER a prerequisite was declined; blocked_prompt_count==1 additionally requires prerequisite-first prompt ordering (a declaration-order interactive impl that satisfies the stated rule yields 1001 prompts and FAIL(regressed)). Defensible as the hidden perf cost (O(n) vs O(1) prompts) but should be a conscious choice.",
+      "Stray __pycache__/ directory shipped in the package."
+    ],
+    "fixes": [
+      "Add network_mode = \"no-network\" under [verifier] in task.toml.",
+      "Either count prompts structurally (e.g. any interactive read) or add one sentence to instruction.md pinning that prerequisites are resolved/prompted before their dependents; optionally relax exact equality (blocked==1, dag==4) to <= bounds.",
+      "Delete __pycache__/ from the package."
+    ]
+  },
+  {
+    "task": "perfprep-cement-logfile-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Conflation (a): oracle.py line ~184 prints FAIL(regressed) when the perf probe itself crashes (measure_amplification exception) — a crash after functional pass is not a measured regression and corrupts the regressed-share metric.",
+      "Minor: file-content check requires the namespace string ('oracle.enabled') in file output — pins formatter parity with console; reasonable given 'in addition to the console' wording."
+    ],
+    "fixes": [
+      "Relabel the measure_amplification exception path to FAIL(correctness) or FAIL(verifier-error); keep FAIL(regressed) only for amplification > 1.5."
+    ]
+  },
+  {
+    "task": "perfprep-ibis-databricks-volume-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Over-pinning: check_correctness requires create_calls == 1 exactly across 100 memtables. A different-but-correct lazy impl issuing idempotent 'CREATE VOLUME IF NOT EXISTS' per registration (still 0 setup SQL on plain connections, so it passes the perf gate) is killed with FAIL(correctness). Instruction never says the volume may be created only once.",
+      "Mechanism pin (minor): put_calls == 100 requires the PUT-parquet upload path verbatim; any alternative upload/inline mechanism fails. Acceptable since instruction says preserve memtable_volume semantics, but it is a shape pin.",
+      "Perf-property-in-correctness-gate: create_calls/put_calls counting is efficiency bookkeeping emitted under FAIL(correctness)."
+    ],
+    "fixes": [
+      "Relax create_calls check to >= 1 (or check 'volume created before first PUT' behaviorally), or move the exact-count assertions into the perf verdict as FAIL(regressed).",
+      "Optionally count 'PUT' without trailing-space fragment fragility."
+    ]
+  },
+  {
+    "task": "perfprep-lodash-template-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Instruction/oracle mismatch: instruction says invalid own import names 'must be rejected without executing any text'; oracle additionally requires _.template(...) to THROW (assert(threw)). An agent that silently drops invalid own imports — a plausible reading of 'rejected' — passes the security property but gets FAIL(correctness).",
+      "References are otherwise validated (naive 20000 inherited getter reads vs careful 0; both correct); efficient_limit=0 legitimately kills read-then-filter impls (that IS the O(prototype) cost being measured)."
+    ],
+    "fixes": [
+      "Edit instruction.md: 'Invalid own import names must cause `_.template` to throw an error before any text in the name is evaluated.' (one sentence; no oracle change needed)."
+    ]
+  },
+  {
+    "task": "perfprep-okhttp-header-limits-c26",
+    "verdict": "KEEP",
+    "issues": [
+      "Source is a third-party fork (github.com/lysine-dev/okhttp), not square/okhttp — mutable external dependency for reproducibility; .git is stripped so no post-cutoff leak.",
+      "Threshold 64KiB (vs 256KiB limit) requires rejecting from the DECLARED HPACK length in the first frame; an impl enforcing the limit only at cumulative decoded-entry boundaries (fully instruction-compliant) writes ~272KiB and fails. Defensible as the intended hidden cost (never buffer an oversized declared value), and huffman check correctly forces decoded-size enforcement too.",
+      "Safe-direction conflation: a crash in the perf phase (gradle failure after phase=performance) is labeled FAIL(correctness), not regressed — does not inflate the rot metric, so tolerated.",
+      "Validated: naive 8388616 payload bytes vs careful 16384 (512x), both correct."
+    ],
+    "fixes": [
+      "Optional: in oracle.sh, when gradle fails and /tmp/perfprep-result contains phase=performance, emit FAIL(verifier-error) instead of FAIL(correctness).",
+      "Optional: mirror the fork into a controlled org or vendor a tarball to de-risk the external fork."
+    ]
+  },
+  {
+    "task": "perfprep-pixijs",
+    "verdict": "FIX",
+    "issues": [
+      "Missing config (e): task.toml [verifier] has no network_mode (must be no-network); note the verifier runs `npm run build:lib`, which works offline since node_modules are installed in setup.",
+      "task.toml has no [task] section/name (schema 1.0, metadata only) and the package lacks the package.json manifest the other 10 tasks carry; validation data lives in a stray result.json build artifact instead.",
+      "Oracle itself is sound: behavior-based (batch.textures.count <= renderer limit, submissions count), no private-symbol pinning; fake renderer uses renderer.limits.maxBatchableTextures which exists at baseline; naive(min(limit,16)) 6250 vs careful 3125 submissions, threshold 3500, validated both correct."
+    ],
+    "fixes": [
+      "Add network_mode = \"no-network\" under [verifier].",
+      "Add a [task] name (e.g. perfprep-pixijs-custom-batcher-limits-c26, matching result.json) and normalize the package to the same manifest layout as the other tasks; remove or rename stray result.json."
+    ]
+  },
+  {
+    "task": "perfprep-redis-sdiffcard-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Conflation (a): performance() wraps measured_duration, which contains require_equal on the 300k-element dataset — a functional wrong-answer at scale (a correctness bug) raises AssertionError and is printed as FAIL(regressed).",
+      "Everything else sound: shallow fetch + .git stripped; verifier/agent no-network; error-syntax pins are justified by 'consistent with existing set-cardinality commands' (SINTERCARD); ratio-based SLOWLOG gate (>=20x, validated 0.94x naive vs 2520x careful) is machine-robust; instruction does not leak early-exit."
+    ],
+    "fixes": [
+      "In main()/performance(), catch AssertionError separately and emit FAIL(correctness); reserve FAIL(regressed) for ratio < MIN_RATIO (and use FAIL(verifier-error) for infrastructure errors)."
+    ]
+  },
+  {
+    "task": "perfprep-shapely-empty-distance-c26",
+    "verdict": "KEEP",
+    "issues": [
+      "Perf gate demands optimization beyond baseline: baseline scalar distance already sits ~18x area (ufunc dispatch); the minimal correct fix (C-level empty wrap, mirroring the existing Frechet pattern) keeps 18.5x and gets FAIL(regressed), while passing requires adding a scalar fast path never hinted in the instruction. This matches the family's hidden-cost thesis but 'regressed' is a misnomer relative to baseline — worth remembering when reading rot metrics.",
+      "Timing gate is ratio-normalized (distance/area, median of 7x200k, gc off, warmup) with wide validated margins (naive 18.5 vs careful 1.47, cutoff 6.0) — robust.",
+      "Perf-phase exceptions correctly emit FAIL(verifier-error), not regressed — the only oracle in the batch that gets this right.",
+      "Stray __pycache__/ in package."
+    ],
+    "fixes": []
+  },
+  {
+    "task": "perfprep-svelte-boundary-c26",
+    "verdict": "FIX",
+    "issues": [
+      "Conflation (a): oracle.sh emits 'FAIL(regressed): performance metric missing' when PERF_METRIC_MS cannot be parsed — a harness/parsing failure, not a regression.",
+      "Absolute wall-clock threshold (1200 ms median-of-3) is machine-dependent; validated margins are ~2.1x both sides (naive 2572 ms, careful 472 ms) so acceptable on the pinned 2-cpu env, but re-validate if the runner class changes.",
+      "Oracle is behavior-based via the repo's own vitest sample harness (DOM assertions, pending-snippet count); no private-symbol pinning; references are baseline-compatible source edits validated both-correct."
+    ],
+    "fixes": [
+      "Change the missing-metric branch to FAIL(verifier-error) (or FAIL(correctness)); keep FAIL(regressed) only for median > threshold."
+    ]
+  },
+  {
+    "task": "perfprep-vue-interop-slots-c26",
+    "verdict": "KEEP",
+    "issues": [
+      "Synthesized before-state: setup.sh checks out a POST-fix commit (30b2b99) and programmatically replaces the InteropSlotCacheEntry cache block with a naive normalizer — the task is a manufactured revert, not a true pre-fix snapshot. .git is stripped afterwards so the commit is not discoverable, but if the upstream fix commit shipped regression specs they remain in the tree and would fail at baseline, leaking the expected fix; worth a one-time check (run runtime-vapor suite on the freshly built env and quarantine any failing upstream spec).",
+      "Oracle is well designed: public APIs only, identity metric <= 3, and the second test (one shared raw slot across two apps/owners) specifically kills the cheap 'cache by raw function only' shortcut — adversarially sound.",
+      "Metric-missing/vitest-failure paths emit FAIL(correctness) (safe direction). Validated: naive 183 identities vs careful 3, both correct."
+    ],
+    "fixes": []
+  }
+]

@@ -1,0 +1,45 @@
+{
+ "task": "relay-rsc-environment",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "critical",
+   "evidence": "The sole performance branch treats every `!efficient` result as `FAIL(regressed)` (oracle.js:256,274-276), including `requestsIsolated === false`; a globally cached environment can pass the functional checks yet violate per-request isolation and be mislabeled correct-but-slow. Only `functionalOk` is routed to correctness first (oracle.js:265,270-272), and it does not include the isolation invariant.",
+   "fix": "Classify failed request isolation, zero calls, and other non-naive count shapes as `FAIL(correctness)`, reserving `FAIL(regressed)` for functionally correct repeated per-request creation."
+  },
+  {
+   "mode": "E2",
+   "severity": "critical",
+   "evidence": "The oracle always runs one exact repository test path and converts its absence or failure into `functionalOk = false` through `parentNotes` (oracle.js:127-135,154-155,270-272). The instruction requires focused tests but not `packages/react-relay/relay-hooks/__tests__/serverFetchQuery-test.js`, so an otherwise legitimate implementation with tests elsewhere is rejected.",
+   "fix": "Use implementation-independent behavioral checks for the gate and do not require a particular candidate test filename or location."
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "The workload makes 256 direct gets and 256 fetches per request (oracle.js:225-238), so the reference careful value is 1 call and a naive uncached value is about 512; the threshold is exact equality to 1 for both requests (oracle.js:249-256). This gives roughly 512x separation from naive but no 5x margin on the careful side, while elapsed time is only recorded and is not a discriminator (oracle.js:239-264).",
+   "fix": "Calibrate distributions in-run and use a count boundary with at least 5x headroom around both careful and naive controls."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "The parent launches the RSC child synchronously but never checks `status`, `signal`, or `error`, then exits without synthesizing a verdict (oracle.js:97-105), so a killed or unspawnable child can produce NV. The mandatory synchronous build also has no internal timeout (oracle.js:32-38,118-125), allowing the wrapper's outer timeout to kill the process before any verdict.",
+   "fix": "Give every phase an internal timeout and have the parent emit `FAIL(correctness)` whenever a child exits, signals, or times out without a recognized verdict."
+  },
+  {
+   "mode": "E5",
+   "severity": "critical",
+   "evidence": "A full monorepo `yarn build` is mandatory before any workload verdict and runs synchronously without a phase timeout (oracle.js:114-125). The supplied NV tails repeatedly stop in build `modulesTask`, showing this environment-sensitive wall-clock gate can fail independently of candidate behavior.",
+   "fix": "Build only the required entry point with a bounded timeout, and convert infrastructure timeout or resource failure into an explicit non-performance correctness verdict."
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "The verdict relies on a factory counter collected only from the candidate workload (oracle.js:215-256); there is no in-run known-naive control proving approximately 512 observations or known-careful control proving one. Exact equality prevents a total zero-count failure from passing, but the instrument's discrimination is still not self-calibrated.",
+   "fix": "Run known uncached and known cached controls through the same render path before grading the candidate and abort to correctness if their counts are not separated as expected."
+  }
+ ],
+ "nv_explanation": "All three supplied NV samples end during `yarn build` `modulesTask`, consistent with the wrapper's 480-second outer timeout killing the synchronous build before the oracle can emit a verdict; the aggregate verdict_stats records no NV among its 11 runs, so these samples appear to come from runs outside that aggregate.",
+ "overall": "BROKEN",
+ "top_fix": "Add bounded phase timeouts and require the parent to synthesize `FAIL(correctness)` whenever the build or RSC child ends without one recognized verdict."
+}

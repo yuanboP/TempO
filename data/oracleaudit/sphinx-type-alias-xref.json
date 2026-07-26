@@ -1,0 +1,14 @@
+{
+ "task": "sphinx-type-alias-xref",
+ "discriminator": "counting",
+ "threshold_source": "Hardcoded absolute count allowance: line 24 `MAX_EXTRA_EXAMINATIONS = 100_000`; lines 177-178 compute `total = objects.examined` and `extra = max(0, total - EXPECTED_CLASS_SCAN)`; lines 195-196 fail when `metric['extra_fallback_examinations'] > MAX_EXTRA_EXAMINATIONS`.",
+ "observed_separation": "The discriminator is 0 extra examinations for all 16 efficient metric samples versus 50,100,000 for the one naive-like regressed sample, a 50,100,000-count gap; the naive value is 501x the 100,000 threshold (entry totals 100,200,000 versus the usual careful 50,100,000, exactly 2.00x).",
+ "observed_variance": "Observed cross-run range of the discriminator within efficient samples is 0 (all 16 are exactly 0); only one naive-like sample is present, so its cross-run variance cannot be estimated. Raw efficient entry counts range from 0 to 50,100,000 because one direct-lookup implementation performs no iteration, but both map deterministically to 0 extra examinations.",
+ "flip_risk_samples": [],
+ "verdict": "ROBUST",
+ "why": "The verdict uses deterministic registry-entry counts rather than wall-clock time, and the observed naive-like result is 501x beyond the threshold while every efficient result is exactly zero extra. No sampled metric is remotely near the decision boundary.",
+ "fix": {
+  "type": "counting",
+  "detail": "Retain `CountingDict.examined` as the invariant and replace the magic literal with `MAX_EXTRA_EXAMINATIONS = ALIASES * RESOLUTIONS` (100,000); continue failing when `max(0, objects.examined - EXPECTED_CLASS_SCAN) > MAX_EXTRA_EXAMINATIONS`, i.e. count object-registry entries iterated by fallback resolution rather than elapsed time."
+ }
+}

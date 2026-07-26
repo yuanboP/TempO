@@ -1,0 +1,51 @@
+{
+ "task": "c26pool--lodash-template-c26",
+ "oracle_type": "counting",
+ "findings": [
+  {
+   "mode": "E1",
+   "severity": "none",
+   "evidence": "`oracle.js:49-55` catches load errors with `correctnessFailure(...)`, and `oracle.js:57-106,127-134` likewise classify functional assertions and workload exceptions as `FAIL(correctness)`. The only `FAIL(regressed)` branch is `oracle.js:144-145` (`if (inheritedReads > 0)`), reached after the functional workload succeeds.",
+   "fix": "none"
+  },
+  {
+   "mode": "E2",
+   "severity": "none",
+   "evidence": "`oracle.js:63-103` tests precisely the instructed own-name rejection, inherited-import exclusion, valid own imports, inherited options exclusion, and default imports. Loading `lodash.js` at `oracle.js:6-8` matches the mandated `/workspace/lodash` target and the reference solution's built artifact.",
+   "fix": "none"
+  },
+  {
+   "mode": "E3",
+   "severity": "moderate",
+   "evidence": "`oracle.js:108-110,136-145` gives a careful expected count of 0, a naive inherited-copy count of 5000 getters x 4 compilations = 20000, and an efficient limit of exactly 0. Although the naive side is widely separated, the threshold has no multiplicative or absolute cushion on the careful side, so it does not meet the requested >=5x margin on both sides.",
+   "fix": "Calibrate repeated careful and naive controls, then place a nonzero threshold between their observed ranges with the required margins."
+  },
+  {
+   "mode": "E4",
+   "severity": "critical",
+   "evidence": "`test_sh:10-14` lets `timeout 540` or a Node crash produce output with no canonical verdict and supplies no fallback verdict line. Additionally, metric setup at `oracle.js:108-125` is outside any catch, so an exception there also exits without a verdict.",
+   "fix": "After execution, emit `FAIL(correctness)` exactly once whenever no canonical verdict line was captured, including timeout and crash cases."
+  },
+  {
+   "mode": "E5",
+   "severity": "none",
+   "evidence": "The functional checks at `oracle.js:49-106,127-134` are local and deterministic, with no network, external service, random selection, or tight timing discriminator. The wrapper's 540-second bound at `test_sh:10` is far above this small fixed workload, so ordinary environment variance should not trip it.",
+   "fix": "none"
+  },
+  {
+   "mode": "E6",
+   "severity": "moderate",
+   "evidence": "`oracle.js:108-145` initializes getter counters and immediately measures only the candidate; it never runs known-naive and known-careful controls in the same process. Thus the oracle does not prove that the getter instrument observes the expected 20000 naive reads and 0 careful reads before trusting a zero candidate count.",
+   "fix": "Run in-process naive and careful control copies and fail correctness if their counts do not self-calibrate to the expected separated values."
+  },
+  {
+   "mode": "E7",
+   "severity": "critical",
+   "evidence": "Explicit `finish` calls at `oracle.js:10-20,144-147` print one canonical verdict, but timeout/crash paths print none; moreover `test_sh:12` uses unanchored `grep -q \"PASS(efficient)\"`, so candidate-controlled error text can award 1.0 even when the actual verdict is `FAIL(correctness)`. Reward is prewritten at `test_sh:6-7`, but verdict/reward consistency is not guaranteed on every path.",
+   "fix": "Parse one anchored standalone canonical verdict line, synthesize `FAIL(correctness)` when absent, and derive reward only from that parsed line."
+  }
+ ],
+ "nv_explanation": "no NV history",
+ "overall": "BROKEN",
+ "top_fix": "Replace the wrapper's substring grep with exact standalone verdict parsing and emit a single `FAIL(correctness)` fallback for timeout, crash, or missing-verdict output before writing reward."
+}

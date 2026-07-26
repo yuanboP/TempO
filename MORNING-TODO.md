@@ -138,6 +138,23 @@
 - 机制分析与干预都只在**一个基座模型**上做(已写进 Limitations)
 - svelte 新 oracle 让所有臂全灭(臂间对比是常数,不影响结论),建议按 E3 口径复查是否修过头
 
+## 这一晚的方法论收获(可能比任何单条修改都重要)
+
+六轮对抗性评审下来,**每一轮抓到的最致命问题都是同一类:哪些 trial 在池子里**。不是实验做错了,是「我以为的池子」和「代码实际取的池子」不一致。而且其中约一半的错误是**我在优化过程中新引入的**——改一处措辞就悄悄改变了一个数字的含义。
+
+所以现在有四个守卫脚本,任何人改完数字跑一遍就知道有没有漂移:
+
+| 脚本 | 查什么 |
+|---|---|
+| `verify_paper_numbers.py` | Table 1 每一格 vs 规范数据 |
+| `check_paper_vs_data.py` | **12 项 headline 数字:从数据源重算,并确认编译出的 PDF 里确实写了这个数** |
+| `check_branch_consistency.py` | 四个分支共享的数字不许分叉(v4 的有意差异已白名单) |
+| `page_budget.py` | AAAI 双栏页数估算 |
+
+论文里也因此多了一段「Which trials are in which pool」,把三个池子(304 单元格 / 387 逐题 / 干预臂)一次说清。评审第五轮的原话:「仍然薄的地方只有一个,而且每一轮都是同一个。」现在它被写在正文里了。
+
+另外有一份 `paper/SUBMIT-CHECKLIST.md`,提交前照着走即可。
+
 ## 坐标
 - 重判 `data/o1_wave_verdicts.json` · 二次编码 `data/second_coding_{A,B}.json` · 统计 `scripts/stats_paired_tests.py` · 守卫 `scripts/verify_paper_numbers.py`
 - 调研 `data/paper_survey/`:`aaai_requirements.md`(截稿+检查表)、`accepted_agent_benchmarks.md`(4 篇录用论文精读+12 条可偷的招)、`reviewer_failure_modes.md`(30 条 OpenReview 评审,12 类毙稿理由+逐条防御话术)、`compression_playbook.md`(7 页预算)、`slopcode_positioning.md`、`review_validity.md` / `review_round2.md`(两轮对抗性评审)

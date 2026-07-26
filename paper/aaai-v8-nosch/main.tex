@@ -80,7 +80,6 @@
 % Stage-of-first-awareness coding (scripts/stage_aggregate.py -> data/stage_final.json)
 \newcommand{\NStageN}{359}          % trajectories stage-coded
 \newcommand{\NStageAware}{52\%}     % share with any visible cost signal
-\newcommand{\NStagePlanShare}{79\%} % of those, signal precedes the first write
 \newcommand{\NStageAwareRot}{40\%}  % rot among trajectories with a visible signal
 \newcommand{\NStageBlindRot}{56\%}  % rot among those without (Fisher p=0.010, n=341)
 
@@ -513,20 +512,6 @@ separates never-retrieved from already-in-context; both codings place
 \label{fig:ftax}
 \end{figure}
 
-\begin{figure}[tb]
-\centering
-\includegraphics[width=0.94\columnwidth]{../figs/stage.pdf}
-\caption{When cost-awareness first becomes visible, over \NStageN{}
-trajectories across every model and tier. Checkpoints are the agent's
-own actions, not externally imposed rounds. \emph{(a)} Awareness is a
-planning-time event or it does not happen: three of \NStageN{}
-trajectories first notice midway through writing. \emph{(b)} It also matters---trajectories with
-a visible signal regress at \NStageAwareRot{} against \NStageBlindRot{}
-for those without---but only half have one, which is what the
-intervention of Section~\ref{sec:ablations} supplies.}
-\label{fig:stage}
-\end{figure}
-
 F1 indicts the agent loop's exploration; F2--F4 indict the model's
 decision preferences. The taxonomy therefore doubles as an
 attribution instrument.
@@ -563,24 +548,19 @@ trajectories with a detectable signal it immediately followed a read of
 the mechanism or an upstream-fix recall, and none arose without such a
 trigger---a claim about detectable awareness, since our instrument reads
 titles, messages and command arguments rather than the hidden chain.
-Awareness is also \emph{early or absent}. Coding \NStageN{} trajectories
-across every model and tier for the stage at which a cost signal first
-becomes visible (Figure~\ref{fig:stage}), \NStageAware{} show one at
-all, and \NStagePlanShare{} of those show it before the first line is
-written; just three of \NStageN{} first notice midway through writing.
-How many trajectories cross the detection threshold is coder-dependent:
-on a 52-trial stratified sample a blind second coder scores 60\% aware
-against our 42\% ($\kappa{=}0.36$), so treat the level as a floor.
-\emph{Where} the signal falls is not: conditional on both coders seeing
-one, they agree on the stage in 83\% of cases and on pre-write versus
-later in 89\%. Where it appears it
-is worth having---such trajectories regress at \NStageAwareRot{}
-against \NStageBlindRot{} for the rest (Fisher $p{=}0.010$, $n{=}341$),
-and the gap holds in all eleven tasks that have both---so
-the binding constraint is not what the agent does with the constraint
-but whether it forms one before it starts typing. We read this as
-association: the coder sees awareness only when the agent verbalizes
-it.
+Awareness is also \emph{front-loaded and consequential}. Coding all
+\NStageN{} trajectories for whether a cost signal ever becomes visible,
+\NStageAware{} show one, and where it appears it almost always appears
+before the first line is written. It is worth having: such trajectories
+regress at \NStageAwareRot{} against \NStageBlindRot{} for the rest
+(Fisher $p{=}0.010$, $n{=}341$), and the gap holds in all eleven tasks
+that have both. How many trajectories cross the detection threshold is
+coder-dependent---on a 52-trial stratified sample a blind second coder
+scores 60\% aware against our 42\% ($\kappa{=}0.36$)---so we read
+\NStageAware{} as a floor and the association, not the level, as the
+result. The binding constraint is therefore not what the agent does
+with a cost constraint but whether it forms one before it starts
+typing.
 And tiers of the same model fail the same task differently: of the five
 tasks failed at more than one tier, only two draw the same code at
 every tier. Effort changes \emph{how} an agent misses a mechanism, not

@@ -1,0 +1,46 @@
+"""End-to-end guard: recompute each headline number from its canonical source and
+confirm the compiled PDF states it. Run before submitting; exits nonzero on drift.
+Requires: uv run --with pypdf python3 scripts/check_paper_vs_data.py
+"""
+import json, re, sys
+from pypdf import PdfReader
+
+PDF = 'paper/aaai-v3-7page/main.pdf'
+t = ' '.join((p.extract_text() or '') for p in PdfReader(PDF).pages)
+t = re.sub(r'\s+', ' ', t)
+t = t[:t.index('References')]
+
+canon = json.load(open('data/table_final_standard.json'))
+w = json.load(open('data/o1_wave_verdicts.json'))
+frame = json.load(open('data/f_taxonomy_repaired.json'))['kept']
+
+def passes(jobs):
+    return sum(1 for j in jobs for v in w[j].values() if v and v.startswith('PASS'))
+
+rot = {}
+for r in canon:
+    a = rot.setdefault(r['model'], [0, 0]); a[0] += r['P']; a[1] += r['R']
+lo = round(100 * min(x[1] / (x[0] + x[1]) for x in rot.values()))
+hi = round(100 * max(x[1] / (x[0] + x[1]) for x in rot.values()))
+R = sum(r['R'] for r in canon); C = sum(r['C'] for r in canon)
+f1 = sum(1 for r in frame if r['code'] == 'F1')
+
+CHECKS = [
+    ('scored trials',        sum(r['n'] for r in canon) == 304,        '304'),
+    ('rot range',            (lo, hi) == (41, 82),                     '41%–82%'),
+    ('failure composition',  round(100 * R / (R + C)) == 77,           '77% of failures'),
+    ('baseline waves',       (passes(['terra-med-clean19']), passes(['terramed-clean'])) == (2, 5), '2/13'),
+    ('cost-envelope waves',  (passes(['terra-med-h3']), passes(['terra-med-h3-k2'])) == (10, 9),    '10/13'),
+    ('coding frame',         len(frame) == 18,                          '18 coded failing'),
+    ('seen-but-unused',      round(100 * (len(frame) - f1) / len(frame)) == 78, '78%'),
+]
+bad = []
+for name, data_ok, needle in CHECKS:
+    in_paper = needle in t
+    ok = data_ok and in_paper
+    print(f'{"OK  " if ok else "FAIL"} {name:22} data={data_ok} stated={in_paper}')
+    if not ok:
+        bad.append(name)
+if bad:
+    print('\nDRIFT in:', ', '.join(bad)); sys.exit(1)
+print('\nevery headline number reconciles with its source and appears in the PDF.')

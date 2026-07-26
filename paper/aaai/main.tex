@@ -125,7 +125,10 @@ counts, allocation counts, request counts, wall time---classifies every
 solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
 (functionally correct but rotten), or \textsc{Fail(correctness)}. The
 engineers' own upstream fix is the existence proof that an efficient
-solution was reachable.
+solution was reachable, and doubles as a human reference point: by
+construction it passes every task, so the distance between it and the
+best model--tier configuration we measure (0.81 of a possible 1.0) is a
+human--agent gap on work professionals actually shipped.
 
 The headline phenomenon is stark. Across \Nmodels{} models and
 multiple reasoning tiers, \RotLo{}--\RotHi{} of \emph{functionally
@@ -596,6 +599,21 @@ citations is released.}
 \label{tab:ftax}
 \end{table}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{../figs/awareness_panel.pdf}
+\caption{Where and why cost-awareness appears, over 45 trajectories
+(one model family, three tiers, 15 first-wave tasks). \emph{Left:}
+position of the first cost-awareness signal within each trajectory,
+coloured by the channel it was found in; trials with no detectable
+signal are counted in the red band. Awareness is late even when
+present, and a third of first signals surface only in tool-command
+arguments---not in any prose. \emph{Right:} what triggered the first
+signal. Every detectable onset followed something the agent had just
+read or recalled; none arose unprompted.}
+\label{fig:awareness}
+\end{figure*}
+
 F1 indicts the agent loop's exploration; F2--F4 indict the model's
 decision preferences. The taxonomy therefore doubles as an
 attribution instrument.
@@ -791,6 +809,19 @@ not eliminated; construction claims rest on the post-cutoff set.
 Finally, our own audit changed the oracles mid-project; we repaired,
 re-adjudicated all 395 historical verdicts, and never mix epochs---an
 episode we document as a caution for benchmark builders.
+
+\paragraph{Reproducibility.}
+Provider terms prevent us from naming the evaluated models, which
+limits re-running Table~\ref{tab:main} against those exact endpoints.
+Everything else needed to reproduce, audit, or extend the work is
+released: all \NtasksControl{}${+}$\Ntasks{}${+}$\NtasksNew{}
+containerized tasks with their oracles and both reference patches,
+every agent trajectory and final workspace, every verdict with the
+oracle output that produced it, the scoring and re-adjudication
+scripts, and the coding tables. A third party can therefore re-grade
+our artifacts, run any new model on the benchmark, and check every
+number in this paper except the identity of the models behind the
+anonymized labels.
 
 % ================================================================ 9 CONCLUSION
 \section{Conclusion}

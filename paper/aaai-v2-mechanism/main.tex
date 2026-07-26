@@ -125,10 +125,9 @@ counts, allocation counts, request counts, wall time---classifies every
 solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
 (functionally correct but rotten), or \textsc{Fail(correctness)}. The
 engineers' own upstream fix is the existence proof that an efficient
-solution was reachable, and doubles as a human reference point: by
-construction it passes every task, so the distance between it and the
-best model--tier configuration we measure (0.81 of a possible 1.0) is a
-human--agent gap on work professionals actually shipped.
+solution was reachable---an existence proof, not a measured human baseline: admission
+\emph{requires} that the upstream fix pass, so its score is fixed by
+construction and is not comparable to a model's.
 
 The headline phenomenon is stark. Across \Nmodels{} models and
 multiple reasoning tiers, \RotLo{}--\RotHi{} of \emph{functionally
@@ -147,13 +146,11 @@ decision chain} the failure occurs: did the agent never retrieve the
 existing mechanism (F1), retrieve but never connect it to the task (F2),
 connect but judge reuse unnecessary (F3), or voice the correct intention
 and then abandon it (F4)? Across 32 coded failing trajectories, pure
-retrieval failures are the minority (F1 $=9$); in 72\% of failures the
-mechanism had entered the agent's context before the failure
-(F2 $=10$, F3 $=11$, F4 $=2$),, with a minority of trajectories showing reuse
-visibly considered and then abandoned. This taxonomy separates
-agent-level retrieval failures
-from model-level decision preferences, and each class implies a
-different remedy.
+retrieval failures are the minority: in 72\% of failures the mechanism
+had already entered the agent's context, a share an independent blind
+re-coding puts at 78\%. The taxonomy separates agent-level retrieval
+failures from model-level decision preferences, and each class implies
+a different remedy.
 
 Our contributions:
 \begin{enumerate}
@@ -397,7 +394,7 @@ paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
 (Appendix~\ref{app:protocol}). The audit is load-bearing: repairing the
-diseases re-adjudicated 456 historical verdicts and raised one
+diseases re-adjudicated 456 historical verdicts across all waves and arms and raised one
 model-tier's measured pass rate from 7\% to 53\%---grader
 error, not agent skill; all numbers in this paper are from the repaired
 epoch, verdicts from different oracle versions are never mixed, and the
@@ -411,12 +408,17 @@ models are excluded---if every model passes, the constraint was not
 hidden. This filter also bounds interpretation: measured rot rates are
 conditional on tasks that defeat at least one model, and do not
 estimate base rates in unfiltered feature work. \textbf{Contamination:} we triangulate with three instruments.
-Closed-book probes (tools disabled) show the upstream fix of
-\NBurned{}/\Ntasks{} tasks is verbatim-recallable; these are retained
-for failure analysis but excluded from construction claims. As a
-robustness check, re-deriving rot on only the seven non-recallable
-tasks moves each model's rot rate by at most ten points and leaves the
-range wide (33--67\%). A
+Closed-book probes (tools disabled) grade each task on three levels:
+the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable,
+two more are partially recallable, and five are clean. Recallable tasks
+are retained for failure analysis but excluded from construction
+claims. Splitting rot by that grading is informative: pooled over all
+models, rot is 49\% overall, 36\% on the five fully clean tasks, and
+57\% on the six recallable ones. Recall of the \emph{careful} upstream
+fix can only push rot down, so its being \emph{highest} exactly where
+recall is possible says that recalling the fix did not translate into
+using it---the paper's thesis in miniature---while the clean subset
+still rots better than a third of its correct solutions. A
 verbatim-overlap audit of passing solutions over-reports memorization on
 its own---two $\sim$98\% overlaps proved to be in-context mirroring of
 adjacent snapshot code, irreproducible closed-book. Decisively, a
@@ -427,7 +429,8 @@ top-tier private model and a public one---were run on it, and both
 pass \CtrlPass{} with solutions architecturally divergent from the
 upstream references. Decisive for the central quantity, \emph{rot
 replicates where memorization is impossible}: 38\% and 44\% of their
-correct control-set solutions regress, inside the headline range. Note the
+correct control-set solutions regress---at the low end of the
+headline range, but unmistakably the same phenomenon. Note the
 direction of any residual contamination bias: recalling the upstream
 \emph{careful} fix can only deflate measured rot, so the headline range
 is conservative. \textbf{Ground-truth audit:} an independent audit
@@ -476,12 +479,14 @@ half credit is a convention, not a claim: a regressed solution delivers
 the feature but breaks the cost contract. The primary quantities are the
 (pass rate, rot rate) pair, where \emph{rot rate} is the fraction of
 \emph{functionally correct} solutions graded \textsc{Fail(regressed)};
-WSS is a convenience summary at $w=\tfrac12$. Rankings are deliberately
-\emph{not} robust to the weight $w$ on regressed solutions---at $w=1$
-(pure functional correctness, the pass@1 convention) the
-highest-rot model in our pool ranks \emph{first}, while at $w=0$ (strict
-efficiency) the same model ranks last. That inversion is the measurement
-gap this benchmark exists to close.
+WSS is a convenience summary at $w=\tfrac12$. Rankings are deliberately \emph{not} robust to the weight $w$ on
+regressed solutions, and the inversion appears within a single fixed
+scaffold: of two models from one provider, the one that leads on pure
+functional correctness ($w{=}1$: 0.91 vs.\ 0.87) trails on strict
+efficiency ($w{=}0$: 0.41 vs.\ 0.46), because it converts correctness
+failures into regressions rather than into passes. Under the pass@1
+convention that difference is invisible by construction. That is the
+measurement gap this benchmark exists to close.
 
 % ================================================================ 5 RESULTS
 \section{Results: Correct but Rotten}
@@ -559,8 +564,9 @@ loses two of every five correct solutions.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{Mitigation is inefficient and, in our samples, non-monotonic}
-(Fig.~\ref{fig:erosion}): the best observed scaling buys 24 pass-rate
-points (38\% to 62\%) for a $2.7\times$ measured-token increase,
+(Fig.~\ref{fig:erosion}): the best observed scaling buys 23 pass-rate
+points (5/13 to 8/13) for a $2.7\times$ increase in median output
+tokens (6.6k to 18.1k),
 then drops back at the two tiers above; one model's pass rate is
 identical at its medium, xhigh, and max tiers. Per-tier
 cells rest on 13 tasks each, so we read these as trends, not separated
@@ -776,29 +782,34 @@ self-oracle}: before implementing, write down the realistic workload
 scale and a budget for the expensive operations; after implementing,
 walk the hot path once against that budget. It reaches \textbf{10/13
 and 9/13}---\HThreePass{} mean, the best arm in both waves, and double
-what the reasoning-budget increase buys. Because arms are paired by
-task within a single model--tier, the comparison admits a paired test:
-over the \Ntasks{} tasks the cost-envelope arm improves 7 and worsens
-none (Wilcoxon signed-rank, $W{=}28$, $p{=}0.008$); the generic-advice
-arm is also significant but weaker ($p{=}0.031$). The composition of
+what the reasoning-budget increase buys. Because arms are paired by task within a single model--tier, the
+comparison admits a paired test. To avoid anchoring on either wave, we
+score each task by how many of its two waves passed (0, 1, or 2) and
+test that: the cost-envelope arm takes 19 of 26 wave-tasks against the
+baseline's 7, improving 8 tasks and worsening none (two-sided Wilcoxon
+signed-rank, $p{=}0.008$; $p{=}0.023$ after Holm correction across the
+three treated arms). Generic advice also survives correction
+($p{=}0.031$); the process rule does not ($p{=}0.25$). The composition of
 the gain is the point. Six tasks flip from failure to
 \textsc{Pass(efficient)} and none regresses in the other direction;
 five of the six were graded \textsc{Fail(regressed)} in \emph{both}
 baseline waves---that is, the agent had already been implementing them
 correctly and only the cost contract was being broken. The instruction
 does not teach the model to write these features; it changes whether
-the model notices what the feature costs. A second
-model family moves in the same direction under the same suffix (3/13
-and 5/13 baseline waves to 7/13), though less far---the lever's size is
-model-dependent. Two readings follow. First, the constraint is
+the model notices what the feature costs. A sibling
+variant of the same base model moves in the same direction under the
+same suffix (3/13 and 5/13 baseline waves to 7/13) though less far, so
+the lever's size varies even within one base model; generalization to
+other model families is untested. Two readings follow. First, the constraint is
 \emph{ignitable by almost any explicit mention}---consistent with the
 mechanism finding that the failure is discounting, not ignorance.
 Second, the procedural rung is the only one that also changes the
-\emph{shape} of trajectories: compliance analysis of all fifteen
-treated trials shows first cost-awareness moving from rare-and-late
+\emph{shape} of trajectories: compliance analysis of all fifteen treated first-wave trials (the
+\Ntasks{} headline tasks plus the two frozen ones) shows first
+cost-awareness moving from rare-and-late
 (blind in 10/15; median position 19\% of the trajectory) to
-universal-and-immediate (15/15; median 1\%), with residual failures
-typically failing \emph{with} quantitatively correct budgets written:
+universal-and-immediate (15/15; median 1\%), with 6 of the 15 residual
+failures failing \emph{with} quantitatively correct budgets written:
 the instruction restores awareness, not capability. This extends the
 known concept-hint unlock on single-file NFR edits \citep{nofuneval} to
 the agentic regime. An earlier version of this experiment under the
@@ -864,8 +875,7 @@ tasks whose instruments resisted three repair attempts are excluded and
 marked. F2--F4 coding covers only scaffolds exposing plaintext
 reasoning summaries, and summaries are titles, not full chains; our
 detector therefore also scans tool-command arguments, where 36\% of
-first awareness signals appear. Several per-tier cells rest on 8--24
-trials; we therefore treat per-tier orderings as trends rather than
+first awareness signals appear. Per-tier cells rest on 10--13 trials; we therefore treat per-tier orderings as trends rather than
 separated estimates and avoid claims that rest on a single cell---
 single-trial orderings earlier in this project produced artifacts that
 larger samples dissolved.

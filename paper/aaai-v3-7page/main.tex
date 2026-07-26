@@ -156,9 +156,9 @@ construction and is not comparable to a model's.
 The headline phenomenon is stark, and
 Figure~\ref{fig:divergence} is the whole paper in one image. Score
 these agents the way current benchmarks do---any functionally correct
-solution counts---and they succeed on 0.69--0.92 of trials. Require in
+solution counts---and they succeed on 0.69--0.90 of trials. Require in
 addition that they not break the performance contract nobody stated,
-and the same agents fall to 0.17--0.50; everything in between is
+and the same agents fall to 0.27--0.50; everything in between is
 working code that made the system slower. Across \Nmodels{} models and multiple reasoning tiers,
 \RotLo{}--\RotHi{} of \emph{functionally correct} solutions regress
 performance (Section~\ref{sec:results}), and how far a model falls is
@@ -283,8 +283,8 @@ amplification in one each: five distinct cost dimensions.
 \toprule
 \multicolumn{2}{@{}l}{\emph{Headline set}} \\
 Tasks / languages / distinct cost dimensions & 13 / 5 / 5 \\
-Scored trials (models $\times$ effort tiers)  & 304 \\
-Median upstream fix, files / lines            & 6 / 98 \\
+Scored trials (7 models $\times$ effort tiers) & 268 \\
+Median upstream fix, files / lines            & 4 / 80 \\
 Tasks whose upstream fix is closed-book recallable & 6 \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Additional released sets}} \\
@@ -401,8 +401,8 @@ Closed-book probes (tools disabled) grade each task on three levels:
 the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable,
 two more are partially recallable, and five are clean. Recallable tasks
 are retained for failure analysis but excluded from construction
-claims. Splitting rot by that grading is informative. Pooled per task over the 387-trial headline pool, rot is 47\%
-overall, 38\% on the five fully clean tasks, and 53\% on the six
+claims. Splitting rot by that grading is informative. Pooled per task over the 358-trial headline pool, rot is 47\%
+overall, 38\% on the five fully clean tasks, and 52\% on the six
 recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
@@ -424,8 +424,8 @@ top-tier private model and a public one---were run on it, and both
 pass \CtrlPass{} with solutions architecturally divergent from the
 upstream references. Decisive for the central quantity, \emph{rot
 replicates where memorization is impossible}: 38\% and 44\% of their
-correct control-set solutions regress---at the low end of the
-headline range, but unmistakably the same phenomenon. Note the
+correct control-set solutions regress---at or just below the low end
+of the headline range, but unmistakably the same phenomenon. Note the
 direction of any residual contamination bias: recalling the upstream
 \emph{careful} fix can only deflate measured rot, so the headline range
 is conservative. \textbf{Ground-truth audit:} an independent audit
@@ -436,9 +436,10 @@ oracles that pinned incidental API choices.
 \section{Experimental Setup}
 \label{sec:setup}
 
-We evaluate \Nmodels{} closed-source models (seven frontier, one
-previous-generation) from three providers---OpenAI, Anthropic and
-xAI---at up to five reasoning-effort tiers,
+We evaluate eight closed-source models from three
+providers---OpenAI, Anthropic and xAI---at up to five reasoning-effort
+tiers; \Nmodels{} of them enter every range quoted in this paper and
+the eighth is reported separately (Table~\ref{tab:main}),
 under fixed agentic CLI scaffolds with full codebase access---file
 search, file reading, and shell execution---so that any failure to find
 an existing mechanism is not attributable to missing tools. Effort
@@ -448,7 +449,7 @@ trial's own record rather than from the request (medians range from 6.6k at the 
 27.2k at the highest, non-monotonically; derivation released), and
 treat effort labels as grouping only.
 The headline pool is \Ntrials{} scored trials. A further 50 attempts
-(14\% of the total) were lost to provider rate limits or harness
+(16\% of the seven-model total) were lost to provider rate limits or harness
 faults; these are excluded as \textsc{verifier-error} rather than
 counted as failures, since attributing an infrastructure fault to the
 model would inflate exactly the quantity we measure.
@@ -478,7 +479,7 @@ them once. \emph{Table~\ref{tab:main}} reports one verdict per
 model--tier--task cell (\Ntrials{} cells); where a cell was run twice
 the two runs are collapsed by pass@any. \emph{Per-task and
 contamination figures} (Sections~\ref{sec:quality},
-\ref{sec:results}) use every scored headline trial individually---387
+\ref{sec:results}) use every scored headline trial individually---358
 of them, including the second runs that Table~\ref{tab:main}
 collapses---because a per-task rate should not be decided by a
 best-of-two rule. \emph{The ablation arms} (Section~\ref{sec:ablations})
@@ -550,14 +551,15 @@ upward relative to single-run cells; the GPT-5.6 rows are the ones
 affected. A ``--'' means the tier was not part of this scoring sweep,
 not that it is unavailable on the model: two further cells exist in our job archive---Claude Fable 5 at xHigh
 (P9/R4/C0, WSS 0.85) and GPT-5.6 Sol at High---and both are already
-inside the 387-trial pool that Sections~\ref{sec:quality} and
+inside the 358-trial pool that Sections~\ref{sec:quality} and
 \ref{sec:results} are computed from, so this table and those sections
 do not range over identical trials. Adding them here would lower this
 table's rot floor from 41\% to 37\%. We report
 the sweep as it was defined rather than adding cells after seeing their
 scores. $^{\ddagger}$Grok-4.5's trials predate the oracle audit and
-could not be re-adjudicated---10\% of them fall in the repaired epoch,
-against 61--73\% for every other model---so it sits below the rule and
+could not be re-adjudicated---3\% of its headline trials fall in the
+repaired epoch, against 85--92\% for every other model---so it sits
+below the rule and
 is excluded from \Ntrials{} and from every range quoted in this paper.
 Its numbers appear because omitting a model we ran would be worse, not
 because they are comparable. Grok-4.5's effort setting also does not
@@ -822,7 +824,7 @@ Arm (suffix appended to instruction) & Wave 1 & Wave 2 \\
 None (baseline)            & 2/13  & 5/13 \\
 Generic quality advice     & 8/13  & 7/13 \\
 Process rule (read analogs)& 6/13  & 6/13 \\
-Reuse admonition           & 9/13  & ---  \\
+Reuse admonition           & ---   & 9/13 \\
 \textbf{Cost-envelope self-oracle} & \textbf{10/13} & \textbf{9/13} \\
 \bottomrule
 \end{tabular}
@@ -1071,7 +1073,7 @@ the disease audit---with a further \NtasksNew{}-task graduated wave
 and the \NtasksControl{}-task control set released alongside it; two
 tasks whose instruments resisted three repair attempts are excluded and
 marked. The mechanism analysis and the instruction ladder both rest on a
-single base model: the rot \emph{measurement} covers eight models, but
+single base model: the rot \emph{measurement} covers seven models, but
 the \emph{explanation} and the \emph{remedy} are demonstrated on one,
 and whether the same decision chain and the same lever hold for the
 others is the first thing we would test next. F2--F4 coding also
@@ -1099,14 +1101,17 @@ containerized tasks with their oracles and both reference patches,
 every agent trajectory and final workspace, every verdict with the
 oracle output that produced it, the scoring and re-adjudication
 scripts, the coding tables, the per-task roster, the six-disease audit
-with per-disease incidence, and the contamination-probe protocol. A third party can therefore re-grade our artifacts, run any new model
-on the benchmark, and recompute every analysis in this paper from the
-released verdicts. One caveat we state rather than hide: the
-scoreboard of Table~\ref{tab:main} was assembled during the study, and
-our released rebuild script reproduces 5 of its 19 cells exactly, the
-rest differing by one or two verdicts. Every other number in the paper
-is recomputed from the trial records by the released scripts and
-reproduces exactly. Every task is derived from a permissively licensed
+with per-disease incidence, and the contamination-probe protocol. A third party can re-grade our artifacts, run any new model on the
+benchmark, and recompute the contamination split, the per-task
+decomposition, the failure taxonomy, and the intervention ladder with
+its significance tests exactly from the released verdicts. The
+scoreboard of Table~\ref{tab:main} is the exception: it was assembled
+over the course of the study, our released rebuild script reproduces 5
+of its 19 cells exactly and the rest to within three verdicts, and the
+trials behind the separately-reported row cannot be attributed to a job
+at all. We release the script and its per-cell diff so the discrepancy
+is auditable, and we do not claim Table~\ref{tab:main} is reproducible
+from the artifacts. Every task is derived from a permissively licensed
 open-source repository (BSD, MIT, Apache-2.0, or equivalent); each
 ships with its upstream provenance---repository, parent commit, and
 the merged fix---and the benchmark is released for research use.

@@ -19,7 +19,7 @@ SCORING = ['sol-med-clean19','solmed-clean','sol-high-clean19','sol-xhigh-c13v2'
  'luna-max-clean19','lunamax-clean','lunaultra-clean','fable5-med-tier1',
  'fable5-high-19','fable5-xhigh-19','opus5-med-19','opus5-high-tier1',
  'opus48-med-clean19','sonnet5-med-clean19','sonnet5-high-clean19',
- 'grok-medium-c13','grok-high-c13','grok-low-c13']
+ ]  # Grok-4.5 is reported separately and is excluded from this pool
 UNMODIFIED = {'vue-stable-scoped-slots'}
 PAT = re.compile(r'"verdict":\s*"(PASS[^"]*|FAIL[^"]*)"'
                  r'|VERDICT:?\s+(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))'

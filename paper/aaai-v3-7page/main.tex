@@ -405,12 +405,9 @@ Closed-book probes (tools disabled) grade each task on three levels:
 the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable,
 two more are partially recallable, and five are clean. Recallable tasks
 are retained for failure analysis but excluded from construction
-claims. Splitting rot by that grading is informative. Pooled per task over every scored headline trial---387 trials,
-comprising the \Ntrials{} of Table~\ref{tab:main}, per-cell refills,
-and cells graded natively under the repaired oracles, and
-\emph{excluding} every ablation arm so that no treated trial can
-enter---rot is 47\% overall, 38\% on the five fully clean tasks, and
-53\% on the six recallable ones. Recall of the \emph{careful} upstream
+claims. Splitting rot by that grading is informative. Pooled per task over the 387-trial headline pool, rot is 47\%
+overall, 38\% on the five fully clean tasks, and 53\% on the six
+recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
 using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
@@ -479,6 +476,21 @@ trials under its vendor's own agentic CLI and 0 of 15 on the same tasks
 under a shared scaffold. An early pooled leaderboard that mixed the two
 put that model first; holding the scaffold fixed puts it last.
 
+\paragraph{Which trials are in which pool.}
+Three pools appear in this paper and they are not nested, so we name
+them once. \emph{Table~\ref{tab:main}} reports one verdict per
+model--tier--task cell (\Ntrials{} cells); where a cell was run twice
+the two runs are collapsed by pass@any. \emph{Per-task and
+contamination figures} (Sections~\ref{sec:quality},
+\ref{sec:results}) use every scored headline trial individually---387
+of them, including the second runs that Table~\ref{tab:main}
+collapses---because a per-task rate should not be decided by a
+best-of-two rule. \emph{The ablation arms} (Section~\ref{sec:ablations})
+are reported only against each other and never enter either of the
+first two pools. Trials are always taken from the repaired-oracle
+epoch: re-adjudicated where an oracle changed, natively graded where it
+did not.
+
 \paragraph{Metrics.}
 The primary quantities are the (pass rate, rot rate) pair, where
 \emph{rot rate} is the fraction of \emph{functionally correct}
@@ -535,11 +547,9 @@ noise do not read as a ranking. Each provider's models run under that
 provider's own scaffold; rankings are never compared across scaffolds. The three
 GPT-5.6 entries are variants of one base model. \emph{Best} is a maximum over each model's
 available tiers and is therefore upward-biased for models exposing more
-of them. Where a model--tier cell was run twice we report pass@any over
-the two runs, which biases those cells upward relative to
-single-run cells; the GPT-5.6 cells are the ones affected, and the
-run-to-run spread this reflects is quantified in
-Section~\ref{sec:results}. Grok-4.5's effort setting does not
+of them. Cells run twice are collapsed by pass@any and are therefore biased
+upward relative to single-run cells; the GPT-5.6 rows are the ones
+affected. Grok-4.5's effort setting does not
 reach the model in our configuration---the request carries it, the
 trial artifacts show no corresponding change---so its tiers are pooled
 into a single point rather than reported as an effort trend.
@@ -585,7 +595,7 @@ configurations).
 
 \paragraph{Rot is universal across models but structured across
 tasks.} Decomposing by task rather than by model shows the phenomenon
-is not diffuse. Over the same headline pool, all thirteen tasks have
+is not diffuse. All thirteen tasks have
 correct solutions: three are never rotted (0\% over 16--27 correct
 solutions each), two are always rotted (100\%, on 2 and 25 correct
 solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by

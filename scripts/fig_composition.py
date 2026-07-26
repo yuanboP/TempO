@@ -13,7 +13,11 @@ SHORT = {'GPT-5.6 Sol': 'GPT-5.6 Sol', 'GPT-5.6 Terra': 'GPT-5.6 Terra',
          'Claude Opus 5': 'Claude Opus 5', 'Claude Sonnet 5': 'Claude Sonnet 5',
          'Claude Opus 4.8': 'Claude Opus 4.8', 'Grok-4.5': 'Grok-4.5'}
 
-rows = json.load(open('data/table_final_standard.json'))
+# Grok-4.5 is reported separately in the paper (its trials predate the oracle
+# audit), so it is not drawn here.
+EXCLUDED = {'Grok-4.5'}
+rows = [r for r in json.load(open('data/table_final_standard.json'))
+        if r['model'] not in EXCLUDED]
 agg = {}
 for r in rows:
     a = agg.setdefault(SHORT[r['model']], [0, 0, 0])

@@ -325,10 +325,23 @@ exclusively on functionally correct workspaces. Each task ships as a
 containerized environment with $y_0$, $x$, $\Omega$ (hidden), and two
 reference patches used only for calibration---the upstream engineers'
 mechanism-reusing implementation (\emph{careful}) and a naive
-implementation that passes functionally but regresses (\emph{naive}). The careful reference must
-pass the oracle and the naive reference must fail it as
-\textsc{regressed}; tasks failing this two-sided calibration are
-rejected.
+implementation that passes functionally but regresses (\emph{naive}). Writing $y^{\star}$ for the careful reference, $y^{-}$ for the naive
+one, and $A_m$ for the agent built on model $m$, a candidate is
+\emph{admitted} exactly when
+\[
+\underbrace{\Omega(y^{\star}) = \textsc{Pass} \;\wedge\;
+\Omega(y^{-}) = \textsc{Reg}}_{\text{two-sided calibration}}
+\;\wedge\;
+\underbrace{\exists\, m:\ \Omega(A_m(y_0,x)) \neq \textsc{Pass}}
+_{\text{discriminative}}
+\;\wedge\;
+\underbrace{\mathrm{audit}(\Omega)}_{\text{disease-free}} .
+\]
+The first conjunct proves the task is solvable and that a plausible
+implementation fails it; the second discards tasks whose constraint
+turned out not to be hidden; the third is the oracle audit of
+Section~\ref{sec:eval-eval}. Every gate is applied before any scored
+trial is run.
 
 \paragraph{Worked example.}
 In \texttt{lodash}, \texttt{baseDifference} and \texttt{baseIntersection}

@@ -22,7 +22,7 @@ for b in branches:
         m = re.search(pat, s)
         vals[name][os.path.basename(b)] = m.group(1) if m else '--'
 
-EXPECTED_DIFF = {'seen-but-unused', 'coding frame n', 'kappa binary'}  # v4 差异是有意的
+EXPECTED_DIFF = {'seen-but-unused', 'coding frame n', 'kappa binary'}  # v4 differs by design  # v4 差异是有意的
 bad = []
 for name, per in vals.items():
     uniq = set(per.values())

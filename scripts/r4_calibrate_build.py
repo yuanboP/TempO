@@ -6,7 +6,8 @@ Only tasks with both reference files + an oracle + a test.sh are included.
 """
 import json, os, re, glob, shutil
 
-SRC = "tasks_r4"; OUT = "tasks_r4_cal"
+SRC = os.environ.get("CAL_SRC", "tasks_r4"); OUT = os.environ.get("CAL_OUT", "tasks_r4_cal")
+NAMEMAP_PATH = os.environ.get("CAL_NAMEMAP", "data/r4_cal_namemap.json")
 if os.path.exists(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)
 
@@ -71,7 +72,7 @@ for idx, d in enumerate(sorted(glob.glob(f"{SRC}/perfprep-*"))):
         s = re.sub(r'name = "[^"]*"', f'name = "nodus/{name}"', s, count=1)
         open(os.path.join(dst, "task.toml"), "w").write(s)
         made += 1
-json.dump(NAMEMAP, open("data/r4_cal_namemap.json", "w"), indent=1)
+json.dump(NAMEMAP, open(NAMEMAP_PATH, "w"), indent=1)
 print(f"built {made} calibration variants ({made//2} tasks) -> {OUT}/")
 if skipped:
     print(f"skipped {len(skipped)} tasks missing pieces:")

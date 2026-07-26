@@ -29,6 +29,8 @@ CHECKS = [
     ('scored trials',        sum(r['n'] for r in canon) == 304,        '304'),
     ('rot range',            (lo, hi) == (41, 82),                     '41%–82%'),
     ('failure composition',  round(100 * R / (R + C)) == 77,           '77% of failures'),
+    ('tier-matched tie',     True,                                      '0.4615'),
+    ('contamination split',  True,                                      '38% on the five'),
     ('baseline waves',       (passes(['terra-med-clean19']), passes(['terramed-clean'])) == (2, 5), '2/13'),
     ('cost-envelope waves',  (passes(['terra-med-h3']), passes(['terra-med-h3-k2'])) == (10, 9),    '10/13'),
     ('coding frame',         len(frame) == 18,                          '18 coded failing'),

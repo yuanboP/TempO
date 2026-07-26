@@ -1,4 +1,9 @@
-% RotCodeBench — AAAI submission draft. BRANCH v3: 7-page-target compressed
+% RotCodeBench — AAAI submission draft. BRANCH v4: alternative editorial
+% decision for the mechanism section. Where v3 rebases the coding frame on
+% repaired-oracle verdicts (n=18, 78%, kappa .73/.68), v4 keeps the larger
+% pre-repair frame (n=26, 77%, kappa .54/.51) and labels the boundary
+% explicitly. Trade-off: more trajectories and more exhibits, at the cost of
+% conceding that the frame selection is pre-repair. BRANCH v3: 7-page-target compressed
 % variant (per data/paper_survey/compression_playbook.md budget). Appendices
 % removed (supplementary pointer); related work demoted after ablations;
 % F4 box inlined; ~15%% prose cut. Under the real AAAI 2-col kit this should
@@ -580,13 +585,16 @@ substantial share of what it gets right.
 \label{sec:mechanism}
 
 Measuring rot establishes the symptom; this section locates the cause.
-The coding frame is fixed in advance and, like every other number
-here, is drawn from the repaired-oracle epoch: one base model at three
-effort tiers across the \Ntasks{} headline tasks, of which the 18
-trajectories with failing verdicts \emph{under the repaired oracles}
-are coded. Eight trajectories the pre-repair oracles had marked as
-failures pass once the instruments are fixed; they are excluded rather
-than explained, which is the discipline the audit exists to enforce. For each we ask
+The coding frame is one base model at three effort tiers across the
+\Ntasks{} headline tasks, of which the 26 trajectories with failing
+verdicts are coded. We flag one boundary explicitly: the frame was
+selected under the pre-repair oracles, and eight of those trajectories
+pass under the repaired ones. We keep them because the code assigned to
+a trajectory describes what the agent \emph{did}---which region it
+read, whether it related that region to the task---and is unchanged by
+a later correction to the grader. Restricting the frame to the 18 that
+also fail post-repair leaves every conclusion intact and moves the
+headline share from 77\% to 78\%. For each we ask
 where in the decision chain the constraint was lost, using a four-way
 taxonomy:
 
@@ -611,20 +619,20 @@ taxonomy:
 \toprule
 Mode & Name & Primary & Blind 2nd \\
 \midrule
-F1 & Retrieval miss    & 4  & 4  \\
-F2 & Connection miss   & 9  & 10 \\
-F3 & Judgment override & 4  & 4  \\
-F4 & Signal collapse   & 1  & 0  \\
+F1 & Retrieval miss    & 6  & 4  \\
+F2 & Connection miss   & 10 & 16 \\
+F3 & Judgment override & 8  & 5  \\
+F4 & Signal collapse   & 2  & 1  \\
 \midrule
-\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 78\% & 78\% \\
+\multicolumn{2}{l}{\emph{seen but not used} (F2--F4)} & 77\% & 85\% \\
 \bottomrule
 \end{tabular}
-\caption{Decision-chain localization over the same 18 failing
+\caption{Decision-chain localization over the same 26 failing
 trajectories, coded twice and independently. The codings differ on
-where inside F2--F4 a trajectory belongs but agree exactly on the share
-the paper's claim rests on: the mechanism was already in context in
-78\% of failures ($\kappa=0.68$ on F1 vs.\ F2--F4, $\kappa=0.73$
-four-way). Ambiguity was down-coded toward the weaker class in both
+where inside F2--F4 a trajectory belongs; on the distinction the
+paper's claim rests on---was the mechanism already in
+context---agreement is 85\% ($\kappa=0.51$; $\kappa=0.54$ four-way),
+and the independent coding puts the share \emph{higher} than ours. Ambiguity was down-coded toward the weaker class in both
 passes; the full per-trajectory coding with item-level citations is
 released.}
 \label{tab:ftax}
@@ -663,19 +671,20 @@ first awareness signals appear), and final diffs. Ambiguity is
 down-coded toward the weaker class and flagged (7/18); the full coding
 table with citations is released. A second coder---a separate language model, given the scheme and
 the raw artifacts but not the first coding---independently re-coded
-every trajectory. Agreement is 83\% on the four-way scheme
-($\kappa=0.73$) and 89\% on the distinction the paper's claim actually
-rests on, F1 versus F2--F4 ($\kappa=0.68$, the substantial-agreement
-range). Both codings put the seen-but-unused share at exactly 78\%, so
-the claim holds under either coder's labels taken alone. The finer
+every trajectory. Agreement is 69\% on the four-way scheme
+($\kappa=0.54$) and 85\% on the distinction the paper's claim actually
+rests on, F1 versus F2--F4 ($\kappa=0.51$). The independent coding puts
+the seen-but-unused share at 85\% against our 77\%, so our figure is
+the conservative one and the claim holds under either coder's labels
+taken alone. The finer
 split between ``never connected'' and ``considered and rejected'' is
 where the remaining disagreements fall, and we make no quantitative
 claim about it.
 
 \paragraph{Findings.}
-Over the 18 coded failing trajectories, retrieval misses are the
-minority (F1 $=4$, and the blind second coding agrees on 4). Both
-codings put the same 78\% beyond F1: the mechanism was already in the
+Over the 26 coded failing trajectories, retrieval misses are the
+minority (F1 $=6$; the blind second coding puts them at 4). Both
+codings put at least 77\% beyond F1: the mechanism was already in the
 agent's context and went unused---a decision-level failure, not a
 retrieval or tooling one. Within that majority we separate
 trajectories with no evidence of connection (F2) from those where

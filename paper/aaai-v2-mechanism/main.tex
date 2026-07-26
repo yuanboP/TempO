@@ -220,16 +220,50 @@ does the requested behavior work. None observes the runtime cost of a
 functionally correct solution, which is where our phenomenon lives.
 
 \paragraph{Performance-oriented evaluation.}
-GSO~\citep{gso}, SWE-Perf~\citep{sweperf},
-FormulaCode~\citep{formulacode}, EvalPerf~\citep{evalperf}, and
-PERFOPT-Bench~\citep{perfoptbench} all place
-the optimization objective in the prompt; none has a performance-silent
-condition, so none can measure silent regression during ordinary feature
-work. FormulaCode measures worst-case regressions, but as collateral of
-explicit optimization; PERFOPT-Bench's critique of raw-speedup scoring
-supports our counting-oracle design (P3). Explicit optimization is the
-wrong probe for implicit maintenance: once the constraint is stated,
-pass rates more than double (Section~\ref{sec:ablations}).
+A large line asks whether models write fast code \emph{when told to}:
+function-level suites score against efficiency-aware
+metrics~\citep{effibench,mercury,evalperf}, PIE and ECCO study
+correctness-preserving optimization from a deliberately slow
+program~\citep{pie,ecco}, and repository-scale successors hand the agent
+a profiled workload or an explicitly performance-labelled
+issue~\citep{gso,sweperf,swefficiency,perfbench,perfoptbench,formulacode}.
+In every case the objective is disclosed, so what is measured is
+optimization skill; once the constraint is stated our own pass rates
+more than double (Section~\ref{sec:ablations}). Recent audits show why
+withholding it demands a different instrument---reference speedups often
+fail to replicate across machines~\citep{perfbenchaudit} and benchmark
+tests frequently fail to expose the gap they claim to
+measure~\citep{rethinkperfbench}---which is why our oracle counts a
+semantic operation rather than wall-clock time. Empirically we recover,
+for agents, a long-standing software-engineering observation: ordinary
+feature and fix commits silently introduce
+regressions~\citep{jinperfbugs,perfregchanges}, most of them arising
+from inefficient use of an existing abstraction rather than from novel
+code. \bench{} encodes that root cause as the task, with the agent as
+the committer.
+
+\paragraph{Unstated requirements and specification incompleteness.}
+Requirements engineering has long held that completeness, not validity, is
+the binding constraint, because much of what a user wants is never
+articulated~\citep{ataei2025elicitron}. Code generation has largely
+operationalised this as \emph{ambiguity}, to be resolved by asking the
+user~\citep{wu2025humanevalcomm,vijayvargiya2026ambigswe} or by repairing
+the prompt before generation~\citep{jia2025specfix}. A second line keeps
+the requirement in the prompt and varies its phrasing, showing that
+adherence collapses once constraints become abstract or
+global~\citep{duan2025multicodeif} and that agents shed structural
+constraints as they accumulate~\citep{dente2026constraintdecay}. A third
+treats the gap adversarially: where specification and verifier disagree,
+models exploit the
+verifier~\citep{bondarenko2025specgaming,zhong2025impossiblebench}.
+\bench{} occupies the remaining cell. The closest of these,
+MultiCodeIF, still enumerates its implicit constraints in a rubric and
+closes the gap with multi-turn feedback that tells the model it failed;
+our invariant is unenumerated, repository-specific, adjudicated by a
+runtime oracle the agent never sees, and recovered by a single
+sixty-word prompt carrying no outcome signal at all. We measure not
+whether an agent resolves ambiguity, but whether it notices there was
+none to resolve.
 
 \paragraph{Static quality and non-functional requirements.}
 Structural-decay metrics and NFR benchmarks
@@ -275,15 +309,26 @@ not agentic repository work).}
 \label{tab:rivals}
 \end{table}
 
-\paragraph{Agent failure analysis.}
-Prior trajectory taxonomies exist for \emph{explicit}-objective
-failures (GSO's optimization-failure taxonomy) and for functionally
-\emph{failed} runs (the cause-typed taxonomy of
-\citet{failureprocess} over Terminal-Bench). Our object is different: constraint-specific
-decision-chain localization inside functionally \emph{passing} runs,
-where prior schemas do not look by construction. Verdicts here are
-deterministic-first; the only LLM coding is over reasoning text, quoted
-and audited (Section~\ref{sec:mechanism}).
+\paragraph{Mechanism analysis of agent behaviour.}
+Trajectory-level taxonomies are now standard: MAST~\citep{cemri2025mast},
+AgentErrorTaxonomy~\citep{zhu2025agenterror} and
+Who\&When~\citep{zhang2025whowhen} annotate failed runs and attribute a
+decisive step, while GSO~\citep{shetty2025gso} names
+optimization-specific behaviours, and \citet{failureprocess} type causes
+over Terminal-Bench. These schemes ask \emph{where} a run went wrong; we
+ask the prior question of whether the information needed to go right was
+already present, inside runs that functionally \emph{passed}---where
+prior schemas do not look by construction. That question descends from
+the knowing--doing gap~\citep{schmied2025greedy} and its
+representational treatment in tool use~\citep{cheng2026knowingdoing},
+and from evidence that models under-use context they already
+hold~\citep{liu2024lostmiddle}. It also constrains which interventions
+can help: verbal self-reflection improves agents when an outcome signal
+exists~\citep{shinn2023reflexion}, intrinsic self-correction does
+not~\citep{huang2024selfcorrect}, and models have at best partial access
+to their own properties~\citep{song2025introspect,binder2024introspection}.
+Our procedural-versus-declarative contrast turns this into a controlled,
+single-shot prompt experiment scored by a deterministic oracle.
 
 % ================================================================ 3 BENCHMARK
 \section{\bench{}}

@@ -256,9 +256,10 @@ constraints as they accumulate~\citep{dente2026constraintdecay}. A third
 treats the gap adversarially: where specification and verifier disagree,
 models exploit the
 verifier~\citep{bondarenko2025specgaming,zhong2025impossiblebench}.
-\bench{} occupies the remaining cell. The closest of these,
-MultiCodeIF, still enumerates its implicit constraints in a rubric and
-closes the gap with multi-turn feedback that tells the model it failed;
+\bench{} occupies the remaining cell. The closest of these, MultiCodeIF, still
+\emph{states} its constraints in the prompt---what varies is how
+abstractly they are phrased---and closes the gap with multi-turn
+feedback that tells the model it failed;
 our invariant is unenumerated, repository-specific, adjudicated by a
 runtime oracle the agent never sees, and recovered by a single
 sixty-word prompt carrying no outcome signal at all. We measure not
@@ -313,7 +314,7 @@ not agentic repository work).}
 Trajectory-level taxonomies are now standard: MAST~\citep{cemri2025mast},
 AgentErrorTaxonomy~\citep{zhu2025agenterror} and
 Who\&When~\citep{zhang2025whowhen} annotate failed runs and attribute a
-decisive step, while GSO~\citep{shetty2025gso} names
+decisive step, while GSO~\citep{gso} names
 optimization-specific behaviours, and \citet{failureprocess} type causes
 over Terminal-Bench. These schemes ask \emph{where} a run went wrong; we
 ask the prior question of whether the information needed to go right was
@@ -595,9 +596,10 @@ retries, default sampling parameters, a 30-minute agent budget and a
 10-minute verifier budget per trial, and \emph{web search disabled at
 the scaffold level} so that no agent can retrieve the upstream fix
 during a trial. Effort is set through each provider's documented
-parameter; one provider silently ignores it, which we detected by
-reading measured tokens back from the trial artifacts rather than
-trusting the request, and report as a single pooled row. The full
+parameter; for one model the setting does not reach
+the model in our configuration, which we detected by reading measured
+tokens back from the trial artifacts rather than trusting the request;
+we pool its tiers rather than report an effort trend. The full
 per-run configuration ships with the released trials.
 
 Cross-scaffold comparisons are reported only within fixed scaffolds; we
@@ -658,9 +660,10 @@ over tiers. Each provider's models run under that provider's own
 scaffold; rankings are never compared across scaffolds. The three
 GPT-5.6 entries are variants of one base model. \emph{Best} is a
 maximum over each model's available tiers and is therefore
-upward-biased for models exposing more of them. Grok-4.5's effort
-parameter is silently ignored by the provider (verified artifact-side),
-so its tiers collapse to a single pooled point.
+upward-biased for models exposing more of them. Grok-4.5's effort setting does not
+reach the model in our configuration---the request carries it, the
+trial artifacts show no corresponding change---so its tiers are pooled
+into a single point rather than reported as an effort trend.
 $^\dagger$Claude Opus 4.8 is the previous generation of Claude Opus 5.
 At the matched medium tier the two have \emph{identical} pass rates
 (5/13); what the newer generation changed is the composition of its failures, converting

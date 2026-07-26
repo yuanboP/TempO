@@ -25,7 +25,7 @@ for f in ['data/_regrade_batch_map.json', 'data/_regrade_cr_map.json',
     maps.update(json.load(open(f)))
 micro = {}
 for jd in ['regrade-batch2', 'regrade-batch3', 'regrade-cr', 'crystal-regrade',
-           'regrade-o1', 'regrade-o1b']:
+           'regrade-o1', 'regrade-o1b', 'regrade-o1c']:
     for td in glob.glob(f'jobs/{jd}/perfprep-*__*'):
         v = rv(td)
         if v:

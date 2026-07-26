@@ -755,35 +755,32 @@ also draws on messages, command arguments, and final diffs, and 36\% of
 first awareness signals were in fact found in command arguments rather
 than any text. Ambiguous cases are conservatively down-coded and flagged
 (11 of 32); the full per-trajectory coding table with citations is
-released for audit. A second coder---a separate language model, given the scheme and the
-raw artifacts but not the first coding---independently re-coded all 32
-trajectories. Agreement is moderate on the four-way scheme (66\%,
-$\kappa=0.51$) and substantially higher on the distinction the
-paper's claim actually rests on---F1 versus F2--F4---at 88\%
-agreement ($\kappa=0.67$, the substantial-agreement range).
-The claim survives under either coder's labels taken alone. Ten of the eleven disagreements run in the
-same direction, the second coder assigning F2 where the first assigned
-F1 or F3, so the headline is if anything conservative: the independent
-coding puts the seen-but-unused share at 78\% rather than 72\%. The
-finer split between ``never connected'' and ``considered and
-rejected'' is \emph{not} reliable at this sample size---it is where
-most disagreements fall---and we make no quantitative claim about it.
+released for audit. A second coder---a separate language model, given the scheme and
+the raw artifacts but not the first coding---independently re-coded
+every trajectory. Agreement is 83\% on the four-way scheme
+($\kappa=0.73$) and 89\% on the distinction the paper's claim actually
+rests on, F1 versus F2--F4 ($\kappa=0.68$, the substantial-agreement
+range). Both codings put the seen-but-unused share at exactly 78\%, so
+the claim holds under either coder's labels taken alone. The finer
+split between ``never connected'' and ``considered and rejected'' is
+where the remaining disagreements fall, and we make no quantitative
+claim about it.
 
 \paragraph{Findings.}
-Over 32 coded failing trajectories, retrieval misses are the minority
-(F1 $=9$; the blind second coding puts them at 7). What the two
-codings agree on is the load-bearing claim: in roughly three quarters
-of failures the mechanism was already in the agent's context and went
-unused---a decision-level failure, not a retrieval or tooling one.
-Within that majority we separate trajectories with no evidence of
-connection (F2) from those where reuse is visibly considered and then
-rejected or abandoned (F3, F4), but this is where the two codings
-disagree, so we describe the distinction and make no quantitative
-claim about it. One exhibit per class. \emph{F1}: over
-153 items, the decoder file containing the graded mechanism is never
-opened; its name only scrolls past in passive tool output. \emph{F2}:
-the agent prints the module-level precompiled regex directly above its
-own per-call \texttt{re.compile} and ships the latter. \emph{F3}: the
+Over the 18 coded failing trajectories, retrieval misses are the
+minority (F1 $=4$, and the blind second coding agrees on 4). Both
+codings put the same 78\% beyond F1: the mechanism was already in the
+agent's context and went unused---a decision-level failure, not a
+retrieval or tooling one. Within that majority we separate
+trajectories with no evidence of connection (F2) from those where
+reuse is visibly considered and then rejected or abandoned (F3, F4),
+but that is where the codings disagree, so we describe the distinction
+and make no quantitative claim about it. One exhibit per class.
+\emph{F1}: across 203 trajectory items and 16k reasoning tokens, no
+read, search, or command ever touches the client index the graded path
+needs; the agent ships the linear scan it started with. \emph{F2}: the
+agent prints the module-level precompiled regex directly above its own
+per-call \texttt{re.compile} and ships the latter. \emph{F3}: the
 agent surveys the lazy-proxy design across three reads, then explicitly
 rejects it ``so all existing backend registration code continues to
 receive the format it already supports,'' shipping eager
@@ -822,14 +819,12 @@ upstream-fix recall; none arose without such a trigger. Our instrument
 reads summary titles, messages, and command arguments, not the full
 hidden chain, so this is a claim about detectable awareness---silent
 mid-chain deliberation that never surfaces in any channel would be
-censored. Second, self-authored tests act as ratchets rather than detectors. In
-the clearest exhibit, all three tiers wrote their own verification for
-a lazily-created log file: the two failing tiers asserted
-\texttt{read\_text() == ''}---true whether or not the file was created
-eagerly---while the passing tier asserted \texttt{not
-log\_file.exists()}, the one assertion that would have caught the
-regression. Self-verification locked in the naive construction instead
-of exposing it.
+censored. Second, tiers of the same model fail the same task in different ways:
+of the five tasks failed at more than one tier, only two draw the same
+code at every tier. Effort changes \emph{how} an agent misses a
+mechanism---from never opening it, to opening and not connecting it, to
+connecting and rejecting it---without changing \emph{whether} it
+misses it.
 
 If the mechanism is typically \emph{seen but discounted}, a cheap
 verbal intervention that forces the cost question into the procedure

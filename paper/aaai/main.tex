@@ -70,10 +70,13 @@ only the pre-change codebase and a functional feature request, while a
 deterministic black-box oracle---counting calls, allocations,
 requests or renders, never an LLM judge---classifies each solution as
 efficient, regressed-but-correct, or incorrect, with the engineers'
-own upstream fix as ground truth. Across \Nmodels{} models at
-multiple reasoning-effort tiers, \RotLo{}--\RotHi{} of functionally
-correct solutions regress performance, a rate that replicates on a
-post-cutoff control set where memorization is impossible. A
+own upstream fix as ground truth. Across \Nmodels{} models at multiple reasoning-effort tiers the two
+halves of the contract come apart: the same agents that succeed on
+0.69--0.92 of trials under functional correctness alone succeed on
+0.17--0.50 once the unstated cost contract is enforced, because
+\RotLo{}--\RotHi{} of their functionally correct solutions regress
+performance---a rate that replicates on a post-cutoff control set where
+memorization is impossible. A
 trajectory-level analysis then localizes the failure: in 72\% of coded
 failures the efficient mechanism had entered the agent's context
 before the failure, and detectable cost-awareness always followed

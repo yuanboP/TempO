@@ -61,8 +61,10 @@ coding agents read it and break it anyway. On \bench{}, a benchmark of
 \Ntasks{} feature-request tasks mined from real refactors where
 performance is never mentioned, \Nmodels{} models produce
 functionally correct solutions that silently regress runtime cost in
-\RotLo{}--\RotHi{} of cases---a rate that replicates on a post-cutoff
-control set where memorization is impossible. Trajectory forensics
+\RotLo{}--\RotHi{} of cases: score them the way current benchmarks do
+and they succeed on 0.69--0.92 of trials; enforce the unstated cost
+contract and the same agents fall to 0.17--0.50. The rate replicates on
+a post-cutoff control set where memorization is impossible. Trajectory forensics
 localize the failure: in 72\% of coded failures the mechanism had
 entered the agent's context before the failure, and in 41\% the agent
 demonstrably considered reuse and rejected or abandoned it; pure

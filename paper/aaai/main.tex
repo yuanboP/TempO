@@ -320,16 +320,15 @@ oracle runs the agent's workspace and classifies it as
 wherever possible---iteratee invocations, materialization calls, network
 requests, registered-vs-copied datasets---and fall back to wall time
 only with a $\geq 5\times$ separation between the two references and the
-threshold, to absorb environment noise. No number in this paper is produced by an
-LLM judge: every verdict is a deterministic measurement, functional
-gates run before any cost measurement so that a wrong-but-fast patch
-cannot score, and we report our own audit of these instruments rather
-than asserting their validity
-(Section~\ref{sec:eval-eval}). Guard rails against reward hacking are
-explicit: functional gates run before any cost measurement, cost
-instruments carry positive self-calibration probes (a dead counter
-fails the verifier rather than passing everyone), and oracle crashes
-emit \textsc{VerrErr} rather than a score. The regressed/correctness
+threshold, to absorb environment noise. No number in this paper is produced by
+an LLM judge; every verdict is a deterministic measurement, and we
+report our own audit of these instruments rather than asserting their
+validity (Section~\ref{sec:eval-eval}). Guard rails against reward
+hacking are explicit: functional gates run before any cost measurement
+so a wrong-but-fast patch cannot score, cost instruments carry positive
+self-calibration probes (a dead counter fails the verifier rather than
+passing everyone), and oracle crashes emit \textsc{VerrErr} rather
+than a score. The regressed/correctness
 split is the load-bearing distinction: rot is only meaningful
 \emph{conditioned on functional correctness}. The oracles also admit
 solutions that do not look like the reference, which is the check that

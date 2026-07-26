@@ -536,10 +536,11 @@ the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable,
 two more are partially recallable, and five are clean. Recallable tasks
 are retained for failure analysis but excluded from construction
 claims. Splitting rot by that grading is informative. Pooled per task over
-every scored trial on the headline tasks (399 trials, a wider pool than
-Table~\ref{tab:main}'s \Ntrials{} because it includes the ablation
-arms), rot is 49\% overall, 36\% on the five fully clean tasks, and
-57\% on the six recallable ones. Recall of the \emph{careful} upstream
+every scored headline trial---362 trials, the \Ntrials{} of
+Table~\ref{tab:main} plus per-cell refills, and \emph{excluding} the
+ablation arms so that no treated trial can enter---rot is 49\%
+overall, 38\% on the five fully clean tasks, and 56\% on the six
+recallable ones. Recall of the \emph{careful} upstream
 fix can only push rot down, so its being \emph{highest} exactly where
 recall is possible says that recalling the fix did not translate into
 using it---the paper's thesis in miniature---while the clean subset still rots better than a third of its correct
@@ -615,14 +616,16 @@ Formally, for a cell with verdict multiset $V$,
 \qquad
 \mathrm{WSS}_w \;=\; \frac{|V_{\textsc{Pass}}| + w\,|V_{\textsc{Reg}}|}{|V|}.
 \]
-Rankings are deliberately \emph{not} robust to the weight $w$ on
-regressed solutions, and the inversion appears within a single fixed
-scaffold: of two models from one provider, the one that leads on pure
-functional correctness ($w{=}1$: 0.90 vs.\ 0.87) trails on strict
-efficiency ($w{=}0$: 0.41 vs.\ 0.46), because it converts correctness
-failures into regressions rather than into passes. Under the pass@1
-convention that difference is invisible by construction. That is the
-measurement gap this benchmark exists to close.
+The choice of $w$ is not innocuous, and the cleanest demonstration is
+a tier-matched pair from one provider under one scaffold. Over the four
+effort tiers the two share (52 trials each), GPT-5.6 Terra leads
+GPT-5.6 Sol by three tasks under pure functional correctness
+($w{=}1$: 0.92 vs.\ 0.87) and the two are \emph{exactly} tied under
+strict efficiency ($w{=}0$: 0.4615 both), because Terra's advantage
+consists entirely of solutions that work and regress. A pass@1
+leaderboard would report a gap that the efficiency-aware view says is
+not there. That is the measurement gap this benchmark exists to
+close.
 
 % ================================================================ 5 RESULTS
 \section{Results: Correct but Rotten}
@@ -696,13 +699,16 @@ loses two of every five correct solutions.
 
 \paragraph{Rot is universal across models but structured across
 tasks.} Decomposing by task rather than by model shows the phenomenon
-is not diffuse. Pooling every scored trial per task, of the twelve
-tasks with any correct solutions three are never rotted (0\% over
-15--31 correct solutions each), two are always rotted (100\% over 25
-and 34), and seven fall in between. So
-``every model rots'' does not mean ``every task is rotted by
+is not diffuse. Over the same headline pool, of the twelve tasks with
+any correct solutions three are never rotted (0\% over 14--25 correct
+solutions each), three are always rotted (100\%, on 8--25 correct
+solutions), and six fall in between. So ``every model rots'' does not mean ``every task is rotted by
 everyone''---it means that on the mechanisms models do miss, they miss
-them together. That structure is what the mechanism analysis
+them together. The three always-rotted tasks are the sharpest case:
+no model, at any effort tier, ever produced an efficient solution for
+them without being prompted, and two of the three are unlocked by the
+sixty-word instruction of Section~\ref{sec:ablations}. Whatever stops
+these agents there, it is not that the solution is out of reach. That structure is what the mechanism analysis
 (Section~\ref{sec:mechanism}) is for: rot tracks properties of the
 mechanism and its distance from the edit site, not random variation.
 
@@ -974,7 +980,9 @@ the gain is the point. Six tasks flip from failure to
 \textsc{Pass(efficient)} and none regresses in the other direction;
 five of the six were graded \textsc{Fail(regressed)} in \emph{both}
 baseline waves---that is, the agent had already been implementing them
-correctly and only the cost contract was being broken. The instruction
+correctly and only the cost contract was being broken---and two are
+tasks that \emph{no} unprompted model--tier in the entire study ever
+passed. The instruction
 does not teach the model to write these features; it changes whether
 the model notices what the feature costs.
 

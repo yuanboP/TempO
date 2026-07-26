@@ -191,9 +191,8 @@ a different remedy.
 Our contributions:
 \begin{enumerate}
   \item \textbf{\bench{}}: the first benchmark of \emph{silent}
-    performance regression under performance-silent instructions,
-    graded by deterministic runtime oracles, mined from real refactors,
-    with engineer ground truth and no synthetic reference solutions
+    performance regression, graded by deterministic runtime oracles
+    over real refactors with engineer ground truth
     (Section~\ref{sec:bench}).
   \item \textbf{An empirical characterization} closing gap (1): every
     evaluated model produces correct-but-rotten solutions in
@@ -259,9 +258,14 @@ hacking are explicit: functional gates run before any cost measurement
 so a wrong-but-fast patch cannot score, cost instruments carry positive
 self-calibration probes (a dead counter fails the verifier rather than
 passing everyone), and oracle crashes emit \textsc{VerrErr} rather
-than a score. The regressed/correctness
-split is the load-bearing distinction: rot is only meaningful
-\emph{conditioned on functional correctness}. The oracles also admit
+than a score. The regressed/correctness split is the load-bearing distinction: rot
+is only meaningful \emph{conditioned on functional correctness}. The
+instruments are built to err in one direction. A verdict of
+\textsc{Fail(regressed)} requires the counted signal to exceed a
+budget calibrated so that the engineers' own fix clears it with room to
+spare, so a solution as efficient as upstream cannot be marked
+regressed; the reverse error---an inefficiency the counter does not
+watch---is possible, and our rot rates are therefore lower bounds. The oracles also admit
 solutions that do not look like the reference, which is the check that
 matters for over-pinning: across 81 passing headline trials audited for overlap with the
 upstream fix, 60\% reproduce less than half of it verbatim (median
@@ -351,13 +355,14 @@ iteratee invocations: orders of magnitude apart, identical results.
 
 
 
-Every task survives a funnel whose gates are deliberately lossy---
-quality is bought by attrition. We surveyed nearly 2{,}000 repositories across eight language
-ecosystems; roughly 200 showed qualifying episodes, a merged change
-bundling a user-visible feature with a collateral cost structure. Over
-250 episodes were individually specified---the hidden mechanism, why a
-naive implementation regresses, the oracle design---of which about a
-third reached containerized builds with two-sided calibration. Independent adversarial audit and
+Every task survives a funnel whose gates are deliberately lossy:
+quality is bought by attrition. Of nearly 2{,}000 repositories surveyed
+across eight ecosystems, roughly 200 showed a qualifying episode---a
+merged change bundling a user-visible feature with a collateral cost
+structure. Over 250 episodes were individually specified (hidden
+mechanism, why a naive implementation regresses, oracle design), about
+a third of which reached containerized builds with two-sided
+calibration. Independent adversarial audit and
 repair, and a final end-to-end smoke test in the production harness
 (where the careful reference must pass), admitted 41 tasks in total: a 15-task first wave (from which the
 \Ntasks{}-task headline set is drawn, two tasks being frozen for
@@ -374,8 +379,13 @@ trials yielded a six-disease taxonomy---verdict conflation (exception
 paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
-(supplementary). The audit is load-bearing. Repairing the diseases re-adjudicated 456
-historical verdicts and raised one model-tier's measured pass rate from
+(supplementary). The audit is adversarial and it finds things. Reviewing the
+\NtasksControl{}-task control set alone returned defects on 8 of 11
+tasks: four oracles that labelled a crash on the measurement path as a
+regression, one that keyed on a literal prompt string so a legitimate
+rewording would fail, one gate stricter than its own instruction, and
+one over-pinned reference---all repaired before any trial was scored.
+Repairing the diseases re-adjudicated 456 historical verdicts and raised one model-tier's measured pass rate from
 7\% to 53\%---grader error, not agent skill. All numbers in this paper
 come from the repaired epoch, and verdicts from different oracle
 versions are never mixed. Every intervention contrast in
@@ -474,8 +484,7 @@ under a shared scaffold. An early pooled leaderboard that mixed the two
 put that model first; holding the scaffold fixed puts it last.
 
 \paragraph{Which trials are in which pool.}
-Three pools appear in this paper and they are not nested, so we name
-them once. \emph{Table~\ref{tab:main}} reports one verdict per
+Three pools appear here and they are not nested, so we name them. \emph{Table~\ref{tab:main}} reports one verdict per
 model--tier--task cell (\Ntrials{} cells above the rule, plus the 36
 reported separately); where a cell was run twice
 the two runs are collapsed by pass@any. \emph{Per-task and
@@ -572,9 +581,8 @@ At the matched medium tier the two have \emph{identical} pass rates
 correctness failures into regressions (C: 4$\to$2, R: 4$\to$6) rather
 than into passes. With 9 and 11 correct solutions this is suggestive,
 not significant.
-Bootstrap 95\% intervals on per-tier cells ($n{=}13$ tasks) have
-half-widths of $0.12$--$0.23$ WSS, so per-tier orderings are trends,
-not separated estimates; pooled per-model rot rates are tighter.}
+Per-tier orderings are trends, not separated estimates
+(Section~\ref{sec:results}).}
 \label{tab:main}
 \end{table}
 
@@ -614,10 +622,9 @@ solutions each), two are always rotted (100\%, on 2 and 25 correct
 solutions), and eight fall in between. So ``every model rots'' does not mean ``every task is rotted by
 everyone''---it means that on the mechanisms models do miss, they miss
 them together. Two tasks are rotted by \emph{every} correct solution in the pool and
-two more are passed unprompted by only one or two cells in the whole
-sweep; two of those four are unlocked by the sixty-word instruction of
-Section~\ref{sec:ablations}, so what stops these agents is not that
-the solution is out of reach.
+two more are passed unprompted by one or two cells in the whole sweep;
+two of those four are unlocked by the instruction of
+Section~\ref{sec:ablations}.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{No tier escapes it, and we cannot show that any tier helps.}
@@ -633,7 +640,14 @@ therefore our measured run-to-run noise floor, and it is exactly the
 size of the largest tier effect in Table~\ref{tab:main}. Every
 per-tier ordering there should be read as undetermined, and we report
 them only because suppressing them would hide the instability rather
-than fix it. What survives that noise floor is the direction and the
+than fix it. Propagating that noise floor through the whole leaderboard
+makes the point sharper: resampling every cell within $\pm3$ tasks,
+six of the \Nmodels{} models can occupy first place and every model's
+95\% rank interval spans at least five of seven positions. On this
+benchmark, at this sample size, \emph{no model-level ranking is
+supportable}---which is why the paper's claims are about the level of
+rot and about an intervention that clears the noise floor, not about
+which model is best. What survives that noise floor is the direction and the
 level: across \Nmodels{} models and every tier we ran, no
 configuration with a majority pass rate rots less than a third of its
 correct solutions, and the intervention of
@@ -779,15 +793,13 @@ rejects it ``so all existing backend registration code continues to
 receive the format it already supports,'' shipping eager
 materialization. \emph{F4}: detailed below.
 
-\emph{F4 in one trajectory} (task: split a line geometry at a point;
-hidden contract: one \texttt{relate()} evaluation suffices): at step~5
-the agent probes \texttt{splitter.relate(line)} interactively; at
-step~7 its reasoning notes the distinction ``is in the
-line-intersection matrix''; at step~12 it nevertheless appends a
-\emph{third} predicate branch after the two existing calls---3
-topology evaluations where 1 sufficed, all 17 functional tests passing.
-The correct signal was generated, voiced, and structurally discarded
-seven steps later. Two further
+\emph{F4 in one trajectory}: the agent probes
+\texttt{splitter.relate(line)} at step 5, notes at step 7 that the
+distinction ``is in the line-intersection matrix,'' and at step 12
+appends a \emph{third} predicate branch after the two existing
+calls---3 topology evaluations where 1 sufficed, all 17 functional
+tests passing. The signal was generated, voiced, and structurally
+discarded seven steps later. Two further
 regularities. First, awareness, when present at all, is \emph{mirrored}:
 in all 22 trajectories where an awareness signal was detectable in any
 channel, it immediately followed a read of the mechanism or an
@@ -1000,31 +1012,7 @@ finding that a green test suite can hide steadily worsening code
 independently motivates the gap we measure, and their prompt-level
 mitigation echoes our intervention.
 
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{lccccc}
-\toprule
- & Real & Runtime & Perf.- & Reg.$|$corr. & Post-cutoff \\
- & repos & oracle & silent & verdict & control \\
-\midrule
-SWE-bench       & \cmark & --     & --     & --     & -- \\
-SWE-Perf / GSO  & \cmark & \cmark & --     & --     & -- \\
-FormulaCode     & \cmark & \cmark & --     & (\cmark) & -- \\
-EvalPerf        & --     & \cmark & --     & --     & -- \\
-NoFunEval       & --     & --     & (\cmark) & --   & -- \\
-SlopCodeBench   & \cmark & --     & \cmark & --     & -- \\
-\bench{} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
-\bottomrule
-\end{tabular}
-\caption{Design-property comparison. \emph{Perf.-silent}: the
-instruction never mentions performance; \emph{Reg.$|$corr.}: verdicts
-separate regressed-but-correct from incorrect; parentheses denote
-partial coverage (FormulaCode observes regressions as collateral of
-explicit optimization; NoFunEval hides the NFR in single-file edits,
-not agentic repository work).}
-\label{tab:rivals}
-\end{table}
+
 
 \paragraph{Mechanism analysis of agent behaviour.}
 Trajectory-level taxonomies are now standard: MAST~\citep{cemri2025mast},
@@ -1054,10 +1042,9 @@ single-shot prompt experiment scored by a deterministic oracle.
 \paragraph{What follows for practice.}
 Review processes that gate agent output on tests and static quality do
 not catch this class: every regressed solution here passed its
-functional suite. Cost regressions need a cost gate. The cheapest
-mitigation we found is a task-agnostic procedural instruction rather
-than a longer thinking budget---sixty words bought more than a
-$2.7\times$ token increase did.
+functional suite. Cost regressions need a cost gate, and the cheapest
+mitigation we found is sixty procedural words rather than a larger
+thinking budget.
 
 \paragraph{Limitations.}
 Performance rot is the instance we can measure deterministically; the

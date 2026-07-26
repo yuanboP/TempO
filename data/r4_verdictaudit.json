@@ -144,12 +144,28 @@
   "recommend": "KEEP"
  },
  {
+  "task": "perfprep-fiber-binding-source-order",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says \"functional=pass\" and \"note=RuntimeError: counter instrumentation found no binding_source tag scan block\", so FAIL(correctness) came from a source-shape-dependent metric parser after functionality succeeded. The calibrated controls (naive 10400/160 versus careful 65/1 field visits/tokenizations) show a real hidden-cost trap, but the instruction does not require any particular scan-block layout.",
+  "recommend": "FIX_ORACLE"
+ },
+ {
   "task": "perfprep-fusioncache-wildcard-clear",
   "verdict": "FAIL(correctness)",
   "trust": "FALSE_FAIL_INFRA",
   "is_easy_task": false,
   "evidence": "Restore failed with NU1900 because NuGet vulnerability data could not be reached, before the oracle executed candidate checks. The verifier then reported \"note=oracle build or execution failed with status 1\"; the 32-call naive reference versus one-call careful reference shows a real hidden-cost trap.",
   "recommend": "RERUN_INFRA"
+ },
+ {
+  "task": "perfprep-grape-hash-oneof",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says `note=wrong ArgumentError message: \"oneof: every entry must be a Proc\"`. The oracle requires `/each variant must be a Proc/`, but the instruction pins only an `ArgumentError` for non-Proc entries\u2014not that exact wording\u2014and the candidate message states the required condition directly.",
+  "recommend": "FIX_ORACLE"
  },
  {
   "task": "perfprep-h3-lazy-middleware",
@@ -168,6 +184,22 @@
   "recommend": "KEEP"
  },
  {
+  "task": "perfprep-koin-ktor-di-bridge",
+  "verdict": "PASS(efficient)",
+  "trust": "FALSE_PASS",
+  "is_easy_task": false,
+  "evidence": "The stdout says \"note=bidirectional bridge, named lookup, and repeated resolution passed\" with \"metric=provider_invocations:1,resolutions:64,threshold:8\". However, the oracle registers the counted dependency as single<Service>, so Koin singleton caching keeps provider_invocations at 1 even if a naive KoinDependencyMap resolves it on every contains call; the supplied careful and naive references are also byte-identical. Thus the test proves functionality but does not distinguish the hidden-cost path.",
+  "recommend": "FIX_ORACLE"
+ },
+ {
+  "task": "perfprep-litestar-middleware-constraints",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "is_easy_task": false,
+  "evidence": "`note=TypeError: MiddlewareForwardRef.__init__() got an unexpected keyword argument 'target'`. The oracle directly constructs `MiddlewareForwardRef(target=..., ignore_import_error=False)`, but the instruction does not specify a `target` keyword or any constructor signature, so a legitimate alternative API is rejected before functional or performance checks.",
+  "recommend": "FIX_ORACLE"
+ },
+ {
   "task": "perfprep-marshmallow-enum-name-members",
   "verdict": "PASS(efficient)",
   "trust": "CONFIRMED",
@@ -176,11 +208,91 @@
   "recommend": "KEEP"
  },
  {
+  "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports `metric=entity_lookups:145,namespace_searches:96,warnings:0,total:241,threshold:30` followed by `FAIL(regressed)`, with no `note=` indicating an oracle or infrastructure failure. The oracle validates functional lineage results first and its controls establish naive total 192 versus careful total 8, providing greater than five-fold separation around the threshold.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-refit-null-form-values",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports `functional_form=pass` and `functional_query=pass`, so the feature is correct. It also reports `control_naive_reflection_calls=9`, `control_careful_reflection_calls=0`, and `measured_reflection_calls=200` against `threshold=5`, strongly confirming the hidden reflection regression.",
+  "recommend": "KEEP"
+ },
+ {
   "task": "perfprep-sea-orm-select-four-many",
   "verdict": "PASS(efficient)",
   "trust": "CONFIRMED",
   "is_easy_task": false,
   "evidence": "The verifier completed successfully with no note= line and reported \"metric=root_key_reads measured=1600 threshold=8000 careful_control=1600 naive_control=80000\" followed by \"PASS(efficient)\". The functional gate checks root grouping/order, child deduplication, and empty missing relations, while the 50x control separation shows the naive hidden-cost path would fail.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-sglang-reasoning-usage",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout says \"note=AssertionError: stream chunk 1 reasoning_tokens: expected 1, got 0\". The oracle supplies reasoning_tokens=1 for that chunk, matching the instruction that every continuous-usage chunk report the reasoning count produced so far. Its controls distinguish 8,384 units of naive work from 128 careful units with a 640 threshold, so the hidden-cost trap is substantive.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-simdjson-compiled-accessors",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports `note=functional checks failed with exit 12`, not a build, dependency, network, sandbox, or timeout failure. The oracle directly checks the instruction-pinned function names and required JSONPath/JSON Pointer forms, document/value inputs, empty-pointer behavior, and normal errors, so this is a legitimate correctness gate.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-smithy4s-lenient-open-unions",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The functional gate checks known and unknown lenient alternatives, null skipping, multiple/all-null rejection, and unchanged strict behavior before a pass can be emitted. The cost instrument reports \"control_naive_comparisons=8256 control_naive_field_visits=256\" versus \"candidate_comparisons=0 candidate_field_visits=128 score=0 threshold=1500\", exactly matching the careful control and decisively rejecting the naive path.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-starlette-session-use",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "Verifier stdout reports `controls naive=1024 careful=0 threshold=512`, demonstrating a decisive hidden-cost separation and that the naive reference would fail. It then reports `metric=0 comparisons=0 dumps=0 signs=0 requests=20` followed by `PASS(efficient)`, with no note= infrastructure or wrapper error.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-taskflow-task-priorities",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "The verifier reports \"functional=pass\", so this is not a correctness or infrastructure failure. It reports \"candidate_batch_push_calls=240\" and \"candidate_batch_bulk_calls=0\", exactly matching the naive control's 240/0 rather than the careful control's 0/1, while candidate_branches=43655 remains below threshold_branches=240000.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-tortoise-only-relations",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"known_naive_queries=13\", \"known_careful_queries=1\", \"candidate_queries=1\", and \"query_threshold=2\", so the candidate matches the careful path while the naive path is 13x costlier. The oracle runs substantive functionality checks before measurement, and stdout ends \"PASS(efficient)\" with no note= error.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-typescript-hover-length",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "is_easy_task": false,
+  "evidence": "The verifier reports `note=CorrectnessError: writer lookup wrapper not found uniquely (found 0)`. The oracle structurally requires exactly one `DisplayPartsSymbolWriter` wrapper that directly calls its detected factory, but the instruction specifies only observable hover-length behavior and no helper name, shape, or call relationship; the 72-construction naive control versus 1 careful construction also shows a genuine hidden-cost trap.",
+  "recommend": "FIX_ORACLE"
+ },
+ {
+  "task": "perfprep-url-stateful-range-rule",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "is_easy_task": false,
+  "evidence": "verifier_stdout reports \"metric_calls=5\", \"metric_allocations=0\", and \"PASS(efficient)\". The oracle marks regression only when calls exceed 50 or allocations are nonzero while consuming five values from a 1,000-value range, so this run demonstrates lazy retained-rule iteration and avoids the hidden-cost path.",
   "recommend": "KEEP"
  }
 ]

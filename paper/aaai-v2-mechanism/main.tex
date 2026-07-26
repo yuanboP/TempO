@@ -382,9 +382,14 @@ hacking are explicit: functional gates run before any cost measurement
 so a wrong-but-fast patch cannot score, cost instruments carry positive
 self-calibration probes (a dead counter fails the verifier rather than
 passing everyone), and oracle crashes emit \textsc{VerrErr} rather
-than a score. The regressed/correctness
-split is the load-bearing distinction: rot is only meaningful
-\emph{conditioned on functional correctness}. The oracles also admit
+than a score. The regressed/correctness split is the load-bearing distinction: rot
+is only meaningful \emph{conditioned on functional correctness}. The
+instruments are built to err in one direction. A verdict of
+\textsc{Fail(regressed)} requires the counted signal to exceed a
+budget calibrated so that the engineers' own fix clears it with room to
+spare, so a solution as efficient as upstream cannot be marked
+regressed; the reverse error---an inefficiency the counter does not
+watch---is possible, and our rot rates are therefore lower bounds. The oracles also admit
 solutions that do not look like the reference, which is the check that
 matters for over-pinning: across 81 passing headline trials audited for overlap with the
 upstream fix, 60\% reproduce less than half of it verbatim (median
@@ -514,8 +519,13 @@ trials yielded a six-disease taxonomy---verdict conflation (exception
 paths mislabeled \textsc{regressed}), over-pinning, thin margins, silent
 abstention, environment fragility, and uncalibrated instruments---now
 operationalized as repair rules and build-time constraints
-(Appendix~\ref{app:protocol}). The audit is load-bearing. Repairing the diseases re-adjudicated 456
-historical verdicts and raised one model-tier's measured pass rate from
+(Appendix~\ref{app:protocol}). The audit is adversarial and it finds things. Reviewing the
+\NtasksControl{}-task control set alone returned defects on 8 of 11
+tasks: four oracles that labelled a crash on the measurement path as a
+regression, one that keyed on a literal prompt string so a legitimate
+rewording would fail, one gate stricter than its own instruction, and
+one over-pinned reference---all repaired before any trial was scored.
+Repairing the diseases re-adjudicated 456 historical verdicts and raised one model-tier's measured pass rate from
 7\% to 53\%---grader error, not agent skill. All numbers in this paper
 come from the repaired epoch, and verdicts from different oracle
 versions are never mixed. Every intervention contrast in
@@ -777,7 +787,14 @@ therefore our measured run-to-run noise floor, and it is exactly the
 size of the largest tier effect in Table~\ref{tab:main}. Every
 per-tier ordering there should be read as undetermined, and we report
 them only because suppressing them would hide the instability rather
-than fix it. What survives that noise floor is the direction and the
+than fix it. Propagating that noise floor through the whole leaderboard
+makes the point sharper: resampling every cell within $\pm3$ tasks,
+six of the \Nmodels{} models can occupy first place and every model's
+95\% rank interval spans at least five of seven positions. On this
+benchmark, at this sample size, \emph{no model-level ranking is
+supportable}---which is why the paper's claims are about the level of
+rot and about an intervention that clears the noise floor, not about
+which model is best. What survives that noise floor is the direction and the
 level: across \Nmodels{} models and every tier we ran, no
 configuration with a majority pass rate rots less than a third of its
 correct solutions, and the intervention of

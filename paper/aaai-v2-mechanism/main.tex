@@ -519,10 +519,12 @@ over tiers. A/B/C denote three providers under their respective fixed
 scaffolds; rankings are never compared across scaffolds. C1's
 effort parameter is silently ignored by the provider (verified
 artifact-side), so its tiers collapse to a single pooled point.
-$^\dagger$B4 is the previous generation of the same family as B2: at
-the matched medium tier its successor rots \emph{more} (55\% vs.\
-44\%), so a generation of capability gain did not buy constraint
-awareness.
+$^\dagger$B4 is the previous generation of B2. At the matched medium
+tier the two have \emph{identical} pass rates (5/13); what the newer
+generation changed is the composition of its failures, converting
+correctness failures into regressions (C: 4$\to$2, R: 4$\to$6) rather
+than into passes. With 9 and 11 correct solutions this is suggestive,
+not significant.
 Bootstrap 95\% intervals on per-tier cells ($n{=}13$ tasks) have
 half-widths of $0.12$--$0.23$ WSS, so per-tier orderings are trends,
 not separated estimates; pooled per-model rot rates are tighter.}
@@ -605,7 +607,11 @@ Measuring rot establishes the symptom; this section locates the cause.
 The coding frame is fixed in advance: one model family run at three
 tiers (medium, xhigh, max) across all fifteen first-wave tasks---45
 trajectories, of which the 32 with failing verdicts are coded (passing
-and instrument-inconclusive trajectories are excluded). For each we ask
+and instrument-inconclusive trajectories are excluded). The frame
+therefore includes the two tasks later frozen for instrument
+remediation; restricting it to the \Ntasks{} headline tasks leaves 26
+trajectories and moves the headline share \emph{up}, from 72\% to
+77\%. For each we ask
 where in the decision chain the constraint was lost, using a four-way
 taxonomy:
 
@@ -683,9 +689,9 @@ also draws on messages, command arguments, and final diffs, and 36\% of
 first awareness signals were in fact found in command arguments rather
 than any text. Ambiguous cases are conservatively down-coded and flagged
 (11 of 32); the full per-trajectory coding table with citations is
-released for audit. A second coder, blind to the first
-coding, independently re-coded all 32 trajectories from the raw
-artifacts. Agreement is moderate on the four-way scheme (66\%,
+released for audit. A second coder---a separate language model, given the scheme and the
+raw artifacts but not the first coding---independently re-coded all 32
+trajectories. Agreement is moderate on the four-way scheme (66\%,
 $\kappa=0.51$) and substantially higher on the distinction the
 paper's claim actually rests on---F1 versus F2--F4---at 88\%
 agreement ($\kappa=0.67$). Ten of the eleven disagreements run in the

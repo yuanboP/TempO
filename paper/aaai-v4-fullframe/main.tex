@@ -596,12 +596,15 @@ mechanism and its distance from the edit site, not random variation.
 The best observed scaling gains 3 tasks (5/13 to 8/13) for a
 $2.7\times$ increase in median output tokens, then falls back at the
 two tiers above. We decline to call that an effect, and the reason is
-in our own data: re-running a single configuration twice, changing
-nothing, moved it by exactly 3 tasks (2/13 and 5/13,
-Section~\ref{sec:ablations}). Our run-to-run noise floor is therefore
-the same size as the largest tier effect we observe, so every
-per-tier ordering in Table~\ref{tab:main} should be read as
-undetermined. What survives that noise floor is the direction and the
+in our own data. Section~\ref{sec:ablations} contains five pairs of
+runs in which nothing was changed between the two waves; across those
+pairs the pass count moves by $0$--$3$ tasks, with the largest swing
+($2/13$ vs.\ $5/13$) in the untreated baseline itself. Three tasks is
+therefore our measured run-to-run noise floor, and it is exactly the
+size of the largest tier effect in Table~\ref{tab:main}. Every
+per-tier ordering there should be read as undetermined, and we report
+them only because suppressing them would hide the instability rather
+than fix it. What survives that noise floor is the direction and the
 level: across \Nmodels{} models and every tier we ran, no
 configuration with a majority pass rate rots less than a third of its
 correct solutions, and the intervention of

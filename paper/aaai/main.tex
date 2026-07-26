@@ -25,6 +25,8 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \newcommand{\bench}{\textsc{RotCodeBench}}
 \newcommand{\cmark}{\checkmark}
+% colour-scaled cell for the Rot column: deeper = worse
+\newcommand{\rotcell}[2]{\colorbox{red!#1!white}{\makebox[2.6em][r]{#2}}}
 
 % ---------------------------------------------------------------- NUMBERS
 % Single source of truth for headline statistics. Values marked (TBD) must be
@@ -102,8 +104,10 @@ agent trajectories.
 counts the blue \emph{and} the hatched band as success; only the blue
 band honours the performance contract the prompt never mentions. The
 hatched band---functionally correct code that made the system
-slower---is the object of this paper, and it is the largest band for
-six of the \Nmodels{} models.}
+slower---is the object of this paper. It is wider than the
+functionally-incorrect band for seven of the \Nmodels{} models and
+ties for the eighth, and it is the widest of the three bands for four
+of them.}
 \label{fig:divergence}
 \end{figure}
 
@@ -140,9 +144,8 @@ gap. \bench{} mines tasks from real major-version refactors: cases
 where upstream engineers implemented a user-facing feature by reusing an
 existing efficient mechanism. The agent is given the pre-change codebase
 and the feature request only; performance is never mentioned, mirroring
-how such work actually arrives. A deterministic black-box oracle---call
-counts, allocation counts, request counts, wall time---classifies every
-solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
+how such work actually arrives. A deterministic black-box oracle---counting calls, allocations,
+requests, renders---classifies every solution into \textsc{Pass(efficient)}, \textsc{Fail(regressed)}
 (functionally correct but rotten), or \textsc{Fail(correctness)}. The
 engineers' own upstream fix is the existence proof that an efficient
 solution was reachable---an existence proof, not a measured human baseline: admission
@@ -566,14 +569,14 @@ measurement gap this benchmark exists to close.
 \cmidrule(lr){2-6}
 Model & Med. & High & xHigh & Ultra & Max & Best & Rot & $N$ \\
 \midrule
-GPT-5.6 Sol    & 0.62 & --   & \textbf{0.81} & 0.62 & 0.62 & 0.81 & 47\% & 52 \\
-GPT-5.6 Terra  & 0.65 & 0.50 & 0.77 & 0.65 & 0.69 & 0.77 & 54\% & 63 \\
-GPT-5.6 Luna   & 0.62 & 0.60 & 0.65 & 0.50 & 0.62 & 0.65 & 55\% & 62 \\
-Claude Fable 5 & 0.65 & 0.69 & --   & --   & --   & 0.69 & \textbf{41\%} & 26 \\
-Claude Opus 5  & 0.62 & 0.65 & --   & --   & --   & 0.65 & 50\% & 26 \\
-Claude Sonnet 5& 0.58 & 0.50 & --   & --   & --   & 0.58 & 67\% & 26 \\
-Claude Opus 4.8$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & 44\% & 13 \\
-Grok-4.5 & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & \textbf{82\%} & 36 \\
+GPT-5.6 Sol    & 0.62 & --   & \textbf{0.81} & 0.62 & 0.62 & 0.81 & \rotcell{20}{47\%} & 52 \\
+GPT-5.6 Terra  & 0.65 & 0.50 & 0.77 & 0.65 & 0.69 & 0.77 & \rotcell{32}{54\%} & 63 \\
+GPT-5.6 Luna   & 0.62 & 0.60 & 0.65 & 0.50 & 0.62 & 0.65 & \rotcell{34}{55\%} & 62 \\
+Claude Fable 5 & 0.65 & 0.69 & --   & --   & --   & 0.69 & \rotcell{10}{41\%} & 26 \\
+Claude Opus 5  & 0.62 & 0.65 & --   & --   & --   & 0.65 & \rotcell{26}{50\%} & 26 \\
+Claude Sonnet 5& 0.58 & 0.50 & --   & --   & --   & 0.58 & \rotcell{55}{67\%} & 26 \\
+Claude Opus 4.8$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & \rotcell{15}{44\%} & 13 \\
+Grok-4.5 & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & \rotcell{80}{82\%} & 36 \\
 \bottomrule
 \end{tabular}
 \caption{Main results on the \Ntasks{}-task headline set

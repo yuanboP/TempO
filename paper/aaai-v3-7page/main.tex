@@ -353,6 +353,18 @@ The headline pool is \Ntrials{} re-adjudicated trials; trials lost to
 provider rate limits or harness faults are excluded as
 \textsc{verifier-error}, never counted as failures.
 
+\paragraph{Configuration.}
+Each provider's models run under that provider's own agentic CLI, held
+fixed across all of its models and tiers: a single attempt per task, no
+retries, default sampling parameters, a 30-minute agent budget and a
+10-minute verifier budget per trial, and \emph{web search disabled at
+the scaffold level} so that no agent can retrieve the upstream fix
+during a trial. Effort is set through each provider's documented
+parameter; one provider silently ignores it, which we detected by
+reading measured tokens back from the trial artifacts rather than
+trusting the request, and report as a single pooled row. The full
+per-run configuration ships with the released trials.
+
 Cross-scaffold comparisons are reported only within fixed scaffolds; we
 observed that scaffold choice alone can reorder model rankings
 (supplementary), so the main results hold scaffold constant.
@@ -814,7 +826,10 @@ oracle output that produced it, the scoring and re-adjudication
 scripts, and the coding tables. A third party can therefore re-grade
 our artifacts, run any new model on the benchmark, and check every
 number in this paper except the identity of the models behind the
-anonymized labels.
+anonymized labels. Every task is derived from a permissively licensed
+open-source repository (BSD, MIT, Apache-2.0, or equivalent); each
+ships with its upstream provenance---repository, parent commit, and
+the merged fix---and the benchmark is released for research use.
 
 % ================================================================ 9 CONCLUSION
 \section{Conclusion}

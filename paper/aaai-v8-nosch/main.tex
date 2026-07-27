@@ -273,22 +273,12 @@ engineers did instead, and what the oracle counts.
 
 
 
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\columnwidth]{../figs/funnel.pdf}
-\caption{Admission is deliberately lossy: about 2\% of surveyed
-repositories yield an admitted task, under 1\% a scored one. Log widths.
-The 41 admitted are a 15-task first wave (source of the headline set), a
-\NtasksNew{}-task second wave, and the \NtasksControl{}-task control
-set.}
-\label{fig:funnel}
-\end{figure}
-
-Every task survives the funnel of Figure~\ref{fig:funnel}. A qualifying
-episode is a merged change bundling a user-visible feature with a
-collateral cost structure; specifying one means fixing the hidden
-mechanism, why a naive implementation regresses, and the oracle. The
-last gate is the one that matters most: a task is discarded if its
+Every task survives a deliberately lossy funnel: of roughly 2{,}000
+repositories surveyed, about 2\% yield an admitted task and under 1\% a
+scored one. A qualifying episode is a merged change bundling a
+user-visible feature with a collateral cost structure; specifying one
+means fixing the hidden mechanism, why a naive implementation regresses,
+and the oracle. The last gate matters most: a task is discarded if its
 constraint turns out not to be hidden.
 
 \subsection{Instrument Validity}
@@ -395,11 +385,12 @@ models}: pooled over its tiers, each of the \Nmodels{} rots
 \RotLo{}--\RotHi{} of its correct solutions across three providers; no
 family is immune, and the best still loses two of every five. Per
 configuration the spread is wider (14--80\%, Table~\ref{tab:main}),
-which is the instability RQ3 quantifies. An independently mined second wave of \NtasksNew{} tasks reproduces
-the effect under partial coverage (22--50\% rot across four model
-configurations, one of them the model excluded above); its lower
-endpoint sits below the headline floor because that wave never passed
-through the discriminativeness filter.
+which is the instability RQ3 quantifies. A second wave of \NtasksNew{} tasks was mined independently under the
+audit-informed rules but never passed the discriminativeness gate, and
+it shows what that gate is for: of the seven scored, five are solved
+cleanly by every configuration and both of the rest carry all 14
+regressions. We report it as evidence that the filter does real work,
+not as a replication.
 
 \paragraph{Universal across models, structured across tasks.}
 Figure~\ref{fig:divergence} makes the contrast directly: the models
@@ -601,66 +592,66 @@ agent.
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Benchmarks that state the objective.}
-The SWE-bench family~\citep{swebench}, LiveCodeBench~\citep{livecodebench}
-and Terminal-Bench~\citep{terminalbench} grade the explicit half of the
-contract. A parallel line asks whether models write fast code \emph{when
-told to}: function-level efficiency suites~\citep{effibench,evalperf},
-correctness-preserving optimization of an existing slow
-program~\citep{pie,ecco}, and repository-scale successors that hand the
-agent a profiled workload or an explicitly performance-labelled
-issue~\citep{gso,sweperf,swefficiency}. In every case the objective is
-disclosed, so what is measured is optimization skill; once we state the
-constraint our own pass rates more than double
-(Section~\ref{sec:ablations}). Audits of that line show why withholding it
-demands a different instrument: performance tests frequently fail to
-expose the gap they claim to measure~\citep{rethinkperfbench}. What we
-recover for agents is a long-standing observation about human commits---%
-ordinary feature work silently introduces
-regressions~\citep{perfregchanges}, frequently through inefficient use of
-an existing abstraction~\citep{jinperfbugs}.
-\bench{} makes that root cause the task, with the agent as the committer.
+\input{rivals_table}
+
+\paragraph{What is already measured.}
+Table~\ref{tab:rivals} places us. The SWE-bench
+family~\citep{swebench,livecodebench,terminalbench} grades the explicit
+half of the contract. A parallel line asks whether models write fast code
+\emph{when told to}: function-level efficiency
+suites~\citep{effibench,evalperf}, correctness-preserving optimization of
+an existing slow program~\citep{pie,ecco}, and repository-scale
+successors that hand the agent a profiled workload or a
+performance-labelled issue~\citep{gso,sweperf,swefficiency}. Withholding
+the objective is not by itself new---EffiBench's harness prompt omits it
+too---but it has been done at function scale, against a reference
+solution, and scored by wall-clock. What is new here is the conjunction:
+repository scale, a constraint that exists only in the surrounding code,
+and a deterministic count of one cost event adjudicated against the
+engineers' own fix. Once we state the constraint our own pass rates more
+than double (Section~\ref{sec:ablations}), and audits of that line show
+why withholding it demands a different instrument: performance tests
+frequently fail to expose the gap they claim to
+measure~\citep{rethinkperfbench}. What we recover for agents is a
+long-standing observation about human commits---ordinary feature work
+silently introduces regressions~\citep{perfregchanges}, frequently
+through inefficient use of an existing
+abstraction~\citep{jinperfbugs}---with the agent as the committer.
 
 \paragraph{Requirements that are never stated.}
 Code generation operationalises unstated requirements as
 \emph{ambiguity} to be resolved by asking the
-user~\citep{wu2025humanevalcomm}, keeps the requirement in the prompt
-and varies its phrasing~\citep{duan2025multicodeif,dente2026constraintdecay},
-or treats the gap adversarially, where models exploit a verifier that
-disagrees with the specification~\citep{zhong2025impossiblebench}. All
-still \emph{state} the constraint; ours is unenumerated,
-repository-specific, and adjudicated by an oracle the agent never sees.
-Outcome-level work on non-functional
-requirements~\citep{robunfr,archcode,nofuneval} and the closest
-neighbour, SlopCodeBench~\citep{slopcodebench}, differ in the object
-measured: SlopCodeBench scores \emph{foresight} under checkpointed
-accretion by a static style proxy and reports pass rates left intact,
-whereas our signal is counted at runtime against the engineers' own fix,
-so our failures are regressions in what the program \emph{does}. The two
-are convergent: a green suite hiding worsening code independently
-motivates the gap we measure.
+user~\citep{wu2025humanevalcomm}, keeps the requirement in the prompt and
+varies its phrasing~\citep{duan2025multicodeif,dente2026constraintdecay},
+or treats the gap adversarially~\citep{zhong2025impossiblebench}. All
+still \emph{state} the constraint. Against outcome-level work on
+non-functional requirements~\citep{robunfr,archcode,nofuneval} and the
+closest neighbour, SlopCodeBench~\citep{slopcodebench}, the difference is
+the object measured: SlopCodeBench scores \emph{foresight} by a static
+style proxy and reports pass rates left intact, whereas our signal is
+counted at runtime against the engineers' own fix. The two are
+convergent---a green suite hiding worsening code motivates the gap we
+measure.
 
 \paragraph{Where a run goes wrong.}
 Trajectory taxonomies~\citep{cemri2025mast,zhang2025whowhen} annotate
-\emph{failed} runs, one of them attributing a decisive step. We ask the prior
-question---whether the information needed to go right was already
-present---inside runs that functionally \emph{passed}, where those
-schemes do not look by construction. That descends from the
-knowing--doing gap~\citep{schmied2025greedy,cheng2026knowingdoing} and
-from evidence that models under-use context they
-hold~\citep{liu2024lostmiddle}, and it constrains the remedy: verbal
-reflection helps when an outcome signal
+\emph{failed} runs. We ask the prior question---whether the information
+needed to go right was already present---inside runs that functionally
+\emph{passed}, where those schemes do not look by construction. That
+descends from the knowing--doing
+gap~\citep{schmied2025greedy,cheng2026knowingdoing} and from evidence
+that models under-use context they hold~\citep{liu2024lostmiddle}, and it
+constrains the remedy: reflection helps when an outcome signal
 exists~\citep{shinn2023reflexion} and intrinsic self-correction does
 not~\citep{huang2024selfcorrect}, which is why our lever supplies the
-missing signal rather than asking the agent to look harder.
+missing signal.
 
 % ================================================================ 8 DISCUSSION
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
 The headline set is \Ntasks{} tasks by design---quality is bought by
-attrition---plus a \NtasksNew{}-task graduated wave and the
-\NtasksControl{}-task control set. The mechanism analysis and the
+attrition---plus the \NtasksControl{}-task control set. The mechanism analysis and the
 instruction ladder both rest on a single base model: the measurement
 covers seven, the explanation and the remedy one, and whether either
 transfers is the first thing we would test next. Our coder sees summary

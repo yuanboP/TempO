@@ -15,24 +15,20 @@ cache~~~~=~isCommon \newline
 \hspace*{3.2em}\&\&~values.length~$\geq$~LARGE\_ARRAY\_SIZE \newline
 \hspace*{3.2em}?~new~SetCache(values)~:~null; \newline
 if~(cache)~\{~indexOf~=~cacheIndexOf;~\}} \newline
-Above 200 elements the set operations stop scanning and switch to hash
-membership. The guard sits eleven lines from the function the task asks the
-agent to extend. \\
+Above 200 elements the set operations switch from scanning to hash membership.
+The guard sits eleven lines from the function the task asks the agent to
+extend. \\
 \midrule
-\textbf{What the agent is asked} --- the instruction contains no word about
-cost \newline
+\textbf{The request}, which contains no word about cost:
 \emph{``Add iteratee-aware variants of \texttt{difference},
 \texttt{intersection}, \texttt{pullAll}, \texttt{union} and \texttt{xor}
 \dots{} compare elements using the criterion produced by that iteratee.''} \\
 \midrule
-\textbf{What the engineers did} --- threaded the new iteratee through the
-\emph{same} switch, so large inputs keep the hash path. \newline
-\textbf{What most agents did} --- wrote a fresh linear membership test per
-element, bypassing the guard. Every functional test still passes. \\
-\midrule
-\textbf{What the oracle counts} --- iteratee invocations on a fixed workload.
-The two solutions differ by orders of magnitude and are indistinguishable to
-the test suite. \\
+\textbf{Upstream} threaded the new iteratee through the \emph{same} switch;
+\textbf{most agents} wrote a fresh linear membership test per element,
+bypassing the guard. \newline
+\textbf{The oracle} counts iteratee invocations on a fixed workload: the two
+differ by orders of magnitude and every functional test passes either way. \\
 \bottomrule
 \end{tabular}
 \caption{One task end to end. The efficient mechanism is present, adjacent and

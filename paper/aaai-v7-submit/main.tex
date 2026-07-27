@@ -70,7 +70,8 @@
 % under repaired oracles 2026-07-26 (data/o1_wave_verdicts.json).
 \newcommand{\Ntasks}{13}            % headline set (2 further tasks under instrument remediation)
 \newcommand{\NtasksControl}{11}     % post-cutoff control set
-\newcommand{\NtasksNew}{15}         % newest graduated wave (appendix)
+\newcommand{\NtasksNew}{16}         % second wave built (2 clear discriminativeness)
+\newcommand{\NtasksAdmitted}{15}    % pass all four gates: 13 headline + caddy + koa
 \newcommand{\Nlangs}{five}          % languages in headline set (Py/JS/TS/PHP/C)
 \newcommand{\Nmodels}{seven}        % named models, three providers
 \newcommand{\Ntrials}{268}          % scored headline trials (fixed scaffolds, repaired epoch)
@@ -401,11 +402,14 @@ models}: pooled over its tiers, each of the \Nmodels{} rots
 family is immune, and the best still loses two of every five. Per
 configuration the spread is wider (14--80\%, Table~\ref{tab:main}),
 which is the instability RQ3 quantifies. A second wave of \NtasksNew{} tasks was mined independently under the
-audit-informed rules but never passed the discriminativeness gate, and
-it shows what that gate is for: of the seven scored, five are solved
-cleanly by every configuration and both of the rest carry all 14
-regressions. We report it as evidence that the filter does real work,
-not as a replication.
+audit-informed rules, and putting it through the discriminativeness gate
+shows what that gate is for: of the seven scored, five are solved
+cleanly by every configuration and are discarded, while
+\texttt{caddy-prefer-wildcard} (12 regressions in 16 correct solutions)
+and \texttt{koa-ipv6-url} (4 in 12) clear every admission criterion and
+join the benchmark, bringing it to \NtasksAdmitted{} tasks. They are
+released and reported here, but they were run under a different job
+sweep, so the headline pool remains the \Ntasks{} with full coverage.
 
 \paragraph{Universal across models, structured across tasks.}
 Figure~\ref{fig:divergence} makes the contrast directly: the models

@@ -1,3 +1,9 @@
+% BRANCH v7 = v8 plus the task schematic figure. NOT SUBMITTABLE AS-IS:
+% body runs 92pt onto page 8, which is almost exactly what the schematic and
+% its caption cost. Once Table 1 became a full-width table* (it is 9 columns
+% and overflowed its column otherwise), the page no longer has room for both.
+% Keep this branch only if you would rather cut ~100 words elsewhere than lose
+% the schematic; otherwise submit v8 or v9.
 % RotCodeBench — AAAI submission draft. BRANCH v6: TIGHT. Aggressive cut of
 % everything not load-bearing for the three findings (rot exists and is large;
 % the mechanism is seen-but-unused; sixty words fix it). Methodology detail,
@@ -96,28 +102,26 @@ Real feature requests never mention performance, so an agent that
 honours the request and breaks the cost contract scores as a success,
 and no benchmark measures the gap. \bench{} contributes \Ntasks{} tasks
 mined from real major-version refactors in \Nlangs{} languages: the
-agent receives only the pre-change repository and a functional request,
-while a deterministic black-box oracle---counting calls, allocations,
-requests or renders, never an LLM judge---grades each solution
-efficient, regressed-but-correct, or incorrect against the engineers'
-own merged fix. Across \Nmodels{} models and multiple reasoning tiers
-the two halves of the contract come apart: agents that succeed on
-0.69--0.90 of trials under functional correctness alone succeed on
-0.27--0.50 once the unstated contract is enforced, because
+agent sees only the pre-change repository and a functional request,
+while a deterministic black-box oracle---never an LLM judge---grades
+each solution efficient, regressed-but-correct, or incorrect against
+the engineers' own merged fix. Across \Nmodels{} models and multiple
+reasoning tiers the two halves of the contract come apart: agents that
+succeed on 0.69--0.90 of trials under functional correctness alone
+succeed on 0.27--0.50 once the unstated contract is enforced, because
 \RotLo{}--\RotHi{} of their correct solutions regress
 performance---a rate that replicates on a post-cutoff control set.
 Trajectory analysis locates the failure rather than just scoring it: in
 78\% of coded failures the efficient mechanism was already in the
 agent's context, and cost-awareness, where visible at all, appears
-before the first line is written or not at all. A sixty-word procedural
-instruction---state a workload scale and a cost budget, then walk the
-hot path against it---lifts a mid-effort tier from \HThreeBase{} to
-\HThreePass{} ($p{=}0.008$ paired, replicated), while a declarative
-statement about the agent's own properties changes nothing. The tasks
-it unlocks are ones the model was already implementing correctly and
-merely rotting: the deficit is decision-level discounting of unstated
-constraints, not inability to satisfy them. We release the benchmark,
-oracles and full trajectories.
+before the first line is written or not at all. A sixty-word procedural instruction---state a
+workload scale and a cost budget, then walk the hot path against
+it---lifts a mid-effort tier from \HThreeBase{} to \HThreePass{}
+($p{=}0.008$ paired, replicated), while a declarative statement about
+the agent's own properties changes nothing. The tasks it unlocks are
+ones the model was already implementing correctly and merely rotting:
+the deficit is decision-level discounting of unstated constraints, not
+inability. We release the benchmark, oracles and trajectories.
 \end{abstract}
 
 \begin{figure}[tb]
@@ -375,10 +379,11 @@ leaderboard reports a gap the efficiency-aware view says is not there.
 \section{Results: Correct but Rotten}
 \label{sec:results}
 
-\begin{table}[tb]
+\begin{table*}[t]
 \centering
 \small
-\begin{tabular}{@{}l@{\ }cccccccc@{}}
+\setlength{\tabcolsep}{6pt}%
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
  & \multicolumn{5}{c}{WSS by reasoning tier} & & & \\
 \cmidrule(lr){2-6}
@@ -411,7 +416,7 @@ repaired epoch, against 85--91\% for every other model) and is excluded
 from \Ntrials{} and from every range quoted here.
 $^\dagger$previous-generation Opus.}
 \label{tab:main}
-\end{table}
+\end{table*}
 
 
 

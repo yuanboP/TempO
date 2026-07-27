@@ -102,5 +102,10 @@ for task in TASKS:
         open(f'{dst}/task.toml','w').write(s)
         mapping[name] = td; built += 1
     print(f'{task:28} trials={n:3} built={built:3} nochange/toobig={skipped}')
-json.dump(mapping, open('data/_regrade_batch_map.json','w'), indent=1)
+# Name the map after the output set. Hardcoding one filename made a second
+# invocation silently overwrite the first run's map, which is the index every
+# downstream verdict resolver reads.
+MAP = os.environ.get('REGRADE_MAP') or f"data/_regrade_{OUT.replace('tasks_regrade_','')}_map.json"
+json.dump(mapping, open(MAP, 'w'), indent=1)
+print('map ->', MAP)
 print('total micro-tasks:', sum(1 for k in mapping if not k.startswith(('NOCHANGE','TOOBIG'))))

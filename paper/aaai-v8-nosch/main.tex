@@ -372,39 +372,7 @@ solutions that work and regress.
 \section{Results: Correct but Rotten}
 \label{sec:results}
 
-\begin{table*}[t]
-\centering
-\small
-\setlength{\tabcolsep}{6pt}%
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
- & \multicolumn{5}{c}{WSS by reasoning tier} & & & \\
-\cmidrule(lr){2-6}
-Model & Med. & High & xHigh & Ultra & Max & Best & Rot & $N$ \\
-\midrule
-GPT-5.6 Sol    & 0.62 & --   & \textbf{0.81} & 0.62 & 0.62 & 0.81 & \rotcell{20}{47\%} & 52 \\
-GPT-5.6 Terra  & 0.65 & 0.50 & 0.77 & 0.65 & 0.69 & 0.77 & \rotcell{32}{54\%} & 63 \\
-GPT-5.6 Luna   & 0.62 & 0.60 & 0.65 & 0.50 & 0.62 & 0.65 & \rotcell{34}{55\%} & 62 \\
-Claude Fable 5 & 0.65 & 0.69 & --   & --   & --   & 0.69 & \rotcell{10}{41\%} & 26 \\
-Claude Opus 5  & 0.62 & 0.65 & --   & --   & --   & 0.65 & \rotcell{26}{50\%} & 26 \\
-Claude Sonnet 5& 0.58 & 0.50 & --   & --   & --   & 0.58 & \rotcell{55}{67\%} & 26 \\
-Claude Opus 4.8$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & \rotcell{15}{44\%} & 13 \\
-\midrule
-\multicolumn{9}{@{}l}{\footnotesize\emph{Reported separately---not re-adjudicated under the repaired oracles:}} \\
-Grok-4.5$^{\ddagger}$ & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & 82\% & 36 \\
-\bottomrule
-\end{tabular}
-\caption{Main results, \Ntasks{}-task headline set, repaired-oracle
-epoch. WSS grants half credit to correct-but-regressed solutions;
-\emph{Rot} is the share of correct solutions graded
-\textsc{Fail(regressed)}, shaded in three coarse bands so noise does not
-read as a ranking. Models are never ranked across scaffolds; the three
-GPT-5.6 entries share a base model. \emph{Best} favours models exposing
-more tiers; ``--'' marks a tier outside this sweep.
-$^{\ddagger}$predates the oracle audit and is excluded from every range
-quoted here. $^\dagger$previous-generation Opus.}
-\label{tab:main}
-\end{table*}
+\input{../table1}
 
 
 
@@ -424,10 +392,11 @@ classes are exchangeable.
 
 \paragraph{RQ2: Is rot idiosyncratic to one model family?} No.
 \textbf{On this set the phenomenon is universal across evaluated
-models} (Table~\ref{tab:main}): each of the \Nmodels{} rots
+models}: pooled over its tiers, each of the \Nmodels{} rots
 \RotLo{}--\RotHi{} of its correct solutions across three providers; no
-family is immune, and the family with the best rot rate (41\%) still
-loses two of every five correct solutions. An independently mined second wave of \NtasksNew{} tasks reproduces
+family is immune, and the best still loses two of every five. Per
+configuration the spread is wider (14--80\%, Table~\ref{tab:main}),
+which is the instability RQ3 quantifies. An independently mined second wave of \NtasksNew{} tasks reproduces
 the effect under partial coverage (22--50\% rot across four model
 configurations, one of them the model excluded above); its lower
 endpoint sits below the headline floor because that wave never passed
@@ -454,9 +423,10 @@ undetermined, and we report them only because suppressing them would
 hide the instability. Resampling the 21 configurations from the observed swings, only four are
 ever ranked first and the median 95\% rank interval spans 16 of 21
 positions (Figure~\ref{fig:validity}b). What survives that noise floor is the direction and the
-level: in Table~\ref{tab:main} no configuration with a majority pass
-rate rots less than a third of its correct solutions, and the
-intervention of
+level: of the 21 configurations in Table~\ref{tab:main}, exactly one
+combines a majority pass rate with rot below a third---the high-effort
+cell of RQ1, which buys it by failing functionally on half the
+tasks---and the intervention of
 Section~\ref{sec:ablations}---which moves 8 tasks, not 3, and does so
 in both waves---clears it by a factor of two. The trajectory data suggest why more thinking buys so little. At the
 lowest tier the budget (median 6.6k output tokens) is consumed by the

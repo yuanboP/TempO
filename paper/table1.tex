@@ -1,0 +1,48 @@
+\begin{table}[tb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Model & Tier & Harness & Pass & Rot & WSS & $N$ \\
+\midrule
+GPT-5.6 Sol & xHigh & \tiny Codex CLI 0.145.0 & 1.00 & \rotcell{12}{38\%} & 0.81 & 13 \\
+GPT-5.6 Terra & xHigh & \tiny Codex CLI 0.145.0 & 0.92 & \rotcell{12}{33\%} & 0.77 & 13 \\
+Claude Fable 5 & High & \tiny Claude Code 2.1.219 & 0.85 & \rotcell{12}{36\%} & 0.69 & 13 \\
+GPT-5.6 Terra & Max & \tiny Codex CLI 0.145.0 & 0.92 & \rotcell{30}{50\%} & 0.69 & 13 \\
+Claude Fable 5 & Med & \tiny Claude Code 2.1.218 & 0.85 & \rotcell{30}{45\%} & 0.65 & 13 \\
+Claude Opus 5 & High & \tiny Claude Code 2.1.219 & 0.85 & \rotcell{30}{45\%} & 0.65 & 13 \\
+GPT-5.6 Luna & xHigh & \tiny Codex CLI 0.145.0 & 0.92 & \rotcell{30}{58\%} & 0.65 & 13 \\
+GPT-5.6 Terra & Med & \tiny Codex CLI 0.145.0 & 0.92 & \rotcell{30}{58\%} & 0.65 & 13 \\
+GPT-5.6 Terra & Ultra & \tiny Codex CLI 0.145.0 & 0.92 & \rotcell{30}{58\%} & 0.65 & 13 \\
+Claude Opus 5 & Med & \tiny Claude Code 2.1.219 & 0.85 & \rotcell{30}{55\%} & 0.62 & 13 \\
+GPT-5.6 Luna & Med & \tiny Codex CLI 0.145.0 & 0.85 & \rotcell{30}{55\%} & 0.62 & 13 \\
+GPT-5.6 Luna & Max & \tiny Codex CLI 0.145.0 & 0.85 & \rotcell{30}{55\%} & 0.62 & 13 \\
+GPT-5.6 Sol & Med & \tiny Codex CLI 0.145.0 & 0.85 & \rotcell{30}{55\%} & 0.62 & 13 \\
+GPT-5.6 Sol & Ultra & \tiny Codex CLI 0.145.0 & 0.85 & \rotcell{30}{55\%} & 0.62 & 13 \\
+GPT-5.6 Sol & Max & \tiny Codex CLI 0.145.0 & 0.77 & \rotcell{12}{40\%} & 0.62 & 13 \\
+GPT-5.6 Luna & High & \tiny Codex CLI 0.145.0 & 1.00 & \rotcell{52}{80\%} & 0.60 & 10 \\
+Claude Sonnet 5 & Med & \tiny Claude Code 2.1.218 & 0.85 & \rotcell{52}{64\%} & 0.58 & 13 \\
+Claude Opus 4.8 & Med & \tiny Claude Code 2.1.218 & 0.69 & \rotcell{12}{44\%} & 0.54 & 13 \\
+Claude Sonnet 5 & High & \tiny Claude Code 2.1.218 & 0.77 & \rotcell{52}{70\%} & 0.50 & 13 \\
+GPT-5.6 Luna & Ultra & \tiny Codex CLI 0.145.0 & 0.54 & \rotcell{12}{14\%} & 0.50 & 13 \\
+GPT-5.6 Terra & High & \tiny Codex CLI 0.145.0 & 0.82 & \rotcell{52}{78\%} & 0.50 & 11 \\
+\midrule
+\multicolumn{7}{@{}l}{\footnotesize\emph{Reported separately---not re-adjudicated under the repaired oracles:}} \\
+Grok-4.5$^{\ddagger}$ & Med & \tiny grok-oauth 0.2.112 & 0.92 & 83\% & 0.54 & 13 \\
+Grok-4.5$^{\ddagger}$ & High & \tiny grok-oauth 0.2.112 & 0.92 & 83\% & 0.54 & 13 \\
+Grok-4.5$^{\ddagger}$ & -- & \tiny Terminus-2 2.0.0 & 0.90 & 78\% & 0.55 & 10 \\
+\bottomrule
+\end{tabular}
+\caption{One row per model--tier configuration, ordered by WSS. \emph{Pass}
+is the share of trials functionally correct; \emph{Rot} the share of those
+regressed, shaded in three coarse bands so noise does not read as a ranking;
+WSS grants half credit to correct-but-regressed solutions. The harness column
+is why rows are not freely comparable: each provider's models run under that
+provider's own CLI, so scaffold differences are confounded with model
+differences. $^{\ddagger}$predates the oracle audit and is excluded from every
+range quoted here; its two effort tiers score identically because the CLI does
+not pass the setting through, and its third row is a different harness
+entirely. $^\dagger$previous-generation Opus.}
+\label{tab:main}
+\end{table}

@@ -7,9 +7,9 @@ Usage: python3 scripts/harvest_r4_fix.py
 import json, subprocess, os, urllib.request
 from collections import Counter
 
-MANIFEST = "data/manifest_r4_fix.jsonl"
+MANIFEST = os.environ.get("FIX_MANIFEST", "data/manifest_r4_fix.jsonl")
 TASKS = "tasks_r4_final"
-OUT = "data/r4_fix_results.json"
+OUT = os.environ.get("FIX_OUT", "data/r4_fix_results.json")
 
 
 def getrun(rid):

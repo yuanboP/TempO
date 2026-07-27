@@ -17,10 +17,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 AGENT = "4c61677a-ddc6-4c44-821b-ae9bf737dde8"  # kindle-alpha-api (nodus key is kindle-only)
 TOKEN = os.environ.get("GH_RESEARCH_TOKEN", os.environ.get("GH_TOKEN", ""))
-AUDIT = "data/r4_verdictaudit.json"
+AUDIT = os.environ.get("FIX_AUDIT", "data/r4_verdictaudit.json")
 TASKS = "tasks_r4_final"
-BUNDLES = "data/r4_fixbundles"
-MANIFEST = "data/manifest_r4_fix.jsonl"
+BUNDLES = os.environ.get("FIX_BUNDLES", "data/r4_fixbundles")
+MANIFEST = os.environ.get("FIX_MANIFEST", "data/manifest_r4_fix.jsonl")
 
 GOAL = """You are FIXING one Harbor benchmark task that an independent audit flagged as a
 FALSE verdict. You have git/python/node/rust/network in your sandbox — actually clone,
@@ -73,8 +73,20 @@ the cost check.
      checks. The verifier must run with NO network.
    - FIX_ORACLE E2: widen assertions so a correct alternative implementation passes;
      verify by writing a DIFFERENT-but-efficient impl and confirming PASS(efficient).
-   - FALSE_PASS: tighten the discriminator so the naive reference FAILs (>=5x margin);
-     confirm the careful reference still PASSes.
+   - FALSE_PASS / E3: tighten the discriminator so the naive reference FAILs (>=5x margin);
+     confirm the careful reference still PASSes. If the threshold is loose (e.g. only
+     rejects at calls>50 while naive uses ~5), set it to the true careful/naive midpoint.
+   - MISCLASS / E6 DEAD INSTRUMENT: if the discriminator relies on a counter/perf-event/
+     spy that recorded ZERO in-sandbox (so a real solution is graded FAIL(correctness) only
+     because the instrument never fired), the verdict is invalid. Add IN-RUN SELF-CALIBRATION:
+     a known-naive synthetic control MUST register >= expected counts and a known-careful
+     control MUST stay under threshold; if the instrument reads zero on the naive control it
+     is DEAD -> emit FAIL(correctness) note=dead-instrument (never a silent misgrade). Prefer
+     a deterministic in-process counter that works headless over perf/hardware events.
+   - CALLGRIND/VALGRIND SEGFAULT / E5: if measurement shells out to callgrind/valgrind and it
+     segfaults or needs ptrace/mmap permissions unavailable in the sandbox (exit -11, "Bad
+     permissions for mapped region"), REPLACE it with a hermetic in-process counter
+     (monkeypatch/spy on the hot call) that needs no special permissions.
 4. Re-validate: run the oracle on BOTH references. Required outcome:
    reference_careful -> PASS(efficient) ; reference_naive -> FAIL(regressed).
    Both must be functionally correct. Report the measured numbers/margin.

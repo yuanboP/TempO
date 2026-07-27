@@ -5,7 +5,7 @@ Requires: uv run --with pypdf python3 scripts/check_paper_vs_data.py
 import json, re, sys
 from pypdf import PdfReader
 
-PDF = 'paper/aaai-v8-nosch/main.pdf'
+PDF = 'paper/aaai-v9-strictframe/main.pdf'
 t = ' '.join((p.extract_text() or '') for p in PdfReader(PDF).pages)
 t = re.sub(r'\s+', ' ', t)
 t = t[:t.index('References')]

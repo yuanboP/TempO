@@ -10,8 +10,9 @@ cd "$(dirname "$0")/.."
 export CODEX_AUTH_JSON_PATH="$HOME/.codex-chatgpt/auth.json"
 export CODEX_FORCE_AUTH_JSON=1
 COMMON="--ak web_search=disabled --ak reasoning_summary=detailed"
-P=tasks_r4_sol
-NCC=15
+P="${MTX_TASKS:-tasks_r4_sol}"
+PREFIX="${MTX_PREFIX:-r4mtx}"
+NCC="${MTX_NCC:-15}"
 
 # "model effort" — interleaved so each model appears early
 CONFIGS=(
@@ -29,7 +30,7 @@ CONFIGS=(
 for cfg in "${CONFIGS[@]}"; do
   set -- $cfg; MODEL=$1; EFF=$2
   SHORT=$(echo "$MODEL" | sed 's/gpt-5.6-//')
-  JOB="r4mtx-${SHORT}-${EFF}"
+  JOB="${PREFIX}-${SHORT}-${EFF}"
   echo "=== $(date +%H:%M) launching $JOB (n=$NCC) ==="
   harbor run -p "$P" -a codex -m "$MODEL" --ak reasoning_effort="$EFF" $COMMON \
     -e modal --n-concurrent "$NCC" --job-name "$JOB" --jobs-dir jobs \

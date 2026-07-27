@@ -267,13 +267,12 @@ proves the task is solvable and that a plausible implementation fails it;
 discriminativeness discards tasks whose constraint turned out not to be
 hidden. Every gate is applied before any scored trial is run.
 
+\input{../worked_example}
+
 \paragraph{Worked example.}
-In \texttt{lodash}, set operations switch to an $O(1)$ hash-membership
-\texttt{SetCache} above 200 elements. The task asks for
-\texttt{differenceBy}, a sibling variant pages away in the same file.
-Upstream threads the new iteratee through the existing switch; the
-naive solution re-scans linearly. The oracle counts iteratee
-invocations: orders of magnitude apart, identical results.
+Figure~\ref{fig:worked} walks one task end to end: the mechanism the
+graded path needs, the request as the agent receives it, what the
+engineers did instead, and what the oracle counts.
 
 
 \subsection{Mining and Quality Control}

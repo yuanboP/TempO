@@ -128,19 +128,19 @@ the deficit is decision-level discounting of unstated constraints, not
 inability. We release the benchmark, oracles and trajectories.
 \end{abstract}
 
-\begin{figure}[tb]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figs/composition.pdf}
-\caption{Every trial by outcome, pooled over tiers (\Ntasks{}-task
-headline set). A functional-correctness benchmark counts the blue
-\emph{and} the hatched band as success; only blue honours the
-performance contract the prompt never mentions. The hatched
-band---working code that made the system slower---is the object of this
-paper, and is wider than the incorrect band for six of \Nmodels{}
-models. Bars pool 13--63 trials; the order is not a ranking, as the
-models do not share a scaffold.}
+\includegraphics[width=0.97\textwidth]{../figs/composition_pair.pdf}
+\caption{\emph{(a)} Every trial by outcome. A functional-correctness
+benchmark counts blue \emph{and} hatched as success; only blue honours
+the unstated performance contract. The hatched band is this paper's
+object, and is wider than the incorrect band for six of \Nmodels{} models. \emph{(b)} The same decomposition by task: the model bars are
+interchangeable, the task bars run from all-clean to all-rotted.
+\emph{corr.} is the number of correct solutions \emph{rot} is computed
+over---composer-search reaches 100\% on two. Not a ranking: the models
+do not share a scaffold.}
 \label{fig:divergence}
-\end{figure}
+\end{figure*}
 
 % ================================================================ 1 INTRO
 \section{Introduction}
@@ -151,12 +151,11 @@ models do not share a scaffold.}
 % with performance rot as the objectively measurable representative instance.
 
 Professional software evolves under constraints that are never written
-down. The feature request is explicit, but a second obligation is
-implied: \emph{do not degrade what already works}---do not turn a
-cached lookup into a linear scan or multiply network round-trips.
-Engineers absorb these obligations from the code itself: an existing
-\texttt{SetCache} guard is read simultaneously as a mechanism and as a
-message about what matters here. Coding agents are evaluated, and
+down. The feature request is explicit; a second obligation is implied:
+\emph{do not degrade what already works}---do not turn a cached lookup
+into a linear scan or multiply network round-trips. Engineers absorb
+these from the code itself: an existing \texttt{SetCache} guard reads at
+once as a mechanism and as a message about what matters here. Coding agents are evaluated, and
 increasingly trusted, on only the explicit half of this contract:
 SWE-bench-style benchmarks score functional correctness~\citep{swebench},
 static quality metrics score structural tidiness~\citep{slopcodebench},
@@ -164,17 +163,14 @@ and neither observes the dimension
 production teams actually fear---\emph{performance rot}, functionally
 correct changes that make the system slower.
 
-We contribute one, and use it to characterize a systematic capability
-gap. \bench{} mines tasks from real major-version refactors: cases
-where upstream engineers shipped a user-facing feature by reusing an
-existing efficient mechanism. The agent is given the pre-change codebase
-and the feature request only, mirroring how such work actually arrives,
-and a deterministic black-box oracle sorts every solution into
-\textsc{Pass(efficient)}, \textsc{Fail(regressed)}, or
-\textsc{Fail(correctness)}. The engineers' merged fix is an existence
-proof that an efficient solution was reachable, not a human baseline:
-admission \emph{requires} that it pass, so its score is fixed by
-construction.
+We contribute one. \bench{} mines tasks from real major-version
+refactors, where upstream engineers shipped a user-facing feature by
+reusing an existing efficient mechanism. The agent gets the pre-change
+codebase and the request only, and a deterministic black-box oracle
+sorts every solution into \textsc{Pass(efficient)},
+\textsc{Fail(regressed)}, or \textsc{Fail(correctness)}. The merged fix
+is an existence proof that an efficient solution was reachable, not a
+human baseline: admission \emph{requires} that it pass.
 
 Figure~\ref{fig:divergence} is the whole paper in one image. Scored the
 way current benchmarks score---any functionally correct solution
@@ -184,16 +180,15 @@ to 0.27--0.50, with everything in between working code that made the
 system slower. Across \Nmodels{} models and multiple tiers,
 \RotLo{}--\RotHi{} of \emph{functionally correct} solutions regress
 performance (Section~\ref{sec:results}), and how far a model falls is
-not predicted by where it starts. They are not incapable of the
-optimizations: sixty procedural words make the constraint explicit and
-the same model-tier jumps from \HThreeBase{} to \HThreePass{}
-(Section~\ref{sec:ablations}). The deficit is not in writing efficient
-code but in \emph{noticing that efficiency is at stake} when nobody
-says so. That is what separates this from the SWE-bench and SWE-Perf
-families~\citep{swebench,sweperf} rather than adding to them, and why
-the construct cannot be obtained by reprompting an existing task set:
-the constraint has to be absent from the prompt and present in the
-repository, which is a property of how the task was mined.
+not predicted by where it starts. They are not incapable of the optimizations: sixty procedural words make
+the constraint explicit and the same model-tier jumps from
+\HThreeBase{} to \HThreePass{} (Section~\ref{sec:ablations}). The
+deficit is not in writing efficient code but in \emph{noticing that
+efficiency is at stake} when nobody says so. That is what separates this
+from the SWE-bench and SWE-Perf families~\citep{swebench,sweperf}, and
+why the construct cannot be had by reprompting an existing task set: the
+constraint must be absent from the prompt and present in the repository,
+which is a property of how the task was mined.
 
 We then go beyond measuring the symptom to explaining the cause. Because
 we release and analyze full agent trajectories---tool calls, file reads,
@@ -286,46 +281,60 @@ invocations: orders of magnitude apart, identical results.
 
 
 
-Every task survives a funnel whose gates are deliberately lossy:
-quality is bought by attrition. Of nearly 2{,}000 repositories surveyed
-across eight ecosystems, roughly 200 showed a qualifying episode---a
-merged change bundling a user-visible feature with a collateral cost
-structure. Over 250 episodes were individually specified (hidden
-mechanism, why a naive implementation regresses, oracle design), about
-a third of which reached containerized builds with two-sided
-calibration. Independent adversarial audit and
-repair, and a final end-to-end smoke test in the production harness
-(where the careful reference must pass), admitted 41 tasks in total: a 15-task first wave (from which the
-\Ntasks{}-task headline set is drawn, two tasks being frozen for
-instrument remediation), a \NtasksNew{}-task second wave, and the
-\NtasksControl{}-task post-cutoff control set---roughly 2\% of surveyed
-repositories yield an admitted task, under 1\% a scored headline task.
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{../figs/funnel.pdf}
+\caption{Admission is deliberately lossy: about 2\% of surveyed
+repositories yield an admitted task, under 1\% a scored one. Log widths.
+The 41 admitted are a 15-task first wave (source of the headline set), a
+\NtasksNew{}-task second wave, and the \NtasksControl{}-task control
+set.}
+\label{fig:funnel}
+\end{figure}
+
+Every task survives the funnel of Figure~\ref{fig:funnel}. A qualifying
+episode is a merged change bundling a user-visible feature with a
+collateral cost structure; specifying one means fixing the hidden
+mechanism, why a naive implementation regresses, and the oracle. The
+last gate is the one that matters most: a task is discarded if its
+constraint turns out not to be hidden.
 
 \subsection{Instrument Validity}
 \label{sec:eval-eval}
 Auto-built oracles pass their own calibration yet fail in the field.
-Auditing every oracle against field trials produced six recurring
-defect classes, now build-time rules; repair re-adjudicated 456
-historical verdicts and moved one model-tier's measured pass rate from
-7\% to 38\%---grader error, not agent skill. Adversarial review of the
-\NtasksControl{}-task control set alone returned defects on 8 of 11
-tasks, all repaired before scoring. All numbers here come from the
-repaired epoch. Tasks solved efficiently by nearly all models are
+Auditing every oracle against field trials produced six recurring defect
+classes, now build-time rules; repair re-adjudicated 456 historical
+verdicts and moved one model-tier's measured pass rate from 7\% to
+38\%---grader error, not agent skill. Adversarial review of the control
+set alone returned defects on 8 of 11 tasks. All numbers here come from
+the repaired epoch. Tasks solved efficiently by nearly all models are
 excluded, so rot rates are conditional on tasks that defeat at least
 one model and do not estimate base rates.
 
-Contamination is bounded by three instruments. Closed-book probes show
-the upstream fix of \NBurned{}/\Ntasks{} tasks is verbatim-recallable;
-those are excluded from construction claims. Rot rates here are computed
-over a second, ablation-free pool that counts each of 358 trials
-separately rather than merging repeats---47\% overall, 38\% on the five
-clean tasks---two of which contribute no rot at all, so that figure rests
-on the remaining three---and 52\% on the six
-recallable ones---recall coincides with \emph{more} rot, not less, so
-memorization does not explain the phenomenon. Decisively, a
-\NtasksControl{}-task post-cutoff control set, mined only from commits
-merged after every model's cutoff, reproduces it: two configurations each pass \CtrlPass{}, and 38\% and
-44\% of their correct solutions regress.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{../figs/validity_panel.pdf}
+\caption{Three checks on the headline number. \emph{(a)} Rot is
+\emph{higher} on the tasks whose upstream fix models can recite
+closed-book, and survives on a post-cutoff control set. \emph{(b)} Ranks
+resampled from the measured run-to-run swing overlap almost completely,
+so only the top of Table~\ref{tab:main} is an ordering. \emph{(c)}
+Trajectories with a visible cost signal regress less, but only half have
+one. Rates in (a) and (c) use the per-trial pool.}
+\label{fig:validity}
+\end{figure*}
+
+Contamination is bounded by three instruments
+(Figure~\ref{fig:validity}a). Closed-book probes show the upstream fix
+of \NBurned{}/\Ntasks{} tasks is verbatim-recallable; those are excluded
+from construction claims. Over the per-trial pool---358 trials counted
+separately rather than merged by repeat---rot is 47\% overall
+and 38\% on the five clean tasks, two of which contribute no rot at all
+so that figure rests on the remaining three---recall coincides with
+\emph{more} rot, not less. Decisively, a \NtasksControl{}-task
+post-cutoff control set, mined only from commits merged after every
+model's cutoff, reproduces it: two configurations each pass \CtrlPass{},
+and 38\% and 44\% of their correct solutions regress.
 
 % ================================================================ 4 SETUP
 \section{Experimental Setup}
@@ -362,10 +371,9 @@ we report $w=\tfrac12$. For a cell with verdict multiset $V$,
 \mathrm{WSS}_w = \frac{|V_{\textsc{Pass}}| + w\,|V_{\textsc{Reg}}|}{|V|}.
 \]
 The weight is not innocuous: over the four tiers they share, GPT-5.6
-Terra leads GPT-5.6 Sol by three tasks at $w{=}1$ (0.92 vs.\ 0.87) and
-ties it exactly at $w{=}0$ (0.4615 both), because Terra's whole
-advantage consists of solutions that work and regress. A pass@1
-leaderboard reports a gap the efficiency-aware view says is not there.
+Terra leads GPT-5.6 Sol by three tasks at $w{=}1$ and ties it exactly at
+$w{=}0$ (0.4615 both), because Terra's whole advantage consists of
+solutions that work and regress.
 
 % ================================================================ 5 RESULTS
 \section{Results: Correct but Rotten}
@@ -393,20 +401,15 @@ Claude Opus 4.8$^\dagger$ & 0.54 & -- & -- & -- & -- & 0.54 & \rotcell{15}{44\%}
 Grok-4.5$^{\ddagger}$ & \multicolumn{5}{c}{0.54 (effort inert)} & 0.54 & 82\% & 36 \\
 \bottomrule
 \end{tabular}
-\caption{Main results on the \Ntasks{}-task headline set
-(repaired-oracle epoch). WSS grants half credit to
-correct-but-regressed solutions; \emph{Rot} is the share of
-functionally correct solutions graded \textsc{Fail(regressed)}, shaded
-in three coarse bands so that differences inside sampling noise do not
-read as a ranking. Models run under their own provider's scaffold and
-are never ranked across scaffolds; the three GPT-5.6 entries share a
-base model. \emph{Best} maximises over available tiers and so favours
-models exposing more of them; cells run twice collapse by pass@any;
-``--'' marks a tier outside this sweep, not one the model lacks.
-$^{\ddagger}$predates the oracle audit (3\% of its trials fall in the
-repaired epoch, against 85--91\% for every other model) and is excluded
-from \Ntrials{} and from every range quoted here.
-$^\dagger$previous-generation Opus.}
+\caption{Main results, \Ntasks{}-task headline set, repaired-oracle
+epoch. WSS grants half credit to correct-but-regressed solutions;
+\emph{Rot} is the share of correct solutions graded
+\textsc{Fail(regressed)}, shaded in three coarse bands so noise does not
+read as a ranking. Models are never ranked across scaffolds; the three
+GPT-5.6 entries share a base model. \emph{Best} favours models exposing
+more tiers; ``--'' marks a tier outside this sweep.
+$^{\ddagger}$predates the oracle audit and is excluded from every range
+quoted here. $^\dagger$previous-generation Opus.}
 \label{tab:main}
 \end{table*}
 
@@ -437,21 +440,9 @@ configurations, one of them the model excluded above); its lower
 endpoint sits below the headline floor because that wave never passed
 through the discriminativeness filter.
 
-\begin{figure}[tb]
-\centering
-\includegraphics[width=\columnwidth]{../figs/bytask.pdf}
-\caption{The same decomposition as Figure~\ref{fig:divergence}, by task
-rather than by model, drawn in the same colours. Every model's bar looks
-much like every other's; the task bars run from all-clean to all-rotted.
-\emph{rot} is the share of correct solutions regressed and
-\emph{corr.} the number of correct solutions it is computed over---%
-composer-search reaches 100\% on two.}
-\label{fig:bytask}
-\end{figure}
-
 \paragraph{Universal across models, structured across tasks.}
-Read Figure~\ref{fig:bytask} against Figure~\ref{fig:divergence}: the
-models are interchangeable, the tasks are not. ``Every model rots'' does
+Figure~\ref{fig:divergence} makes the contrast directly: the models
+are interchangeable, the tasks are not. ``Every model rots'' does
 not mean ``every task is rotted by everyone''---on the mechanisms models
 do miss, they miss them together, and two of the four hardest are
 unlocked by the instruction of Section~\ref{sec:ablations}.
@@ -467,10 +458,9 @@ pass count moves by $0$--$3$ tasks, the largest swing ($2/13$ vs.\
 $5/13$) in the untreated baseline itself. Three tasks is therefore our measured noise floor---the size of the
 largest tier effect in Table~\ref{tab:main}---so per-tier orderings are
 undetermined, and we report them only because suppressing them would
-hide the instability. Resampling the 21 model--tier configurations from
-the observed swings, only four are ever ranked first and the median
-configuration's 95\% rank interval spans 16 of 21 positions. The top of
-the table is real; the middle is not an ordering. What survives that noise floor is the direction and the
+hide the instability. Resampling the 21 configurations from the observed swings, only four are
+ever ranked first and the median 95\% rank interval spans 16 of 21
+positions (Figure~\ref{fig:validity}b). What survives that noise floor is the direction and the
 level: in Table~\ref{tab:main} no configuration with a majority pass
 rate rots less than a third of its correct solutions, and the
 intervention of
@@ -547,17 +537,10 @@ seen-but-unused share at 92\% against our 85\%, so we report the lower.
 Retrieval misses are the minority (F1 $=2$, and $1$ under the blind
 re-coding, Figure~\ref{fig:ftax}); in 85\% of regressions the mechanism
 was already in context and went unused. One
-exhibit per class. \emph{F1}: across 203 trajectory items nothing
-touches the client index the graded path needs. \emph{F2}: the agent
-prints the module-level precompiled regex directly above its own
-per-call \texttt{re.compile} and ships the latter. \emph{F3}: it
-surveys the lazy-proxy design across three reads, then rejects it ``so
-all existing backend registration code continues to receive the format
-it already supports.'' \emph{F4}: it probes
-\texttt{splitter.relate(line)}, notes the distinction ``is in the
-line-intersection matrix,'' then appends a \emph{third} predicate
-branch---3 topology evaluations where 1 sufficed, all 17 tests
-passing.
+exhibit stands for the rest, an F2: the agent prints the module-level
+precompiled regex directly above its own per-call \texttt{re.compile}
+and ships the latter. The remaining classes are exhibited in the
+released trajectories.
 
 Three regularities follow. Awareness is \emph{mirrored}: in all 22
 trajectories with a detectable signal it immediately followed a read of
@@ -567,10 +550,10 @@ titles, messages and command arguments rather than the hidden chain.
 Awareness is also \emph{front-loaded and consequential}. Coding all
 \NStageN{} trajectories for whether a cost signal ever becomes visible,
 \NStageAware{} show one, and where it appears it almost always appears
-before the first line is written. It is worth having: such trajectories
+before the first line is written. It is worth having (Figure~\ref{fig:validity}c): such trajectories
 regress at \NStageAwareRot{} against \NStageBlindRot{} for the rest
-(Fisher $p{=}0.010$, $n{=}341$), and the gap holds in all eleven tasks
-that have both. How many trajectories cross the detection threshold is
+(Fisher $p{=}0.010$), and the gap holds in all eleven tasks that have
+both. How many trajectories cross the detection threshold is
 coder-dependent---on a 52-trial stratified sample a blind second coder
 scores 60\% aware against our 42\% ($\kappa{=}0.36$)---so we read
 \NStageAware{} as a floor and the association, not the level, as the
@@ -632,12 +615,11 @@ The composition of the gain is the point: six tasks flip to
 \textsc{Pass(efficient)} and none flips back, five of them graded
 \textsc{Fail(regressed)} in \emph{both} baseline waves---the agent was
 already implementing them correctly and only the cost contract was
-breaking. Two are tasks that at most one unprompted model--tier in the
-study ever passed. Nor is the gain bought elsewhere: functional
-correctness does not fall (20/26 to 22/26 wave-tasks, inside the noise
-floor). The flips span all four failure modes, including one F1
-retrieval miss, so the instruction also sends the agent looking rather
-than only changing what it attends to. In the fifteen first-wave treated trials (the \Ntasks{} headline
+breaking. Two are tasks that at most one unprompted model--tier ever passed, and
+the gain is not bought elsewhere: functional correctness does not fall
+(20/26 to 22/26 wave-tasks). The flips span all four failure modes,
+including one F1 retrieval miss, so the instruction also sends the agent
+looking rather than only changing what it attends to. In the fifteen first-wave treated trials (the \Ntasks{} headline
 tasks plus the two later frozen), first cost-awareness moves from rare and late (absent in 10/15) to
 universal and immediate (15/15, all before the first write); since
 compliance is universal, each residual failure had a budget in hand.
@@ -679,24 +661,22 @@ an existing abstraction~\citep{jinperfbugs}.
 \bench{} makes that root cause the task, with the agent as the committer.
 
 \paragraph{Requirements that are never stated.}
-Code generation has largely operationalised unstated requirements as
-\emph{ambiguity}, to be resolved by asking the
-user~\citep{wu2025humanevalcomm}; a second line keeps the requirement in
-the prompt and varies its phrasing, finding that adherence collapses as
-constraints grow abstract~\citep{duan2025multicodeif} or
-accumulate~\citep{dente2026constraintdecay}; a third treats the gap
-adversarially, where models exploit a verifier that disagrees with the
-specification~\citep{zhong2025impossiblebench}. All of them still
-\emph{state} the constraint. Ours is unenumerated, repository-specific,
-and adjudicated by a runtime oracle the agent never sees. Outcome-level
-work on non-functional requirements~\citep{robunfr,archcode,nofuneval} and the
-closest neighbour, SlopCodeBench~\citep{slopcodebench}, differ in the
-object measured: SlopCodeBench scores \emph{foresight} under
-checkpointed feature accretion by a static style proxy and reports pass
-rates left intact, whereas our signal is counted at runtime in
-pre-existing repositories against the engineers' own fix, so our
-failures are observed regressions in what the program \emph{does}. The
-two are convergent: a green suite hiding worsening code independently
+Code generation operationalises unstated requirements as
+\emph{ambiguity} to be resolved by asking the
+user~\citep{wu2025humanevalcomm}, keeps the requirement in the prompt
+and varies its phrasing~\citep{duan2025multicodeif,dente2026constraintdecay},
+or treats the gap adversarially, where models exploit a verifier that
+disagrees with the specification~\citep{zhong2025impossiblebench}. All
+still \emph{state} the constraint; ours is unenumerated,
+repository-specific, and adjudicated by an oracle the agent never sees.
+Outcome-level work on non-functional
+requirements~\citep{robunfr,archcode,nofuneval} and the closest
+neighbour, SlopCodeBench~\citep{slopcodebench}, differ in the object
+measured: SlopCodeBench scores \emph{foresight} under checkpointed
+accretion by a static style proxy and reports pass rates left intact,
+whereas our signal is counted at runtime against the engineers' own fix,
+so our failures are regressions in what the program \emph{does}. The two
+are convergent: a green suite hiding worsening code independently
 motivates the gap we measure.
 
 \paragraph{Where a run goes wrong.}
@@ -748,14 +728,14 @@ and systematically fail the implicit half: given only a feature
 request, every model we could re-adjudicate produced correct solutions that rot
 the system's performance in \RotLo{}--\RotHi{} of cases, and in most
 coded failures it had already read the mechanism it did not reuse.
-\bench{} makes the failure measurable, the trajectory taxonomy locates
-it in the model's decision chain rather than its toolchain, and the
-instruction ladder shows it is recoverable by sixty words. That is at
-once the most and the least hopeful result here: the competence is
-present and cheap to reach, but those sixty words must come from a
-human who already suspected the cost was there. Closing the gap without
-that human means training or steering signals for constraints nobody
-states---because in production codebases, nobody does.
+\bench{} makes the failure measurable, the taxonomy locates it in the
+model's decision chain rather than its toolchain, and sixty words
+recover most of it. That is at once the most and the least hopeful
+result here: the competence is present and cheap to reach, but those
+sixty words must come from a human who already suspected the cost was
+there. Closing the gap without that human means training or steering
+signals for constraints nobody states---because in production
+codebases, nobody does.
 
 \bibliographystyle{plainnat} % swap to aaai27.bst with the kit
 \bibliography{refs}

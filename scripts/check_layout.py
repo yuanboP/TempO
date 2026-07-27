@@ -1,5 +1,12 @@
 """Catch layout faults the number guards cannot see.
 
+CAVEAT ON THE PAGE VERDICT: the geometry below is a stand-in for aaai27.sty,
+which we do not have. Text height is the sensitive parameter -- 9.0in versus
+9.25in is worth roughly half a page over seven, which is larger than the margin
+this paper is currently deciding on. Treat "runs past 7 pages" as provisional
+until the real style file is dropped in, and do not cut substance to satisfy it.
+
+
 Table 1 overflowed its column and printed on top of the adjacent column's text
 for several drafts before anyone noticed by eye. This checks the compiled PDF
 geometrically:
@@ -58,7 +65,10 @@ def check(path):
         for x0, y0, x1, y1, txt, *_ in blocks:
             if x0 < GUTTER[0] - SLOP < GUTTER[1] + SLOP < x1:
                 off = abs((x0 + x1) / 2 - centre)
-                if off > 18:
+                # a label inside a centred full-width float is itself off
+                # centre; only a whole element bleeding into the next column
+                # lands this far out
+                if off > 60:
                     bad.append(f'p{i+1}: block crosses the gutter and is not '
                                f'centred (off by {off:.0f}pt), so it is a '
                                f'single-column element overflowing: '

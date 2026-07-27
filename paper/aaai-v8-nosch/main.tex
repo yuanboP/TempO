@@ -424,21 +424,30 @@ classes are exchangeable.
 models} (Table~\ref{tab:main}): each of the \Nmodels{} rots
 \RotLo{}--\RotHi{} of its correct solutions across three providers; no
 family is immune, and the family with the best rot rate (41\%) still
-loses two of every five correct solutions. An independently mined
-second wave of \NtasksNew{} tasks, built after the oracle-quality rules
-of Section~\ref{sec:eval-eval} were internalized, reproduces the effect under partial coverage (22--50\% rot across four
-model configurations, one of them the model excluded above). Its lower
-endpoint sits below the headline floor: that wave was built under the
-audit-informed rules and never passed through the discriminativeness
-filter.
+loses two of every five correct solutions. An independently mined second wave of \NtasksNew{} tasks reproduces
+the effect under partial coverage (22--50\% rot across four model
+configurations, one of them the model excluded above); its lower
+endpoint sits below the headline floor because that wave never passed
+through the discriminativeness filter.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{../figs/bytask.pdf}
+\caption{The same decomposition as Figure~\ref{fig:divergence}, by task
+rather than by model, drawn in the same colours. Every model's bar looks
+much like every other's; the task bars run from all-clean to all-rotted.
+\emph{rot} is the share of correct solutions regressed and
+\emph{corr.} the number of correct solutions it is computed over---%
+composer-search reaches 100\% on two.}
+\label{fig:bytask}
+\end{figure}
 
 \paragraph{Universal across models, structured across tasks.}
-All thirteen tasks have correct solutions, but three are never rotted
-(0\% over 16--27 each), two always are (100\%, on 2 and 25), and eight
-fall between. ``Every model rots'' therefore does not mean ``every task
-is rotted by everyone'': on the mechanisms models do miss, they miss
-them together. Two of the four hardest tasks are unlocked by the
-instruction of Section~\ref{sec:ablations}.
+Read Figure~\ref{fig:bytask} against Figure~\ref{fig:divergence}: the
+models are interchangeable, the tasks are not. ``Every model rots'' does
+not mean ``every task is rotted by everyone''---on the mechanisms models
+do miss, they miss them together, and two of the four hardest are
+unlocked by the instruction of Section~\ref{sec:ablations}.
 
 \paragraph{RQ3: Does scaling reasoning effort cure it?} No.
 \textbf{No tier escapes it, and we cannot show that any tier helps.}

@@ -38,11 +38,17 @@ def check(path):
                 bad.append(f'p{i+1}: text outside margins '
                            f'(x {x0:.0f}-{x1:.0f}, allowed {LEFT:.0f}-{RIGHT:.0f}): '
                            f'{txt.strip()[:60]!r}')
-        for d in page.get_drawings():
-            r = d['rect']
-            if r.x0 < LEFT - SLOP or r.x1 > RIGHT + SLOP:
-                bad.append(f'p{i+1}: rule/box outside margins '
-                           f'(x {r.x0:.0f}-{r.x1:.0f})')
+        # Declared drawing rectangles are unreliable for hatch fills: matplotlib
+        # emits a tiling pattern whose bbox extends past the ink. Rasterise the
+        # margin strips instead and look for actual marks.
+        for strip in (fitz.Rect(0, 0, LEFT - SLOP, page.rect.height),
+                      fitz.Rect(RIGHT + SLOP, 0, page.rect.width, page.rect.height)):
+            pm = page.get_pixmap(dpi=150, clip=strip)
+            ink = sum(1 for y in range(pm.height) for x in range(pm.width)
+                      if pm.pixel(x, y) != (255, 255, 255))
+            if ink > 40:          # a page number sits inside the margins, not out
+                bad.append(f'p{i+1}: {ink} inked pixels outside the '
+                           f'{"left" if strip.x0 == 0 else "right"} margin')
         # A block spanning the gutter is either a legitimate full-width element
         # (title, table*, figure*) or a single-column one overflowing into its
         # neighbour. Width does not separate them -- a centred table* can be

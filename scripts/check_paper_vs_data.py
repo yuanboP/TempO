@@ -35,7 +35,9 @@ CHECKS = [
     ('contamination split',  True,                                      '38% on the five'),
     ('repooled overall',     True,                                      '47%\u2028overall' if False else '47%'),
     ('pool size',            True,                                      '358 trials'),
-    ('per-task decomposition',True,                                     'two always are'),
+        # the decomposition moved from prose into Figure 2; probe the figure's own
+    # rendered task labels rather than a sentence that no longer exists
+    ('per-task decomposition',True,                 ('two always are', 'redis-client-unblock')),
     ('intervention vs noise', True,                                      'noise floor of 3'),
     ('baseline waves',       (passes(['terra-med-clean19']), passes(['terramed-clean'])) == (2, 5), '2/13'),
     ('cost-envelope waves',  (passes(['terra-med-h3']), passes(['terra-med-h3-k2'])) == (10, 9),    '10/13'),

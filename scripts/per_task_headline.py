@@ -33,12 +33,17 @@ def rv(td):
     a, b, c = ms[-1]; return a or b or c
 
 maps = {}
+# _regrade_jinsvelte_map: the 2026-07-27 re-adjudication of jinja and svelte,
+# whose pre-boundary verdicts the epoch rule had been discarding (14 and 1
+# matrix cells). Later maps win on key collision, which is what we want -- the
+# newest adjudication under the repaired oracle supersedes an earlier one.
 for f in ['data/_regrade_batch_map.json','data/_regrade_cr_map.json',
-          'data/_crystal_regrade_map.json','data/_regrade_o1_map.json']:
+          'data/_crystal_regrade_map.json','data/_regrade_o1_map.json',
+          'data/_regrade_jinsvelte_map.json']:
     maps.update(json.load(open(f)))
 micro = {}
 for jd in ['regrade-batch2','regrade-batch3','regrade-cr','crystal-regrade',
-           'regrade-o1','regrade-o1b','regrade-o1c']:
+           'regrade-o1','regrade-o1b','regrade-o1c','regrade-jinsvelte']:
     for td in glob.glob(f'jobs/{jd}/perfprep-*__*'):
         v = rv(td)
         if v: micro[os.path.basename(td).split('__')[0]] = v

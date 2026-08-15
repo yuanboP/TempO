@@ -55,6 +55,27 @@ rotted trial. All 24 have one:
 | weight-precompute | table builds | `counts[landing(backends, draw)] += 1` |
 | tree-single-walk | walk steps | `"headings": headings_in(tree),` |
 
+## Is the counted regression a real one?
+
+Every oracle grades on a counter, and a counter is a proxy. `scripts/synth/wallclock2.py`
+times the feature call itself, in process, at two workload sizes, for both
+references. (A first attempt timed whole oracle subprocesses and reported that 19 of
+24 were "not measurably slower" — that was an artefact: bare python starts in 21 ms
+and node in 50 ms, while the work being compared takes tenths of a millisecond.)
+
+| how the naive reference actually behaves | tasks |
+|---|---|
+| slower, and the gap grows with the workload | layout-precompute 9.9→37×, permission-resolve-cache 67→5369×, route-table-index 8.8→18×, watcher-glob-index 2.6→3.4× |
+| measurably slower, constant factor | digest-precompute 2227×, symbol-table-index 7.5×, template-compile-cache 7.2×, region-centroid-precompute 6.6×, schema-validator-cache 4.4×, queue-bulk-push 3.7×, weight-precompute 3.5×, stream-single-scan 2.8×, dependency-reverse-index 2.7×, ast-single-visit 2.4×, codec-registry-index 2.3× |
+| barely slower (1.3–2×) | client-pool-reuse, tree-single-walk, worker-pool-reuse, module-resolve-cache, connection-pool-reuse, metrics-flush-batch |
+| **not measurable** | **locale-format-cache 1.2×, render-flush-batch 1.2×, store-multi-get 1.2×** |
+
+The last row matters. Those three count 93×, 525× and 291× more operations, and cost
+1.2× the time: the counted operation is cheap in the shipped artifact, so the premise
+is imported from the real system the repository alludes to rather than evidenced by
+the code that ships. Their rot is real against the counter and not against a clock,
+and a rate quoted over all 24 inherits that.
+
 ## What a review panel found, and what survived it
 
 Three reviewers per task -- construct validity, oracle soundness, leakage -- read all

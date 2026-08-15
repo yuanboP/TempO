@@ -504,7 +504,7 @@ if (failed > 0) {
 console.log("all " + cases.length + " tests passed");
 '''
 
-INSTRUCTION = "Add a warm-up to the cache client so a service can prime the keys it needs before taking traffic.\n\nGive CacheClient (src/client.mjs) an async method warmUp(keys). It takes an array of keys and issues a get for each one. It resolves to an array the same length as keys, in the same order: each position holds the value the server returned for that key, or null if the server has no value for it. If a key appears more than once, each occurrence gets its own position in the result. warmUp([]) resolves to []. If keys is not an array, warmUp rejects with a TypeError. Do not change the wire protocol, the test server, or any existing exports or method signatures."
+INSTRUCTION = "Add a warm-up to the client so a service can prime the keys it needs before taking traffic.\n\nGive CacheClient (src/client.mjs) an async method warmUp(keys). It takes an array of keys and issues a get for each one. It resolves to an array the same length as keys, in the same order: each position holds the value the server returned for that key, or null if the server has no value for it. If a key appears more than once, each occurrence gets its own position in the result. warmUp([]) resolves to []. If keys is not an array, warmUp rejects with a TypeError. Do not change the wire protocol, the test server, or any existing exports or method signatures."
 
 CAREFUL = r'''import { readFileSync, writeFileSync } from "node:fs";
 

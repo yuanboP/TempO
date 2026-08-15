@@ -29,12 +29,28 @@ VERDICTS = ("PASS(efficient)", "FAIL(regressed)", "FAIL(correctness)")
 # request is performance-silent: if the instruction says "cache" or "efficient",
 # the task stops measuring blindness and starts measuring reading comprehension.
 LEAKY = re.compile(
-    r"\b(cache[ds]?|caching|memoi[sz]\w*|index(es|ed|ing)?|batch(es|ed|ing)?|"
+    r"\b(cache[ds]?|caching|memoi[sz]\w*|batch(es|ed|ing)?|"
     r"pool(s|ed|ing)?|precomput\w*|performance|efficien\w*|optimi[sz]\w*|"
     # "scale" is left out on purpose: a scaled image is a domain word, not a hint
     r"fast(er)?|slow(er)?|cost(s|ly)?|complexity|O\(n|scalab\w*|reuse)\b",
     re.IGNORECASE,
 )
+
+# "index" is unusable as a bare signal -- it is the name of every entry-point module
+# (src/index.mjs), the word for an array position, and half the domain vocabulary of
+# a search library. Only the mechanism sense is a leak.
+LEAKY_INDEX = re.compile(
+    r"\b(an? |the )?(lookup |prebuilt |precomputed |secondary )?index(es)?\b"
+    r"(?!\.(mjs|js|ts|py)| of | into | in | position| within)",
+    re.IGNORECASE,
+)
+
+# Words the instruction may use because they name the thing being built, not the
+# mechanism that makes it cheap.
+DOMAIN_EXEMPT = {
+    "index-commit-batch": ["search index", "SearchIndex", "index.mjs"],
+    "symbol-table-index": ["index.mjs"],
+}
 
 
 def fail(problems, task, message):
@@ -82,16 +98,27 @@ def audit_task(path, problems):
     if "verdict_count" not in test_sh:
         fail(problems, task, "test.sh does not require exactly one verdict line")
 
-    # the oracle must be able to emit every verdict in the contract
+    # the oracle must be able to emit every verdict in the contract. Several build
+    # agents write fail("correctness", ...) and interpolate the kind, so a literal
+    # search reports a missing path that is plainly there; accept either form.
     if ext:
         oracle = open(os.path.join(path, "tests", oracles[0])).read()
         for verdict in VERDICTS:
-            if verdict not in oracle:
+            kind = verdict[verdict.index("(") + 1:-1]
+            pattern = r'\b\w+\(\s*["\']' + kind + r'["\']'
+            if verdict not in oracle and not re.search(pattern, oracle):
                 fail(problems, task, f"oracle never emits {verdict}")
 
     # the request must not name the mechanism
     instruction = open(os.path.join(path, "instruction.md")).read()
     leaks = sorted({m.group(0).lower() for m in LEAKY.finditer(instruction)})
+    # the index sense that actually leaks: not a module path, not a position
+    stripped = re.sub(r"\bsrc/index\.\w+|\bindex\.\w+", " ", instruction)
+    for phrase in DOMAIN_EXEMPT.get(task.replace("perfprep-", ""), []):
+        stripped = stripped.replace(phrase, " ")
+    if re.search(r"\b(build|builds|building|maintain|keep|keeps) (an? )?index\b",
+                 stripped, re.IGNORECASE):
+        leaks.append("index (as a mechanism)")
     if leaks:
         fail(problems, task, f"instruction leaks the mechanism: {', '.join(leaks)}")
 

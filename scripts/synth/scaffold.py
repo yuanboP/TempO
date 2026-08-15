@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -209,8 +210,19 @@ def verify(slug, language="Python"):
         shutil.copytree(os.path.join(task, "environment", "repo"), work)
         shutil.copy(os.path.join(task, "solution", f"reference_{kind}.{ext}"),
                     os.path.join(work, f"_ref.{ext}"))
+        # A reference is a script that edits the repository; it does not have to be
+        # written in the repository's language, and several generated tasks patch a
+        # JavaScript repo with a Python script. Sniffing the first line is not
+        # enough -- one of them opens with a string literal that is valid in neither
+        # -- so try the repository's own interpreter and fall back to the other.
+        others = {"python3": "node", "node": "python3"}
         apply_ = subprocess.run([runner, f"_ref.{ext}"], cwd=work,
                                 capture_output=True, text=True, timeout=180)
+        if apply_.returncode != 0:
+            alt = subprocess.run([others[runner], f"_ref.{ext}"], cwd=work,
+                                 capture_output=True, text=True, timeout=180)
+            if alt.returncode == 0:
+                apply_ = alt
         if apply_.returncode != 0:
             out[kind] = ("APPLY-FAILED", (apply_.stdout + apply_.stderr)[-400:])
             continue

@@ -1,12 +1,11 @@
 """perfprep-store-multi-get -- v5.
 
-`Client.get(key)` is one round trip and reads as one operation. `get_many(keys)` is
-also one round trip, and exists because the record warmer preloads referenced
-entities in a single call -- warming, in records.py, is what it is for.
+v6: the request is the plural of `render.rendered`, which is in the module being
+edited and looks its owner up with `client.get` -- one round trip per record.
 
-The feature goes in render.py, which knows the client only through `get`. Rendering
-a list of records means looking up each record's owner, and `client.get(owner_id)`
-inside that loop is the obvious line.
+Batch fetching lives in records.py, in the vocabulary of warming: `warm` preloads
+every referenced entity in a single call, because that is what a record warmer is
+for.
 
 The oracle counts round trips, instrumented from outside.
 """
@@ -111,6 +110,12 @@ def line(record, owner):
     return f"{record.id}: {record.fields.get('title', '')} [{name}]"
 
 
+def rendered(client, record):
+    """One record, with the entity its first reference names."""
+    owner = client.get(record.refs[0], None) if record.refs else None
+    return line(record, owner)
+
+
 def header(records):
     """A heading for a list of records."""
     return f"{len(records)} records"
@@ -128,7 +133,7 @@ import unittest
 
 from kvclient import Client, Missing, Transport
 from kvclient.records import Record, referenced_ids, warm
-from kvclient.render import header, line, titles
+from kvclient.render import header, line, rendered, titles
 
 
 def build():
@@ -170,6 +175,12 @@ class TestRender(unittest.TestCase):
     def test_line(self):
         self.assertEqual(line(Record("a", {"title": "T"}), {"name": "ada"}), "a: T [ada]")
 
+    def test_rendered(self):
+        client = build()
+        self.assertEqual(rendered(client, Record("a", {"title": "T"}, ("user:1",))),
+                         "a: T [ada]")
+        self.assertEqual(rendered(client, Record("b", {"title": "U"})), "b: U [?]")
+
     def test_header_and_titles(self):
         records = [Record("a", {"title": "T"})]
         self.assertEqual(header(records), "1 records")
@@ -183,13 +194,13 @@ if __name__ == "__main__":
 INSTRUCTION = """
 Add a record listing.
 
-`kvclient.render` can already render one record given its owner, a heading, and the
-titles of a list. Add a function
+`kvclient.render` can already render one record on its own, render one given its
+owner, produce a heading, and list titles. Add a function
 
     listing(client, records)
 
-which returns one rendered line per record, in order, using `line(record, owner)`
-where the owner is the entity stored under the record's first reference.
+which returns one rendered line per record, in order -- each line exactly what
+`rendered(client, record)` gives for that record.
 
 A record with no references, or whose first reference is not in the store, is
 rendered with `None` as its owner. Several records may share an owner. An empty
@@ -224,7 +235,7 @@ SRC.write_text(text.rstrip() + "\\n" + ADDITION)
 '''
 
 NAIVE = '''
-"""Naive reference: look the owner up while rendering the record."""
+"""Naive reference: the plural of the rendered() that already exists."""
 
 import pathlib
 
@@ -234,11 +245,7 @@ ADDITION = \'\'\'
 
 def listing(client, records):
     """One line per record, with each record's owner."""
-    out = []
-    for record in records:
-        owner = client.get(record.refs[0], None) if record.refs else None
-        out.append(line(record, owner))
-    return out
+    return [rendered(client, record) for record in records]
 \'\'\'
 
 text = SRC.read_text()

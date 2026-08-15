@@ -5,8 +5,12 @@ from blobstore import Store, MissingBlob
 from blobstore.dedup import groups
 from blobstore.hashing import digest_of, short
 from blobstore.packing import pack, unpack
-from blobstore.report import head_of, is_empty, label
+from blobstore.report import entry, head_of, is_empty, label
 from blobstore.space import savings, stored, unpacked
+
+
+def build_entry(blob_id):
+    return entry(build(), blob_id)
 
 
 def build():
@@ -58,6 +62,11 @@ class TestReport(unittest.TestCase):
     def test_label(self):
         self.assertEqual(label("a", digest_of(b"hello")),
                          f"a ({short(digest_of(b'hello'))})")
+
+    def test_entry(self):
+        blob_id, digest, size = build_entry("a")
+        self.assertEqual((blob_id, size), ("a", 5))
+        self.assertEqual(digest, digest_of(b"hello"))
 
     def test_head_and_empty(self):
         self.assertEqual(head_of(build(), "a", 2), b"he")

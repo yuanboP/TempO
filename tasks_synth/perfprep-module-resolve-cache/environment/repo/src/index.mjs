@@ -10,4 +10,4 @@ export {
 } from "./resolve.mjs";
 export { Resolver } from "./resolver.mjs";
 export { Loader } from "./loader.mjs";
-export { entryPoints, importCount, isLeaf } from "./graph.mjs";
+export { directDeps, entryPoints, importCount, isLeaf } from "./graph.mjs";

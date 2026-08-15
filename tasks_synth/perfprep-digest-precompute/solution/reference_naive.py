@@ -1,5 +1,5 @@
 
-"""Naive reference: read the blob, hash it, measure it."""
+"""Naive reference: the plural of the entry() that already exists."""
 
 import pathlib
 
@@ -9,13 +9,7 @@ ADDITION = '''
 
 def manifest(store):
     """Every blob, with its digest and size, in insertion order."""
-    from .hashing import digest_of
-
-    out = []
-    for blob_id in store.ids():
-        data = store.read(blob_id)
-        out.append((blob_id, digest_of(data), len(data)))
-    return out
+    return [entry(store, blob_id) for blob_id in store.ids()]
 '''
 
 text = SRC.read_text()

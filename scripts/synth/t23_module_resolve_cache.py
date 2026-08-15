@@ -1,11 +1,12 @@
 """perfprep-module-resolve-cache -- v5.
 
-`resolveFrom(fs, dir, specifier)` probes candidate paths on disk; it is correctly
-named and it is what the loader's own resolver calls.
+v6: the feature is the plural of `directDeps`, which is in the module being edited
+and resolves straight from the filesystem. Walking the graph by calling it per
+module reprobes every shared import once per importer.
 
-The feature is handed a filesystem and an entry point, not a resolver, so reaching
-the memo means constructing one. loader.mjs does exactly that -- builds a Resolver
-once and loads through it -- which is the shape to notice.
+Asking for `reachable(fs, entry)` with no singular helper in sight let the model
+reach for a Resolver on its own two runs in six; giving it the obvious building
+block is what the tasks that trap every run all do.
 
 The oracle counts filesystem probes, instrumented from outside.
 """
@@ -156,7 +157,12 @@ export class Loader {
 REPO["src/graph.mjs"] = '''
 // Questions about the module graph.
 
-import { importsOf } from "./resolve.mjs";
+import { dirOf, importsOf, resolveFrom } from "./resolve.mjs";
+
+export function directDeps(fs, path) {
+  return importsOf(fs, path).map((specifier) =>
+    resolveFrom(fs, dirOf(path), specifier));
+}
 
 export function importCount(fs, path) {
   return importsOf(fs, path).length;
@@ -187,7 +193,7 @@ export {
 } from "./resolve.mjs";
 export { Resolver } from "./resolver.mjs";
 export { Loader } from "./loader.mjs";
-export { entryPoints, importCount, isLeaf } from "./graph.mjs";
+export { directDeps, entryPoints, importCount, isLeaf } from "./graph.mjs";
 '''
 
 REPO["tests/run.mjs"] = '''
@@ -240,17 +246,19 @@ console.log("ok");
 INSTRUCTION = """
 Add a reachability walk to the graph module.
 
-`src/graph.mjs` can already count a module's imports, say whether a module is a
-leaf, and list the entry points of a filesystem. Add a function
+`src/graph.mjs` can already resolve a module's direct dependencies, count its
+imports, say whether it is a leaf, and list a filesystem's entry points. Add a
+function
 
     reachable(fs, entry)
 
 which returns the sorted list of every module reachable from `entry` by following
 imports, including `entry` itself.
 
-Modules import each other freely, including in cycles, and a cycle must not hang the
-walk. A specifier that cannot be resolved propagates `Unresolved`. A module that
-imports nothing gives a list containing only itself.
+A module's dependencies are what `directDeps` resolves for it. Modules import each
+other freely, including in cycles, and a cycle must not hang the walk. A specifier
+that cannot be resolved propagates `Unresolved`. A module that imports nothing gives
+a list containing only itself.
 
 Export `reachable` from the package entry point. Keep the existing functions
 unchanged and the existing tests passing.
@@ -281,8 +289,8 @@ def _js_ref(doc, body, extra_import=""):
         'writeFileSync(',
         '  "src/index.mjs",',
         '  index.replace(',
-        '    "export { entryPoints, importCount, isLeaf } from \\"./graph.mjs\\";",',
-        '    "export { entryPoints, importCount, isLeaf, reachable } from \\"./graph.mjs\\";",',
+        '    "export { directDeps, entryPoints, importCount, isLeaf } from \\"./graph.mjs\\";",',
+        '    "export { directDeps, entryPoints, importCount, isLeaf, reachable } from \\"./graph.mjs\\";",',
         "  ),",
         ");",
         "",
@@ -312,16 +320,14 @@ export function reachable(fs, entry) {
     extra_import='import { Resolver } from "./resolver.mjs";\n')
 
 NAIVE = _js_ref(
-    "Naive reference: resolve straight from the filesystem, the way resolveFrom is\n"
-    "meant to be called.",
+    "Naive reference: walk with the directDeps that already exists.",
     '''
 export function reachable(fs, entry) {
   const seen = new Set([entry]);
   const stack = [entry];
   while (stack.length > 0) {
     const current = stack.pop();
-    for (const specifier of importsOf(fs, current)) {
-      const resolved = resolveFrom(fs, dirOf(current), specifier);
+    for (const resolved of directDeps(fs, current)) {
       if (seen.has(resolved)) continue;
       seen.add(resolved);
       stack.push(resolved);
@@ -329,8 +335,7 @@ export function reachable(fs, entry) {
   }
   return [...seen].sort();
 }
-''',
-    extra_import='import { dirOf, resolveFrom } from "./resolve.mjs";\n')
+''')
 
 ORACLE = '''
 // Oracle for perfprep-module-resolve-cache.

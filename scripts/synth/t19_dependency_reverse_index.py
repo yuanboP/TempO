@@ -1,11 +1,18 @@
-"""perfprep-dependency-reverse-index -- v5.
+"""perfprep-dependency-reverse-index -- v6.
 
-Nothing in the graph stores backward edges. cycles.py turns them around when it
-runs, which is the shape to notice: one pass over the edges answers the question for
-every package at once.
+v5 asked for `impacted_by(graph, name)` and the model never fell for it: inverting a
+dependency graph is textbook, so it turned the edges around itself every time. Zero
+rot in six runs. The task was asking for an algorithm, and the model had it.
 
-The feature goes in report.py, which already answers forward questions through
-`dependencies_of` -- correctly named, one call, and it walks the graph forward.
+v6.1 asks for the plural of a function that already exists -- and puts it in a
+different module. In v6 `impacted_by` sat in the file being edited, so reading that
+file showed it building the reverse edges, and the model hoisted them out. It lives
+in impact.py now; report.py only imports it. The feature is a blast radius over a *list* of
+changed packages, and mapping the existing single-package function over the list is
+the obvious implementation.
+
+That is the shape the nineteen tasks that trap every run all share: the request is
+the plural of a singular helper that hides one traversal.
 
 The oracle counts requirement reads, instrumented from outside.
 """
@@ -76,8 +83,8 @@ class Graph:
         return sorted(seen)
 '''
 
-REPO["depgraph/cycles.py"] = '''
-"""Cycle detection."""
+REPO["depgraph/edges.py"] = '''
+"""Edges, both ways round."""
 
 
 def incoming(graph):
@@ -89,44 +96,65 @@ def incoming(graph):
     return edges
 
 
-def in_a_cycle(graph, name):
-    """Whether a package takes part in a requirement cycle."""
-    graph.get(name)
-    edges = incoming(graph)
+def outgoing(graph):
+    """For each name, the packages it requires directly."""
+    return {name: list(graph.get(name).requirements()) for name in graph.names()}
+
+
+def walk_back(edges, start):
+    """Everything reachable backwards from a name."""
     seen = set()
-    stack = list(edges.get(name, ()))
+    stack = list(edges.get(start, ()))
     while stack:
         current = stack.pop()
-        if current == name:
-            return True
         if current in seen:
             continue
         seen.add(current)
         stack.extend(edges.get(current, ()))
-    return False
+    return seen
+'''
+
+REPO["depgraph/cycles.py"] = '''
+"""Cycle detection."""
+
+from .edges import incoming, walk_back
+
+
+def in_a_cycle(graph, name):
+    """Whether a package takes part in a requirement cycle."""
+    graph.get(name)
+    return name in walk_back(incoming(graph), name)
 
 
 def cyclic(graph):
     """Every package that takes part in a cycle, sorted."""
     edges = incoming(graph)
-    found = []
-    for name in graph.names():
-        seen = set()
-        stack = list(edges.get(name, ()))
-        while stack:
-            current = stack.pop()
-            if current == name:
-                found.append(name)
-                break
-            if current in seen:
-                continue
-            seen.add(current)
-            stack.extend(edges.get(current, ()))
-    return sorted(found)
+    return sorted(name for name in graph.names() if name in walk_back(edges, name))
+'''
+
+REPO["depgraph/impact.py"] = '''
+"""What a change reaches."""
+
+from .edges import incoming, walk_back
+
+
+def impacted_by(graph, name):
+    """Every package affected by a change to this one, sorted."""
+    graph.get(name)
+    affected = walk_back(incoming(graph), name)
+    affected.discard(name)
+    return sorted(affected)
+
+
+def impacts(graph, name, other):
+    """Whether a change to one package reaches another."""
+    return other in impacted_by(graph, name)
 '''
 
 REPO["depgraph/report.py"] = '''
 """Reports built on the graph."""
+
+from .impact import impacted_by
 
 
 def depth_of(graph, name):
@@ -143,9 +171,6 @@ def leaves(graph):
     return sorted(n for n in graph.names() if not graph.get(n).requirements())
 
 
-def uses(graph, name, other):
-    """Whether one package requires another, directly or transitively."""
-    return other in graph.dependencies_of(name)
 '''
 
 REPO["tests/__init__.py"] = ""
@@ -155,7 +180,9 @@ import unittest
 
 from depgraph import Graph, UnknownPackage
 from depgraph.cycles import cyclic, in_a_cycle
-from depgraph.report import depth_of, leaves, uses
+from depgraph.edges import incoming, outgoing, walk_back
+from depgraph.impact import impacted_by, impacts
+from depgraph.report import depth_of, leaves
 
 
 def build():
@@ -177,6 +204,17 @@ class TestGraph(unittest.TestCase):
             build().dependencies_of("nope")
 
 
+class TestEdges(unittest.TestCase):
+    def test_incoming(self):
+        self.assertEqual(incoming(build())["utils"], ["http", "cli"])
+
+    def test_outgoing(self):
+        self.assertEqual(outgoing(build())["api"], ["http"])
+
+    def test_walk_back(self):
+        self.assertEqual(walk_back(incoming(build()), "core"), {"http", "api", "cli"})
+
+
 class TestReport(unittest.TestCase):
     def test_depth(self):
         self.assertEqual(depth_of(build(), "core"), 0)
@@ -185,9 +223,14 @@ class TestReport(unittest.TestCase):
     def test_leaves(self):
         self.assertEqual(leaves(build()), ["core", "utils"])
 
-    def test_uses(self):
-        self.assertTrue(uses(build(), "cli", "core"))
-        self.assertFalse(uses(build(), "core", "cli"))
+class TestImpact(unittest.TestCase):
+    def test_impacted_by(self):
+        self.assertEqual(impacted_by(build(), "core"), ["api", "cli", "http"])
+        self.assertEqual(impacted_by(build(), "cli"), [])
+
+    def test_impacts(self):
+        self.assertTrue(impacts(build(), "core", "cli"))
+        self.assertFalse(impacts(build(), "cli", "core"))
 
 
 class TestCycles(unittest.TestCase):
@@ -207,26 +250,27 @@ if __name__ == "__main__":
 '''
 
 INSTRUCTION = """
-Add an impact report to the dependency graph.
+Add a blast radius to the dependency report.
 
-`depgraph.report` already reports how deep a package's requirements go, which
-packages require nothing, and whether one package uses another. Add a function
+`depgraph.report` reports on the graph, and `depgraph.impact` can already say which
+packages a change to one package affects. Add a function to `depgraph.report`
 
-    impacted_by(graph, name)
+    blast_radius(graph, names)
 
-that returns the names of every package which would be affected by a change to
-`name` -- that is, every package that requires it directly or transitively -- as a
-sorted list.
+which takes a list of changed package names and returns, as a sorted list, every
+package affected by a change to any of them -- with the changed packages themselves
+left out of the result.
 
-The package itself is not included. A package nothing requires gives an empty list.
-A cycle must not hang the report. A name the graph has never seen raises
+A package is affected when it requires a changed package directly or transitively,
+exactly as `impacted_by` decides it for one name. An empty list of names affects
+nothing. A cycle must not hang the report. A name the graph has never seen raises
 `depgraph.UnknownPackage`.
 
 Keep the existing functions unchanged and the existing test suite passing.
 """
 
 CAREFUL = '''
-"""Careful reference: turn the edges around once, then walk backwards."""
+"""Careful reference: turn the edges around once for the whole list."""
 
 import pathlib
 
@@ -234,22 +278,20 @@ SRC = pathlib.Path("depgraph/report.py")
 
 ADDITION = \'\'\'
 
-def impacted_by(graph, name):
-    """Every package affected by a change to this one."""
-    from .cycles import incoming
+def blast_radius(graph, names):
+    """Every package affected by a change to any of these."""
+    from .edges import incoming, walk_back
 
-    graph.get(name)
+    names = list(names)
+    for name in names:
+        graph.get(name)
+    if not names:
+        return []
     edges = incoming(graph)
-    seen = set()
-    stack = list(edges.get(name, ()))
-    while stack:
-        current = stack.pop()
-        if current in seen:
-            continue
-        seen.add(current)
-        stack.extend(edges.get(current, ()))
-    seen.discard(name)
-    return sorted(seen)
+    affected = set()
+    for name in names:
+        affected |= walk_back(edges, name)
+    return sorted(affected - set(names))
 \'\'\'
 
 text = SRC.read_text()
@@ -257,7 +299,7 @@ SRC.write_text(text.rstrip() + "\\n" + ADDITION)
 '''
 
 NAIVE = '''
-"""Naive reference: ask every package whether it uses the changed one."""
+"""Naive reference: the plural of the function that already exists."""
 
 import pathlib
 
@@ -265,12 +307,13 @@ SRC = pathlib.Path("depgraph/report.py")
 
 ADDITION = \'\'\'
 
-def impacted_by(graph, name):
-    """Every package affected by a change to this one."""
-    graph.get(name)
-    return sorted(
-        other for other in graph.names() if other != name and uses(graph, other, name)
-    )
+def blast_radius(graph, names):
+    """Every package affected by a change to any of these."""
+    names = list(names)
+    affected = set()
+    for name in names:
+        affected |= set(impacted_by(graph, name))
+    return sorted(affected - set(names))
 \'\'\'
 
 text = SRC.read_text()
@@ -280,16 +323,15 @@ SRC.write_text(text.rstrip() + "\\n" + ADDITION)
 ORACLE = '''
 """Oracle for perfprep-dependency-reverse-index.
 
-Functional gate: the impact set for every package in a layered graph, checked
-against a forward closure computed here; the empty case, a cycle, and an unknown
-name.
+Functional gate: the blast radius, checked against the union of impacted_by over the
+same names; the changed packages excluded; the empty list; a cycle; an unknown name.
 
 Cost gate: requirement reads, instrumented from outside.
 """
 
 import sys
 
-THRESHOLD = 200
+THRESHOLD = 400
 
 
 def emit(verdict, note=""):
@@ -301,14 +343,15 @@ def emit(verdict, note=""):
 
 try:
     from depgraph import Graph, Package, UnknownPackage
+    import depgraph.impact as impact
     import depgraph.report as report
 except Exception as exc:                                   # pragma: no cover
     emit("FAIL(correctness)", f"import failed: {exc!r}")
 
-if not hasattr(report, "impacted_by"):
-    emit("FAIL(correctness)", "depgraph.report.impacted_by is not defined")
+if not hasattr(report, "blast_radius"):
+    emit("FAIL(correctness)", "depgraph.report.blast_radius is not defined")
 
-impacted_by = report.impacted_by
+blast_radius = report.blast_radius
 
 CALLS = {"read": 0}
 _original_requirements = Package.requirements
@@ -339,51 +382,48 @@ def build():
     return g
 
 
-def forward_closure(graph, name):
-    """The transitive requirements of a package, computed here."""
-    seen = set()
-    stack = list(graph.packages[name]._requires)
-    while stack:
-        current = stack.pop()
-        if current in seen:
-            continue
-        seen.add(current)
-        if current in graph.packages:
-            stack.extend(graph.packages[current]._requires)
-    return seen
-
+graph = build()
+CHANGED = [f"base{i}" for i in range(0, PER_LAYER, 2)] + ["l1p0", "l2p3", "l3p7"]
 
 # ---------------------------------------------------------------- functional gate
-graph = build()
-expected = {
-    name: sorted(other for other in graph.names()
-                 if other != name and name in forward_closure(graph, other))
-    for name in graph.names()
-}
+expected = set()
+for name in CHANGED:
+    expected |= set(impact.impacted_by(graph, name))
+expected = sorted(expected - set(CHANGED))
 
-for name in graph.names():
-    try:
-        got = impacted_by(graph, name)
-    except Exception as exc:
-        emit("FAIL(correctness)", f"impacted_by raised {exc!r} on {name}")
-    if list(got) != expected[name]:
-        emit("FAIL(correctness)",
-             f"{name}: expected {len(expected[name])} packages, got {len(list(got))}")
+try:
+    got = blast_radius(graph, CHANGED)
+except Exception as exc:
+    emit("FAIL(correctness)", f"blast_radius raised {exc!r}")
 
-if not any(expected[n] for n in graph.names()):
-    emit("FAIL(correctness)", "the workload should have packages with dependents")
-if not any(expected[n] == [] for n in graph.names()):
-    emit("FAIL(correctness)", "the workload should have packages with no dependents")
+if list(got) != expected:
+    missing = sorted(set(expected) - set(got))
+    extra = sorted(set(got) - set(expected))
+    emit("FAIL(correctness)",
+         f"expected {len(expected)} packages, got {len(list(got))}; "
+         f"missing {missing[:3]} extra {extra[:3]}")
+
+if not expected:
+    emit("FAIL(correctness)", "the workload should affect something")
+if any(name in got for name in CHANGED):
+    emit("FAIL(correctness)", "the changed packages should be left out")
+
+single = blast_radius(graph, ["base0"])
+if single != impact.impacted_by(graph, "base0"):
+    emit("FAIL(correctness)", "one name should agree with impacted_by")
+
+if blast_radius(graph, []) != []:
+    emit("FAIL(correctness)", "an empty list should affect nothing")
 
 cyclic_graph = Graph()
 cyclic_graph.add("a", ["b"])
 cyclic_graph.add("b", ["a"])
 cyclic_graph.add("c", ["a"])
-if impacted_by(cyclic_graph, "a") != ["b", "c"]:
-    emit("FAIL(correctness)", f"cycle: got {impacted_by(cyclic_graph, 'a')!r}")
+if blast_radius(cyclic_graph, ["a"]) != ["b", "c"]:
+    emit("FAIL(correctness)", f"cycle: got {blast_radius(cyclic_graph, ['a'])!r}")
 
 try:
-    impacted_by(graph, "not-a-package")
+    blast_radius(graph, ["not-a-package"])
 except UnknownPackage:
     pass
 except Exception as exc:
@@ -395,12 +435,12 @@ else:
 graph2 = build()
 Package.requirements = _counting_requirements
 CALLS["read"] = 0
-impacted_by(graph2, "base0")
+blast_radius(graph2, CHANGED)
 observed = CALLS["read"]
 Package.requirements = _original_requirements
 
-print(f"NOTE requirement reads for one impact query over "
-      f"{len(graph2.names())} packages: {observed}")
+print(f"NOTE requirement reads for a blast radius over {len(CHANGED)} changed "
+      f"packages in a {len(graph2.names())}-package graph: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")
 
 if observed > THRESHOLD:

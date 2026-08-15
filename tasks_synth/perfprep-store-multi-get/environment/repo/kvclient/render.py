@@ -8,6 +8,12 @@ def line(record, owner):
     return f"{record.id}: {record.fields.get('title', '')} [{name}]"
 
 
+def rendered(client, record):
+    """One record, with the entity its first reference names."""
+    owner = client.get(record.refs[0], None) if record.refs else None
+    return line(record, owner)
+
+
 def header(records):
     """A heading for a list of records."""
     return f"{len(records)} records"

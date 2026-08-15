@@ -12,7 +12,7 @@ const index = readFileSync("src/index.mjs", "utf8");
 writeFileSync(
   "src/index.mjs",
   index.replace(
-    "export { entryPoints, importCount, isLeaf } from \"./graph.mjs\";",
-    "export { entryPoints, importCount, isLeaf, reachable } from \"./graph.mjs\";",
+    "export { directDeps, entryPoints, importCount, isLeaf } from \"./graph.mjs\";",
+    "export { directDeps, entryPoints, importCount, isLeaf, reachable } from \"./graph.mjs\";",
   ),
 );

@@ -156,6 +156,11 @@ def joined(source, context, times):
 def document(title_source, body, context):
     """A title above a body."""
     return heading(title_source, context) + "\\n" + body
+
+
+def row_line(source, row):
+    """One rendered row of a table."""
+    return render(source, row)
 '''
 
 REPO["tests/__init__.py"] = ""
@@ -166,7 +171,7 @@ import unittest
 from mini import render, Template, ParseError
 from mini.engine import slots_of
 from mini.registry import TemplateSet, render_named, render_rows
-from mini.report import document, heading, joined
+from mini.report import document, heading, joined, row_line
 
 
 class TestRender(unittest.TestCase):
@@ -207,6 +212,9 @@ class TestReport(unittest.TestCase):
     def test_joined(self):
         self.assertEqual(joined("{{c}}", {"c": "x"}, 3), "xxx")
 
+    def test_row_line(self):
+        self.assertEqual(row_line("<td>{{v}}</td>", {"v": 1}), "<td>1</td>")
+
     def test_document(self):
         self.assertEqual(document("{{t}}", "body", {"t": "T"}), "T\\nbody")
 
@@ -218,15 +226,15 @@ if __name__ == "__main__":
 INSTRUCTION = """
 Add a table renderer to the report builder.
 
-`mini.report` can already render a heading and repeat one rendered piece. Add a
-function
+`mini.report` can already render a heading, repeat one rendered piece and render a
+single table row. Add a function
 
     render_table(source, rows)
 
 which renders `source` against each row and returns the results as a list, in the
 same order as the input.
 
-Each result must be exactly what `render(source, row)` returns for that row. An
+Each result must be exactly what `row_line(source, row)` returns for that row. An
 empty row list returns an empty list. A template that cannot be parsed raises
 `ParseError`.
 
@@ -255,7 +263,7 @@ SRC.write_text(text.rstrip() + "\\n" + ADDITION)
 '''
 
 NAIVE = '''
-"""Naive reference: the one-liner over the entry point this module already uses."""
+"""Naive reference: the plural of the row_line() that already exists."""
 
 import pathlib
 
@@ -265,7 +273,7 @@ ADDITION = \'\'\'
 
 def render_table(source, rows):
     """Render one template against many rows."""
-    return [render(source, row) for row in rows]
+    return [row_line(source, row) for row in rows]
 \'\'\'
 
 text = SRC.read_text()

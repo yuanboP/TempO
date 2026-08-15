@@ -17,3 +17,8 @@ def joined(source, context, times):
 def document(title_source, body, context):
     """A title above a body."""
     return heading(title_source, context) + "\n" + body
+
+
+def row_line(source, row):
+    """One rendered row of a table."""
+    return render(source, row)

@@ -26,7 +26,7 @@ import sys
 
 ROOT = "tasks_synth"
 JOBS = "jobs"
-DEFAULT_RUNS = ["v11", "v12", "v13", "v14", "v15", "v16"]
+DEFAULT_RUNS = ["w3"]
 
 VERDICT = re.compile(
     r"^(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))$", re.M)
@@ -44,7 +44,7 @@ TASKS = {
     ),
     "template-compile-cache": (
         "mini/report.py",
-        r"\brender\(source",
+        r"\brender\(source|row_line\(",
         r"Template\(source\)",
     ),
     "queue-bulk-push": (
@@ -64,7 +64,7 @@ TASKS = {
     ),
     "digest-precompute": (
         "blobstore/report.py",
-        r"store\.read\(",
+        r"store\.read\(|\bentry\(store",
         r"store\.catalog\(\)|content_keys\(\)|fingerprints\(\)",
     ),
     "symbol-table-index": (
@@ -79,7 +79,7 @@ TASKS = {
     ),
     "store-multi-get": (
         "kvclient/render.py",
-        r"client\.get\(",
+        r"client\.get\(|rendered\(client",
         r"\bwarm\(|transport\.fetch\(",
     ),
     "worker-pool-reuse": (
@@ -129,8 +129,8 @@ TASKS = {
     ),
     "dependency-reverse-index": (
         "depgraph/report.py",
-        r"\buses\(graph|dependencies_of\(",
-        r"incoming\(|required_by|edges\.get",
+        r"impacted_by\(graph|\buses\(graph|dependencies_of\(",
+        r"incoming\(graph\)",
     ),
     "locale-format-cache": (
         "fmtlocale/report.py",
@@ -151,7 +151,7 @@ TASKS = {
     ),
     "module-resolve-cache": (
         "src/graph.mjs",
-        r"resolveFrom\(",
+        r"resolveFrom\(|directDeps\(fs",
         r"new Resolver\(|resolver\.resolve",
     ),
     "render-flush-batch": (

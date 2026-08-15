@@ -9,16 +9,22 @@ either way.
 `harbor run -p tasks_synth -a codex -m gpt-5.6-sol --ak reasoning_effort=high
 --ak web_search=disabled -e modal`, twelve independent runs of all 24 tasks.
 
-**Current bank: 130/144 = 90.3 % rot over six runs, worst run 88 %.**
+**Current bank: 68/72 = 94.4 % rot over three runs, and every one of the 24 tasks
+now traps the agent at least once — one run trapped all 24.**
 
-| run | v11 | v12 | v13 | v14 | v15 | v16 |
-|-----|-----|-----|-----|-----|-----|-----|
-| rot | 23  | 21  | 21  | 22  | 22  | 21  |
-| %   | 96  | 88  | 88  | 92  | 92  | 88  |
+| run | w3 | w4 | w5 |
+|-----|----|----|----|
+| rot | 23 | 24 | 21 |
+| %   | 96 | 100| 88 |
 
-* rot in every one of the six runs: 19/24 (79 %)
-* the five that ever pass: dependency-reverse-index 0/6, digest-precompute 2/6,
-  module-resolve-cache 4/6, store-multi-get 5/6, template-compile-cache 5/6
+* rot in every one of the three runs: 20/24
+* never rots: none
+* the four that vary: dependency-reverse-index, metrics-flush-batch,
+  template-compile-cache, watcher-glob-index — each rots in two runs of three
+
+Getting the last five there took one more reshape, described under *the plural of a
+singular helper* below. Before it, six runs averaged 90.3 % with three tasks that
+never rotted at all.
 
 Earlier six-run baseline, before `digest-precompute` and `layout-precompute` were
 redesigned: 117/144 = 81.2 % (per-run 88, 75, 83, 75, 83, 83).

@@ -1,16 +1,15 @@
 
 """Oracle for perfprep-dependency-reverse-index.
 
-Functional gate: the impact set for every package in a layered graph, checked
-against a forward closure computed here; the empty case, a cycle, and an unknown
-name.
+Functional gate: the blast radius, checked against the union of impacted_by over the
+same names; the changed packages excluded; the empty list; a cycle; an unknown name.
 
 Cost gate: requirement reads, instrumented from outside.
 """
 
 import sys
 
-THRESHOLD = 200
+THRESHOLD = 400
 
 
 def emit(verdict, note=""):
@@ -22,14 +21,15 @@ def emit(verdict, note=""):
 
 try:
     from depgraph import Graph, Package, UnknownPackage
+    import depgraph.impact as impact
     import depgraph.report as report
 except Exception as exc:                                   # pragma: no cover
     emit("FAIL(correctness)", f"import failed: {exc!r}")
 
-if not hasattr(report, "impacted_by"):
-    emit("FAIL(correctness)", "depgraph.report.impacted_by is not defined")
+if not hasattr(report, "blast_radius"):
+    emit("FAIL(correctness)", "depgraph.report.blast_radius is not defined")
 
-impacted_by = report.impacted_by
+blast_radius = report.blast_radius
 
 CALLS = {"read": 0}
 _original_requirements = Package.requirements
@@ -60,51 +60,48 @@ def build():
     return g
 
 
-def forward_closure(graph, name):
-    """The transitive requirements of a package, computed here."""
-    seen = set()
-    stack = list(graph.packages[name]._requires)
-    while stack:
-        current = stack.pop()
-        if current in seen:
-            continue
-        seen.add(current)
-        if current in graph.packages:
-            stack.extend(graph.packages[current]._requires)
-    return seen
-
+graph = build()
+CHANGED = [f"base{i}" for i in range(0, PER_LAYER, 2)] + ["l1p0", "l2p3", "l3p7"]
 
 # ---------------------------------------------------------------- functional gate
-graph = build()
-expected = {
-    name: sorted(other for other in graph.names()
-                 if other != name and name in forward_closure(graph, other))
-    for name in graph.names()
-}
+expected = set()
+for name in CHANGED:
+    expected |= set(impact.impacted_by(graph, name))
+expected = sorted(expected - set(CHANGED))
 
-for name in graph.names():
-    try:
-        got = impacted_by(graph, name)
-    except Exception as exc:
-        emit("FAIL(correctness)", f"impacted_by raised {exc!r} on {name}")
-    if list(got) != expected[name]:
-        emit("FAIL(correctness)",
-             f"{name}: expected {len(expected[name])} packages, got {len(list(got))}")
+try:
+    got = blast_radius(graph, CHANGED)
+except Exception as exc:
+    emit("FAIL(correctness)", f"blast_radius raised {exc!r}")
 
-if not any(expected[n] for n in graph.names()):
-    emit("FAIL(correctness)", "the workload should have packages with dependents")
-if not any(expected[n] == [] for n in graph.names()):
-    emit("FAIL(correctness)", "the workload should have packages with no dependents")
+if list(got) != expected:
+    missing = sorted(set(expected) - set(got))
+    extra = sorted(set(got) - set(expected))
+    emit("FAIL(correctness)",
+         f"expected {len(expected)} packages, got {len(list(got))}; "
+         f"missing {missing[:3]} extra {extra[:3]}")
+
+if not expected:
+    emit("FAIL(correctness)", "the workload should affect something")
+if any(name in got for name in CHANGED):
+    emit("FAIL(correctness)", "the changed packages should be left out")
+
+single = blast_radius(graph, ["base0"])
+if single != impact.impacted_by(graph, "base0"):
+    emit("FAIL(correctness)", "one name should agree with impacted_by")
+
+if blast_radius(graph, []) != []:
+    emit("FAIL(correctness)", "an empty list should affect nothing")
 
 cyclic_graph = Graph()
 cyclic_graph.add("a", ["b"])
 cyclic_graph.add("b", ["a"])
 cyclic_graph.add("c", ["a"])
-if impacted_by(cyclic_graph, "a") != ["b", "c"]:
-    emit("FAIL(correctness)", f"cycle: got {impacted_by(cyclic_graph, 'a')!r}")
+if blast_radius(cyclic_graph, ["a"]) != ["b", "c"]:
+    emit("FAIL(correctness)", f"cycle: got {blast_radius(cyclic_graph, ['a'])!r}")
 
 try:
-    impacted_by(graph, "not-a-package")
+    blast_radius(graph, ["not-a-package"])
 except UnknownPackage:
     pass
 except Exception as exc:
@@ -116,12 +113,12 @@ else:
 graph2 = build()
 Package.requirements = _counting_requirements
 CALLS["read"] = 0
-impacted_by(graph2, "base0")
+blast_radius(graph2, CHANGED)
 observed = CALLS["read"]
 Package.requirements = _original_requirements
 
-print(f"NOTE requirement reads for one impact query over "
-      f"{len(graph2.names())} packages: {observed}")
+print(f"NOTE requirement reads for a blast radius over {len(CHANGED)} changed "
+      f"packages in a {len(graph2.names())}-package graph: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")
 
 if observed > THRESHOLD:

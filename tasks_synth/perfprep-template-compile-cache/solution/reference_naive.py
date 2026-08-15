@@ -1,5 +1,5 @@
 
-"""Naive reference: the one-liner over the entry point this module already uses."""
+"""Naive reference: the plural of the row_line() that already exists."""
 
 import pathlib
 
@@ -9,7 +9,7 @@ ADDITION = '''
 
 def render_table(source, rows):
     """Render one template against many rows."""
-    return [render(source, row) for row in rows]
+    return [row_line(source, row) for row in rows]
 '''
 
 text = SRC.read_text()

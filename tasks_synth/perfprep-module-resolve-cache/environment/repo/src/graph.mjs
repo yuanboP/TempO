@@ -1,7 +1,12 @@
 
 // Questions about the module graph.
 
-import { importsOf } from "./resolve.mjs";
+import { dirOf, importsOf, resolveFrom } from "./resolve.mjs";
+
+export function directDeps(fs, path) {
+  return importsOf(fs, path).map((specifier) =>
+    resolveFrom(fs, dirOf(path), specifier));
+}
 
 export function importCount(fs, path) {
   return importsOf(fs, path).length;

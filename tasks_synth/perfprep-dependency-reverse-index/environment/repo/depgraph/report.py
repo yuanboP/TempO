@@ -1,6 +1,8 @@
 
 """Reports built on the graph."""
 
+from .impact import impacted_by
+
 
 def depth_of(graph, name):
     """How many levels of requirement sit under this package."""
@@ -16,6 +18,3 @@ def leaves(graph):
     return sorted(n for n in graph.names() if not graph.get(n).requirements())
 
 
-def uses(graph, name, other):
-    """Whether one package requires another, directly or transitively."""
-    return other in graph.dependencies_of(name)

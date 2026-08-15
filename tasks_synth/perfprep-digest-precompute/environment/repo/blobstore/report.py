@@ -1,7 +1,13 @@
 
 """Reports over a store."""
 
-from .hashing import short
+from .hashing import digest_of, short
+
+
+def entry(store, blob_id):
+    """One blob's id, digest and size."""
+    data = store.read(blob_id)
+    return (blob_id, digest_of(data), len(data))
 
 
 def label(blob_id, digest):

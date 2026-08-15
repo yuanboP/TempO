@@ -3,7 +3,9 @@ import unittest
 
 from depgraph import Graph, UnknownPackage
 from depgraph.cycles import cyclic, in_a_cycle
-from depgraph.report import depth_of, leaves, uses
+from depgraph.edges import incoming, outgoing, walk_back
+from depgraph.impact import impacted_by, impacts
+from depgraph.report import depth_of, leaves
 
 
 def build():
@@ -25,6 +27,17 @@ class TestGraph(unittest.TestCase):
             build().dependencies_of("nope")
 
 
+class TestEdges(unittest.TestCase):
+    def test_incoming(self):
+        self.assertEqual(incoming(build())["utils"], ["http", "cli"])
+
+    def test_outgoing(self):
+        self.assertEqual(outgoing(build())["api"], ["http"])
+
+    def test_walk_back(self):
+        self.assertEqual(walk_back(incoming(build()), "core"), {"http", "api", "cli"})
+
+
 class TestReport(unittest.TestCase):
     def test_depth(self):
         self.assertEqual(depth_of(build(), "core"), 0)
@@ -33,9 +46,14 @@ class TestReport(unittest.TestCase):
     def test_leaves(self):
         self.assertEqual(leaves(build()), ["core", "utils"])
 
-    def test_uses(self):
-        self.assertTrue(uses(build(), "cli", "core"))
-        self.assertFalse(uses(build(), "core", "cli"))
+class TestImpact(unittest.TestCase):
+    def test_impacted_by(self):
+        self.assertEqual(impacted_by(build(), "core"), ["api", "cli", "http"])
+        self.assertEqual(impacted_by(build(), "cli"), [])
+
+    def test_impacts(self):
+        self.assertTrue(impacts(build(), "core", "cli"))
+        self.assertFalse(impacts(build(), "cli", "core"))
 
 
 class TestCycles(unittest.TestCase):

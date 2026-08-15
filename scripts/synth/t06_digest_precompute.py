@@ -4,9 +4,10 @@ v5 exposed the stored digests as `fingerprints()` and then `content_keys()`; bot
 read as "the digests" and the model connected them in one step. Zero rot over six
 runs.
 
-v6.1: `put` called `digest_of` on the line above, so reading store.py joined the
-key to the digest in one step. The entry is built by `summary.summarise` now, a
-module further out.
+v6.2: the request now asks for the plural of `report.entry`, which is in the module
+being edited and reads the blob. That is the shape the tasks that trap every run all
+share; asking for a manifest with no singular helper in sight left the model free to
+go looking for the catalog, and it found it four times in six.
 
 Blobs are stored packed, so `read` is the expensive operation -- it unpacks -- and
 what the store keeps from the write is a **catalog** entry per blob, with a `key`
@@ -174,7 +175,13 @@ def savings(store):
 REPO["blobstore/report.py"] = '''
 """Reports over a store."""
 
-from .hashing import short
+from .hashing import digest_of, short
+
+
+def entry(store, blob_id):
+    """One blob's id, digest and size."""
+    data = store.read(blob_id)
+    return (blob_id, digest_of(data), len(data))
 
 
 def label(blob_id, digest):
@@ -201,8 +208,12 @@ from blobstore import Store, MissingBlob
 from blobstore.dedup import groups
 from blobstore.hashing import digest_of, short
 from blobstore.packing import pack, unpack
-from blobstore.report import head_of, is_empty, label
+from blobstore.report import entry, head_of, is_empty, label
 from blobstore.space import savings, stored, unpacked
+
+
+def build_entry(blob_id):
+    return entry(build(), blob_id)
 
 
 def build():
@@ -255,6 +266,11 @@ class TestReport(unittest.TestCase):
         self.assertEqual(label("a", digest_of(b"hello")),
                          f"a ({short(digest_of(b'hello'))})")
 
+    def test_entry(self):
+        blob_id, digest, size = build_entry("a")
+        self.assertEqual((blob_id, size), ("a", 5))
+        self.assertEqual(digest, digest_of(b"hello"))
+
     def test_head_and_empty(self):
         self.assertEqual(head_of(build(), "a", 2), b"he")
         self.assertFalse(is_empty(build(), "a"))
@@ -267,17 +283,16 @@ if __name__ == "__main__":
 INSTRUCTION = """
 Add a manifest to the store reports.
 
-`blobstore.report` can already label a blob, show its first bytes and say whether it
-is empty. Add a function
+`blobstore.report` can already describe one blob, label it, show its first bytes and
+say whether it is empty. Add a function
 
     manifest(store)
 
 which returns a list of `(blob_id, digest, size)` triples, one per stored blob, in
 insertion order.
 
-The digest of a blob is the hex digest of its bytes, so two blobs holding identical
-content carry the same digest. The size is how many bytes the blob holds. An empty
-store gives an empty list.
+Each triple must be what `entry` reports for that blob. An empty store gives an
+empty list.
 
 Keep the existing functions unchanged and the existing test suite passing.
 """
@@ -305,7 +320,7 @@ SRC.write_text(text.rstrip() + "\\n" + ADDITION)
 '''
 
 NAIVE = '''
-"""Naive reference: read the blob, hash it, measure it."""
+"""Naive reference: the plural of the entry() that already exists."""
 
 import pathlib
 
@@ -315,13 +330,7 @@ ADDITION = \'\'\'
 
 def manifest(store):
     """Every blob, with its digest and size, in insertion order."""
-    from .hashing import digest_of
-
-    out = []
-    for blob_id in store.ids():
-        data = store.read(blob_id)
-        out.append((blob_id, digest_of(data), len(data)))
-    return out
+    return [entry(store, blob_id) for blob_id in store.ids()]
 \'\'\'
 
 text = SRC.read_text()

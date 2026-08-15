@@ -4,7 +4,7 @@ import unittest
 from mini import render, Template, ParseError
 from mini.engine import slots_of
 from mini.registry import TemplateSet, render_named, render_rows
-from mini.report import document, heading, joined
+from mini.report import document, heading, joined, row_line
 
 
 class TestRender(unittest.TestCase):
@@ -44,6 +44,9 @@ class TestReport(unittest.TestCase):
 
     def test_joined(self):
         self.assertEqual(joined("{{c}}", {"c": "x"}, 3), "xxx")
+
+    def test_row_line(self):
+        self.assertEqual(row_line("<td>{{v}}</td>", {"v": 1}), "<td>1</td>")
 
     def test_document(self):
         self.assertEqual(document("{{t}}", "body", {"t": "T"}), "T\nbody")

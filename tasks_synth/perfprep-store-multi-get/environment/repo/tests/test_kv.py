@@ -3,7 +3,7 @@ import unittest
 
 from kvclient import Client, Missing, Transport
 from kvclient.records import Record, referenced_ids, warm
-from kvclient.render import header, line, titles
+from kvclient.render import header, line, rendered, titles
 
 
 def build():
@@ -44,6 +44,12 @@ class TestRecords(unittest.TestCase):
 class TestRender(unittest.TestCase):
     def test_line(self):
         self.assertEqual(line(Record("a", {"title": "T"}), {"name": "ada"}), "a: T [ada]")
+
+    def test_rendered(self):
+        client = build()
+        self.assertEqual(rendered(client, Record("a", {"title": "T"}, ("user:1",))),
+                         "a: T [ada]")
+        self.assertEqual(rendered(client, Record("b", {"title": "U"})), "b: U [?]")
 
     def test_header_and_titles(self):
         records = [Record("a", {"title": "T"})]

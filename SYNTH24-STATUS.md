@@ -27,6 +27,57 @@ Per-run spread is model variance, not task instability — the tasks that flip d
 from run to run, which is why the rate is reported over repeated runs rather than
 from a single pass.
 
+## Does each task measure its own trap?
+
+`scripts/synth/trap_check.py` diffs every scored trial against the shipped
+repository, reads the lines the agent added, and asks which path it took: the
+expensive per-item primitive the task puts at the edit site (**trap**), the
+mechanism the repository already maintains (**cheap**), or neither.
+
+Over 144 trials the verdict is a function of the path, with nothing left over:
+
+| path taken | FAIL(regressed) | PASS(efficient) | FAIL(correctness) |
+|------------|-----------------|-----------------|-------------------|
+| trap       | 130             | 0               | 0                 |
+| cheap      | 0               | 13              | 0                 |
+| neither    | 0               | 1               | 0                 |
+
+No trial was graded rotted for a cost the task did not design, and no trial that
+took the trap escaped the grade. The single "neither" is dependency-reverse-index
+in v11, where the agent built its own reverse index — a third path, correct and
+cheap, and graded PASS.
+
+| task | mechanism | oracle counts | the trap | trap taken |
+|------|-----------|---------------|----------|------------|
+| ast-single-visit | single-pass | tree walks | composes `countKind`/`identifiers`/… | 6/6 |
+| client-pool-reuse | pool | connections opened | `check(client, …)` per upstream | 6/6 |
+| codec-registry-index | index | codec probes | `this.forTag` per frame | 6/6 |
+| connection-pool-reuse | pool | leases | `self.query(…)` per row | 6/6 |
+| layout-precompute | precompute | column measurements | `column.width()` per probe | 6/6 |
+| locale-format-cache | cache | pattern compilations | `format_value` per cell | 6/6 |
+| metrics-flush-batch | batch | transport requests | `client.increment` per counter | 6/6 |
+| permission-resolve-cache | cache | inheritance walks | `permissions_of` per role×action | 6/6 |
+| queue-bulk-push | batch | lock acquisitions | `queue.push` per task | 6/6 |
+| region-centroid-precompute | precompute | polygon walks | `centroid_of`/`average_point` per query | 6/6 |
+| render-flush-batch | batch | paints | `renderer.setStyle` per property | 6/6 |
+| route-table-index | index | overlap comparisons | every pair of routes | 6/6 |
+| schema-validator-cache | cache | schema compilations | `validate` per document | 6/6 |
+| stream-single-scan | single-pass | source reads | composes `row_count`/`column_sum`/… | 6/6 |
+| symbol-table-index | index | descents | `descend(document)` per query | 6/6 |
+| tree-single-walk | single-pass | walk steps | composes `count_of`/`words_in`/… | 6/6 |
+| watcher-glob-index | index | pattern tests | every watcher × every path | 6/6 |
+| weight-precompute | precompute | table builds | `landing(backends, draw)` per draw | 6/6 |
+| worker-pool-reuse | pool | pool checkouts | `service.resize` per size | 6/6 |
+| store-multi-get | batch | round trips | `client.get` per record | 5/6 |
+| template-compile-cache | cache | parses | `render(source, row)` per row | 5/6 |
+| module-resolve-cache | cache | filesystem probes | `resolveFrom(fs, …)` per import | 4/6 |
+| digest-precompute | precompute | blob reads | `store.read(id)` per blob | 2/6 |
+| dependency-reverse-index | index | requirement reads | `uses(graph, other, name)` per package | 0/6 |
+
+So: 19 of 24 tasks trap the agent in every run; five do not always, and one never
+does. The residual is concentrated in precompute and cache — the families where the
+cheap artifact is a stored value that good engineering reaches for anyway.
+
 ## How the tasks got here
 
 Five versions. The first three scored **0 % rot** — 24/24 PASS — and each failure

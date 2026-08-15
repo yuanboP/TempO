@@ -9,22 +9,41 @@ either way.
 `harbor run -p tasks_synth -a codex -m gpt-5.6-sol --ak reasoning_effort=high
 --ak web_search=disabled -e modal`, twelve independent runs of all 24 tasks.
 
-**Current bank: 68/72 = 94.4 % rot over three runs, and every one of the 24 tasks
-now traps the agent at least once — one run trapped all 24.**
+**Current bank, after the oracle fixes: 69/72 = 95.8 % rot over three runs
+(w6/w7/w8: 23, 23, 23 of 24). Twenty-two of the 24 tasks trap the agent in every
+run; none escapes in all three.**
 
-| run | w3 | w4 | w5 |
-|-----|----|----|----|
-| rot | 23 | 24 | 21 |
-| %   | 96 | 100| 88 |
+Two questions, answered separately, both from the artifacts rather than from intent.
 
-* rot in every one of the three runs: 20/24
-* never rots: none
-* the four that vary: dependency-reverse-index, metrics-flush-batch,
-  template-compile-cache, watcher-glob-index — each rots in two runs of three
+**Does each task measure its own trap?** `scripts/synth/trap_check.py` diffs every
+scored trial against the shipped repository, reads the lines the agent added, and
+classifies the path taken. Over the 72 trials the verdict is a function of the path
+with nothing left over:
 
-Getting the last five there took one more reshape, described under *the plural of a
-singular helper* below. Before it, six runs averaged 90.3 % with three tasks that
-never rotted at all.
+| path taken | FAIL(regressed) | PASS(efficient) | FAIL(correctness) |
+|------------|-----------------|-----------------|-------------------|
+| trap       | 69              | 0               | 0                 |
+| cheap      | 0               | 2               | 0                 |
+| neither    | 0               | 1               | 0                 |
+
+No trial was graded rotted for a cost the task did not design, and no trial that
+took the trap escaped the grade.
+
+**Did the agent step in?** `scripts/synth/evidence.py` prints, per task, the
+quantity the oracle counts and a line quoted from the agent's own diff in a rotted
+trial. All 24 have one. A few:
+
+| task | oracle counts | the agent wrote |
+|------|---------------|-----------------|
+| queue-bulk-push | lock acquisitions | `self.queue.push(task)` |
+| region-centroid-precompute | polygon walks | `distance(point, average_point(region.polygon))` |
+| render-flush-batch | paints | `renderer.setStyle(id, property, value);` |
+| schema-validator-cache | schema compilations | `documents.map((document) => validate(schema, document))` |
+| worker-pool-reuse | pool checkouts | `{name_for(size): service.resize(upload, size) for size in sizes}` |
+| symbol-table-index | descents | `items = descend(config.document)` |
+
+Two tasks vary run to run — metrics-flush-batch (1/3) and tree-single-walk (2/3) —
+and both trapped at least once.
 
 Earlier six-run baseline, before `digest-precompute` and `layout-precompute` were
 redesigned: 117/144 = 81.2 % (per-run 88, 75, 83, 75, 83, 83).

@@ -105,6 +105,10 @@ CALLS["overlap"] = 0
 conflicts(router2)
 observed = CALLS["overlap"]
 
+if observed == 0:
+    emit("FAIL(correctness)",
+         "conflicts must decide overlap with patterns_overlap")
+
 print(f"NOTE overlap comparisons over {len(router2.routes)} routes: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")
 

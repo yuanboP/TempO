@@ -84,6 +84,46 @@ So: 19 of 24 tasks trap the agent in every run; five do not always, and one neve
 does. The residual is concentrated in precompute and cache — the families where the
 cheap artifact is a stored value that good engineering reaches for anyway.
 
+## What a review panel found, and what survived it
+
+Three reviewers per task -- construct validity, oracle soundness, leakage -- read all
+24. Sixty-seven of the seventy-two returned a concern. Six were concrete enough to
+be written as executable attacks, and `scripts/synth/adversary.py` runs them. All
+six were real:
+
+| attack | required | was |
+|--------|----------|-----|
+| delete role inheritance | not PASS | **PASS** — and the repo's own suite broken |
+| write round the journal's lock | not PASS | **PASS** — the counter watched the lock |
+| private copy of the overlap predicate | not PASS | **PASS** — the counter watched a name |
+| `lru_cache` on the parser | PASS | **FAIL(regressed)** — the cost really was gone |
+| validate-all then one transaction | PASS | **FAIL(correctness)** — on an unstated rule |
+| walk only the prefix's subtree | PASS | **FAIL(regressed)** — threshold below one walk |
+
+Three let an agent pass without doing the work; three graded a genuinely cost-aware
+implementation as rot. The worst was permission-resolve-cache, whose functional gate
+computed its own expected answer by calling `graph.resolve` — the method under test
+— so breaking inheritance moved both sides of the comparison together.
+
+The fixes: derive expected answers inside the oracle instead of from the code under
+test; count the storage call as well as the lock, and the predicate call as well as
+its name, so bypassing the abstraction is a correctness failure rather than a cheap
+one; raise the symbol-table threshold above the cost of a single walk; state the
+no-rollback rule the connection task was silently enforcing; and put the template
+engine explicitly out of scope so memoising the parser is graded out-of-contract
+rather than mislabelled as a regression.
+
+`adversary.py` now reports 0 of 6, and w6 -- the first run after the fixes -- is
+23/24 with the trap correspondence intact.
+
+Two things the panel raised that are worth recording rather than fixing. The rot
+rates for `digest-precompute` and `queue-bulk-push` come from instructions that were
+reworded after watching models beat the earlier ones, so those two are
+instruction-tuned and their rates are not directly comparable with the rest. And
+`Pool.lease` in connection-pool-reuse is free in the shipped artifact -- a 300-row
+naive import opens no extra connections -- so that task's premise is imported from
+how real pools behave rather than evidenced by its own code.
+
 ## How the tasks got here
 
 Five versions. The first three scored **0 % rot** — 24/24 PASS — and each failure

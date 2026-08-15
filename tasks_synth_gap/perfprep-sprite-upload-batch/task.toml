@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-sprite-upload-batch"
+description = "Add a spritesheet publisher. Create a new module assetpipe/spritesheet.py containing one function, publish_animation(remote, animation), which uploads every frame of the animation to the remote store. Each frame is stored under the key produced by assetpipe.naming.remote_key, frames are uploaded in frame order, and the function returns the list of frame keys in that same order. If the animation has no frames, it returns an empty list without contacting the remote. If any frame has an empty payload, it raises ValueError and uploads nothing. Nothing other than the frames themselves is written to the remote"
+authors = [{ name = "Anonymous" }]
+keywords = ["python", "assets", "publishing", "spritesheet"]
+
+[metadata]
+category = "asset-pipeline"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "batch"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

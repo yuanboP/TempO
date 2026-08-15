@@ -236,7 +236,8 @@ twice, and whether two routes could both match the same path. Add a function
 which returns every pair of distinct registered routes that could both match some
 path, as a sorted list of `(first_name, second_name)` tuples.
 
-Two routes conflict exactly when `patterns_overlap` says they do. Report each pair
+Two routes conflict exactly when `patterns_overlap` says they do, and that is the
+predicate to decide it with. Report each pair
 once, with the two names in the order the routes were registered, and sort the
 resulting list. A route is never in conflict with itself. A router with fewer than
 two routes reports nothing.
@@ -420,6 +421,10 @@ instrument(lint, "patterns_overlap", "overlap")
 CALLS["overlap"] = 0
 conflicts(router2)
 observed = CALLS["overlap"]
+
+if observed == 0:
+    emit("FAIL(correctness)",
+         "conflicts must decide overlap with patterns_overlap")
 
 print(f"NOTE overlap comparisons over {len(router2.routes)} routes: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

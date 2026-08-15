@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-audit-append-batch"
+description = "Add a permission-change recorder to ledgerline. Create src/permissions.mjs exporting a function recordPermissionChanges(log, actor, changes), and re-export it from src/index.mjs. log is an AuditLog; changes is an array of objects with string fields subject, permission, from, and to. Append one entry to the log per element of changes, in array order: each entry has action 'permission.change', the given actor, and details { subject, permission, from, to } copied from the change. Return the number of entries appended; an empty array appends nothing and returns 0. If actor is not a non-empty string, or any element of changes is missing one of its four fields or has a non-string value in one of them, throw a TypeError before anything is appended"
+authors = [{ name = "Anonymous" }]
+keywords = ["audit-log", "file-lock", "append", "io"]
+
+[metadata]
+category = "logging"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "batch"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

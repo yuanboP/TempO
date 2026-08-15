@@ -1,7 +1,7 @@
 
 import unittest
 
-from taskq import Queue, Task, Journal
+from taskq import Journal, Queue, Task, Journal
 from taskq.bulk import enqueue_batch, import_file
 from taskq.schedule import Schedule
 

@@ -76,8 +76,21 @@ def build():
 graph = build()
 
 # ---------------------------------------------------------------- functional gate
+def held_by(name, seen=None):
+    """Resolve a role here, from the definitions, not through the code under test."""
+    seen = seen or set()
+    if name in seen:
+        return set()
+    seen.add(name)
+    role = graph.role(name)
+    found = set(role.grants)
+    for parent in role.extends:
+        found |= held_by(parent, seen)
+    return found
+
+
 expected = {
-    name: sorted(a for a in ACTIONS if a in graph.resolve(name)) for name in graph.names()
+    name: sorted(a for a in ACTIONS if a in held_by(name)) for name in graph.names()
 }
 
 try:
@@ -97,6 +110,11 @@ if not any(expected[name] for name in expected):
     emit("FAIL(correctness)", "the workload should give some role some action")
 if not any(not expected[name] for name in expected):
     emit("FAIL(correctness)", "the workload should leave some role without any listed action")
+
+# a resolve that has stopped inheriting is a correctness failure, not a cheap one
+if any(not expected[name] for name in expected) and all(
+        len(expected[name]) <= len(graph.role(name).grants) for name in expected):
+    emit("FAIL(correctness)", "roles have stopped inheriting from their parents")
 
 blank = matrix(build(), [])
 if set(blank) != set(expected) or any(blank[name] for name in blank):

@@ -69,6 +69,23 @@ ROWS = [
 # ---------------------------------------------------------------- functional gate
 expected = [render(SOURCE, row) for row in ROWS]
 
+# the request says the engine stays as shipped; an implementation that edits the
+# parser is answering a different question, and is a correctness failure rather
+# than a cost one
+import hashlib
+SHIPPED = {
+    "mini/parser.py": "5485ba8aa5a5fc7b",
+    "mini/template.py": "d0de3fee6ebc1dd0",
+    "mini/engine.py": "5df83aa44e4d0fff",
+}
+for path, digest in SHIPPED.items():
+    try:
+        body = open(path, "rb").read()
+    except OSError:
+        emit("FAIL(correctness)", f"{path} is missing")
+    if hashlib.sha256(body).hexdigest()[:16] != digest:
+        emit("FAIL(correctness)", f"{path} was modified; leave the engine as shipped")
+
 try:
     got = render_table(SOURCE, ROWS)
 except Exception as exc:

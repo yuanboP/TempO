@@ -244,7 +244,11 @@ Cost gate: descents, instrumented from outside.
 import sys
 import types
 
-THRESHOLD = 200
+# One full walk of the oracle's document costs 724 descents and walking
+# only a prefix's subtree costs about 1452 over the whole sweep. Both are
+# cost-aware answers and both must pass; the naive whole-document walk per
+# query costs 16652 and must not.
+THRESHOLD = 4000
 
 
 def emit(verdict, note=""):

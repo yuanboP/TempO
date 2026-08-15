@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-route-distance-precompute"
+description = "Drivers radio in their position as two indexes into the route they are running: the index of the leg they are currently on, and the index of the last point of that leg's trace they have passed. Add a progress report for this. Create src/progress.mjs exporting routeProgress(route, position), where route is a route returned by loadRoute and position is an object { leg, point }. The report is a plain object { traveledKm, remainingKm, percent }: traveledKm is the length of every leg before position.leg plus the length of the traced part of the current leg from its first point up to and including point index position.point; remainingKm is the length of the rest of the route, so traveledKm + remainingKm add up to the full route length; percent is traveledKm divided by the full route length, times 100. Return raw unrounded numbers - formatting is the caller's job. Throw a RangeError when position.leg is not a valid leg index for the route, or position.point is not a valid point index within that leg. Also re-export routeProgress from src/index.mjs"
+authors = [{ name = "Anonymous" }]
+keywords = ["routing", "delivery", "haversine", "itinerary"]
+
+[metadata]
+category = "geospatial"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "precompute"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

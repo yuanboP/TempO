@@ -12,4 +12,5 @@ Each result must be exactly what `row_line(source, row)` returns for that row. A
 empty row list returns an empty list. A template that cannot be parsed raises
 `ParseError`.
 
-Keep the existing functions unchanged and the existing test suite passing.
+Add `render_table` to `mini.report` only. Leave `mini.parser`, `mini.template` and
+`mini.engine` exactly as they are, and keep the existing test suite passing.

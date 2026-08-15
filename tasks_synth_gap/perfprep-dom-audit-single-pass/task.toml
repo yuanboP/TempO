@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-dom-audit-single-pass"
+description = "Add a whole-page audit to perch. Create src/audit.mjs exporting a function audit(root), and re-export audit from src/index.mjs. audit takes the root node of a parsed page and returns an array of exactly four entries, one per check, in this order: images-without-alt, heading-skips, inputs-without-labels, positive-tabindex. Each entry is an object { check, findings } where check is the name listed above and findings is an array of strings identical, element for element and in the same order, to what the matching function in src/checks.mjs (imagesWithoutAlt, headingSkips, inputsWithoutLabels, positiveTabindex) reports for the same page. Every check gets an entry even when it finds nothing: auditing a page with no violations returns four entries whose findings arrays are all empty"
+authors = [{ name = "Anonymous" }]
+keywords = ["dom", "traversal", "visitor", "a11y", "single-pass"]
+
+[metadata]
+category = "accessibility-tooling"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "single-pass"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

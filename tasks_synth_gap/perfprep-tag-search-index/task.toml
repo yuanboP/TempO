@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-tag-search-index"
+description = "Add a method `matching_all(self, tags)` to `NoteStore` in `inkwell/store.py`. `tags` is an iterable of tag strings; the method returns a list of the notes that carry every one of those tags, oldest note first (the same order `matching` uses). Duplicate tags in the input have no effect on the result. If `tags` contains no tags at all, raise `ValueError`. If any of the tags appears on no note, return an empty list"
+authors = [{ name = "Anonymous" }]
+keywords = ["index", "plural-of-singular", "vocabulary-gap"]
+
+[metadata]
+category = "notes"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "index"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

@@ -1,0 +1,3 @@
+Add back-face culling to the viewer. Export from src/index.mjs a function backFacingTriangles(mesh, camera) that takes a Mesh and a Camera and returns an array of the indices of every triangle that faces away from the camera position.
+
+A triangle's outward normal follows the existing counter-clockwise winding convention. A triangle faces away from the camera when the dot product of its outward normal with the vector from one of its vertices to the camera position is less than or equal to zero; degenerate triangles therefore always count as facing away. Return the indices in ascending order, and return an empty array for a mesh with no triangles.

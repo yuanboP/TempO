@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-worker-thread-pool"
+description = "Add a duplicate finder to fixity. Create a new module fixity/dedupe.py containing a function find_duplicates(service, paths) that takes a ChecksumService and a list of file paths and returns a dict mapping each digest shared by two or more of the files to the list of paths that have that digest. Within each list, paths keep the order they had in the input. Digests that belong to only one path are omitted, and an empty paths list returns an empty dict. If one of the files does not exist, the FileNotFoundError propagates to the caller. Export find_duplicates from fixity/__init__.py"
+authors = [{ name = "Anonymous" }]
+keywords = ["python", "pool", "checksum", "filesystem", "batch-over-singular"]
+
+[metadata]
+category = "storage"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "pool"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

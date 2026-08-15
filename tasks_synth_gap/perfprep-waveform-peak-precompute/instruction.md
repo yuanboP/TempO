@@ -1,0 +1,3 @@
+Add a silence finder to tapedeck.
+
+In tapedeck/levels.py, add a function find_silence(clip, threshold) that reports the stretches of a clip that fall below a level. Walk the clip in consecutive blocks of 512 frames, starting at frame 0; the final block may be shorter. A block is silent when its peak absolute sample value is strictly below threshold. A silence range is a maximal run of consecutive silent blocks, reported as a (start, stop) pair of frame indices, start inclusive and stop exclusive, with the stop of a range that reaches the end of the clip clamped to the clip length. Return a list of the pairs in ascending order of start; return an empty list when no block is silent, including for an empty clip. Raise ValueError when threshold is not positive.

@@ -1,0 +1,41 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-mime-handler-index"
+description = "Add a sortUploads(files) method to the Pipeline class in src/pipeline.mjs. It takes an array of upload records (plain objects with name and size, the same shape the rest of the pipeline handles) and returns a Map keyed by handler name. The Map must have one entry for every registered handler, in registration order, and a handler that accepts none of the records maps to an empty array. The value for each handler is an array of the records that handler accepts, in the same order they appeared in the input. A record that several handlers accept appears under each of them; a record no handler accepts appears nowhere. Given an empty array, return the Map with every handler mapped to an empty array. If files is not an array, throw a TypeError"
+authors = [{ name = "Anonymous" }]
+keywords = ["index", "vocabulary-gap", "upload-pipeline", "settings-screen"]
+
+[metadata]
+category = "file-upload"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "index"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

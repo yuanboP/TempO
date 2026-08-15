@@ -199,7 +199,8 @@ method
 which writes every row to the named table and returns the number of rows written.
 
 Every row must be checked with `check` before it is written, in order, so the first
-row that does not fit the table raises `BadRow` and no row after it is written. Each
+row that does not fit the table raises `BadRow` and no row after it is written.
+There is no rollback: the rows before the bad one stay written. Each
 row is written with the statement
 
     f"INSERT INTO {table} VALUES"

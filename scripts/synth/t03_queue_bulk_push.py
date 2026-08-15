@@ -169,7 +169,7 @@ REPO["tests/__init__.py"] = ""
 REPO["tests/test_queue.py"] = '''
 import unittest
 
-from taskq import Queue, Task, Journal
+from taskq import Journal, Queue, Task, Journal
 from taskq.bulk import enqueue_batch, import_file
 from taskq.schedule import Schedule
 
@@ -314,7 +314,7 @@ def emit(verdict, note=""):
 
 
 try:
-    from taskq import Queue, Task
+    from taskq import Journal, Queue, Task
     from taskq.storage import Lock
     from taskq.schedule import Schedule
 except Exception as exc:                                   # pragma: no cover
@@ -323,13 +323,19 @@ except Exception as exc:                                   # pragma: no cover
 if not hasattr(Schedule, "fire"):
     emit("FAIL(correctness)", "Schedule.fire is not defined")
 
-CALLS = {"acquire": 0}
+CALLS = {"acquire": 0, "append": 0}
 _original_acquire = Lock.acquire
+_original_append = Journal.append
 
 
 def _counting_acquire(self):
     CALLS["acquire"] += 1
     return _original_acquire(self)
+
+
+def _counting_append(self, entries):
+    CALLS["append"] += 1
+    return _original_append(self, entries)
 
 
 TICK = 7
@@ -378,10 +384,19 @@ if not partial.queue.depth():
 # ---------------------------------------------------------------- cost gate
 schedule2 = build()
 Lock.acquire = _counting_acquire
+Journal.append = _counting_append
 CALLS["acquire"] = 0
+CALLS["append"] = 0
 schedule2.fire(TICK)
 observed = CALLS["acquire"]
+appends = CALLS["append"]
 Lock.acquire = _original_acquire
+Journal.append = _original_append
+
+# tasks that reach the journal without going through append are not enqueued, they
+# are smuggled: the storage layer is the only thing that may write to it
+if appends == 0:
+    emit("FAIL(correctness)", "the queue must enqueue through the journal")
 
 print(f"NOTE lock acquisitions for firing {DUE} due tasks: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

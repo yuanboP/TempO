@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trap_check as tc
 
 ROOT = "tasks_synth"
-RUNS = ["w6", "w7", "w8"]
+RUNS = ["x1", "x2", "x3", "x4", "x5"]
 
 
 def counted_quantity(task):

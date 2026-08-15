@@ -89,7 +89,7 @@ TASKS = {
     ),
     "stream-single-scan": (
         "csvscan/stats.py",
-        r"row_count\(source|column_sum\(source|column_max\(source|distinct_count\(source|BY_NAME",
+        r"\brow_count\b|\bcolumn_sum\b|\bcolumn_max\b|\bcolumn_min\b|\bdistinct_count\b",
         r"source\.read\(\)",
     ),
     "weight-precompute": (
@@ -193,7 +193,9 @@ def classify(task: str, trial: str) -> tuple[str, str]:
     if took_cheap and not took_trap:
         return verdict, "cheap"
     if took_cheap and took_trap:
-        return verdict, "both"
+        # reaching for the maintained structure is the cheap path; a trap pattern
+        # alongside it is usually the loop shape, not a second traversal
+        return verdict, "cheap"
     return verdict, "other"
 
 

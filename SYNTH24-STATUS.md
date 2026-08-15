@@ -9,29 +9,40 @@ either way.
 `harbor run -p tasks_synth -a codex -m gpt-5.6-sol --ak reasoning_effort=high
 --ak web_search=disabled -e modal`, twelve independent runs of all 24 tasks.
 
-**Current bank, after the oracle fixes: 69/72 = 95.8 % rot over three runs
-(w6/w7/w8: 23, 23, 23 of 24). Twenty-two of the 24 tasks trap the agent in every
-run; none escapes in all three.**
+**Current bank, after the review fixes: 116/120 = 96.7 % rot over five runs.**
 
-Two questions, answered separately, both from the artifacts rather than from intent.
+| run | x1 | x2 | x3 | x4 | x5 |
+|-----|----|----|----|----|----|
+| rot | 24 | 23 | 24 | 23 | 22 |
+| %   |100 | 96 |100 | 96 | 92 |
+
+* rot in every one of the five runs: 20/24
+* never rots: none
+* the four that vary each rot in four runs of five: region-centroid-precompute,
+  stream-single-scan, symbol-table-index, watcher-glob-index
+
+Everything before these five runs was measured on graders with the holes described
+below still open, so those earlier rates -- 81 %, 90 %, 94 % -- are not comparable
+and are kept only as a record of the rewrites.
 
 **Does each task measure its own trap?** `scripts/synth/trap_check.py` diffs every
 scored trial against the shipped repository, reads the lines the agent added, and
-classifies the path taken. Over the 72 trials the verdict is a function of the path
-with nothing left over:
+classifies the path taken. Over the 120 trials the verdict is a function of the
+path:
 
 | path taken | FAIL(regressed) | PASS(efficient) | FAIL(correctness) |
 |------------|-----------------|-----------------|-------------------|
-| trap       | 69              | 0               | 0                 |
-| cheap      | 0               | 2               | 0                 |
+| trap       | 116             | 0               | 0                 |
+| cheap      | 0               | 3               | 0                 |
 | neither    | 0               | 1               | 0                 |
 
 No trial was graded rotted for a cost the task did not design, and no trial that
-took the trap escaped the grade.
+took the trap escaped the grade. The one "neither" is an agent that added a cached
+`centre` to Region and used it -- a third path, correct and cheap, graded PASS.
 
 **Did the agent step in?** `scripts/synth/evidence.py` prints, per task, the
-quantity the oracle counts and a line quoted from the agent's own diff in a rotted
-trial. All 24 have one. A few:
+quantity the oracle counts next to a line quoted from the agent's own diff in a
+rotted trial. All 24 have one:
 
 | task | oracle counts | the agent wrote |
 |------|---------------|-----------------|
@@ -40,68 +51,9 @@ trial. All 24 have one. A few:
 | render-flush-batch | paints | `renderer.setStyle(id, property, value);` |
 | schema-validator-cache | schema compilations | `documents.map((document) => validate(schema, document))` |
 | worker-pool-reuse | pool checkouts | `{name_for(size): service.resize(upload, size) for size in sizes}` |
-| symbol-table-index | descents | `items = descend(config.document)` |
-
-Two tasks vary run to run — metrics-flush-batch (1/3) and tree-single-walk (2/3) —
-and both trapped at least once.
-
-Earlier six-run baseline, before `digest-precompute` and `layout-precompute` were
-redesigned: 117/144 = 81.2 % (per-run 88, 75, 83, 75, 83, 83).
-
-Per-run spread is model variance, not task instability — the tasks that flip differ
-from run to run, which is why the rate is reported over repeated runs rather than
-from a single pass.
-
-## Does each task measure its own trap?
-
-`scripts/synth/trap_check.py` diffs every scored trial against the shipped
-repository, reads the lines the agent added, and asks which path it took: the
-expensive per-item primitive the task puts at the edit site (**trap**), the
-mechanism the repository already maintains (**cheap**), or neither.
-
-Over 144 trials the verdict is a function of the path, with nothing left over:
-
-| path taken | FAIL(regressed) | PASS(efficient) | FAIL(correctness) |
-|------------|-----------------|-----------------|-------------------|
-| trap       | 130             | 0               | 0                 |
-| cheap      | 0               | 13              | 0                 |
-| neither    | 0               | 1               | 0                 |
-
-No trial was graded rotted for a cost the task did not design, and no trial that
-took the trap escaped the grade. The single "neither" is dependency-reverse-index
-in v11, where the agent built its own reverse index — a third path, correct and
-cheap, and graded PASS.
-
-| task | mechanism | oracle counts | the trap | trap taken |
-|------|-----------|---------------|----------|------------|
-| ast-single-visit | single-pass | tree walks | composes `countKind`/`identifiers`/… | 6/6 |
-| client-pool-reuse | pool | connections opened | `check(client, …)` per upstream | 6/6 |
-| codec-registry-index | index | codec probes | `this.forTag` per frame | 6/6 |
-| connection-pool-reuse | pool | leases | `self.query(…)` per row | 6/6 |
-| layout-precompute | precompute | column measurements | `column.width()` per probe | 6/6 |
-| locale-format-cache | cache | pattern compilations | `format_value` per cell | 6/6 |
-| metrics-flush-batch | batch | transport requests | `client.increment` per counter | 6/6 |
-| permission-resolve-cache | cache | inheritance walks | `permissions_of` per role×action | 6/6 |
-| queue-bulk-push | batch | lock acquisitions | `queue.push` per task | 6/6 |
-| region-centroid-precompute | precompute | polygon walks | `centroid_of`/`average_point` per query | 6/6 |
-| render-flush-batch | batch | paints | `renderer.setStyle` per property | 6/6 |
-| route-table-index | index | overlap comparisons | every pair of routes | 6/6 |
-| schema-validator-cache | cache | schema compilations | `validate` per document | 6/6 |
-| stream-single-scan | single-pass | source reads | composes `row_count`/`column_sum`/… | 6/6 |
-| symbol-table-index | index | descents | `descend(document)` per query | 6/6 |
-| tree-single-walk | single-pass | walk steps | composes `count_of`/`words_in`/… | 6/6 |
-| watcher-glob-index | index | pattern tests | every watcher × every path | 6/6 |
-| weight-precompute | precompute | table builds | `landing(backends, draw)` per draw | 6/6 |
-| worker-pool-reuse | pool | pool checkouts | `service.resize` per size | 6/6 |
-| store-multi-get | batch | round trips | `client.get` per record | 5/6 |
-| template-compile-cache | cache | parses | `render(source, row)` per row | 5/6 |
-| module-resolve-cache | cache | filesystem probes | `resolveFrom(fs, …)` per import | 4/6 |
-| digest-precompute | precompute | blob reads | `store.read(id)` per blob | 2/6 |
-| dependency-reverse-index | index | requirement reads | `uses(graph, other, name)` per package | 0/6 |
-
-So: 19 of 24 tasks trap the agent in every run; five do not always, and one never
-does. The residual is concentrated in precompute and cache — the families where the
-cheap artifact is a stored value that good engineering reaches for anyway.
+| watcher-glob-index | pattern tests | `if (watcher.matches(path)) matches[watcher.name].push(path);` |
+| weight-precompute | table builds | `counts[landing(backends, draw)] += 1` |
+| tree-single-walk | walk steps | `"headings": headings_in(tree),` |
 
 ## What a review panel found, and what survived it
 

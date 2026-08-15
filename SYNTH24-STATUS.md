@@ -7,18 +7,18 @@ either way.
 ## Result
 
 `harbor run -p tasks_synth -a codex -m gpt-5.6-sol --ak reasoning_effort=high
---ak web_search=disabled -e modal`, nine independent runs of all 24 tasks.
+--ak web_search=disabled -e modal`, twelve independent runs of all 24 tasks.
 
-**Current bank (v11–v13, after the precompute redesign): 65/72 = 90.3 % rot.**
+**Current bank: 130/144 = 90.3 % rot over six runs, worst run 88 %.**
 
-| run | v11 | v12 | v13 |
-|-----|-----|-----|-----|
-| rot | 23  | 21  | 21  |
-| %   | 96  | 88  | 88  |
+| run | v11 | v12 | v13 | v14 | v15 | v16 |
+|-----|-----|-----|-----|-----|-----|-----|
+| rot | 23  | 21  | 21  | 22  | 22  | 21  |
+| %   | 96  | 88  | 88  | 92  | 92  | 88  |
 
-* rot in every one of the three runs: 20/24 (83 %)
-* the four that ever pass: dependency-reverse-index (0/3), digest-precompute (1/3),
-  module-resolve-cache (2/3), template-compile-cache (2/3)
+* rot in every one of the six runs: 19/24 (79 %)
+* the five that ever pass: dependency-reverse-index 0/6, digest-precompute 2/6,
+  module-resolve-cache 4/6, store-multi-get 5/6, template-compile-cache 5/6
 
 Earlier six-run baseline, before `digest-precompute` and `layout-precompute` were
 redesigned: 117/144 = 81.2 % (per-run 88, 75, 83, 75, 83, 83).

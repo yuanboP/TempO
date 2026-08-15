@@ -1,8 +1,8 @@
 
 """The store."""
 
-from .hashing import digest_of
 from .packing import pack, unpack
+from .summary import summarise
 
 
 class MissingBlob(KeyError):
@@ -21,7 +21,7 @@ class Store:
         """Write a blob."""
         data = bytes(data)
         self._packed[blob_id] = pack(data)
-        self._catalog[blob_id] = {"key": digest_of(data), "bytes": len(data)}
+        self._catalog[blob_id] = summarise(data)
         if blob_id not in self._order:
             self._order.append(blob_id)
         return blob_id

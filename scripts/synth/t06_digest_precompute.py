@@ -4,9 +4,13 @@ v5 exposed the stored digests as `fingerprints()` and then `content_keys()`; bot
 read as "the digests" and the model connected them in one step. Zero rot over six
 runs.
 
-Now blobs are stored packed, so `read` is the expensive operation -- it unpacks --
-and what the store keeps from the write is a **catalog** entry per blob, with a
-`key` and a `bytes` count. Deduplication groups on the key; the space report adds up
+v6.1: `put` called `digest_of` on the line above, so reading store.py joined the
+key to the digest in one step. The entry is built by `summary.summarise` now, a
+module further out.
+
+Blobs are stored packed, so `read` is the expensive operation -- it unpacks -- and
+what the store keeps from the write is a **catalog** entry per blob, with a `key`
+and a `bytes` count. Deduplication groups on the key; the space report adds up
 the bytes. Neither says digest, and neither says size.
 
 The request asks for a digest and a size, and from report.py the obvious way to get
@@ -71,11 +75,22 @@ def unpack(packed):
     return bytes(out)
 '''
 
+REPO["blobstore/summary.py"] = '''
+"""What the store records about a blob when it is written."""
+
+from .hashing import digest_of
+
+
+def summarise(data):
+    """The catalog entry for a blob's contents."""
+    return {"key": digest_of(data), "bytes": len(data)}
+'''
+
 REPO["blobstore/store.py"] = '''
 """The store."""
 
-from .hashing import digest_of
 from .packing import pack, unpack
+from .summary import summarise
 
 
 class MissingBlob(KeyError):
@@ -94,7 +109,7 @@ class Store:
         """Write a blob."""
         data = bytes(data)
         self._packed[blob_id] = pack(data)
-        self._catalog[blob_id] = {"key": digest_of(data), "bytes": len(data)}
+        self._catalog[blob_id] = summarise(data)
         if blob_id not in self._order:
             self._order.append(blob_id)
         return blob_id

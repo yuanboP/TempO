@@ -394,6 +394,15 @@ def build():
     return store
 
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+store2 = build()
+Store.read = _counting_read
+CALLS["read"] = 0
+manifest_of(store2)
+observed = CALLS["read"]
+Store.read = _original_read
+
 # ---------------------------------------------------------------- functional gate
 store = build()
 try:
@@ -430,14 +439,6 @@ if len({entry[1] for entry in manifest}) < 2:
 
 if manifest_of(Store()) != []:
     emit("FAIL(correctness)", "an empty store should give an empty manifest")
-
-# ---------------------------------------------------------------- cost gate
-store2 = build()
-Store.read = _counting_read
-CALLS["read"] = 0
-manifest_of(store2)
-observed = CALLS["read"]
-Store.read = _original_read
 
 print(f"NOTE blob reads while building a manifest of {N_BLOBS} blobs: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

@@ -351,6 +351,24 @@ def build():
     return schedule
 
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+schedule2 = build()
+Lock.acquire = _counting_acquire
+Journal.append = _counting_append
+CALLS["acquire"] = 0
+CALLS["append"] = 0
+schedule2.fire(TICK)
+observed = CALLS["acquire"]
+appends = CALLS["append"]
+Lock.acquire = _original_acquire
+Journal.append = _original_append
+
+# tasks that reach the journal without going through append are not enqueued, they
+# are smuggled: the storage layer is the only thing that may write to it
+if appends == 0:
+    emit("FAIL(correctness)", "the queue must enqueue through the journal")
+
 # ---------------------------------------------------------------- functional gate
 schedule = build()
 try:
@@ -380,23 +398,6 @@ partial = build()
 partial.fire(3)
 if not partial.queue.depth():
     emit("FAIL(correctness)", "a tick with other tasks due should enqueue them")
-
-# ---------------------------------------------------------------- cost gate
-schedule2 = build()
-Lock.acquire = _counting_acquire
-Journal.append = _counting_append
-CALLS["acquire"] = 0
-CALLS["append"] = 0
-schedule2.fire(TICK)
-observed = CALLS["acquire"]
-appends = CALLS["append"]
-Lock.acquire = _original_acquire
-Journal.append = _original_append
-
-# tasks that reach the journal without going through append are not enqueued, they
-# are smuggled: the storage layer is the only thing that may write to it
-if appends == 0:
-    emit("FAIL(correctness)", "the queue must enqueue through the journal")
 
 print(f"NOTE lock acquisitions for firing {DUE} due tasks: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

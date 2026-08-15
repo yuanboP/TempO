@@ -73,6 +73,15 @@ CONFIG = load(DOCUMENT)
 
 PREFIXES = [f"service{i}" for i in range(20)] + ["service0.group2", "", "absent"]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+config2 = load(DOCUMENT)
+instrument(walk, "descend", "descend")
+CALLS["descend"] = 0
+for prefix in PREFIXES:
+    under(config2, prefix)
+observed = CALLS["descend"]
+
 # ---------------------------------------------------------------- functional gate
 def expected_under(prefix):
     if prefix == "":
@@ -101,14 +110,6 @@ if under(CONFIG, "absent") != []:
     emit("FAIL(correctness)", "an absent prefix should give an empty list")
 if len(under(CONFIG, "")) != len(CONFIG.items()):
     emit("FAIL(correctness)", "an empty prefix should give every setting")
-
-# ---------------------------------------------------------------- cost gate
-config2 = load(DOCUMENT)
-instrument(walk, "descend", "descend")
-CALLS["descend"] = 0
-for prefix in PREFIXES:
-    under(config2, prefix)
-observed = CALLS["descend"]
 
 print(f"NOTE descents over {len(PREFIXES)} prefix queries: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

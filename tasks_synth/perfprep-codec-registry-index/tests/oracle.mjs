@@ -41,6 +41,22 @@ for (let i = 0; i < 600; i += 1) {
   VALUES.push({ tag: `t${i % 40}`, value: `payload-${i}` });
 }
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let probes = 0;
+const originalHandles = Codec.prototype.handles;
+Codec.prototype.handles = function instrumented(tag) {
+  probes += 1;
+  return originalHandles.call(this, tag);
+};
+
+const registry2 = build();
+const frames2 = new Encoder(registry2).encodeAll(VALUES);
+probes = 0;
+registry2.decodeAll(frames2);
+const observed = probes;
+Codec.prototype.handles = originalHandles;
+
 // ------------------------------------------------------------ functional gate
 const encoder = new Encoder(registry);
 const FRAMES = encoder.encodeAll(VALUES);
@@ -76,21 +92,6 @@ if (threw === null) emit("FAIL(correctness)", "an unknown tag should throw");
 if (!(threw instanceof UnknownTag)) {
   emit("FAIL(correctness)", `expected UnknownTag, got ${threw && threw.name}`);
 }
-
-// ------------------------------------------------------------ cost gate
-let probes = 0;
-const originalHandles = Codec.prototype.handles;
-Codec.prototype.handles = function instrumented(tag) {
-  probes += 1;
-  return originalHandles.call(this, tag);
-};
-
-const registry2 = build();
-const frames2 = new Encoder(registry2).encodeAll(VALUES);
-probes = 0;
-registry2.decodeAll(frames2);
-const observed = probes;
-Codec.prototype.handles = originalHandles;
 
 console.log(`NOTE codec probes for ${frames2.length} frames: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

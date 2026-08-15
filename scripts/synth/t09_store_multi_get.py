@@ -316,6 +316,15 @@ def build():
 
 client, RECORDS = build()
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+client2, records2 = build()
+Transport.fetch = _counting_fetch
+CALLS["fetch"] = 0
+listing(client2, records2)
+observed = CALLS["fetch"]
+Transport.fetch = _original_fetch
+
 # ---------------------------------------------------------------- functional gate
 expected = []
 for record in RECORDS:
@@ -342,14 +351,6 @@ if not any(record.refs and record.refs[0] == "user:absent" for record in RECORDS
 
 if listing(client, []) != []:
     emit("FAIL(correctness)", "an empty record list should give an empty list")
-
-# ---------------------------------------------------------------- cost gate
-client2, records2 = build()
-Transport.fetch = _counting_fetch
-CALLS["fetch"] = 0
-listing(client2, records2)
-observed = CALLS["fetch"]
-Transport.fetch = _original_fetch
 
 print(f"NOTE round trips for listing {N_RECORDS} records "
       f"over {N_OWNERS} owners: {observed}")

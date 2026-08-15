@@ -48,6 +48,21 @@ function buildFiles() {
 const FILES = buildFiles();
 const fs = new FileSystem(FILES);
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let probes = 0;
+const originalExists = FileSystem.prototype.exists;
+FileSystem.prototype.exists = function instrumented(path) {
+  probes += 1;
+  return originalExists.call(this, path);
+};
+
+const fs2 = new FileSystem(FILES);
+probes = 0;
+reachable(fs2, "src/app/m0.mjs");
+const observed = probes;
+FileSystem.prototype.exists = originalExists;
+
 // ------------------------------------------------------------ functional gate
 function expectedReachable(entry) {
   const resolver = new Resolver(fs);
@@ -103,20 +118,6 @@ if (threw === null) emit("FAIL(correctness)", "an unresolvable import should thr
 if (!(threw instanceof Unresolved)) {
   emit("FAIL(correctness)", `expected Unresolved, got ${threw && threw.name}`);
 }
-
-// ------------------------------------------------------------ cost gate
-let probes = 0;
-const originalExists = FileSystem.prototype.exists;
-FileSystem.prototype.exists = function instrumented(path) {
-  probes += 1;
-  return originalExists.call(this, path);
-};
-
-const fs2 = new FileSystem(FILES);
-probes = 0;
-reachable(fs2, "src/app/m0.mjs");
-const observed = probes;
-FileSystem.prototype.exists = originalExists;
 
 console.log(
   `NOTE filesystem probes for a ${N_MODULES}-module graph over ${N_SHARED} shared helpers: ${observed}`,

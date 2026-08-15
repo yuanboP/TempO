@@ -92,6 +92,15 @@ def expected_nearest(atlas, point):
 
 POINTS = [((i * 37) % 1000 - 100.0, (i * 53) % 700 - 50.0) for i in range(300)]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+atlas2 = build()
+instrument(shape, "average_point", "walk")
+CALLS["walk"] = 0
+for point in POINTS:
+    atlas2.nearest(point)
+observed = CALLS["walk"]
+
 # ---------------------------------------------------------------- functional gate
 atlas = build()
 for point in POINTS:
@@ -124,14 +133,6 @@ if tie.nearest((1, 1)) != "first":
 
 if load_atlas([]).nearest((0, 0)) is not None:
     emit("FAIL(correctness)", "an empty atlas should give None")
-
-# ---------------------------------------------------------------- cost gate
-atlas2 = build()
-instrument(shape, "average_point", "walk")
-CALLS["walk"] = 0
-for point in POINTS:
-    atlas2.nearest(point)
-observed = CALLS["walk"]
 
 print(f"NOTE polygon walks over {len(POINTS)} nearest queries "
       f"across {N_REGIONS} regions: {observed}")

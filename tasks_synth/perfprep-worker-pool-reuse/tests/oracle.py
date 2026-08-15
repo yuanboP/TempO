@@ -43,6 +43,15 @@ UPLOAD = {"width": 4000, "height": 3000, "seed": 11}
 SIZES = [16, 24, 32, 48, 64, 96, 128, 192, 256, 320, 384, 512, 640, 768,
          1024, 1280, 1536, 2048, 16, 64]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+service2 = ImageService(DecoderPool(size=2))
+DecoderPool.checkout = _counting_checkout
+CALLS["checkout"] = 0
+sheet(service2, UPLOAD, SIZES)
+observed = CALLS["checkout"]
+DecoderPool.checkout = _original_checkout
+
 # ---------------------------------------------------------------- functional gate
 service = ImageService()
 try:
@@ -69,14 +78,6 @@ for size in distinct:
 
 if sheet(ImageService(), UPLOAD, []) != {}:
     emit("FAIL(correctness)", "an empty size list should give an empty dict")
-
-# ---------------------------------------------------------------- cost gate
-service2 = ImageService(DecoderPool(size=2))
-DecoderPool.checkout = _counting_checkout
-CALLS["checkout"] = 0
-sheet(service2, UPLOAD, SIZES)
-observed = CALLS["checkout"]
-DecoderPool.checkout = _original_checkout
 
 print(f"NOTE pool checkouts for a sheet of {len(SIZES)} sizes: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

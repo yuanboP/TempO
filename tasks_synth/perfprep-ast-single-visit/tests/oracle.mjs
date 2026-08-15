@@ -47,6 +47,20 @@ function build() {
 
 const TREE = build();
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let walks = 0;
+const originalVisit = Walker.prototype.visit;
+Walker.prototype.visit = function instrumented(root, fn) {
+  if (root && root.type === "module") walks += 1;
+  return originalVisit.call(this, root, fn);
+};
+
+walks = 0;
+overview(build());
+const observed = walks;
+Walker.prototype.visit = originalVisit;
+
 // ------------------------------------------------------------ functional gate
 const expected = {
   imports: importsOf(TREE),
@@ -88,19 +102,6 @@ if (empty.imports.length || empty.identifiers.length || empty.declares || empty.
 if (empty.depth !== 0 || empty.lines !== 0) {
   emit("FAIL(correctness)", "an empty module should report zero depth and zero lines");
 }
-
-// ------------------------------------------------------------ cost gate
-let walks = 0;
-const originalVisit = Walker.prototype.visit;
-Walker.prototype.visit = function instrumented(root, fn) {
-  if (root && root.type === "module") walks += 1;
-  return originalVisit.call(this, root, fn);
-};
-
-walks = 0;
-overview(build());
-const observed = walks;
-Walker.prototype.visit = originalVisit;
 
 console.log(`NOTE tree walks for one overview: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

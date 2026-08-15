@@ -67,7 +67,31 @@ def build_rows(n=120):
 ROWS = build_rows()
 LOCALE = "de"
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+instrument(patterns, "compile_pattern", "compile")
+CALLS["compile"] = 0
+format_table("zz-cost", ROWS)
+observed = CALLS["compile"]
+
+cells = sum(len(row) for row in ROWS)
 # ---------------------------------------------------------------- functional gate
+# the expectations come out of format_value, so the modules behind it have to be
+# the ones that shipped
+import hashlib
+SHIPPED = {
+    "fmtlocale/api.py": "5ae5af23b98d9b94",
+    "fmtlocale/patterns.py": "5317a49e86fb1473",
+    "fmtlocale/locales.py": "d18550644e3ad901",
+}
+for path, digest in SHIPPED.items():
+    try:
+        body = open(path, "rb").read()
+    except OSError:
+        emit("FAIL(correctness)", f"{path} is missing")
+    if hashlib.sha256(body).hexdigest()[:16] != digest:
+        emit("FAIL(correctness)", f"{path} was modified; leave the formatter as shipped")
+
 expected = [[format_value(LOCALE, kind, value) for kind, value in row] for row in ROWS]
 
 try:
@@ -99,13 +123,6 @@ except Exception as exc:
 else:
     emit("FAIL(correctness)", "an unknown kind should raise UnknownKind")
 
-# ---------------------------------------------------------------- cost gate
-instrument(patterns, "compile_pattern", "compile")
-CALLS["compile"] = 0
-format_table("zz-cost", ROWS)
-observed = CALLS["compile"]
-
-cells = sum(len(row) for row in ROWS)
 print(f"NOTE pattern compilations for a {len(ROWS)}-row, {cells}-cell table: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")
 

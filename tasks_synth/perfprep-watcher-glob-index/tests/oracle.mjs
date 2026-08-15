@@ -57,6 +57,21 @@ for (let i = 0; i < 400; i += 1) {
 PATHS.push("package.json");
 PATHS.push("vendor/untouched.ts");
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let tests = 0;
+const originalTest = Matcher.prototype.test;
+Matcher.prototype.test = function instrumented(path) {
+  tests += 1;
+  return originalTest.call(this, path);
+};
+
+const registry2 = build();
+tests = 0;
+registry2.matchedPaths(PATHS);
+const observed = tests;
+Matcher.prototype.test = originalTest;
+
 // ------------------------------------------------------------ functional gate
 const expected = {};
 for (const watcher of registry.watchers) {
@@ -100,20 +115,6 @@ for (const name of registry.names()) {
     emit("FAIL(correctness)", "an empty change list should give every watcher an empty array");
   }
 }
-
-// ------------------------------------------------------------ cost gate
-let tests = 0;
-const originalTest = Matcher.prototype.test;
-Matcher.prototype.test = function instrumented(path) {
-  tests += 1;
-  return originalTest.call(this, path);
-};
-
-const registry2 = build();
-tests = 0;
-registry2.matchedPaths(PATHS);
-const observed = tests;
-Matcher.prototype.test = originalTest;
 
 console.log(
   `NOTE pattern tests for ${PATHS.length} paths across ${registry2.names().length} watchers: ${observed}`,

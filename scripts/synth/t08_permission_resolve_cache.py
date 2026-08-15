@@ -327,6 +327,14 @@ def build():
 
 graph = build()
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+graph2 = build()
+instrument(roles, "permissions_of", "walk")
+CALLS["walk"] = 0
+matrix(graph2, ACTIONS)
+observed = CALLS["walk"]
+
 # ---------------------------------------------------------------- functional gate
 def held_by(name, seen=None):
     """Resolve a role here, from the definitions, not through the code under test."""
@@ -371,13 +379,6 @@ if any(not expected[name] for name in expected) and all(
 blank = matrix(build(), [])
 if set(blank) != set(expected) or any(blank[name] for name in blank):
     emit("FAIL(correctness)", "an empty action list should give every role an empty list")
-
-# ---------------------------------------------------------------- cost gate
-graph2 = build()
-instrument(roles, "permissions_of", "walk")
-CALLS["walk"] = 0
-matrix(graph2, ACTIONS)
-observed = CALLS["walk"]
 
 print(f"NOTE inheritance walks for a {len(graph2.names())}-role, "
       f"{len(ACTIONS)}-action matrix: {observed}")

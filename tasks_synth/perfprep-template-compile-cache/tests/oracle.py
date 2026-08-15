@@ -66,6 +66,13 @@ ROWS = [
     for i in range(120)
 ]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+instrument(parser, "parse", "parse")
+CALLS["parse"] = 0
+render_table(SOURCE, ROWS)
+observed = CALLS["parse"]
+
 # ---------------------------------------------------------------- functional gate
 expected = [render(SOURCE, row) for row in ROWS]
 
@@ -112,12 +119,6 @@ except Exception as exc:
     emit("FAIL(correctness)", f"bad source raised {exc!r}, expected ParseError")
 else:
     emit("FAIL(correctness)", "unparseable source should raise ParseError")
-
-# ---------------------------------------------------------------- cost gate
-instrument(parser, "parse", "parse")
-CALLS["parse"] = 0
-render_table(SOURCE, ROWS)
-observed = CALLS["parse"]
 
 print(f"NOTE parses for a {len(ROWS)}-row table of one template: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

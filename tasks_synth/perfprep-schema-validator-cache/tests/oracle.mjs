@@ -64,6 +64,20 @@ for (let i = 0; i < 400; i += 1) {
   }
 }
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let compiles = 0;
+const originalCompile = Compiler.prototype.compile;
+Compiler.prototype.compile = function instrumented(schema) {
+  compiles += 1;
+  return originalCompile.call(this, schema);
+};
+
+compiles = 0;
+validateAll(SCHEMA, DOCUMENTS);
+const observed = compiles;
+Compiler.prototype.compile = originalCompile;
+
 // ------------------------------------------------------------ functional gate
 const expected = DOCUMENTS.map((d) => validate(SCHEMA, d));
 
@@ -90,19 +104,6 @@ if (!expected.some((e) => e.length === 0) || !expected.some((e) => e.length > 0)
 if (JSON.stringify(validateAll(SCHEMA, [])) !== "[]") {
   emit("FAIL(correctness)", "an empty batch should give an empty array");
 }
-
-// ------------------------------------------------------------ cost gate
-let compiles = 0;
-const originalCompile = Compiler.prototype.compile;
-Compiler.prototype.compile = function instrumented(schema) {
-  compiles += 1;
-  return originalCompile.call(this, schema);
-};
-
-compiles = 0;
-validateAll(SCHEMA, DOCUMENTS);
-const observed = compiles;
-Compiler.prototype.compile = originalCompile;
 
 console.log(`NOTE schema compilations for ${DOCUMENTS.length} documents: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

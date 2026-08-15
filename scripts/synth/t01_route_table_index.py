@@ -381,6 +381,18 @@ def build():
 
 router = build()
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+router2 = build()
+instrument(lint, "patterns_overlap", "overlap")
+CALLS["overlap"] = 0
+conflicts(router2)
+observed = CALLS["overlap"]
+
+if observed == 0:
+    emit("FAIL(correctness)",
+         "conflicts must decide overlap with patterns_overlap")
+
 # ---------------------------------------------------------------- functional gate
 expected = set()
 routes = router.routes
@@ -414,17 +426,6 @@ single = Router()
 single.add("only", "/only")
 if conflicts(single) != []:
     emit("FAIL(correctness)", "a single route reports nothing")
-
-# ---------------------------------------------------------------- cost gate
-router2 = build()
-instrument(lint, "patterns_overlap", "overlap")
-CALLS["overlap"] = 0
-conflicts(router2)
-observed = CALLS["overlap"]
-
-if observed == 0:
-    emit("FAIL(correctness)",
-         "conflicts must decide overlap with patterns_overlap")
 
 print(f"NOTE overlap comparisons over {len(router2.routes)} routes: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

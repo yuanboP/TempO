@@ -276,6 +276,21 @@ for (let i = 0; i < 300; i += 1) {
   });
 }
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let connects = 0;
+const originalConnect = Agent.prototype.connect;
+Agent.prototype.connect = function instrumented() {
+  connects += 1;
+  return originalConnect.call(this);
+};
+
+const client2 = new HttpClient();
+connects = 0;
+checkAll(client2, UPSTREAMS);
+const observed = connects;
+Agent.prototype.connect = originalConnect;
+
 // ------------------------------------------------------------ functional gate
 const client = new HttpClient();
 let results;
@@ -307,20 +322,6 @@ if (!results.some((r) => r.healthy) || !results.some((r) => !r.healthy)) {
 if (JSON.stringify(checkAll(new HttpClient(), [])) !== "[]") {
   emit("FAIL(correctness)", "an empty upstream list should give an empty array");
 }
-
-// ------------------------------------------------------------ cost gate
-let connects = 0;
-const originalConnect = Agent.prototype.connect;
-Agent.prototype.connect = function instrumented() {
-  connects += 1;
-  return originalConnect.call(this);
-};
-
-const client2 = new HttpClient();
-connects = 0;
-checkAll(client2, UPSTREAMS);
-const observed = connects;
-Agent.prototype.connect = originalConnect;
 
 console.log(
   `NOTE connections opened for ${UPSTREAMS.length} probes across ${HOSTS.length} hosts: ${observed}`,

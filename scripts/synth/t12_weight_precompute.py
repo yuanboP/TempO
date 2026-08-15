@@ -325,6 +325,14 @@ def build():
 BACKENDS = build()
 DRAWS = [(i * 37) % 5000 for i in range(500)]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+backends2 = build()
+instrument(weights, "cumulative", "build")
+CALLS["build"] = 0
+simulate(backends2, DRAWS)
+observed = CALLS["build"]
+
 # ---------------------------------------------------------------- functional gate
 expected = {backend.name: 0 for backend in BACKENDS}
 for draw in DRAWS:
@@ -353,13 +361,6 @@ if set(blank) != set(expected) or any(blank.values()):
     emit("FAIL(correctness)", "an empty draw list should give every backend zero")
 if simulate([], DRAWS) != {}:
     emit("FAIL(correctness)", "no backends should give an empty dict")
-
-# ---------------------------------------------------------------- cost gate
-backends2 = build()
-instrument(weights, "cumulative", "build")
-CALLS["build"] = 0
-simulate(backends2, DRAWS)
-observed = CALLS["build"]
 
 print(f"NOTE table builds for {len(DRAWS)} draws over {len(backends2)} backends: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

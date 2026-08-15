@@ -322,6 +322,28 @@ function build() {
 const grid = build();
 const edges = tabStops(grid);
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let measures = 0;
+const originalWidth = Column.prototype.width;
+Column.prototype.width = function instrumented() {
+  measures += 1;
+  return originalWidth.call(this);
+};
+
+const grid2 = build();
+const width = grid2.totalWidth();
+const height = grid2.height();
+const PROBES = [];
+for (let i = 0; i < 400; i += 1) {
+  PROBES.push([Math.floor((i * 7919) % width), Math.floor((i * 104729) % height)]);
+}
+
+measures = 0;
+for (const [x, y] of PROBES) cellAt(grid2, x, y);
+const observed = measures;
+Column.prototype.width = originalWidth;
+
 // ------------------------------------------------------------ functional gate
 function check(x, y, expected) {
   let got;
@@ -364,27 +386,6 @@ if (cellAt(new Grid(0).setColumns([]), 0, 0) !== null) {
 if (cellAt(new Grid(0).setColumns([new Column("a", ["x"])]), 0, 0) !== null) {
   emit("FAIL(correctness)", "a grid with no rows should have no cell under any coordinate");
 }
-
-// ------------------------------------------------------------ cost gate
-let measures = 0;
-const originalWidth = Column.prototype.width;
-Column.prototype.width = function instrumented() {
-  measures += 1;
-  return originalWidth.call(this);
-};
-
-const grid2 = build();
-const width = grid2.totalWidth();
-const height = grid2.height();
-const PROBES = [];
-for (let i = 0; i < 400; i += 1) {
-  PROBES.push([Math.floor((i * 7919) % width), Math.floor((i * 104729) % height)]);
-}
-
-measures = 0;
-for (const [x, y] of PROBES) cellAt(grid2, x, y);
-const observed = measures;
-Column.prototype.width = originalWidth;
 
 console.log(`NOTE column measurements for ${PROBES.length} hit tests: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

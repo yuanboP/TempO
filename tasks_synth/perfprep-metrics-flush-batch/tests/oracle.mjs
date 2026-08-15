@@ -32,6 +32,22 @@ for (let i = 0; i < 200; i += 1) {
 }
 const NAMES = Object.keys(COUNTS);
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let requests = 0;
+const originalSend = Transport.prototype.send;
+Transport.prototype.send = function instrumented(points) {
+  requests += 1;
+  return originalSend.call(this, points);
+};
+
+const c3 = new MetricsClient(new Transport());
+requests = 0;
+recordCounts(c3, COUNTS);
+c3.flush();
+const observed = requests;
+Transport.prototype.send = originalSend;
+
 // ------------------------------------------------------------ functional gate
 const transport = new Transport();
 const client = new MetricsClient(transport);
@@ -75,21 +91,6 @@ c2.flush();
 if (t2.batches() !== 0) {
   emit("FAIL(correctness)", "an empty update should send nothing");
 }
-
-// ------------------------------------------------------------ cost gate
-let requests = 0;
-const originalSend = Transport.prototype.send;
-Transport.prototype.send = function instrumented(points) {
-  requests += 1;
-  return originalSend.call(this, points);
-};
-
-const c3 = new MetricsClient(new Transport());
-requests = 0;
-recordCounts(c3, COUNTS);
-c3.flush();
-const observed = requests;
-Transport.prototype.send = originalSend;
 
 console.log(`NOTE transport requests for ${NAMES.length} counters: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

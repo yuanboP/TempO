@@ -418,6 +418,13 @@ def build_lines():
 LINES = build_lines()
 TREE = parse(LINES)
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+instrument(nodes, "visit", "step")
+CALLS["step"] = 0
+summary(parse(LINES))
+observed = CALLS["step"]
+
 # ---------------------------------------------------------------- functional gate
 expected = {
     "headings": report.headings_in(TREE),
@@ -449,12 +456,6 @@ if empty["headings"] != [] or empty["headings_n"] != 0 or empty["texts_n"] != 0:
     emit("FAIL(correctness)", "an empty document should report nothing")
 if empty["depth"] != 0 or empty["longest"] != "" or empty["words"] != 0:
     emit("FAIL(correctness)", "an empty document should report zero depth and no words")
-
-# ---------------------------------------------------------------- cost gate
-instrument(nodes, "visit", "step")
-CALLS["step"] = 0
-summary(parse(LINES))
-observed = CALLS["step"]
 
 print(f"NOTE walk steps for one summary of a {len(LINES)}-line document: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

@@ -14,4 +14,6 @@ Rows may have different lengths and the same kind may appear in many rows. An em
 table returns an empty list, and an empty row returns an empty row. A cell with a
 kind the package cannot format raises `UnknownKind`.
 
-Keep the existing functions unchanged and the existing test suite passing.
+Add `format_table` to `fmtlocale.report` only. Leave `fmtlocale.api`,
+`fmtlocale.patterns` and `fmtlocale.locales` exactly as they are, and keep the
+existing test suite passing.

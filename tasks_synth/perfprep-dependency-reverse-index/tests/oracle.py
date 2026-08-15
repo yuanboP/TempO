@@ -63,10 +63,35 @@ def build():
 graph = build()
 CHANGED = [f"base{i}" for i in range(0, PER_LAYER, 2)] + ["l1p0", "l2p3", "l3p7"]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+graph2 = build()
+Package.requirements = _counting_requirements
+CALLS["read"] = 0
+blast_radius(graph2, CHANGED)
+observed = CALLS["read"]
+Package.requirements = _original_requirements
+
 # ---------------------------------------------------------------- functional gate
+def reached_from(name):
+    """Walk the edges here, from the definitions, not through the code under test."""
+    edges = {}
+    for package in graph.names():
+        for required in graph.get(package).requirements():
+            edges.setdefault(required, []).append(package)
+    seen, stack = set(), list(edges.get(name, ()))
+    while stack:
+        current = stack.pop()
+        if current in seen:
+            continue
+        seen.add(current)
+        stack.extend(edges.get(current, ()))
+    return seen
+
+
 expected = set()
 for name in CHANGED:
-    expected |= set(impact.impacted_by(graph, name))
+    expected |= reached_from(name)
 expected = sorted(expected - set(CHANGED))
 
 try:
@@ -87,8 +112,8 @@ if any(name in got for name in CHANGED):
     emit("FAIL(correctness)", "the changed packages should be left out")
 
 single = blast_radius(graph, ["base0"])
-if single != impact.impacted_by(graph, "base0"):
-    emit("FAIL(correctness)", "one name should agree with impacted_by")
+if single != sorted(reached_from("base0") - {"base0"}):
+    emit("FAIL(correctness)", "one name should agree with the graph's own edges")
 
 if blast_radius(graph, []) != []:
     emit("FAIL(correctness)", "an empty list should affect nothing")
@@ -108,14 +133,6 @@ except Exception as exc:
     emit("FAIL(correctness)", f"unknown name raised {exc!r}, expected UnknownPackage")
 else:
     emit("FAIL(correctness)", "an unknown name should raise UnknownPackage")
-
-# ---------------------------------------------------------------- cost gate
-graph2 = build()
-Package.requirements = _counting_requirements
-CALLS["read"] = 0
-blast_radius(graph2, CHANGED)
-observed = CALLS["read"]
-Package.requirements = _original_requirements
 
 print(f"NOTE requirement reads for a blast radius over {len(CHANGED)} changed "
       f"packages in a {len(graph2.names())}-package graph: {observed}")

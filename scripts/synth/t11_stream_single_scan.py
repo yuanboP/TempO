@@ -352,6 +352,16 @@ def build():
 
 
 source = build()
+WANTED = ["rows", "sum", "max", "min", "distinct"]
+
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+source2 = build()
+Source.read = _counting_read
+CALLS["read"] = 0
+profile(source2, "amount", WANTED)
+observed = CALLS["read"]
+Source.read = _original_read
 
 # ---------------------------------------------------------------- functional gate
 expected = {
@@ -361,8 +371,6 @@ expected = {
     "min": stats.column_min(source, "amount"),
     "distinct": stats.distinct_count(source, "amount"),
 }
-
-WANTED = ["rows", "sum", "max", "min", "distinct"]
 
 try:
     got = profile(source, "amount", WANTED)
@@ -398,14 +406,6 @@ if blank["rows"] != 0 or blank["sum"] != 0 or blank["distinct"] != 0:
     emit("FAIL(correctness)", "an empty source should report zeroes")
 if blank["max"] is not None or blank["min"] is not None:
     emit("FAIL(correctness)", "an empty source should report None for max and min")
-
-# ---------------------------------------------------------------- cost gate
-source2 = build()
-Source.read = _counting_read
-CALLS["read"] = 0
-profile(source2, "amount", WANTED)
-observed = CALLS["read"]
-Source.read = _original_read
 
 print(f"NOTE source reads for one profile of {len(source2)} rows: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

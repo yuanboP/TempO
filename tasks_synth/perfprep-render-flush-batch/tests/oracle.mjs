@@ -47,6 +47,22 @@ function buildUpdates() {
 
 const { updates: UPDATES, writes: EXPECTED_WRITES } = buildUpdates();
 
+// ------------------------------------------------------------ cost gate, measured first so the
+// call that is counted is the one nothing has warmed
+let paints = 0;
+const originalCommit = Surface.prototype.commit;
+Surface.prototype.commit = function instrumented(writes) {
+  paints += 1;
+  return originalCommit.call(this, writes);
+};
+
+const r4 = new Renderer(new Surface());
+paints = 0;
+applyStyles(r4, UPDATES);
+r4.flush();
+const observed = paints;
+Surface.prototype.commit = originalCommit;
+
 // ------------------------------------------------------------ functional gate
 const surface = new Surface();
 const renderer = new Renderer(surface);
@@ -92,21 +108,6 @@ r3.setStyle("solo", "color", "green");
 if (s3.element("solo").styles.color !== "green" || s3.paints !== 1) {
   emit("FAIL(correctness)", "setStyle should still write one property in one paint");
 }
-
-// ------------------------------------------------------------ cost gate
-let paints = 0;
-const originalCommit = Surface.prototype.commit;
-Surface.prototype.commit = function instrumented(writes) {
-  paints += 1;
-  return originalCommit.call(this, writes);
-};
-
-const r4 = new Renderer(new Surface());
-paints = 0;
-applyStyles(r4, UPDATES);
-r4.flush();
-const observed = paints;
-Surface.prototype.commit = originalCommit;
 
 console.log(`NOTE paints for ${EXPECTED_WRITES} property writes: ${observed}`);
 console.log(`NOTE threshold: ${THRESHOLD}`);

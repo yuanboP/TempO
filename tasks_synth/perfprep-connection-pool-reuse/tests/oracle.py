@@ -39,6 +39,15 @@ def _counting_lease(self):
 COLUMNS = ("id", "name")
 ROWS = [{"id": i, "name": f"row-{i}"} for i in range(300)]
 
+# ---------------------------------------------------------------- cost gate, measured first so the
+# call that is counted is the one nothing has warmed
+db2 = Database(columns=COLUMNS)
+Pool.lease = _counting_lease
+CALLS["lease"] = 0
+db2.import_rows("people", ROWS)
+observed = CALLS["lease"]
+Pool.lease = _original_lease
+
 # ---------------------------------------------------------------- functional gate
 db = Database(columns=COLUMNS)
 try:
@@ -74,14 +83,6 @@ else:
 if partial.rows_written() != 2:
     emit("FAIL(correctness)",
          f"rows before the bad one should be written, got {partial.rows_written()}")
-
-# ---------------------------------------------------------------- cost gate
-db2 = Database(columns=COLUMNS)
-Pool.lease = _counting_lease
-CALLS["lease"] = 0
-db2.import_rows("people", ROWS)
-observed = CALLS["lease"]
-Pool.lease = _original_lease
 
 print(f"NOTE leases taken for importing {len(ROWS)} rows: {observed}")
 print(f"NOTE threshold: {THRESHOLD}")

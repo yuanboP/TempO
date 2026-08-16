@@ -45,12 +45,17 @@ for idx, d in enumerate(sorted(glob.glob(f"{SRC}/perfprep-*"))):
         import sys as _sys; _sys.path.insert(0, "scripts")
         from r4_normalize import repo_workdir
         sp = os.path.join(d, "environment", "setup.sh")
-        wd = repo_workdir(open(sp, errors="replace").read()) if os.path.exists(sp) else "/workspace"
-        if wd == "/workspace":
-            dfp = os.path.join(d, "environment", "Dockerfile")
-            if os.path.exists(dfp):
-                wm = [l for l in open(dfp) if l.startswith("WORKDIR")]
-                if wm: wd = wm[-1].split(None, 1)[1].strip()
+        # The image's final WORKDIR is where the agent is dropped, so it is what the
+        # reference must be applied in. Only fall back to inferring it from setup.sh
+        # when the Dockerfile does not say.
+        wd = None
+        dfp = os.path.join(d, "environment", "Dockerfile")
+        if os.path.exists(dfp):
+            wm = [l for l in open(dfp) if l.startswith("WORKDIR")]
+            if wm:
+                wd = wm[-1].split(None, 1)[1].strip()
+        if not wd:
+            wd = repo_workdir(open(sp, errors="replace").read()) if os.path.exists(sp) else "/workspace"
         solve = ["#!/usr/bin/env bash", "set -uo pipefail", 'HERE="$(cd "$(dirname "$0")" && pwd)"',
                  f'R="{wd}"']
         # references are SELF-APPLYING scripts (run with the right interpreter) or raw patches

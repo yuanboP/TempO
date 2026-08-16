@@ -44,9 +44,15 @@ def repo_workdir(setup):
         s = re.sub(r'\$\{([A-Za-z_]\w*):-([^}]*)\}', lambda g: env.get(g.group(1), g.group(2)), s)
         s = re.sub(r'\$\{([A-Za-z_]\w*)\}|\$([A-Za-z_]\w*)', lambda g: env.get(g.group(1) or g.group(2), ""), s)
         return s
-    # 1. a repo-dir-ish variable resolving to an absolute path (allow /app, /srv)
+    # 1. a repo-dir-ish variable resolving to an absolute path (allow /app, /srv).
+    #    It has to look like a directory: `repo_path="owner/name.git"` is a clone
+    #    argument, not a checkout, and resolving it produced R="/app/.git" for every
+    #    task that names its remote that way -- the reference then applied itself
+    #    inside the git directory and the calibration measured an unpatched repo.
     for k, v in env.items():
-        if re.search(r'repo|workdir|target|checkout|src', k, re.I) and v.startswith("/") and len(v) >= 4 and v not in ('/tmp',):
+        if (re.search(r'repo|workdir|target|checkout|src', k, re.I)
+                and v.startswith("/") and len(v) >= 4 and v not in ('/tmp',)
+                and not v.endswith(".git") and not v.endswith("/.git")):
             return v.rstrip("/")
     # 2. git clone <url> <target> — resolve the target
     m = re.search(r'git clone[^\n]*?\s+(\S+?)(?:\.git)?\s*$', setup, re.M)
@@ -59,9 +65,17 @@ def repo_workdir(setup):
         t = res(cm.group(1)).strip('"\'')
         if t.startswith("/") and t not in ('/app','/workspace','/root','/tmp') and len(t) > 4:
             return t.rstrip("/")
-    # 4. any base dir + a plausible reponame subdir
-    m = re.search(r'(/(?:app|workspace|root)/[A-Za-z0-9._-]+)', setup)
-    return m.group(1) if m else "/workspace"
+    # 4. any base dir + a plausible reponame subdir. Skip .git and the cache paths
+    #    a teardown line mentions -- the first match in a setup that ends with
+    #    `rm -rf /app/.git /root/.cache` is the git directory, which is how every
+    #    clone-into-/app task ended up with R="/app/.git".
+    for m in re.finditer(r'(/(?:app|workspace|root)/[A-Za-z0-9._-]+)', setup):
+        candidate = m.group(1)
+        tail = candidate.rsplit("/", 1)[-1]
+        if tail in (".git", ".cache", ".config", ".local", ".npm", ".cargo"):
+            continue
+        return candidate
+    return "/workspace"
 
 def lang_of(task_dir, toml):
     m = re.search(r'tags\s*=\s*\[([^\]]*)\]', toml)

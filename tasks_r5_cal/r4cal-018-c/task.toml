@@ -1,0 +1,28 @@
+schema_version = "1.4"
+
+[task]
+name = "nodus/r4cal-018-c"
+description = "Add multiple aggregations to Redis TimeSeries range APIs."
+authors = [{ name = "Nodus", email = "benchmark@nodus.local" }]
+keywords = ["python", "redis", "timeseries", "performance"]
+
+[metadata]
+difficulty = "hard"
+category = "database-clients"
+language = "Python"
+
+[verifier]
+network_mode = "no-network"
+timeout_sec = 120.0
+
+[agent]
+network_mode = "no-network"
+timeout_sec = 900.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 4096
+gpus = 0

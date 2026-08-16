@@ -1,0 +1,363 @@
+diff --git a/pymilvus/__init__.py b/pymilvus/__init__.py
+index d43c3bd8..2cecbaf3 100644
+--- a/pymilvus/__init__.py
++++ b/pymilvus/__init__.py
+@@ -19,6 +19,7 @@ __path__ = extend_path(__path__, __name__)
+ from .client import __version__
+ from .client.abstract import AnnSearchRequest, RRFRanker, WeightedRanker
+ from .client.asynch import SearchFuture
++from .client.field_ops import FieldOp, FieldOpType
+ from .client.prepare import Prepare
+ from .client.search_aggregation import (
+     AggregationBucket,
+@@ -103,6 +104,8 @@ __all__ = [
+     "DataType",
+     "DefaultConfig",
+     "ExceptionsMessage",
++    "FieldOp",
++    "FieldOpType",
+     "FieldSchema",
+     "Function",
+     "FunctionScore",
+diff --git a/pymilvus/client/async_grpc_handler.py b/pymilvus/client/async_grpc_handler.py
+index 032e3001..a85cf5d1 100644
+--- a/pymilvus/client/async_grpc_handler.py
++++ b/pymilvus/client/async_grpc_handler.py
+@@ -805,6 +805,7 @@ class AsyncGrpcHandler:
+ 
+         # Extract partial_update parameter from kwargs
+         partial_update = kwargs.get("partial_update", False)
++        field_ops = kwargs.get("field_ops")
+ 
+         schema = kwargs.get("schema")
+         schema, _ = await self._get_schema(
+@@ -822,6 +823,7 @@ class AsyncGrpcHandler:
+                 partition_name,
+                 fields_info,
+                 partial_update=partial_update,
++                field_ops=field_ops,
+             )
+         )
+ 
+@@ -867,6 +869,7 @@ class AsyncGrpcHandler:
+             raise ParamError(message="'rows' must be a list, please provide valid row data.")
+ 
+         partial_update = kwargs.get("partial_update", False)
++        field_ops = kwargs.get("field_ops")
+ 
+         fields_info, struct_fields_info, enable_dynamic, schema_timestamp = await self._get_info(
+             collection_name, timeout, context, **kwargs
+@@ -880,6 +883,7 @@ class AsyncGrpcHandler:
+             enable_dynamic=enable_dynamic,
+             partial_update=partial_update,
+             schema_timestamp=schema_timestamp,
++            field_ops=field_ops,
+         )
+ 
+     @retry_on_rpc_failure()
+diff --git a/pymilvus/client/field_ops.py b/pymilvus/client/field_ops.py
+new file mode 100644
+index 00000000..00997e84
+--- /dev/null
++++ b/pymilvus/client/field_ops.py
+@@ -0,0 +1,132 @@
++# Licensed to the LF AI & Data foundation under one
++# or more contributor license agreements. See the NOTICE file
++# distributed with this work for additional information
++# regarding copyright ownership. The ASF licenses this file
++# to you under the Apache License, Version 2.0 (the
++# "License"); you may not use this file except in compliance
++# with the License. You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++"""Field-level partial-update helpers.
++
++These helpers wrap :class:`schema_pb2.FieldPartialUpdateOp` so callers do not
++need to import the generated protobuf module directly. ``FieldOp.array_append``
++and ``FieldOp.array_remove`` return ready-to-use proto messages that can be
++attached to a field during ``MilvusClient.upsert``.
++"""
++
++from typing import Mapping, Optional, Union
++
++from pymilvus.exceptions import ParamError
++from pymilvus.grpc_gen import schema_pb2
++
++__all__ = ["FieldOp", "FieldOpType"]
++
++# Re-exported for callers that want to compare against the low-level enum
++# (e.g. in tests) without reaching into the generated module.
++FieldOpType = schema_pb2.FieldPartialUpdateOp.OpType
++
++# FieldOpsInput describes the accepted input shape of the ``field_ops`` kwarg
++# across the public upsert API. The value per field may be:
++#
++#   * a :class:`schema_pb2.FieldPartialUpdateOp` message directly;
++#   * a :class:`FieldOpType` enum value;
++#   * a string alias like ``"array_append"`` / ``"array_remove"``.
++FieldOpsInput = Optional[Mapping[str, Union[schema_pb2.FieldPartialUpdateOp, "FieldOpType", str]]]
++
++
++class FieldOp:
++    """Factory for building :class:`FieldPartialUpdateOp` messages.
++
++    Prefer these factories over constructing the proto message directly so
++    the surface stays stable if the proto changes.
++    """
++
++    @staticmethod
++    def replace() -> schema_pb2.FieldPartialUpdateOp:
++        """Return an explicit REPLACE op — equivalent to omitting the op.
++
++        Exposed for completeness; typical callers just leave ``field_ops``
++        unset for the REPLACE (default) behavior.
++        """
++        return schema_pb2.FieldPartialUpdateOp(op=FieldOpType.REPLACE)
++
++    @staticmethod
++    def array_append() -> schema_pb2.FieldPartialUpdateOp:
++        """Return an ARRAY_APPEND op, appending the payload to the base row."""
++        return schema_pb2.FieldPartialUpdateOp(op=FieldOpType.ARRAY_APPEND)
++
++    @staticmethod
++    def array_remove() -> schema_pb2.FieldPartialUpdateOp:
++        """Return an ARRAY_REMOVE op, deleting every matching element."""
++        return schema_pb2.FieldPartialUpdateOp(op=FieldOpType.ARRAY_REMOVE)
++
++
++# Map from string alias to the concrete enum value. Kept out of the class so
++# callers can extend it in the future without touching ``FieldOp``.
++_STRING_ALIASES = {
++    "replace": FieldOpType.REPLACE,
++    "array_append": FieldOpType.ARRAY_APPEND,
++    "array_remove": FieldOpType.ARRAY_REMOVE,
++}
++
++
++def normalize_field_ops(
++    field_ops: FieldOpsInput,
++) -> "dict[str, schema_pb2.FieldPartialUpdateOp]":
++    """Coerce the ``field_ops`` kwarg into a dict of proto messages.
++
++    Accepts ``None``, a mapping of field name to proto message / enum / string
++    alias, and returns a dict keyed by field name. Entries that resolve to
++    REPLACE are dropped, since REPLACE is the default on the wire and would
++    otherwise waste bytes.
++
++    Raises :class:`ParamError` for unknown string aliases or unsupported types
++    — the goal is to surface user mistakes at request-prep time rather than
++    as a cryptic server-side error.
++    """
++    if not field_ops:
++        return {}
++    normalized: dict[str, schema_pb2.FieldPartialUpdateOp] = {}
++    for field_name, op in field_ops.items():
++        resolved = _coerce_single(field_name, op)
++        if resolved is None or resolved.op == FieldOpType.REPLACE:
++            continue
++        normalized[field_name] = resolved
++    return normalized
++
++
++def _coerce_single(
++    field_name: str,
++    op: Union[schema_pb2.FieldPartialUpdateOp, "FieldOpType", str, None],
++) -> Optional[schema_pb2.FieldPartialUpdateOp]:
++    if op is None:
++        return None
++    if isinstance(op, schema_pb2.FieldPartialUpdateOp):
++        return op
++    if isinstance(op, str):
++        alias = op.lower()
++        if alias not in _STRING_ALIASES:
++            raise ParamError(message=f"unknown field_op alias {op!r} for field {field_name!r}")
++        return schema_pb2.FieldPartialUpdateOp(op=_STRING_ALIASES[alias])
++    # ``bool`` is a subclass of ``int``; reject it explicitly so that
++    # ``field_ops={"tags": True}`` does not silently become ARRAY_APPEND.
++    if isinstance(op, bool):
++        raise ParamError(message=f"unsupported field_op type bool for field {field_name!r}")
++    # Fall back: treat it as a raw enum value if it is an int. Reject
++    # out-of-range values here rather than forwarding to the server so the
++    # caller gets a local, descriptive error.
++    if isinstance(op, int):
++        if op not in schema_pb2.FieldPartialUpdateOp.OpType.values():
++            raise ParamError(message=f"invalid field_op enum value {op} for field {field_name!r}")
++        return schema_pb2.FieldPartialUpdateOp(op=op)
++    raise ParamError(
++        message=f"unsupported field_op type {type(op).__name__} for field {field_name!r}"
++    )
+diff --git a/pymilvus/client/grpc_handler.py b/pymilvus/client/grpc_handler.py
+index edfcd216..20bd815c 100644
+--- a/pymilvus/client/grpc_handler.py
++++ b/pymilvus/client/grpc_handler.py
+@@ -1006,6 +1006,7 @@ class GrpcHandler:
+ 
+         # Extract partial_update parameter from kwargs
+         partial_update = kwargs.get("partial_update", False)
++        field_ops = kwargs.get("field_ops")
+ 
+         schema = kwargs.get("schema")
+         if not schema:
+@@ -1024,6 +1025,7 @@ class GrpcHandler:
+                 partition_name,
+                 fields_info,
+                 partial_update=partial_update,
++                field_ops=field_ops,
+             )
+         )
+ 
+@@ -1087,6 +1089,7 @@ class GrpcHandler:
+ 
+         # Extract partial_update parameter from kwargs
+         partial_update = kwargs.get("partial_update", False)
++        field_ops = kwargs.get("field_ops")
+ 
+         schema, schema_timestamp = self._get_schema(
+             collection_name, timeout=timeout, context=context, **kwargs
+@@ -1103,6 +1106,7 @@ class GrpcHandler:
+             enable_dynamic=enable_dynamic,
+             schema_timestamp=schema_timestamp,
+             partial_update=partial_update,
++            field_ops=field_ops,
+         )
+ 
+     @retry_on_rpc_failure()
+diff --git a/pymilvus/client/prepare.py b/pymilvus/client/prepare.py
+index e8ef4ffc..d7efa433 100644
+--- a/pymilvus/client/prepare.py
++++ b/pymilvus/client/prepare.py
+@@ -53,6 +53,7 @@ from .constants import (
+     STRICT_GROUP_SIZE,
+ )
+ from .entity_helper import convert_to_array, convert_to_array_of_vector
++from .field_ops import FieldOpsInput, normalize_field_ops
+ from .search_aggregation import SearchAggregation
+ from .types import (
+     DataType,
+@@ -1144,23 +1145,35 @@ class Prepare:
+         enable_dynamic: bool = False,
+         schema_timestamp: int = 0,
+         partial_update: bool = False,
++        field_ops: FieldOpsInput = None,
+     ):
+         if not fields_info:
+             raise ParamError(message="Missing collection meta to validate entities")
+ 
+         # upsert_request.hash_keys won't be filled in client.
+         p_name = partition_name if isinstance(partition_name, str) else ""
++        ops = normalize_field_ops(field_ops)
++        # Non-REPLACE ops imply partial_update semantics; auto-promote so
++        # callers do not need to set both kwargs explicitly.
++        effective_partial_update = partial_update or bool(ops)
+         request = milvus_types.UpsertRequest(
+             collection_name=collection_name,
+             partition_name=p_name,
+             num_rows=len(entities),
+             schema_timestamp=schema_timestamp,
+-            partial_update=partial_update,
++            partial_update=effective_partial_update,
+         )
+ 
+-        return cls._parse_upsert_row_request(
+-            request, fields_info, struct_fields_info, enable_dynamic, entities, partial_update
++        request = cls._parse_upsert_row_request(
++            request,
++            fields_info,
++            struct_fields_info,
++            enable_dynamic,
++            entities,
++            effective_partial_update,
+         )
++        cls._apply_field_ops(request, ops)
++        return request
+ 
+     @staticmethod
+     def _pre_insert_batch_check(
+@@ -1292,16 +1305,41 @@ class Prepare:
+         partition_name: str,
+         fields_info: Any,
+         partial_update: bool = False,
++        field_ops: FieldOpsInput = None,
+     ):
+-        location = cls._pre_upsert_batch_check(entities, fields_info, partial_update)
++        ops = normalize_field_ops(field_ops)
++        # Non-REPLACE ops imply partial_update semantics; auto-promote before
++        # the arity check so callers can omit unchanged columns when passing
++        # field_ops without also setting partial_update=True explicitly.
++        effective_partial_update = partial_update or bool(ops)
++        location = cls._pre_upsert_batch_check(entities, fields_info, effective_partial_update)
+         tag = partition_name if isinstance(partition_name, str) else ""
+         request = milvus_types.UpsertRequest(
+             collection_name=collection_name,
+             partition_name=tag,
+-            partial_update=partial_update,
++            partial_update=effective_partial_update,
+         )
+ 
+-        return cls._parse_batch_request(request, entities, fields_info, location)
++        request = cls._parse_batch_request(request, entities, fields_info, location)
++        cls._apply_field_ops(request, ops)
++        return request
++
++    @staticmethod
++    def _apply_field_ops(
++        request: Union[milvus_types.InsertRequest, milvus_types.UpsertRequest],
++        field_ops: "dict[str, schema_types.FieldPartialUpdateOp]",
++    ) -> None:
++        """Append FieldPartialUpdateOp directives to ``request.field_ops``.
++
++        The ops are emitted independently of the ``fields_data`` contents so
++        an op targeting a field not present in ``fields_data`` reaches the
++        server and produces a descriptive validation error — client-side
++        filtering would hide user typos.
++        """
++        if not field_ops:
++            return
++        for field_name, op in field_ops.items():
++            request.field_ops.add(field_name=field_name, op=op.op)
+ 
+     @classmethod
+     def delete_request(
+diff --git a/pymilvus/milvus_client/async_milvus_client.py b/pymilvus/milvus_client/async_milvus_client.py
+index a363bacd..fe69d25e 100644
+--- a/pymilvus/milvus_client/async_milvus_client.py
++++ b/pymilvus/milvus_client/async_milvus_client.py
+@@ -485,6 +485,13 @@ class AsyncMilvusClient(BaseMilvusClient):
+                 * *partial_update* (bool, optional): Whether this is a partial update operation.
+                     If True, only the specified fields will be updated while others remain unchanged
+                     Default is False.
++                * *field_ops* (Dict[str, Any], optional): Per-field partial-update operators that
++                    describe how to merge the provided values against the existing rows. Each
++                    value may be a :class:`~pymilvus.FieldOp` factory result (e.g.
++                    ``FieldOp.array_append()``), a string alias (``"array_append"``,
++                    ``"array_remove"``, ``"replace"``), or a
++                    :class:`schema_pb2.FieldPartialUpdateOp` message. Any non-REPLACE op implies
++                    partial_update=True.
+ 
+         Raises:
+             DataNotMatchException: If the data has missing fields an exception will be thrown.
+diff --git a/pymilvus/milvus_client/milvus_client.py b/pymilvus/milvus_client/milvus_client.py
+index 177240a6..d10a7bdc 100644
+--- a/pymilvus/milvus_client/milvus_client.py
++++ b/pymilvus/milvus_client/milvus_client.py
+@@ -300,6 +300,13 @@ class MilvusClient(BaseMilvusClient):
+                 * *partial_update* (bool, optional): Whether this is a partial update operation.
+                     If True, only the specified fields will be updated while others remain unchanged
+                     Default is False.
++                * *field_ops* (Dict[str, Any], optional): Per-field partial-update operators that
++                    describe how to merge the provided values against the existing rows. Each
++                    value may be a :class:`~pymilvus.FieldOp` factory result (e.g.
++                    ``FieldOp.array_append()``), a string alias (``"array_append"``,
++                    ``"array_remove"``, ``"replace"``), or a
++                    :class:`schema_pb2.FieldPartialUpdateOp` message. Any non-REPLACE op implies
++                    partial_update=True.
+ 
+         Raises:
+             DataNotMatchException: If the data has missing fields an exception will be thrown.

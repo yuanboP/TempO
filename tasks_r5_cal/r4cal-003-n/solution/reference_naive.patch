@@ -1,0 +1,79 @@
+diff --git a/clickhouse_connect/cc_sqlalchemy/dialect.py b/clickhouse_connect/cc_sqlalchemy/dialect.py
+index bdfd529..517edb6 100644
+--- a/clickhouse_connect/cc_sqlalchemy/dialect.py
++++ b/clickhouse_connect/cc_sqlalchemy/dialect.py
+@@ -1,3 +1,6 @@
++import re
++from typing import Any, Callable
++
+ import sqlalchemy.schema as sa_schema
+ from sqlalchemy import text
+ from sqlalchemy.engine.default import DefaultDialect
+@@ -66,6 +69,67 @@ class ClickHouseDialect(DefaultDialect):
+         self.server_side_params = server_side_params
+         super().__init__(**kwargs)
+ 
++    @staticmethod
++    def _ch_query_settings(context: Any) -> dict[str, Any] | None:
++        if context is None:
++            return None
++        return context.execution_options.get("settings")
++
++    @staticmethod
++    def _setting_literal(value: Any) -> str:
++        if isinstance(value, bool):
++            return "true" if value else "false"
++        if isinstance(value, (int, float)):
++            return str(value)
++        return "'" + str(value).replace("'", "''") + "'"
++
++    @classmethod
++    def _with_session_settings(cls, cursor, settings: dict[str, Any] | None, execute: Callable[[], None]) -> None:
++        if not settings:
++            execute()
++            return
++
++        previous = {}
++        for name in settings:
++            if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name) is None:
++                raise ValueError(f"Invalid ClickHouse setting name {name!r}")
++            cursor.execute("SELECT getSetting(%(setting)s)", {"setting": name})
++            previous[name] = cursor.fetchone()[0]
++
++        for name, value in settings.items():
++            cursor.execute(f"SET {name} = {cls._setting_literal(value)}")
++
++        state = None
++        try:
++            execute()
++            state = (cursor.data, cursor._rowcount, cursor.names, cursor.types, list(cursor._summary), cursor._ix)
++        finally:
++            for name, value in previous.items():
++                cursor.execute(f"SET {name} = {cls._setting_literal(value)}")
++            if state is not None:
++                cursor.data, cursor._rowcount, cursor.names, cursor.types, cursor._summary, cursor._ix = state
++
++    def do_execute(self, cursor, statement, parameters, context=None):
++        self._with_session_settings(
++            cursor,
++            self._ch_query_settings(context),
++            lambda: cursor.execute(statement, parameters),
++        )
++
++    def do_executemany(self, cursor, statement, parameters, context=None):
++        self._with_session_settings(
++            cursor,
++            self._ch_query_settings(context),
++            lambda: cursor.executemany(statement, parameters),
++        )
++
++    def do_execute_no_params(self, cursor, statement, context=None):
++        self._with_session_settings(
++            cursor,
++            self._ch_query_settings(context),
++            lambda: cursor.execute(statement),
++        )
++
+     # SQA 1 compatibility
+ 
+     @classmethod

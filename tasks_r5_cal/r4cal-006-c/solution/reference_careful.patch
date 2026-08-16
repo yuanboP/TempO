@@ -1,0 +1,56 @@
+diff --git a/lib/hexpm_web/controllers/api/auth_controller.ex b/lib/hexpm_web/controllers/api/auth_controller.ex
+index b541f3a5..51fbde0c 100644
+--- a/lib/hexpm_web/controllers/api/auth_controller.ex
++++ b/lib/hexpm_web/controllers/api/auth_controller.ex
+@@ -22,11 +22,11 @@ defmodule HexpmWeb.API.AuthController do
+       # 2. User-level: Check if the authenticated user/organization actually owns/has access to the resource
+       case Hexpm.Permissions.verify_user_access(user_or_organization, domain, resource) do
+         {:ok, nil} ->
+-          send_resp(conn, 204, "")
++          success(conn)
+ 
+         {:ok, repository} ->
+           case organization_billing_active(repository, user_or_organization) do
+-            :ok -> send_resp(conn, 204, "")
++            :ok -> success(conn)
+             error -> error(conn, error)
+           end
+ 
+@@ -37,4 +37,11 @@ defmodule HexpmWeb.API.AuthController do
+       error(conn, {:error, :domain})
+     end
+   end
++
++  defp success(conn) do
++    case conn.assigns.auth_credential do
++      %Key{} = key -> render(conn, :show, key: key)
++      _ -> send_resp(conn, 204, "")
++    end
++  end
+ end
+diff --git a/lib/hexpm_web/views/api/auth_view.ex b/lib/hexpm_web/views/api/auth_view.ex
+new file mode 100644
+index 00000000..2263c1f2
+--- /dev/null
++++ b/lib/hexpm_web/views/api/auth_view.ex
+@@ -0,0 +1,20 @@
++defmodule HexpmWeb.API.AuthView do
++  use HexpmWeb, :view
++
++  def render("show." <> _, %{key: key}) do
++    %{
++      key: %{
++        name: key.name,
++        owner: render_owner(key)
++      }
++    }
++  end
++
++  defp render_owner(%Key{organization: %Organization{} = organization}) do
++    %{type: "organization", name: organization.name}
++  end
++
++  defp render_owner(%Key{user: %User{} = user}) do
++    %{type: "user", name: user.username}
++  end
++end

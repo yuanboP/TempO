@@ -1,0 +1,23 @@
+diff --git a/actionpack/lib/action_controller/metal/strong_parameters.rb b/actionpack/lib/action_controller/metal/strong_parameters.rb
+index fa7568e52d..21b8bd216e 100644
+--- a/actionpack/lib/action_controller/metal/strong_parameters.rb
++++ b/actionpack/lib/action_controller/metal/strong_parameters.rb
+@@ -833,6 +833,18 @@ module ActionController
+       )
+     end
+ 
++    # Returns parameters for the given keys. Missing keys are yielded to a block
++    # when supplied, otherwise ActionController::ParameterMissing is raised.
++    def fetch_values(*keys)
++      keys.map do |key|
++        if block_given?
++          fetch(key) { yield key }
++        else
++          fetch(key)
++        end
++      end
++    end
++
+     # Extracts the nested parameter from the given `keys` by calling `dig` at each
+     # step. Returns `nil` if any intermediate step is `nil`.
+     #

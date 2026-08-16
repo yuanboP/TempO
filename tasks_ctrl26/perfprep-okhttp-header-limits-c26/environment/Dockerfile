@@ -4,6 +4,7 @@
 # `./gradlew --offline`. A minimal Debian base with git, curl, ca-certificates,
 # python3, and tar suffices.
 FROM debian:12-slim
+RUN (command -v rg >/dev/null 2>&1 && command -v curl >/dev/null 2>&1) || (command -v apt-get >/dev/null && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates ripgrep && rm -rf /var/lib/apt/lists/*) || (command -v apk >/dev/null && apk add --no-cache curl ca-certificates ripgrep) || true
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git ca-certificates curl python3 tar && rm -rf /var/lib/apt/lists/*
 WORKDIR /root

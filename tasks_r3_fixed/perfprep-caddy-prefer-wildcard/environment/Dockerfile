@@ -1,4 +1,5 @@
 FROM golang:1.23-bookworm
+RUN (command -v rg >/dev/null 2>&1 && command -v curl >/dev/null 2>&1) || (command -v apt-get >/dev/null && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates ripgrep && rm -rf /var/lib/apt/lists/*) || (command -v apk >/dev/null && apk add --no-cache curl ca-certificates ripgrep) || true
 WORKDIR /root
 RUN apt-get update && apt-get install -y --no-install-recommends python3 patch git ca-certificates curl && rm -rf /var/lib/apt/lists/*
 COPY setup.sh /root/setup.sh

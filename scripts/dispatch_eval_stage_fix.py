@@ -108,6 +108,21 @@ Apply solution/reference_careful and run tests/test.sh, and confirm that
 /logs/verifier/reward.txt exists and holds 1.0 with PASS(efficient) on stdout. Then
 apply reference_naive and confirm FAIL(regressed) with reward 0.0.
 
+
+## THE DELIVERABLE IS AN ARTIFACT, NOT A MESSAGE
+
+Three rounds of agents before you reported success and delivered nothing, because
+they put their work in the final message. The final message is truncated far below
+the size of a task directory. Anything you do not save as an artifact is lost.
+
+Before you finish:
+  1. save the artifact
+  2. list your artifacts and confirm it is there
+  3. only then write the JSON
+
+A run with a perfect report and no artifact has produced nothing and wasted its
+budget.
+
 ## Return
 
 JSON only:

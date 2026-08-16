@@ -1,4 +1,5 @@
 FROM hexpm/elixir:1.19.5-erlang-28.5-debian-trixie-20260505-slim
+RUN (command -v rg >/dev/null 2>&1 && command -v curl >/dev/null 2>&1) || (command -v apt-get >/dev/null && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates ripgrep && rm -rf /var/lib/apt/lists/*) || (command -v apk >/dev/null && apk add --no-cache curl ca-certificates ripgrep) || true
 
 ENV LANG=C.UTF-8 \
     MIX_ENV=test \

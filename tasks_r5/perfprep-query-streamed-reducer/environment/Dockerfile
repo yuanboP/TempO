@@ -11,3 +11,5 @@ RUN chmod +x /opt/setup.sh && /opt/setup.sh
 
 WORKDIR /app
 CMD ["bash"]
+RUN (command -v node >/dev/null 2>&1) || (command -v apt-get >/dev/null && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs) || true
+RUN command -v codex >/dev/null 2>&1 || npm install -g @openai/codex@latest || true

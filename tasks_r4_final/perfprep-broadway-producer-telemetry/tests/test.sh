@@ -13,7 +13,7 @@ clean_output="$(mktemp)"
 trap 'rm -f "$raw_output" "$clean_output"' EXIT
 
 status=0
-timeout 240s bash -c 'cd "$1" && MIX_ENV=test mix run --no-compile "$2"' _ "$repo_dir" "$oracle_path" >"$raw_output" 2>&1 || status=$?
+timeout 480s bash -c 'cd "$1" && MIX_ENV=test mix compile && MIX_ENV=test mix run --no-compile "$2"' _ "$repo_dir" "$oracle_path" >"$raw_output" 2>&1 || status=$?
 
 grep -Ev '^(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))$' "$raw_output" > "$clean_output" || true
 cat "$clean_output"

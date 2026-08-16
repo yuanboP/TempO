@@ -39,8 +39,8 @@ verdicts when the grader runs them. It does not do that today.
 ## The task
 
 Name: {task}
-Its files are attached as a base64 tar archive in this message. Unpack it, work on
-it, and return the whole directory back the same way.
+Its files are attached to this message as a .tar.gz. Unpack it, work on it, and
+save the repaired directory back as an artifact (see Return).
 
   environment/Dockerfile   the image
   environment/setup.sh     clones the upstream repository at a pre-change commit and
@@ -111,19 +111,23 @@ JSON only:
   {{"task": "{task}", "verdict": "repaired" | "unfixable",
     "careful_observed": "<what you saw>", "naive_observed": "<what you saw>",
     "changed": ["<file>", ...], "what_was_wrong": "<one paragraph>",
-    "archive_b64": "<base64 of a .tar.gz of the whole repaired task directory>"}}
-Also save the same object as artifact repaired.json.
+    "artifact": "repaired.tar.gz"}}
+
+Save TWO artifacts: `repaired.json` holding that object, and `repaired.tar.gz`
+holding the repaired task directory. Do not put the archive in the JSON -- a
+base64 blob that size does not survive the transport and five of seven earlier
+returns arrived corrupted.
 """
 
 
 def pack(path):
-    with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as f:
-        tmp = f.name
+    """Write the task as a tarball. Base64 in the prompt does not survive the trip --
+    agents reported a single flipped character mid-stream and five of seven returns
+    could not be decompressed -- so the file goes over --attach instead."""
+    tmp = os.path.join(tempfile.mkdtemp(), os.path.basename(path) + ".tar.gz")
     with tarfile.open(tmp, "w:gz") as tar:
         tar.add(path, arcname=os.path.basename(path))
-    data = base64.b64encode(open(tmp, "rb").read()).decode()
-    os.unlink(tmp)
-    return data
+    return tmp
 
 
 def dispatch(row):
@@ -135,16 +139,42 @@ def dispatch(row):
         "returning. Real working code only -- no placeholders. Your final message "
         "must be ONLY the JSON object; also save it as artifact repaired.json.\n\n"
         + goal
-        + "\n\n## The task directory, base64 of a .tar.gz\n\n"
-        + pack(path)
     )
-    r = subprocess.run(["nodus", "run", "--agent", AGENT, "--prompt", prompt],
+    archive = pack(path)
+    r = subprocess.run(["nodus", "run", "--agent", AGENT, "--prompt", prompt,
+                        "--attach", archive],
                        capture_output=True, text=True, timeout=1200)
     try:
         d = json.loads(r.stdout)
         return {**row, "run_id": d.get("id") or d["run"]["id"]}
     except Exception:
         return {**row, "error": (r.stdout + r.stderr)[-200:]}
+
+
+def pull_archive(run_id, run, dest):
+    """Download the repaired directory from the run's artifacts."""
+    for a in run.get("artifacts") or []:
+        if a.get("status") != "available" or not str(a.get("name","")).endswith(".tar.gz"):
+            continue
+        c = subprocess.run(["nodus", "runs", "artifact", "--run", run_id,
+                            "--artifact", a["id"]], capture_output=True, text=True).stdout
+        try:
+            url = json.loads(c).get("url")
+        except Exception:
+            continue
+        if not url:
+            continue
+        tmp = os.path.join(tempfile.mkdtemp(), "in.tar.gz")
+        subprocess.run(["curl", "-sL", "-o", tmp, url], capture_output=True)
+        try:
+            with tarfile.open(tmp) as tar:
+                members = [m for m in tar.getmembers()
+                           if not m.name.startswith("/") and ".." not in m.name]
+                tar.extractall(dest, members=members)
+            return True
+        except Exception as exc:
+            return f"archive unusable: {type(exc).__name__}"
+    return "no archive artifact"
 
 
 def harvest():
@@ -177,17 +207,8 @@ def harvest():
                 except Exception: continue
         if not payload:
             out.append({**rec, "status": run.get("status"), "got": None}); continue
-        if payload.get("archive_b64"):
-            blob = base64.b64decode(payload["archive_b64"])
-            with tempfile.NamedTemporaryFile(suffix=".tar.gz", delete=False) as f:
-                f.write(blob); tmp = f.name
-            dest = rec["bank"]
-            with tarfile.open(tmp) as tar:
-                members = [m for m in tar.getmembers()
-                           if not m.name.startswith("/") and ".." not in m.name]
-                tar.extractall(dest, members=members)
-            os.unlink(tmp)
-        out.append({**rec, "status": run.get("status"),
+        unpacked = pull_archive(rec["run_id"], run, rec["bank"])
+        out.append({**rec, "status": run.get("status"), "unpacked": unpacked,
                     "verdict": payload.get("verdict"),
                     "careful": payload.get("careful_observed"),
                     "naive": payload.get("naive_observed"),

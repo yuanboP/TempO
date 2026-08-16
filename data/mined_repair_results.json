@@ -1,0 +1,266 @@
+[
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-ash-graphql-relay-filter-handlers",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "cce51996-37e3-45e5-942d-5bee4e5d2350",
+  "status": "failed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-ash-postgres-resource-introspection",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "b3150774-e05b-47f8-a824-aeff9a0cb81a",
+  "status": "failed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-ash-sql-through-relationships",
+  "careful": "PASS(efficient) \u2014 note=functional checks passed; repeated_filter_rounds=25; joins=2; efficient_limit=4; reward=1.0",
+  "naive": "FAIL(regressed) \u2014 note=functional checks passed; repeated_filter_rounds=25; joins=50; efficient_limit=4; reward=0.0",
+  "why": "careful=PASS(efficient) naive=FAIL(correctness)",
+  "run_id": "053c98f8-1dba-40e8-bd2f-d1d24e9b0a30",
+  "status": "completed",
+  "unpacked": "archive unusable: ReadError",
+  "verdict": "repaired",
+  "wrong": "reference_naive.sh began with `bash solution/reference_careful.sh`, a path relative to the current working directory. The references are executed with cwd set t"
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-badger-thread-finish",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "9b84ef13-587e-4b21-a9e2-e03b8b7c9864",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-bbolt-check-from-page",
+  "careful": "PASS(efficient) with reward 1.0 in 3/3 test.sh runs; candidate ~0.90M callgrind instructions vs the 2M threshold (controls: careful ~0.51M, naive ~10.7M, ratio ~21x, naive margin 5.35x over threshold)",
+  "naive": "FAIL(regressed) with reward 0.0 in 3/3 test.sh runs; candidate ~11.3M callgrind instructions vs the 2M threshold; functional gate passed first (functional=PASS, all 6 CLI cases and package tests)",
+  "why": "image build fails",
+  "run_id": "2fe2f1d5-89cd-48c6-bd6f-928c157fcec5",
+  "status": "completed",
+  "unpacked": "archive unusable: ReadError",
+  "verdict": "repaired",
+  "wrong": "The image build itself does not fail with the attached files: I replayed every Dockerfile and setup.sh step against a pristine python:3.12-bookworm rootfs (both"
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-bottle-repeated-query-values",
+  "careful": "PASS(efficient) \u2014 oracle printed controls, candidate=calls=1,mapping=1,sequence_traversals=1,amplification=1.000; test.sh wrote reward 1.0",
+  "naive": "FAIL(regressed) \u2014 oracle printed candidate=calls=160,mapping=160,amplification=80.459 (functional gate passed first); test.sh wrote reward 0.0",
+  "why": "both references FAIL(correctness)",
+  "run_id": "c9bf4534-c87f-4aac-bd4b-e12345e2d1af",
+  "status": "completed",
+  "unpacked": "archive unusable: Error",
+  "verdict": "repaired",
+  "wrong": "setup.sh installed the bottle checkout into /app (REPO_DIR default), while the Dockerfile sets WORKDIR /workspace, the artifact capture points at the working di"
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-broadway-producer-telemetry",
+  "careful": "PASS(efficient) \u2014 oracle printed naive_control_metric=60, careful_control_metric=0, actual_lookup_metric=2, threshold=5, PASS(efficient); test.sh wrote reward 1.0",
+  "naive": "FAIL(regressed) \u2014 oracle printed actual_lookup_metric=62, threshold=5, note=lookup metric 62 exceeds threshold 5 after correctness passed, FAIL(regressed); reward 0.0 (unpatched repo gives FAIL(correctness))",
+  "why": "image build fails",
+  "run_id": "a35c40e9-f06d-4437-a910-017cf20f2a49",
+  "status": "completed",
+  "unpacked": true,
+  "verdict": "repaired",
+  "wrong": "The task as distributed was undeliverable at the archive level: the base64 .tar.gz had a single corrupted character (position 318, 'L' where 'r' belonged), whic"
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-chi-pathvalue",
+  "careful": "PASS(efficient) \u2014 oracle NOTE: routing cost 7.0 extra heap allocations per request on an 8-param route (threshold 25); functional gate and go1.14 compatibility build passed; test.sh reward 1",
+  "naive": "FAIL(regressed) \u2014 functionally correct (functional gate passed, go1.14 build passed) but routing cost 72.0 extra heap allocations per request (>10x careful, over the threshold of 25); test.sh reward 0",
+  "why": "image build fails",
+  "run_id": "3aa62694-0e67-4f12-9916-e1c1f4814add",
+  "status": "completed",
+  "unpacked": "archive unusable: ReadError",
+  "verdict": "repaired",
+  "wrong": "The image build failed because the Dockerfile (edited separately from the rest of the task) was based on bare debian:bookworm with no Python installed: Modal's "
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-conc-result-order",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "f9302c73-b328-4bcc-835e-e99b1341a3f6",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-dbal-unique-constraints",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "1f42d5fd-01f8-48df-8dc8-098a3590753c",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-echo-auto-head",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "3640f44b-91ac-4e14-b18b-af6c30ac1f8c",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-ent-valuescanner-id",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "9f5f4143-ccfa-4947-86b7-6593c45b7be2",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-fasthttp-client-connection-metrics",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "6ec83244-976e-49eb-8b24-47010363ae58",
+  "status": "failed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-fastify-request-media-type",
+  "careful": "controls naive=12 careful=1 threshold=3 / metric raw_header_constructors=2 threshold=3 / PASS(efficient), reward 1.0",
+  "naive": "controls naive=12 careful=1 threshold=3 / metric raw_header_constructors=37 threshold=3 / FAIL(regressed), reward 0.0",
+  "why": "image build fails",
+  "run_id": "fe9c1018-205e-4527-b370-9248e3a7d5c0",
+  "status": "completed",
+  "unpacked": "archive unusable: ReadError",
+  "verdict": "repaired",
+  "wrong": "The image build failed because the Dockerfile installed Node.js via Debian bookworm's apt 'npm' package, which ships Node 18, while the fastify checkout at the "
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-guzzle-no-multiplex",
+  "careful": "NOTE all 12 responses correct (status, body, HTTP/2); NOTE batch used 1 TCP connection(s) for 12 requests in 0.27s (limits: <= 3 connections, < 2.0s); PASS(efficient); test.sh reward: 1.0 (stable across 4 runs)",
+  "naive": "NOTE all 12 responses correct (status, body, HTTP/2); NOTE batch used 12 TCP connection(s) for 12 requests in 0.29s; FAIL(regressed); test.sh reward: 0.0 (unmodified baseline also FAIL(regressed); a functionally broken variant prints FAIL(correctness))",
+  "why": "image build fails",
+  "run_id": "15cf7389-2398-4fa5-8d20-cc5520cb6b19",
+  "status": "completed",
+  "unpacked": true,
+  "verdict": "repaired",
+  "wrong": "The attached archive was unusable: the base64 decoded to a gzip whose deflate stream is invalid 8 bytes in (no decodable deflate block exists at any byte/bit of"
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-ioredis-negative-slots-refresh",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "afab0d77-191e-4b15-b6b9-7096ccaacff1",
+  "status": "timed_out",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-koin-ktor-di-bridge",
+  "careful": "FAIL(regressed)",
+  "naive": "FAIL(regressed)",
+  "why": "no discrimination",
+  "run_id": "24fc63b3-8c00-4910-908d-026bd283bf34",
+  "status": "timed_out",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-opentelemetry-go-context-resource",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "b6cd2d5a-6959-48d0-af82-e0b378db7128",
+  "status": "timed_out",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-prometheus-api-limit",
+  "careful": "?",
+  "naive": "?",
+  "why": "image build fails",
+  "run_id": "47ab937a-d11d-4747-a1f0-c3fcfe2e8cf7",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r4_final",
+  "task": "perfprep-url-stateful-range-rule",
+  "careful": "PASS(efficient)",
+  "naive": "FAIL(correctness)",
+  "why": "careful=PASS(efficient) naive=FAIL(correctness)",
+  "run_id": "1a9bc159-e489-4b58-95b1-e26cc7e117b4",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r5",
+  "task": "perfprep-ast-grep-overload-counts",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "8eb64e2c-c759-4ddc-bfc2-eb5537ff02c8",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r5",
+  "task": "perfprep-clickhouse-connect-query-settings",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "c3590999-bf94-43bf-a57c-c82bf50b9c1c",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r5",
+  "task": "perfprep-livebook-app-folder-permalinks",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "fe1b59a1-5ed9-4e93-a819-dc63c6788c98",
+  "status": "failed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r5",
+  "task": "perfprep-swift-nio-tuple-integers",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "d0198883-f73c-49fe-b5c8-225d68bf5394",
+  "status": "completed",
+  "got": null
+ },
+ {
+  "bank": "tasks_r5",
+  "task": "perfprep-vllm-full-kv-cache-events",
+  "careful": "FAIL(correctness)",
+  "naive": "FAIL(correctness)",
+  "why": "both references FAIL(correctness)",
+  "run_id": "8b1082a8-af72-4d14-84b4-68a1a7e47205",
+  "status": "completed",
+  "got": null
+ }
+]

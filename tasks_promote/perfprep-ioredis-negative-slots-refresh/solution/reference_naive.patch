@@ -1,0 +1,26 @@
+diff --git a/lib/cluster/index.ts b/lib/cluster/index.ts
+index 663edb2..7448cb6 100644
+--- a/lib/cluster/index.ts
++++ b/lib/cluster/index.ts
+@@ -168,7 +168,7 @@ class Cluster extends EventEmitter {
+   }
+ 
+   resetNodesRefreshInterval() {
+-    if (this.slotsTimer) {
++    if (this.slotsTimer || this.options.slotsRefreshInterval < 0) {
+       return;
+     }
+     const nextRound = () => {
+@@ -522,12 +522,6 @@ class Cluster extends EventEmitter {
+    * @memberof Cluster
+    */
+   private refreshSlotsCache(callback?: CallbackFunction<void>): void {
+-    if (this.isRefreshing) {
+-      if (typeof callback === "function") {
+-        process.nextTick(callback);
+-      }
+-      return;
+-    }
+     this.isRefreshing = true;
+ 
+     const _this = this;

@@ -1,0 +1,38 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-containerd-conditional-gc"
+description = "Add predicate-controlled snapshot retention to containerd metadata garbage collection."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["go", "containerd", "garbage-collection", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "hard"
+difficulty_explanation = "Requires understanding containerd's Bolt metadata graph, label parsing, and GC reachability behavior."
+solution_explanation = "Collect conditional references and values during the metadata root scan, then evaluate predicates to add GC edges."
+verification_explanation = "Checks matching and non-matching retention first, then compares public GarbageCollect CPU cost against equivalent direct-reference controls at 20,000 and 40,000 targets."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 20480

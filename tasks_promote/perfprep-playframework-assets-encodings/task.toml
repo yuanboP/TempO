@@ -1,0 +1,38 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-playframework-assets-encodings"
+description = "Add configurable precompressed asset encodings (br, bz2, xz, gzip) to Play Framework's Assets controller without re-resolving encoded siblings per request."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["scala", "play-framework", "assets", "http", "compression", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "hard"
+difficulty_explanation = "Requires extending Play's Assets configuration and metadata pipeline for ordered encoding negotiation while caching encoded-sibling lookups per asset, in a historical sbt-built Scala codebase."
+solution_explanation = "Adds a play.assets.encodings configuration list and resolves each configured encoded sibling once when asset metadata is first populated, reusing those results for later requests."
+verification_explanation = "Injects a specs2 oracle that exercises the public AssetsConfiguration/DefaultAssetsMetadata/AssetsBuilder contract, checks negotiation and headers, and counts resource-callback probes to catch per-request re-resolution."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 1200.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 6144
+storage_mb = 20480

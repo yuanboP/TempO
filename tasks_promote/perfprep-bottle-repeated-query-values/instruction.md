@@ -1,0 +1,1 @@
+Update Bottle's route URL builder so query parameters whose values are sequences are emitted as repeated query parameters in the generated URL, preserving the sequence order. Scalar query values must continue to work as before.

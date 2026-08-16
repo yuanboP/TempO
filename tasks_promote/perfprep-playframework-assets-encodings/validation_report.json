@@ -1,0 +1,25 @@
+{
+  "baseline_sha": "25f09f39946a7b8d530a7ade28cbb84076e75508",
+  "jdk": "Temurin 8u492",
+  "sbt": "0.13.13",
+  "oracle_surface": "AssetsBuilder.at HTTP action with DefaultAssetsMetadata public resource callback",
+  "functional_coverage": [
+    "br, bz2, xz, and gzip selection",
+    "server preference order",
+    "identity fallback",
+    "Content-Encoding and Vary headers",
+    "10000 repeated gzip requests"
+  ],
+  "naive": {
+    "functional": "pass",
+    "compressed_sibling_probes": 40000,
+    "verdict": "FAIL(regressed)"
+  },
+  "careful": {
+    "functional": "pass",
+    "compressed_sibling_probes": 4,
+    "verdict": "PASS(efficient)"
+  },
+  "ratio": "10000x",
+  "delta": 39996
+}

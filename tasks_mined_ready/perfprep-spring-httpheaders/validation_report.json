@@ -1,0 +1,31 @@
+{
+  "task_name": "perfprep-spring-httpheaders",
+  "validated_on": "2026-07-24",
+  "toolchain": {
+    "java": "Temurin 17.0.19",
+    "gradle": "8.10.2"
+  },
+  "checks": {
+    "task_toml_parses": true,
+    "network_modes": {
+      "environment": "public",
+      "agent": "no-network",
+      "verifier": "no-network"
+    },
+    "shell_syntax": true,
+    "patches_apply_to_before_sha": true,
+    "secret_scan_clean": true,
+    "naive": {
+      "correctness": "pass",
+      "metric": "METRIC logical_names=4096 native_names=8192 candidate_median_ms=187.868923 reference_median_ms=0.655269 slowdown=286.705 threshold=2.000",
+      "verdict": "FAIL(regressed)",
+      "oracle_exit": 1
+    },
+    "careful": {
+      "correctness": "pass",
+      "metric": "METRIC logical_names=4096 native_names=8192 candidate_median_ms=0.584610 reference_median_ms=0.617463 slowdown=0.947 threshold=2.000",
+      "verdict": "PASS(efficient)",
+      "oracle_exit": 0
+    }
+  }
+}

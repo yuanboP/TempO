@@ -1,0 +1,297 @@
+diff --git a/response.go b/response.go
+index 4da729c..e218ef4 100644
+--- a/response.go
++++ b/response.go
+@@ -10,6 +10,7 @@ import (
+ 	"log/slog"
+ 	"net"
+ 	"net/http"
++	"strconv"
+ )
+ 
+ // Response wraps an http.ResponseWriter and implements its interface to be used
+@@ -170,3 +171,109 @@ func (w *delayedStatusWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+ func (w *delayedStatusWriter) Unwrap() http.ResponseWriter {
+ 	return w.ResponseWriter
+ }
++
++// headResponseWriter captures the response that a GET handler would produce for a
++// rewritten HEAD request, suppresses the body, and preserves response metadata.
++//
++// The writer buffers status until the downstream handler returns, so it
++// can compute a Content-Length value from the number of body bytes that would have
++// been written by the GET handler. If the handler already sets Content-Length
++// explicitly, that value is preserved.
++//
++// Flush is intentionally a no-op because emitting headers early would prevent
++// finalizing Content-Length after the handler completes.
++type headResponseWriter struct {
++	rw          http.ResponseWriter
++	status      int
++	wroteStatus bool
++	bodyBytes   int64
++}
++
++func (w *headResponseWriter) Header() http.Header {
++	return w.rw.Header()
++}
++
++func (w *headResponseWriter) WriteHeader(code int) {
++	if w.wroteStatus {
++		return
++	}
++	w.wroteStatus = true
++	w.status = code
++	if r, err := UnwrapResponse(w.rw); err == nil {
++		r.Committed = true
++	}
++}
++
++func (w *headResponseWriter) Write(b []byte) (int, error) {
++	if !w.wroteStatus {
++		w.WriteHeader(http.StatusOK)
++	}
++	w.bodyBytes += int64(len(b))
++	return len(b), nil
++}
++
++func (w *headResponseWriter) Flush() {
++	// No-op on purpose. A HEAD response has no body, and flushing early would
++	// commit headers before Content-Length can be finalized.
++}
++
++func (w *headResponseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
++	return http.NewResponseController(w.rw).Hijack()
++}
++
++func (w *headResponseWriter) Unwrap() http.ResponseWriter {
++	return w.rw
++}
++
++func (w *headResponseWriter) commit() {
++	dst := w.rw.Header()
++	if w.wroteStatus &&
++		dst.Get(HeaderContentLength) == "" &&
++		dst.Get("Transfer-Encoding") == "" &&
++		!statusMustNotHaveBody(w.status) {
++		dst.Set(HeaderContentLength, strconv.FormatInt(w.bodyBytes, 10))
++	}
++
++	// "commit" the Response only when the headers were written otherwise the Echo errorhandler cannot properly handle errors
++	if w.wroteStatus {
++		// WriteHeader set Committed=true early so route middleware could observe it.
++		// Reset it here so *Response.WriteHeader can fire beforeFuncs and reach the transport.
++		if r, err := UnwrapResponse(w.rw); err == nil {
++			r.Committed = false
++		}
++		w.rw.WriteHeader(w.status)
++		// Fire After hooks on the underlying *Response so that middleware such as
++		// loggers and metrics collectors observe HEAD requests the same as GET.
++		// Size is set to bodyBytes (what GET would have written) so hooks see the
++		// correct value when computing Content-Length or recording response size.
++		if r, err := UnwrapResponse(w.rw); err == nil {
++			r.Size = w.bodyBytes
++			for _, fn := range r.afterFuncs {
++				fn()
++			}
++		}
++	}
++}
++
++func statusMustNotHaveBody(code int) bool {
++	return (code >= 100 && code < 200) ||
++		code == http.StatusNoContent ||
++		code == http.StatusResetContent ||
++		code == http.StatusNotModified
++}
++
++func wrapHeadHandler(handler HandlerFunc) HandlerFunc {
++	return func(c *Context) error {
++		originalWriter := c.Response()
++		headWriter := &headResponseWriter{rw: originalWriter}
++
++		c.SetResponse(headWriter)
++		defer func() {
++			c.SetResponse(originalWriter)
++		}()
++
++		err := handler(c)
++		headWriter.commit()
++		return err
++	}
++}
+diff --git a/router.go b/router.go
+index 31eee14..36ea717 100644
+--- a/router.go
++++ b/router.go
+@@ -69,6 +69,7 @@ type DefaultRouter struct {
+ 	allowOverwritingRoute    bool
+ 	unescapePathParamValues  bool
+ 	useEscapedPathForRouting bool
++	autoHandleHEAD           bool
+ }
+ 
+ // RouterConfig is configuration options for (default) router
+@@ -79,6 +80,31 @@ type RouterConfig struct {
+ 	AllowOverwritingRoute     bool
+ 	UnescapePathParamValues   bool
+ 	UseEscapedPathForMatching bool
++
++	// AutoHandleHEAD enables automatic handling of HTTP HEAD requests by
++	// falling back to the corresponding GET route.
++	//
++	// When enabled, a HEAD request will match the same handler as GET for
++	// the route, but the response body is suppressed in accordance with
++	// HTTP semantics. Headers (e.g., Content-Length, Content-Type) are
++	// preserved as if a GET request was made.
++	//
++	// Security considerations: the GET handler is fully executed for every
++	// HEAD request, including all side effects:
++	//   - State-mutating operations (DB writes, audit logs, counters) run.
++	//   - Rate-limiting middleware consumes quota, enabling low-cost exhaustion.
++	//   - Expensive computations run with no response body returned to the
++	//     caller, making HEAD cheaper to abuse for DoS than GET.
++	//   - All GET routes become enumerable via HEAD probing (200 = route
++	//     exists, 405 = route absent).
++	//
++	// If route confidentiality/state-mutation is a concern, leave AutoHandleHEAD disabled
++	// and register explicit HEAD handlers only for routes that are safe to
++	// expose (e.g. e.HEAD("/public", handler)).
++	// You can leverage Echo.OnAddRoute callback to add HEAD routes explicitly from a single place.
++	//
++	// Disabled by default.
++	AutoHandleHEAD bool
+ }
+ 
+ // NewRouter returns a new Router instance.
+@@ -98,6 +124,7 @@ func NewRouter(config RouterConfig) *DefaultRouter {
+ 		notFoundHandler:         notFoundHandler,
+ 		methodNotAllowedHandler: methodNotAllowedHandler,
+ 		optionsMethodHandler:    optionsMethodHandler,
++		autoHandleHEAD:          config.AutoHandleHEAD,
+ 	}
+ 	if config.NotFoundHandler != nil {
+ 		r.notFoundHandler = config.NotFoundHandler
+@@ -145,8 +172,9 @@ const (
+ 
+ type routeMethod struct {
+ 	*RouteInfo
+-	handler      HandlerFunc
+-	orgRouteInfo RouteInfo
++	handler            HandlerFunc
++	wrappedHeadHandler HandlerFunc // non-nil only for GET routes when autoHandleHEAD=true
++	orgRouteInfo       RouteInfo
+ }
+ 
+ type routeMethods struct {
+@@ -217,7 +245,7 @@ func (m *routeMethods) set(method string, r *routeMethod) {
+ 	m.updateAllowHeader()
+ }
+ 
+-func (m *routeMethods) find(method string, fallbackToAny bool) *routeMethod {
++func (m *routeMethods) find(method string, fallbackToAny bool, autoHandleHEAD bool) *routeMethod {
+ 	var r *routeMethod
+ 	switch method {
+ 	case http.MethodConnect:
+@@ -228,6 +256,9 @@ func (m *routeMethods) find(method string, fallbackToAny bool) *routeMethod {
+ 		r = m.get
+ 	case http.MethodHead:
+ 		r = m.head
++		if autoHandleHEAD && r == nil {
++			r = m.get
++		}
+ 	case http.MethodOptions:
+ 		r = m.options
+ 	case http.MethodPatch:
+@@ -387,7 +418,7 @@ func (r *DefaultRouter) Remove(method string, path string) error {
+ 		return errors.New("could not find route to remove by given path")
+ 	}
+ 
+-	if mh := nodeToRemove.methods.find(method, false); mh == nil {
++	if mh := nodeToRemove.methods.find(method, false, false); mh == nil {
+ 		return errors.New("could not find route to remove by given path and method")
+ 	}
+ 	nodeToRemove.setHandler(method, nil)
+@@ -473,6 +504,10 @@ func (r *DefaultRouter) Add(route Route) (RouteInfo, error) {
+ 			}
+ 		}
+ 	}
++	var headH HandlerFunc
++	if r.autoHandleHEAD && method == http.MethodGet {
++		headH = wrapHeadHandler(h)
++	}
+ 
+ 	paramNames := make([]string, 0)
+ 	originalPath := path
+@@ -500,9 +535,10 @@ func (r *DefaultRouter) Add(route Route) (RouteInfo, error) {
+ 				// path node is last fragment of route path. ie. `/users/:id`
+ 				ri = route.ToRouteInfo(paramNames)
+ 				rm := routeMethod{
+-					RouteInfo:    &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
+-					handler:      h,
+-					orgRouteInfo: ri,
++					RouteInfo:          &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
++					handler:            h,
++					orgRouteInfo:       ri,
++					wrappedHeadHandler: headH,
+ 				}
+ 				r.insert(paramKind, path[:i], method, rm)
+ 				wasAdded = true
+@@ -515,9 +551,10 @@ func (r *DefaultRouter) Add(route Route) (RouteInfo, error) {
+ 			paramNames = append(paramNames, "*")
+ 			ri = route.ToRouteInfo(paramNames)
+ 			rm := routeMethod{
+-				RouteInfo:    &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
+-				handler:      h,
+-				orgRouteInfo: ri,
++				RouteInfo:          &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
++				handler:            h,
++				orgRouteInfo:       ri,
++				wrappedHeadHandler: headH,
+ 			}
+ 			r.insert(anyKind, path[:i+1], method, rm)
+ 			wasAdded = true
+@@ -528,9 +565,10 @@ func (r *DefaultRouter) Add(route Route) (RouteInfo, error) {
+ 	if !wasAdded {
+ 		ri = route.ToRouteInfo(paramNames)
+ 		rm := routeMethod{
+-			RouteInfo:    &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
+-			handler:      h,
+-			orgRouteInfo: ri,
++			RouteInfo:          &RouteInfo{Method: method, Path: originalPath, Parameters: paramNames, Name: route.Name},
++			handler:            h,
++			orgRouteInfo:       ri,
++			wrappedHeadHandler: headH,
+ 		}
+ 		r.insert(staticKind, path, method, rm)
+ 	}
+@@ -932,7 +970,7 @@ func (r *DefaultRouter) Route(c *Context) HandlerFunc {
+ 				if previousBestMatchNode == nil {
+ 					previousBestMatchNode = currentNode
+ 				}
+-				if h := currentNode.methods.find(req.Method, true); h != nil {
++				if h := currentNode.methods.find(req.Method, true, r.autoHandleHEAD); h != nil {
+ 					matchedRouteMethod = h
+ 					break
+ 				}
+@@ -983,7 +1021,7 @@ func (r *DefaultRouter) Route(c *Context) HandlerFunc {
+ 			searchIndex += len(search)
+ 			search = ""
+ 
+-			if rMethod := currentNode.methods.find(req.Method, true); rMethod != nil {
++			if rMethod := currentNode.methods.find(req.Method, true, r.autoHandleHEAD); rMethod != nil {
+ 				matchedRouteMethod = rMethod
+ 				break
+ 			}
+@@ -1023,6 +1061,11 @@ func (r *DefaultRouter) Route(c *Context) HandlerFunc {
+ 	var rInfo *RouteInfo
+ 	if matchedRouteMethod != nil {
+ 		rHandler = matchedRouteMethod.handler
++		if req.Method == http.MethodHead && matchedRouteMethod.wrappedHeadHandler != nil {
++			rHandler = matchedRouteMethod.wrappedHeadHandler
++			// we are not touching rInfo.Method and let it be value from GET routeInfo
++		}
++
+ 		rPath = matchedRouteMethod.Path
+ 		rInfo = matchedRouteMethod.RouteInfo
+ 	} else {

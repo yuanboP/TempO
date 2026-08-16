@@ -1,0 +1,46 @@
+{
+  "task_name": "perfprep-helm-dependency-lint",
+  "setup": {
+    "status": "pass",
+    "head": "bd09f1fbecea88e16299b60f42f266d9f6923813",
+    "git_history_removed": true,
+    "binary": "bin/helm",
+    "toolchain": "go1.22.12 linux/amd64"
+  },
+  "oracle": {
+    "black_box_surface": "pkg/lint/rules.ValidateDependencies(*support.Linter, *chart.Chart), specified verbatim in instruction.md",
+    "functional_gate_precedes_performance_gate": true,
+    "generated_declared_dependencies": 10000,
+    "generated_unpacked_subcharts": 10000,
+    "timed_runs_per_implementation": 5,
+    "threshold_speedup": 2.0
+  },
+  "naive": {
+    "functional_correct": true,
+    "candidate_ns": [827962039, 782134177, 742798457, 741528465, 739268674],
+    "nested_baseline_ns": [828544366, 810732311, 759130420, 738777649, 747119840],
+    "candidate_median_ns": 742798457,
+    "nested_baseline_median_ns": 759130420,
+    "speedup": 1.0219870717905921,
+    "verdict": "FAIL(regressed)"
+  },
+  "careful": {
+    "functional_correct": true,
+    "candidate_ns": [2888422, 1682235, 2991260, 3625981, 2496713],
+    "nested_baseline_ns": [757244187, 756577255, 977131906, 1014616943, 910673269],
+    "candidate_median_ns": 2888422,
+    "nested_baseline_median_ns": 910673269,
+    "speedup": 315.2840094002885,
+    "verdict": "PASS(efficient)"
+  },
+  "artifact_audit": {
+    "task_toml_parses": true,
+    "environment_network_mode": "public",
+    "agent_network_mode": "no-network",
+    "verifier_network_mode": "no-network",
+    "instruction_has_performance_hint": false,
+    "secret_present": false,
+    "docker_runtime_available_for_end_to_end_harbor_run": false,
+    "native_setup_and_oracle_validated": true
+  }
+}

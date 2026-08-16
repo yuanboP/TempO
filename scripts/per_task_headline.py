@@ -6,11 +6,16 @@ import json, glob, os, re, collections, datetime
 
 EPOCH = datetime.datetime(2026, 7, 24, 21, 17).timestamp()
 
-TIER13 = ['celery-gevent-terminate','cement-file-log','cement-generate-vars',
- 'composer-search','crystal-pg-codec-lookup','ibis-pyarrow-dataset',
- 'jinja-title-brackets','lodash-by-iteratee','redis-client-unblock',
- 'shapely-split-endpoint','sphinx-type-alias-xref','svelte-style-directives',
- 'vue-stable-scoped-slots']
+import sys; sys.path.insert(0, 'scripts')
+from pool24_map import EXCLUDED     # one source of truth for what is scored
+
+TIER13 = [t for t in
+ ['celery-gevent-terminate','cement-file-log','cement-generate-vars',
+  'composer-search','crystal-pg-codec-lookup','ibis-pyarrow-dataset',
+  'jinja-title-brackets','lodash-by-iteratee','redis-client-unblock',
+  'shapely-split-endpoint','sphinx-type-alias-xref','svelte-style-directives',
+  'vue-stable-scoped-slots']
+ if t not in EXCLUDED]
 SCORING = ['sol-med-clean19','solmed-clean','sol-high-clean19','sol-xhigh-c13v2',
  'sol-max-clean19','solmax-clean','solultra-clean','solultra-refill',
  'terra-med-clean19','terramed-clean','terra-xhigh-clean15','terra-xhigh-clean19',
@@ -20,6 +25,10 @@ SCORING = ['sol-med-clean19','solmed-clean','sol-high-clean19','sol-xhigh-c13v2'
  'fable5-high-19','fable5-xhigh-19','opus5-med-19','opus5-high-tier1',
  'opus48-med-clean19','sonnet5-med-clean19','sonnet5-high-clean19',
  ]  # Grok-4.5 is reported separately and is excluded from this pool
+# Runs superseded by a search-disabled re-run are dropped here too, so the
+# contamination split is not itself computed on contaminated trials.
+SCORING = [j for j in SCORING
+          if j not in json.load(open('data/excluded_runs.json'))['superseded_by']]
 UNMODIFIED = {'vue-stable-scoped-slots'}
 PAT = re.compile(r'"verdict":\s*"(PASS[^"]*|FAIL[^"]*)"'
                  r'|VERDICT:?\s+(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))'
@@ -84,7 +93,7 @@ print()
 for k,(P,R) in grp.items():
     print(f'{k:7} P={P:3} R={R:3} rot={R/(P+R):.0%}' if P+R else f'{k}: none')
 P = sum(v[0] for v in grp.values()); R = sum(v[1] for v in grp.values())
-print(f'{"all 13":7} P={P:3} R={R:3} rot={R/(P+R):.0%}')
+print(f'{f"all {len(TIER13)}":7} P={P:3} R={R:3} rot={R/(P+R):.0%}')
 tot = sum(sum(c.values()) for c in per.values())
 print('\nheadline pool trials:', tot)
 vals = [(t, per[t]['R']/(per[t]['P']+per[t]['R'])) for t in TIER13 if per[t]['P']+per[t]['R']]

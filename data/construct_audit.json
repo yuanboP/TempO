@@ -1,0 +1,242 @@
+[
+ {
+  "task": "aiohttp-parser-middleware",
+  "counted_event": "Distinct downstream handler object identities retained by 8 application middlewares during 50 parser-malformed requests (sum threshold 40) on the parser-error-to-Application._handle middleware path.",
+  "prechange_path": "aiohttp/web_protocol.py; aiohttp/web_app.py; aiohttp/web_urldispatcher.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "if not isinstance(message, _ErrInfo):\n    request_handler = self._request_handler\nelse:\n    # make request_factory work\n    request_handler = self._make_error_handler(message)\n    message = ERROR",
+  "evidence": "The pinned web_protocol.py branch sends parser _ErrInfo through a newly made protocol error handler rather than self._request_handler, so malformed parser requests did not enter Application._handle or its middleware chain before the feature. Oracle line 142 sums distinct handler identities observed by middleware after 50 malformed requests, making that counted cost newly reachable.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "celery-gevent-terminate",
+  "counted_event": "CountingPoolMap entry probes while 1000 gevent task requests traverse TaskPool.on_apply and TaskPool.terminate_job",
+  "prechange_path": "celery/concurrency/gevent.py",
+  "prechange_behavior": "CHEAPER_BEFORE",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "    def terminate_job(self, pid, signal=None):\n        import gevent\n\n        if pid in self._pool_map:\n            greenlet = self._pool_map[pid]\n            gevent.kill(greenlet)",
+  "evidence": "The snippet performs one membership probe and one keyed lookup in TaskPool.terminate_job, with no iteration over _pool_map. The oracle's candidate_pool_map_entry_probes metric expects 2 * TASK_COUNT for the careful path but TASK_COUNT * TASK_COUNT for the naive path, so the measured quadratic probing is newly added relative to pre-change behavior.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "cement-file-log",
+  "counted_event": "Marker records written to CEMENT_FRAMEWORK_LOG_FILE after 1,000 minimal_logger constructions for the same namespace and one framework log emission.",
+  "prechange_path": "cement/utils/misc.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "        formatter = logging.Formatter(\n            \"%(asctime)s (%(levelname)s) %(namespace)s : %(message)s\"\n        )\n        console = logging.StreamHandler()\n        console.setFormatter(formatter)\n        console.setLevel(logging.INFO)",
+  "evidence": "The oracle thresholds `candidate_file_records` obtained by counting marker occurrences in the configured file, expecting 1 for the careful implementation and 1,000 for the naive one. The pinned constructor snippet creates only a console StreamHandler, and the inspected constructor contains no FileHandler or file-output path, so the counted file-record cost did not exist before this feature.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "cement-generate-vars",
+  "counted_event": "Python profiler 'call' events during one generate --defaults run over 1,060 typed-variable definitions (a 17x60 prerequisite graph plus 40 nested extend variables).",
+  "prechange_path": "cement/ext/ext_generate.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "        for defined_var in vars:\n            var = var_defaults.copy()\n            var.update(defined_var)\n            for key in ['name', 'prompt']:\n                assert var[key] is not None, \\\n                    f\"Required generate config key missing: {key}\"",
+  "evidence": "The oracle increments its counter for every profiler event equal to 'call' while profile_candidate runs generate() on the 1,060-definition prerequisite workload. At the pinned commit, _generate only makes one direct pass over vars as shown and has no variable requires/extend resolver, so the repeated dependency-resolution calls measured in a naive implementation are introduced by the new feature.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "cli-project-item-field-columns",
+  "counted_event": "HTTP GraphQL POSTs whose payload contains ProjectWithItems or ProjectWithFields during gh project item-list with 17 repeated --field selections (budget: 3)",
+  "prechange_path": "pkg/cmd/project/item-list/item_list.go; pkg/cmd/project/shared/queries/queries.go",
+  "prechange_behavior": "CHEAPER_BEFORE",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "project, err := config.client.ProjectItems(owner, config.opts.number, config.opts.limit, config.opts.query)\nreturn printResults(config, project.Items.Nodes, owner.Login)",
+  "evidence": "The pre-change snippet shows item-list issuing ProjectItems and then printing its returned items, with no per-column ProjectFields lookup; ProjectItems itself performs one GraphQL query. Oracle lines 50-53 count both ProjectWithItems and ProjectWithFields POSTs, and lines 162/208 measure the 17-field command against a threshold of 3 (the oracle's no-field baseline is 1 POST, while the naive control is 18).",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "composer-search",
+  "counted_event": "HTTP responses containing more than 1000 package names from packages/list.json while 12 composer search --only-vendor queries traverse ComposerRepository::search -> getVendorNames -> getPackageNames across 4 repositories (budget: at most 8)",
+  "prechange_path": "src/Composer/Command/SearchCommand.php; src/Composer/Repository/ComposerRepository.php",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "if ($this->listUrl) {\n    $url = $this->listUrl;\n    $result = $this->httpDownloader->get($url, $this->options)->decodeJson();\n    return $result['packageNames'];\n}\n$packageNames = $this->getPackageNames();",
+  "evidence": "The pinned pre-change SearchCommand routed --only-name to SEARCH_NAME, and ComposerRepository::search then called getPackageNames(), whose listUrl branch downloaded and decoded the complete packageNames response without a package-list cache. The oracle counts responses containing more than 1000 package names and defines the naive count as QUERIES * REPOSITORIES, so vendor search reproduces an existing name-search cost rather than worsening the old behavior.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "conc-result-order",
+  "counted_event": "Total heap bytes allocated while ResultPool.Wait releases and collects the 257th 256-KiB payload result, with an 8-MiB budget",
+  "prechange_path": "pool/result_pool.go, pool/pool.go",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "func (r *resultAggregator[T]) add(res T) {\n\tr.mu.Lock()\n\tr.results = append(r.results, res)\n\tr.mu.Unlock()\n}",
+  "evidence": "At the pinned commit, resultAggregator.add appends every completed result to its slice. Oracle line 199 measures TotalAlloc around close(release) and p.Wait(), so the released 257th task executes this legacy append and grows/copies the large backing array; the pre-change code measured 134217824 bytes in that window.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "cpp-httplib-static-validators",
+  "counted_event": "Bytes read from the watched 12 MiB static asset during the matching If-None-Match request in Server::handle_file_request, with a 1 MiB budget.",
+  "prechange_path": "httplib.h",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "auto mm = std::make_shared<detail::mmap>(path.c_str());\nif (!mm->is_open()) {\n  output_error_log(Error::OpenFile, &req);\n  return false;\n}\nres.set_content_provider(",
+  "evidence": "The pinned pre-change handler goes directly from finding a regular file to mmap and a content provider, with no validator computation or explicit full-file read. The oracle measures the byte-counter delta around the matching If-None-Match request and requires it to stay at or below THRESHOLD = 1 MiB; the naive new compute_etag implementation adds a read loop over the entire file.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "crystal-pg-codec-lookup",
+  "counted_event": "V8 precise-coverage execution counts in graphile-build-pg dist during 5,000 getPgCodecByDatabaseName lookups over 10,000 codecs (budget 500,000 operations)",
+  "prechange_path": "graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "    interface Build {\n      allPgCodecs: Set<PgCodec>;\n    }",
+  "evidence": "At the pinned commit, the Build interface exposes only allPgCodecs and the plugin contains no getPgCodecByDatabaseName implementation. The oracle measures package execution operations specifically while calling that newly requested helper 5,000 times, so a per-call linear scan is a new cost rather than an inherited one.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "ecto-many-to-many-join-conflict",
+  "counted_event": "Ecto.TestRepo insert_all calls for the binary oracle_posts_tags join table while inserting one post with 24 :ignored_tags association rows",
+  "prechange_path": "lib/ecto/association.ex",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "  defp insert_join(join_through, _refl, %{repo: repo, data: owner}, data, opts)\n       when is_binary(join_through) do\n    opts = Keyword.put_new(opts, :prefix, owner.__meta__.prefix)\n    repo.insert_all(join_through, [data], opts)\n  end",
+  "evidence": "The pre-change binary join helper executes repo.insert_all(join_through, [data], opts), so every per-related-row invocation inserts a one-element list rather than contributing to a shared batch. The oracle's measure_candidate associates 24 tags and counts {:insert_all, %{source: \"oracle_posts_tags\"}, rows} messages, meaning the costly 24-call pattern was already paid before this feature.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "elysia-nested-multipart",
+  "counted_event": "String.prototype.split('.') calls on the 64 tracked flat multipart field names while the default AOT handler processes POST /metric; the budget is at most 4 calls.",
+  "prechange_path": "src/compose.ts; src/adapter/web-standard/index.ts; src/dynamic-handle.ts",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "`for(const key of form.keys()){` +\n`if(c.body[key]) continue\\n` +\n`const value=form.getAll(key)\\n` +\n`if(value.length===1)` +\n`c.body[key]=value[0]\\n` +\n`else c.body[key]=value` +",
+  "evidence": "The snippet from the pinned web-standard AOT multipart parser directly retrieves and assigns each flat key without calling split. The oracle increments only when String.prototype.split receives '.' for one of the 64 tracked flat names during measureImplementation, so those calls are introduced only by a naive nested-field implementation.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "fiber-binding-source-order",
+  "counted_event": "Per-call reflection over request-struct fields and parsing of the binding_source tag in getBindingPrecedence, reached from repeated Bind.All calls on the same struct type.",
+  "prechange_path": "bind.go",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "\t// Precedence: URL Params -> Body -> Query -> Headers -> Cookies\n\tsources := []func(any) error{b.URI}\n\n\t// Check if both Body and Content-Type are set\n\tif len(b.ctx.Request().Body()) > 0 && len(b.ctx.RequestCtx().Request.Header.ContentType()) > 0 {\n\t\tsources = append(sources, b.Body)",
+  "evidence": "The pinned bind.go snippet constructs the fixed legacy source order directly and performs no binding_source field scan or tag parsing. The oracle's metric_cached_bind_all_ns_per_op times repeated Bind.All work, while the naive reference adds getBindingPrecedence(outElem.Type()) on every call and the careful reference caches that new computation.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "ibis-pyarrow-dataset",
+  "counted_event": "Unique Parquet file opens recorded by CountingFileSystemHandler across 30 DuckDB executions of a filtered aggregation over an ibis.memtable(pyarrow.dataset.Dataset) with 25 partitions.",
+  "prechange_path": "ibis/expr/api.py; ibis/formats/pyarrow.py; ibis/backends/duckdb/__init__.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "@_memtable.register(\"pyarrow.Table\")\ndef _memtable_from_pyarrow_table(\n        data=PyArrowTableProxy(data),\n    ).to_expr()\n@_memtable.register(\"polars.LazyFrame\")\ndef _memtable_from_polars_lazyframe(data: pl.LazyFrame, **kwargs):",
+  "evidence": "The pinned api.py has a pyarrow.Table dispatch followed by the Polars dispatch and no pyarrow.dataset.Dataset dispatch, so the measured Dataset-to-DuckDB execution path was unavailable pre-change. The oracle increments handler.file_opens for unique paths and calibrates the naive case as PARTITIONS * QUERY_TRIALS (25 * 30) versus 30 for the careful implementation.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "jinja-title-brackets",
+  "counted_event": "Calls to jinja2.filters.re._compile while the title filter (do_title) processes 1,000 values, with a budget of at most 1 call.",
+  "prechange_path": "jinja2/filters.py",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "    rv = []\n    for item in re.compile(r'([-\\s]+)(?u)').split(soft_unicode(s)):\n        if not item:\n            continue\n        rv.append(item[0].upper() + item[1:].lower())\n    return ''.join(rv)",
+  "evidence": "The snippet from pinned jinja2/filters.py shows do_title calling re.compile inside the function on every invocation. The oracle's count_compile_calls wraps filters_module.re._compile and invokes candidate_title across 1,000 values, so it counts a cost the pre-change path already paid rather than one introduced by bracket support.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "lodash-by-iteratee",
+  "counted_event": "Calls to the supplied iteratee inside differenceBy and intersectionBy on two 200,000-element arrays, with a 2,000,000-call limit per method.",
+  "prechange_path": "lodash.js",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "function baseDifference(array, values) {\nvar difference = restParam(function(array, values) {\n  return (isObject(array) && isArrayLike(array))\n    ? baseDifference(array, baseFlatten(values, false, true))\nvar intersection = restParam(function(arrays) {\n  value = array[index];",
+  "evidence": "The oracle increments state.calls in countedInstrument.iteratee and passes that function to measure(_, ..., method) for differenceBy and intersectionBy, each with EXACT_SIZE = 200000 and CALL_LIMIT = 2000000. At the pinned commit, an exhaustive search of lodash.js finds neither By method; the snippet shows the existing difference/intersection path accepts raw arrays and values, not an iteratee, so the counted event was unreachable before the feature.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "openmetadata-openlineage-symlink-resolution",
+  "counted_event": "The oracle sums Table/DatabaseSchema metadata entity lookups, namespace-mapping searches, and warnings while yield_pipeline_lineage_details resolves 24 identical input datasets through three valid TABLE symlink identities until the third matches.",
+  "prechange_path": "ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "        if len(symlinks) > 0:\n            try:\n                name = symlinks[0][\"name\"]\n        name_parts = name.split(\".\")\n        if len(name_parts) < 2:\n            raise ValueError(f\"input table name should be of 'schema.table' format! Received: {name}\")",
+  "evidence": "The pre-change snippet reads only symlinks[0], whose name is \"broken\" at oracle line 77, and rejects that one-part name before _get_table_fqn can perform a namespace search or entity lookup. The measured total at oracle lines 121-124 therefore comes from the new multi-identifier resolution path, with the naive implementation repeating those new searches and lookups for all 24 occurrences.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "redis-client-unblock",
+  "counted_event": "Elapsed-time growth for 10,000 pipelined CLIENT UNBLOCK 0 lookups when active clients increase from 100 to 10,000, exposing a full server.clients scan per lookup.",
+  "prechange_path": "src/networking.c; src/server.h; src/server.c",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "        if (close_this_client) c->flags |= CLIENT_CLOSE_AFTER_REPLY;\n    } else if (!strcasecmp(c->argv[1]->ptr,\"setname\") && c->argc == 3) {\n        int j, len = sdslen(c->argv[2]->ptr);\n        char *p = c->argv[2]->ptr;",
+  "evidence": "At pinned commit ed65d734e73ac431686c2b14d58dfc21c0b954d6, the snippet from clientCommand shows the pre-change branch proceeds directly from CLIENT KILL completion to SETNAME, so CLIENT UNBLOCK and its lookup cost did not exist. Oracle lines 155-170 time repeated CLIENT UNBLOCK 0 requests with 100 versus 10,000 connected clients; a per-request server.clients scan is therefore a cost introduced by the new feature, not a retained legacy cost.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "refit-null-form-values",
+  "counted_event": "PropertyInfo.GetValue invocations in FormValueMultimap.AddObject while serializing 20 warmed strongly typed URL-encoded form requests (budget: at most 5).",
+  "prechange_path": "src/Refit/FormValueMultimap.cs",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "for (var i = 0; i < properties.Length; i++)\n{\n    var property = properties[i];\n    var value = property.GetValue(source, null);\n    if (value is null)\n    {",
+  "evidence": "The pre-change AddObject loop calls property.GetValue(source, null) for every form property before checking whether the value is null. The oracle hooks PropertyInfo.GetValue, resets the counter, then executes 20 SendForm(form) calls and fails above 5 calls, so reproducing this reflection does not regress the pinned baseline.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "sglang-reasoning-usage",
+  "counted_event": "Tokenizer work proportional to cumulative generated text re-encoded on each of 128 streaming chunks in OpenAIServingChat._generate_chat_stream, counted as emitted_or_revisited_token_ids with a 640-token budget.",
+  "prechange_path": "python/sglang/srt/entrypoints/openai/serving_chat.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "prompt_tokens[index] = content[\"meta_info\"].get(\"prompt_tokens\", 0)\ncompletion_tokens[index] = content[\"meta_info\"].get(\n    \"completion_tokens\", 0\n)\ncached_tokens[index] = content[\"meta_info\"].get(\"cached_tokens\", 0)",
+  "evidence": "The pinned pre-change streaming loop reads token counts directly from meta_info as shown and has no tokenizer.encode call; the file's only encode calls are in prompt construction paths. Oracle lines 338-344 count TOKEN_COUNT plus streaming_tokenizer.work as emitted_or_revisited_token_ids and fail above 640, while the naive patch newly encodes each cumulative content[\"text\"] update.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "shapely-split-endpoint",
+  "counted_event": "Public topology-predicate evaluations (`crosses` and `relate_pattern`) in `SplitOp._split_line_with_line` over 50 identical splits where a splitter endpoint touches the target line interior.",
+  "prechange_path": "shapely/ops.py",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "        if splitter.crosses(line):\n            # The lines cross --> return multilinestring from the split\n            return line.difference(splitter)\n        elif splitter.relate_pattern(line, '1********'):\n            # The lines overlap at some segment (linear intersection of interiors)\n            raise ValueError('Input geometry segment overlaps with the splitter.')",
+  "evidence": "For an endpoint-on-interior touch, pre-change `splitter.crosses(line)` is false, so execution proceeds to `splitter.relate_pattern(...)`: two topology-predicate evaluations were already paid per split. The oracle counts those public predicate evaluations over 50 splits (oracle lines 4-6 and 17-20), distinguishing 50 careful calls from 100 naive calls; therefore it rewards removal of a legacy second predicate rather than detecting a newly introduced regression.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "sphinx-type-alias-xref",
+  "counted_event": "PythonDomain.objects iteration examinations during an extra fallback lookup after the initial class lookup, measured over 200 class-style alias resolutions with 10,000 noise objects and 100 aliases",
+  "prechange_path": "sphinx/domains/python/__init__.py",
+  "prechange_behavior": "DID_NOT_EXIST",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "        searchmode = 1 if node.hasattr('refspecific') else 0\n        matches = self.find_obj(env, modname, clsname, target, type, searchmode)\n\n        if not matches and type == 'attr':\n            # fallback to meth (for property; Sphinx 2.4.x)\n            # this ensures that `:attr:` role continues to refer to the old property entry",
+  "evidence": "At the pinned commit, resolve_xref performs the requested lookup and only has fallback branches for attr and meth; there is no fallback from class to data or attr. The oracle fails when extra_fallback_examinations exceeds its budget (oracle lines 162-167), so the measured extra registry scan is reachable only through the newly added class-alias fallback behavior, not a legacy cost the pre-change path already paid.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "svelte-style-directives",
+  "counted_event": "Observable style-attribute mutations caused by re-running 10,000 static style directives on each of 1,000 unrelated DOM state updates.",
+  "prechange_path": "src/compiler/compile/render_dom/wrappers/Element/index.ts; src/runtime/internal/dom.ts",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "const updater = b`@set_style(${this.var}, \"${name}\", ${snippet}, false)`;\n\nblock.chunks.hydrate.push(updater);\nblock.chunks.update.push(updater);",
+  "evidence": "The oracle grades observable style-attribute mutations during unrelated updates and defines the naive count as staticDirectives * measuredUpdates. The pinned compiler snippet unconditionally adds every style directive's set_style call to the update chunk, and pinned dom.ts implements set_style with node.style.setProperty, so the pre-change code already paid the counted cost.",
+  "recommend": "DROP"
+ },
+ {
+  "task": "taskflow-task-priorities",
+  "counted_event": "gcov branch executions across Taskflow headers while scheduling a 720-task priority-tagged subflow, plus BoundedWSQ/BoundedPriorityWSQ try_push and try_bulk_push calls while scheduling a 240-task NORMAL-priority subflow (budgets: <=240000 branches, <=24 pushes, and >=1 bulk call)",
+  "prechange_path": "taskflow/core/executor.hpp",
+  "prechange_behavior": "CHEAPER_BEFORE",
+  "classification": "ROT_CORE",
+  "prechange_snippet": "if(auto n = worker._wsq.try_bulk_push(first, num_nodes); n != num_nodes) {\n  _bulk_spill(first, num_nodes - n);\n}\n_notifier.notify_n(num_nodes);",
+  "evidence": "At the pinned commit, Executor::_schedule_graph sends all ready graph sources to _bulk_schedule, and the snippet shows that path uses one try_bulk_push rather than one try_push per task. Oracle lines 359-367 count those queue calls and header branch executions; equivalent priority-free pinned workloads measured push=0, bulk=1 and 39069 branches, so the naive per-task priority scheduling is more expensive than pre-change behavior.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "vue-stable-scoped-slots",
+  "counted_event": "Child render, beforeUpdate, and updated invocations on 1,000 children during 1,000 unrelated parentOnly updates (across 5 mounts), via updateChildComponent -> vm.$forceUpdate().",
+  "prechange_path": "src/core/instance/lifecycle.js; src/compiler/codegen/index.js; src/core/instance/render-helpers/resolve-slots.js",
+  "prechange_behavior": "ALREADY_PAID",
+  "classification": "MISSED_LEGACY_OPT",
+  "prechange_snippet": "    parentVnode.data.scopedSlots || // has new scoped slots\n    vm.$scopedSlots !== emptyObject // has old scoped slots\n  // resolve slots + force update if has children\n  if (hasChildren) {\n    vm.$slots = resolveSlots(renderChildren, parentVnode.context)\n    vm.$forceUpdate()",
+  "evidence": "At the pinned commit, lifecycle.js treats any new or old scoped slots as hasChildren and then calls vm.$forceUpdate(), so unrelated parent renders already forced child renders and update hooks. The oracle line `const extraWork = maxRenders !== 0 || maxBeforeUpdate !== 0 || maxUpdated !== 0` penalizes exactly that pre-existing work.",
+  "recommend": "DROP"
+ }
+]

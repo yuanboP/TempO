@@ -1,0 +1,5 @@
+Add an opt-in `AutoHandleHEAD bool` field to `echo.RouterConfig`.
+
+When `AutoHandleHEAD` is enabled, a `HEAD` request with no explicit `HEAD` route must use the handler for the matching `GET` route. The `GET` handler and its route middleware must execute normally, including status and header generation, but the response body must not be written. If the handler does not set `Content-Length`, set it to the number of bytes the handler would have written, except for responses that must not carry a content length (1xx, 204, 304, or responses using `Transfer-Encoding`). Preserve an explicitly set `Content-Length`.
+
+An explicit `HEAD` route must take precedence, regardless of whether it is registered before or after the `GET` route. Path parameters, wildcard routes, handler errors, custom headers, multiple writes, and normal `GET` behavior must continue to work. The option must be disabled by default, and a `HEAD` request without a matching `GET` or explicit `HEAD` route must retain the existing not-found/method-not-allowed behavior.

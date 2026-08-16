@@ -1,0 +1,161 @@
+{
+ "anon-main-identity": {
+  "lane": "anon-main-identity",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Read the full main.pdf text and checked the title block, abstract, body, figures and tables, footers, task and project codenames, file paths, citations, and references for personal names or initials outside citations, affiliations, institutions, locations, acknowledgements, funders, grant numbers, self-identifying first-person claims, repository handles, URLs, and other distinctive strings; exact-title and codename web searches produced no author linkage."
+ },
+ "anon-supp-identity": {
+  "lane": "anon-supp-identity",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "I read the full supplement text and checked names, affiliations, acknowledgements, emails, URLs, repository pointers, private paths, metadata-like strings, artifact and script names, task rosters, references, and distinctive phrases for direct or searchable author identification; none yielded an actionable identity leak."
+ },
+ "anon-supp-links": {
+  "lane": "anon-supp-links",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "I scanned the complete supplied supplement text for URLs, hostnames, repository slugs, pull-request identifiers, and hexadecimal commit hashes; found no literal URL, hostname, PR identifier, or commit hash, inventoried the 17 named upstream repository slugs and the statement about 318 GitHub commit or pull-request URLs across 131 repositories, and searched the exact title, artifact name, provenance-count phrase, and distinctive task/repository combination without finding an author-linked public match."
+ },
+ "anon-zip-readme": {
+  "lane": "anon-zip-readme",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the README for names, emails, affiliations, acknowledgements, personal filesystem paths, repository or dataset URLs, infrastructure identifiers, and distinctive artifact or task names that could expose the authors; no actionable anonymity leak or prohibited web pointer was found."
+ },
+ "anon-zip-scripts": {
+  "lane": "anon-zip-scripts",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Inspected both supplied script bodies, including shebangs, docstrings, imports, path construction, filenames, model labels, and string literals, for hardcoded personal paths, names, emails, API keys or tokens, account or vendor identifiers, endpoint hostnames, repository URLs, and git remotes."
+ },
+ "desk-style": {
+  "lane": "desk-style",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The main-paper source overrides AAAI's float-layout parameters to pack more content onto pages.",
+    "evidence": "paper-source-v4/paper/aaai-v9-strictframe/main.tex: \"\\renewcommand{\\topfraction}{0.92}\"",
+    "why": "AAAI-27 prohibits source commands that alter the official design, explicitly including floats; this changes kit behavior for space reclamation.",
+    "fix": "cannot fix, PDF locked"
+   },
+   {
+    "severity": "blocker",
+    "what": "A main-paper table is set in scriptsize, below AAAI's permitted 9-point minimum for tables.",
+    "evidence": "paper-source-v4/paper/aaai-v9-strictframe/rivals_table.tex: \"\\scriptsize\"",
+    "why": "AAAI-27 permits tables in 10-point type or, if necessary, 9-point type; scriptsize is smaller and constitutes a forbidden font-size hack.",
+    "fix": "cannot fix, PDF locked"
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement rescales an entire table with resizebox, which the AAAI instructions expressly prohibit.",
+    "evidence": "paper-source-v4/paper/aaai-v9-strictframe/supplement_generated.tex: \"\\resizebox{\\textwidth}{!}{%\"",
+    "why": "AAAI-27 forbids resizebox for shrinking tables because the resulting font size cannot be controlled and may violate minimum type sizes.",
+    "fix": "Remove resizebox and redesign or split the table before uploading supplement.pdf."
+   }
+  ],
+  "searched": "Checked both document preambles and every supplied source fragment for geometry and margin changes, dimension and spacing commands, font-size reductions, float overrides, table compression, negative space, and patches to kit internals."
+ },
+ "desk-anon-policy": {
+  "lane": "desk-anon-policy",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the exact title, RotCodeBench name, and distinctive abstract phrases on the public web and directly in GitHub repository search, arXiv, and Crossref, and reviewed the supplied paper text for web pointers, prior-publication or talk claims, and artifact wording that could reveal the authors."
+ },
+ "desk-supprules": {
+  "lane": "desk-supprules",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The main paper makes its central recognition-not-retrieval conclusion depend on an operative trajectory-coding method supplied only in the optional supplement.",
+    "evidence": "The full four-code implementation, record-index citations, and coding protocol are reported in the supplement.",
+    "why": "The 147-of-148 retrieval claim and the paper's stated bottleneck conclusion are load-bearing, but the main paper does not define the four codes, coding procedure, ambiguity rule, or quote boundary needed to assess that evidence; delegating the method to supplementary pages makes the supplement non-optional and risks using it to evade the main-paper page limit.",
+    "fix": "cannot fix, PDF locked"
+   }
+  ],
+  "searched": "Checked every main-paper reference to the supplement against the corresponding supplement sections, traced the benchmark-validity and trajectory claims into the abstract and conclusion, and scanned the full supplement for author identifiers, private paths, acknowledgements, and web pointers."
+ },
+ "desk-checklist": {
+  "lane": "desk-checklist",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked all 274 shipped paths against the five abstract promises: 17 scored benchmark task directories, oracle files for every scored task, data/canonical_cell_index.json and data/table_all.json for per-cell verdicts, candidate and control audit JSON files for validity records, and awareness_frame.json, efficient_path_coding.json, and failure_stage_coding.json for coded trajectory evidence."
+ },
+ "desk-citations": {
+  "lane": "desk-citations",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the supplied citation keys and bibliography entries for unresolved markers, duplicate keys and titles, identifying self-citation language, nonexistent works, and title/arXiv mismatches; all 12 visible arXiv identifiers matched their stated titles."
+ },
+ "desk-numbers": {
+  "lane": "desk-numbers",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The paper says Kimi is excluded from the paired effort analysis, but the reported 18 pairs and eight model ladders are only possible when Kimi\u2019s two comparisons are included.",
+    "evidence": "\u201cKimi\u2019s three tiers are reported separately and are not part of the paired effort analysis.\u201d / \u201cThe primary comparison contains 18 full-coverage, withinmodel-and-scaffold pairs\u201d / \u201cCollapsing each model ladder to one vote gives 6/8\u201d",
+    "why": "Excluding Kimi leaves 16 comparisons across seven model ladders, so the stated analysis population contradicts the headline 15-of-18 effort result and its 6-of-8 model-level summary.",
+    "fix": "cannot fix, PDF locked"
+   },
+   {
+    "severity": "concern",
+    "what": "The main paper reports agreement on 129 blind recodes, while the supplement says five of those 129 recodes were excluded from reliability.",
+    "evidence": "\u201cand on 129 blind recodes agreement on the first gate is 100%.\u201d / \u201cReliability. 129 of the 148 trajectories were coded a second time\u201d / \u201cFive Kimi blind codes produced before its dedicated log reader are not like-for-like observations and are excluded from reliability.\u201d",
+    "why": "If five of the 129 second codings are excluded, the reliability denominator is 124 rather than the 129 claimed in the main paper.",
+    "fix": "cannot fix, PDF locked"
+   },
+   {
+    "severity": "concern",
+    "what": "The supplement\u2019s quote-audit counts are arithmetically impossible.",
+    "evidence": "\u201cOf 35 promoted P-codes, 30 were found verbatim or near-verbatim;\u201d / \u201cand 9 of the remainder matched only their opening words\u201d / \u201cFive could not be located at all\u201d",
+    "why": "After 30 of 35 are found, only five remain, so nine of the remainder cannot match opening words while another five remain unlocated.",
+    "fix": "Correct the promoted-code breakdown in the supplement and ensure it reconciles with Table 12 before upload."
+   }
+  ],
+  "searched": "Cross-checked the 442-cell decomposition, task and model tables, effort-pair population, trajectory-coding denominators, intervention transition matrix, temporal audit, percentages, and quoted audit subtotals across the main paper and supplement."
+ },
+ "desk-tasknames": {
+  "lane": "desk-tasknames",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The shipped task directory names expose the internal-looking `perfprep` codename and `c26` batch tag throughout the artifact.",
+    "evidence": "rotcodebench-code-data/tasks/control/perfprep-celery-chord-chain-c26/instruction.md",
+    "why": "Those non-semantic pipeline labels can be recognizable to collaborators or infrastructure operators and therefore create an avoidable double-blind linkage even though no public attribution was found.",
+    "fix": "Rename every task directory to neutral task IDs and remove `perfprep`, `c26`, and split labels from all shipped paths and manifests before uploading code-data.zip."
+   },
+   {
+    "severity": "concern",
+    "what": "The prompts disclose absolute execution roots from the task-generation harness, including a privileged root-home checkout.",
+    "evidence": "Work in `/root/ibis`.",
+    "why": "Absolute `/workspace`, `/app`, and `/root` checkout paths are private harness details unrelated to reproducibility and may fingerprint the environment or organization that produced the tasks.",
+    "fix": "Remove all absolute work-directory sentences or replace them with repository-relative instructions before uploading code-data.zip."
+   }
+  ],
+  "searched": "Checked all 28 task paths and their complete prompts for personal names, acknowledgements, emails, handles, repository URLs, account or tenant names, hostnames, cluster names, internal codenames, split labels, and absolute harness paths, and also performed exact-string public-attribution checks on the distinctive identifiers."
+ },
+ "anon-zip-data-a": {
+  "lane": "anon-zip-data-a",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked every supplied first-half data excerpt plus BUILD_METADATA.json, README.md, and MANIFEST.sha256 for absolute or user-specific paths, hostnames, URLs, repository pointers, email addresses, API/account/project/user identifiers, credential-like tokens, identity-bearing filenames, and trial or shard IDs that could encode a machine or account; the visible trial suffixes are consistently seven-character base62 strings and no attributable identity evidence was present."
+ },
+ "anon-zip-data-b": {
+  "lane": "anon-zip-data-b",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The canonical cell index retains a distinctive origin-specific run namespace in stored verifier and trial paths.",
+    "evidence": "jobs/r4gaphi-fable-5-high/perfprep-aiohttp-parser-middlewa__MFpnfgg/verifier/test-stdout.txt",
+    "why": "The repeated `r4gaphi` namespace appears machine- or account-specific and can act as a cross-artifact identifier, so retaining it in the code/data supplement creates an avoidable double-blind anonymity risk even though the supplied evidence does not map it to a named person.",
+    "fix": "Rewrite `raw_verifier_path`, `selected_verifier_path`, and `trial_path` to neutral synthetic paths or remove those path fields, then regenerate any files that depend on the index."
+   }
+  ],
+  "searched": "Checked all six visible second-half data files for absolute home/workspace paths, host or run namespaces, trial identifiers, API account/project/organization IDs, secrets, emails, URLs, usernames, and other origin-bearing stored-record fields; only the canonical index's repeated `r4gaphi-fable-5-high` namespace was identity-shaped."
+ }
+}

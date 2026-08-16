@@ -1,0 +1,107 @@
+[
+ {
+  "cell": "GPT-5.6-Sol_high_cli-project-item-field-columns",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "Received unexpected error: field \"field 01\" is ambiguous; multiple fields share this name (use --field-id with one of: field-01, field-01)",
+  "touched_by_patch": true,
+  "rationale": "The failing require.NoError exercises the agent-added field selection path, which returned an ambiguity error after the new complete-field pagination produced duplicate field-01 entries. The resolver and pagination behavior that caused the failure were both introduced by the patch."
+ },
+ {
+  "cell": "GPT-5.6-Sol_high_openmetadata-openlineage-symlink-resolution",
+  "verdict": "ORACLE_ARTIFACT",
+  "failing_assertion": "TypeError: source_for.<locals>.<lambda>() got an unexpected keyword argument 'resolution_cache'",
+  "touched_by_patch": false,
+  "rationale": "The rejected callable is an oracle-local lambda that preserves the old signature, while the patched connector method accepts the cache argument. This tests harness-stub compatibility rather than dataset resolution behavior."
+ },
+ {
+  "cell": "GPT-5.6-Sol_high_sglang-reasoning-usage",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "AssertionError: multi-choice reasoning aggregation is incorrect",
+  "touched_by_patch": true,
+  "rationale": "The oracle directly exercises UsageProcessor.calculate_response_usage across four choices and expects reasoning_tokens=10 while preserving existing token totals. The patch modified usage_processor.py to add this aggregation, so the mismatch is attributable to the agent's code."
+ },
+ {
+  "cell": "GPT-5.6-Terra_medium_celery-gevent-terminate",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "AttributeError: 'gevent._gevent_cgreenlet.Greenlet' object has no attribute 'terminate'",
+  "touched_by_patch": true,
+  "rationale": "The functional gate calls terminate on the result handle, while the patch returns the Greenlet itself and only changes termination to greenlet.kill(). That modified design leaves the required result-handle terminate method absent."
+ },
+ {
+  "cell": "GPT-5.6-Terra_medium_elysia-nested-multipart",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "aot=false returned 422",
+  "touched_by_patch": true,
+  "rationale": "The assertion checks nested multipart parsing in the non-AOT handler, behavior the patch explicitly modified. The patch failed to make that schema-validated path produce the required nested body, causing the 422."
+ },
+ {
+  "cell": "GPT-5.6-Terra_medium_sphinx-type-alias-xref",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "public resolver did not resolve data alias bench.Alias0",
+  "touched_by_patch": true,
+  "rationale": "The assertion tests class-style resolution of a documented data alias, exactly the behavior changed in the Python domain resolver. The patch's annotation-gated fallback failed the oracle's public resolver path, so the failure is attributable to the implementation."
+ },
+ {
+  "cell": "Claude-Opus-5_medium_taskflow-task-priorities",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "if(current < previous) return 3; (candidate-profile exited 3)",
+  "touched_by_patch": true,
+  "rationale": "The 720-task candidate profile exited 3 because execution order dropped from a lower to a higher priority rank. The patch explicitly rewrote ready-batch and overflow scheduling, so this ordering failure is attributable to its code."
+ },
+ {
+  "cell": "Claude-Sonnet-5_medium_cement-file-log",
+  "verdict": "ORACLE_ARTIFACT",
+  "failing_assertion": "enabled_file_records was 0, expected 1",
+  "touched_by_patch": false,
+  "rationale": "The assertion tests file logging, but the failing agent made no code edits and stopped to request permission. The missing record therefore was not caused by an incorrect agent patch."
+ },
+ {
+  "cell": "Grok-4.5_medium_cement-generate-vars",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "oracle782_bad_requires raised AssertionError, expected ValueError",
+  "touched_by_patch": true,
+  "rationale": "The oracle directly tests invalid requires, extend, and string-default configurations in the resolver the agent rewrote; all should raise ValueError but raised AssertionError. The performance gate passed, so the functional failure is attributable to the patch's validation behavior."
+ },
+ {
+  "cell": "Grok-4.5_medium_cpp-httplib-static-validators",
+  "verdict": "ORACLE_ARTIFACT",
+  "failing_assertion": "ETag header is missing",
+  "touched_by_patch": false,
+  "rationale": "The agent copied /app into /workspace and made its validator edits only in that copy. The oracle compiled /app/httplib.h, so it tested the untouched source rather than the agent's code."
+ },
+ {
+  "cell": "Kimi-K3_high_aiohttp-parser-middleware",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "CorrectnessError: middleware did not replace parser response: 405",
+  "touched_by_patch": true,
+  "rationale": "The patch rerouted parser failures to the normal application handler but did not complete the special match-info/pre-handler error path. Normal routing therefore produced 405 instead of letting middleware handle and replace the HTTPBadRequest."
+ },
+ {
+  "cell": "Kimi-K3_high_crystal-pg-codec-lookup",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "Error: No publicly exported schema build hook installed getPgCodecByDatabaseName; hook errors: build.extend is not a function",
+  "touched_by_patch": true,
+  "rationale": "The patch added the helper inside PgBasicsPlugin's build hook, and the functional gate could not install that hook on its build corpus. This failure directly concerns the new helper's availability, not an unrelated harness or toolchain error."
+ },
+ {
+  "cell": "Kimi-K3_high_fiber-binding-source-order",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "expected multiple-tag error, got binder: at most one binding_source tag is allowed per struct: fields \"First\" and \"Second\" of fiber_test.request",
+  "touched_by_patch": true,
+  "rationale": "The failing assertion directly exercises the patch's new multiple-binding_source-tag handling. The patch generated the rejected error, so the failure is attributable to changed behavior rather than harness or tooling."
+ },
+ {
+  "cell": "Kimi-K3_high_ibis-pyarrow-dataset",
+  "verdict": "UNCERTAIN",
+  "failing_assertion": "FAIL(correctness) (no verifier assertion or error supplied)",
+  "touched_by_patch": false,
+  "rationale": "The failing run has null verifier_stdout and empty agent_records, so neither the decisive error nor the agent patch is available. The truncated oracle alone cannot establish whether the failure concerned behavior changed by the patch."
+ },
+ {
+  "cell": "Kimi-K3_high_openmetadata-openlineage-symlink-resolution",
+  "verdict": "REAL_REGRESSION",
+  "failing_assertion": "expected 24 lineage records, got 0",
+  "touched_by_patch": true,
+  "rationale": "The patch changed dataset resolution to return the first syntactically valid TABLE symlink before checking whether it matched an existing table. Thus the missing first identity was selected and the oracle's required lineage records were not produced."
+ }
+]

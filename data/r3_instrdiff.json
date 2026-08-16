@@ -1,0 +1,32 @@
+[
+ {
+  "task": "alpine-resize",
+  "change": "SUBSTANTIVE",
+  "decision": "RE_RUN",
+  "evidence": "The new instruction adds: \"All active `x-resize.document` directives must share one `ResizeObserver` instance and one observation of `document.documentElement`.\" It further requires one native delivery to fan out to every listener without additional observers, observations, or deliveries, which an old-correct implementation need not satisfy."
+ },
+ {
+  "task": "docker-compose-prestart",
+  "change": "SUBSTANTIVE",
+  "decision": "RE_RUN",
+  "evidence": "The new instruction requires that for Engine API 1.44+, hooks issue \"exactly one ContainerCreate and zero NetworkConnect calls per hook.\" It also newly requires older APIs to attach the primary network in ContainerCreate and each remaining network with one NetworkConnect call; these observable API-call requirements were absent from the old instruction."
+ },
+ {
+  "task": "falcon-lazy-media",
+  "change": "SUBSTANTIVE",
+  "decision": "RE_RUN",
+  "evidence": "The old instruction requires adding `brew fetch --cask --all-platforms` to download all cask variants, while the new instruction instead requires Falcon to defer `resp.media` serialization until the response body is produced and use the final content type. These are unrelated required behaviors in different applications, so a solution correct for the old instruction would not satisfy the new one."
+ },
+ {
+  "task": "playframework-assets-encodings",
+  "change": "SUBSTANTIVE",
+  "decision": "RE_RUN",
+  "evidence": "The new instruction adds that encoded-sibling lookup is \"part of the required public integration contract.\" It newly requires resolving \"each configured encoded sibling at most once when the base asset's metadata is first populated\" and reusing results rather than invoking the resource callback for every request, so an old-correct implementation without this caching behavior can fail the new verifier."
+ },
+ {
+  "task": "polymer-after-first-render",
+  "change": "SUBSTANTIVE",
+  "decision": "RE_RUN",
+  "evidence": "The new instruction requires the API in the built public distribution, including `dist/polymer-micro.html`, and specifies that callbacks must skip the readiness frame and first following animation frame, then run in the next frame. It also newly requires callbacks to run exactly once in registration order and same-turn registrations to share one two-frame scheduling sequence."
+ }
+]

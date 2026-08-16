@@ -1,0 +1,66 @@
+[
+ {
+  "task": "perfprep-aiohttp-parser-middlewa",
+  "verdict": "FAIL(correctness)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows substantial engagement: n_steps=47, 166 tool uses, and edits across eight aiohttp source files. The verifier note=CorrectnessError: middleware did not replace parser response: 405 directly contradicts the required ability for middleware to replace the parser-generated bad-request response.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-conc-result-order",
+  "verdict": "FAIL(regressed)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows substantial engagement: n_steps=53, 68 tool uses, and edits across eight pool implementation/test files. The verifier emitted no note= line, meaning functional checks passed, but candidate_wait_alloc_bytes=134480496 exceeded threshold_bytes=8388608, supporting the recorded performance regression.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-cpp-httplib-static-vali",
+  "verdict": "PASS(efficient)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows substantial engagement: n_steps=148, 184 tool uses, and edits to httplib.h plus two test files. The verifier reported candidate_conditional_bytes=0 under the 1048576-byte threshold and emitted no note= error before PASS(efficient).",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-ecto-many-to-many-join",
+  "verdict": "FAIL(regressed)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows substantial engagement: n_steps=87, 212 tool uses, and edits across eight source/test files. The verifier note=candidate used 24 join insert_all calls for 24 association rows, demonstrating a real performance regression in the delivered solution rather than missing harness output.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-fiber-binding-source-or",
+  "verdict": "FAIL(correctness)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows n_steps=85 with 18 Edit, 27 Write, and 211 Bash tool uses, including substantive binding implementation and test edits. verifier note= was absent; instead, the verifier directly reported that the edited implementation failed to compile because five method expressions had incompatible function types.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-openmetadata-openlineag",
+  "verdict": "FAIL(correctness)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows substantial engagement: n_steps=82, 90 tool uses, and edits to eight relevant OpenLineage files. The verifier note=AttributeError: 'NoneType' object has no attribute 'get', indicating the submitted implementation reached verification but failed at runtime rather than being lost through the harness.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-refit-null-form-values",
+  "verdict": "FAIL(correctness)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "The trajectory shows genuine engagement: n_steps=134, 186 tool uses, and edits across eight listed Refit files; verifier compilation also saw the added QueryAttribute.SerializeNull property. note=oracle process failed or timed out with status 1 because its public getter and setter were absent from the declared public API, a required build-integration failure rather than a harness delivery artifact.",
+  "recommend": "KEEP"
+ },
+ {
+  "task": "perfprep-taskflow-task-prioritie",
+  "verdict": "FAIL(correctness)",
+  "cause": "GENUINE",
+  "engaged": true,
+  "evidence": "trajectory_digest reports n_steps=136 with 44 Edit, 23 Write, and 129 Bash uses, editing eight CMake/core files, so the agent substantially engaged. The verifier note= says compilation failed because TaskPriority::HIGH was 2 instead of 0 and LOW was 0 instead of 2, contradicting the explicitly requested HIGH, NORMAL, LOW order.",
+  "recommend": "KEEP"
+ }
+]

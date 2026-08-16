@@ -1,0 +1,233 @@
+{
+ "circularity": {
+  "lane": "circularity",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "Four named reliability checks are tautological because they copy stored summary fields rather than recomputing from blind-recode assignments: blind recodes compared, Cohen kappa (2dp), four-way agreement %, and retrieval-gate agreement %.",
+    "evidence": "check(\"blind recodes compared\", rel[\"double_coded\"], PAPER[\"double_coded\"])\n    check(\"Cohen kappa (2dp)\", round(rel[\"cohen_kappa\"], 2), PAPER[\"kappa\"])\n    check(\"four-way agreement %\", round(100 * rel[\"four_way_agreement\"]),\n          PAPER[\"four_way_agreement\"])\n    split = rel.get(\"retrieval_split_agreement\")\n    if split is not None:\n        check(\"retrieval-gate agreement %\", round(100 * split), PAPER[\"split_agreement\"])",
+    "why": "These comparisons only show that failure_stage_coding.json repeats the paper constants; they do not independently establish the recode count, kappa, or agreement rates from primary coder decisions, contradicting the script's claim to recompute every deferred claim.",
+    "fix": "Ship the paired blind-recode assignments and calculate all four reliability quantities from those assignments in verify_claims.py."
+   },
+   {
+    "severity": "concern",
+    "what": "The check named correctness loss falls equally on both sides is tautological because its pass flag is the literal True regardless of the computed counts or Fisher result.",
+    "evidence": "results.append((\"correctness loss falls equally on both sides\",\n                    f\"{eff_to_c}/{eff_n} vs {gap_to_c}/{gap_n}\", \"not concentrated\",\n                    True, f\"one-sided Fisher p={p:.2f}\"))",
+    "why": "scripts/verify_claims.py --check cannot fail this claimed result under any data, so including it among matching recomputed claims provides no verification.",
+    "fix": "Remove this entry from the pass-counted checks and report the contingency table and p-value descriptively, or replace True with a predeclared, defensible criterion that can fail."
+   }
+  ],
+  "searched": "I enumerated all 41 normal-path results in verify_claims.py: 36 derive counts, rates, transitions, quote matches, or retrieval matches from row-level or stream data, while the five checks named in the findings are tautological."
+ },
+ "stats-correctness": {
+  "lane": "stats-correctness",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The effort-tier sign test incorrectly counts the two tied pairs in its binomial denominator, so it reports the wrong p-value.",
+    "evidence": "\"tier_pairs\": 18, \"tier_better\": 15, \"tier_ties\": 2, and f\"sign test p={sign_test_two_sided(better, pairs):.4f}, ties in n only\"",
+    "why": "An exact sign test discards ties, so these data are 15 better versus 1 worse with n=16 and two-sided p=0.0005, not 15 successes in n=18 with p=0.0075.",
+    "fix": "Call sign_test_two_sided(better, pairs - ties) and change the note to state that ties are excluded from n."
+   },
+   {
+    "severity": "blocker",
+    "what": "The claimed equality of correctness loss is unconditionally marked successful and is assessed with only one Fisher tail.",
+    "evidence": "results.append((\"correctness loss falls equally on both sides\", f\"{eff_to_c}/{eff_n} vs {gap_to_c}/{gap_n}\", \"not concentrated\", True, f\"one-sided Fisher p={p:.2f}\"))",
+    "why": "With the efficient-baseline row first, fisher_right tests only whether correctness loss is higher on that side; concentration on the cost-gap side drives this tail toward 1, and the literal True prevents --check from rejecting the claim in either case. A one-sided non-rejection also cannot establish equality.",
+    "fix": "Replace the one-sided calculation with the paper's stated two-sided or pre-specified equivalence test and make the result's pass flag depend on that test rather than literal True."
+   },
+   {
+    "severity": "concern",
+    "what": "sign_test_two_sided is not actually two-sided when k is below n/2.",
+    "evidence": "tail = sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n; return min(1.0, 2 * tail)",
+    "why": "The implementation always doubles the upper tail, so a result in the lower tail is capped at 1 instead of receiving the symmetric exact p-value; the current two calls happen to pass upper-tail counts, but the helper's advertised statistic is incorrect.",
+    "fix": "Compute the tail from min(k, n - k), or sum outcomes whose binomial probability is no greater than the observed outcome's probability."
+   }
+  ],
+  "searched": "Checked both sign-test call sites, Fisher's hypergeometric formula and row orientation, the sidedness and unconditional pass status of each reported test, and every round(100 * ...) percentage expression; no percentage-rounding defect is visible from the supplied payload."
+ },
+ "quote-audit-logic": {
+  "lane": "quote-audit-logic",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The quote audit can certify a decisive quote that is not present in the agent record because it accepts only the quote's first 45 normalized characters.",
+    "evidence": "if len(q) >= 25 and (q[:90] in hay or q[:45] in hay):",
+    "why": "This does not support the reported quote-found counts: in the supplied 2QiXwd8 bundle, the instruction text beginning \"lowest precedence. Whitespace and empty entries are ignored, duplicate sources are applied only once\" is absent as a whole from records, but its first 45 normalized characters occur in the agent's shorter restatement, so this rule accepts the reconstructed instruction quote anyway. The same weakness can accept a suffix reconstructed from the efficient reference whenever only its opening 45 characters were written by the agent.",
+    "fix": "Require the complete normalized quote to occur in records, ideally within the cited record items, instead of accepting q[:45] or q[:90]."
+   },
+   {
+    "severity": "blocker",
+    "what": "The F1 branch increments the value reported as quotes found in stream even though it performs no quote check and explicitly says no quote exists.",
+    "evidence": "ok += 1                       # absence has no quote to verify",
+    "why": "The result is emitted under \"of those, quote found in stream\", so the single shipped F1 case is counted as verified evidence without any quote and can inflate PAPER[\"quote_f_ok\"] rather than support it.",
+    "fix": "Exclude F1 from the quote-audit denominator and report it separately as not applicable, then recompute the F-side checked and found counts."
+   }
+  ],
+  "searched": "Checked check_quotes end to end, confirmed that its haystack is only b[\"records\"] rather than the adjacent instruction or efficient_mechanism fields, exercised the 45-character rule against the supplied streams, and traced the F1 path into the reported quote-found count."
+ },
+ "mechanical-check": {
+  "lane": "mechanical-check",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The claimed retrieval check is vacuous because at least 18 of its 79 extracted identifiers are generic programming words and the two-hit rule passes both complete sample streams on generic words alone.",
+    "evidence": "idents = {w for w in re.findall(r\"[A-Za-z_][A-Za-z0-9_]{4,}\", ref)} | if any(f in hay for f in files) or sum(1 for i in idents if i in hay) >= 2:",
+    "why": "Using the conservative generic subset append, cached, Check, const, continue, Create, custom, error, fields, found, import, index, range, return, strings, struct, switch, and update, each complete bundled stream contains 11 hits; both therefore pass without any task-specific identifier, an estimated generic-only false-positive rate of 2/2 (100%), so 120/120 cannot support retrieval without model judgment.",
+    "fix": "Filter language keywords and common code/English words, require a distinctive task-specific symbol or normalized file-path match, and validate the threshold against unrelated-stream negative controls before reporting retrieval coverage."
+   }
+  ],
+  "searched": "I reproduced the exact identifier and file extraction on all three bundled records, counted matches in the two complete streams and the truncated third prefix, and reran the threshold using a conservative generic-word-only subset."
+ },
+ "regression-derivation": {
+  "lane": "regression-derivation",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The checker validates observed metrics and pre-change specifications from the same generated regression file instead of independently deriving them.",
+    "evidence": "\u201cspec = regression[\"specifications\"].get(gap[\"task\"])\u201d and \u201cmetrics = record[\"metrics\"]\u201d",
+    "why": "A wrong hard-coded baseline or incorrectly extracted metric can be written by the builder and silently accepted by the checker, so the two can agree without proving the values against the shipped record streams or an independent pre-change source.",
+    "fix": "Make regression_check.py re-extract each metric from the corresponding shipped record stream and obtain pre-change values and budgets from an independent authoritative source rather than regression_metrics.json."
+   }
+  ],
+  "searched": "Compared the builder and checker task-set derivations, population guards, baseline and budget comparisons, counterexample handling, and all 18 shipped per-patch metric rows."
+ },
+ "scrub-regex": {
+  "lane": "scrub-regex",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The case-sensitive path regex leaves alternate-case home paths containing an unlisted username unsanitized and undetected.",
+    "evidence": "LOCAL_PATH = re.compile(r\"/Users/[^/\\s\\\"'\\\\]+|[A-Za-z]:\\\\Users\\\\[^\\\\\\s\\\"']+\")",
+    "why": "`/users/aaronpang/project`, `/USERS/YUANBOPANG/project`, `C:\\users\\pangyuanbo\\project`, and `c:\\USERS\\DACLUB\\project` matched the former case-insensitive regex but not this one; KNOWN_PII still catches each case-insensitively. `/users/jdoe/project`, `/USERS/JDOE/project`, `C:\\users\\jdoe\\project`, and `c:\\USERS\\JDOE\\project` also matched before but do not now, and KNOWN_PII catches none, so an unlisted local username can break double-blind anonymity.",
+    "fix": "Keep the route-safe scrubber, but add a separate conservative detector for alternate-case home paths\u2014at minimum a case-insensitive Windows Users-path detector\u2014and fail the build when it matches an unlisted username."
+   },
+   {
+    "severity": "blocker",
+    "what": "The anonymous-artifact scan is defined but never invoked anywhere in the supplied builder payload.",
+    "evidence": "def scan(stage: Path) -> None:",
+    "why": "A call-site search finds only this definition, so even defects that its checks recognize cannot raise `SystemExit` during the build; the payload ends in the cache-removal loop without calling `scan(stage)`.",
+    "fix": "Call `scan(stage)` after cache removal and before manifest generation or ZIP creation."
+   }
+  ],
+  "searched": "Compared the old case-insensitive and current case-sensitive regexes on Unix and Windows paths with known and unknown usernames, traced KNOWN_PII substitution, searched every scan call site, and followed the supplied build tail."
+ },
+ "supplement-vs-zip": {
+  "lane": "supplement-vs-zip",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/fcode_f1_check.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "\\texttt{scripts/fcode\\_f1\\_check.py} reproduces this.",
+    "why": "The claimed mechanical F1 reproduction cannot be run from the artifact, so the artifact cannot support this reproducibility claim.",
+    "fix": "Add scripts/fcode_f1_check.py to the ZIP and MANIFEST.sha256, or remove the reproduction claim."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/dispatch_fcode_recheck.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "\\texttt{scripts/dispatch\\_fcode\\_recheck.py} defines the boundary and",
+    "why": "The cited implementation of the F3/F4 recoding boundary does not ship, so the artifact cannot support the stated coding check.",
+    "fix": "Add scripts/dispatch_fcode_recheck.py to the ZIP and MANIFEST.sha256, or remove the file citation and unsupported reproduction claim."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement cites data/fcode_recheck.json as the recorded outcome, but that path is absent from the shipped ZIP listing.",
+    "evidence": "\\texttt{data/fcode\\_recheck.json} records the outcome.",
+    "why": "The promised outcome record does not ship, leaving the reported F3/F4 re-examination unsupported by the artifact.",
+    "fix": "Add data/fcode_recheck.json to the ZIP and MANIFEST.sha256, or change the citation to the actual shipped file containing this outcome."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/quote_audit.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "reported claims more conservative. \\texttt{scripts/quote\\_audit.py} reproduces",
+    "why": "The load-bearing quote audit and its emitted counts cannot be reproduced from the shipped artifact.",
+    "fix": "Add scripts/quote_audit.py to the ZIP and MANIFEST.sha256, or remove the reproduction claim."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/awareness_frame.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "\\texttt{scripts/awareness\\_frame.py} rebuilds the frame from the committed",
+    "why": "The claimed derivation of the awareness denominator cannot be rebuilt from the artifact as stated.",
+    "fix": "Add scripts/awareness_frame.py to the ZIP and MANIFEST.sha256, or remove the rebuild claim."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/ablation_localized.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "scored as a failure instead. \\texttt{scripts/ablation\\_localized.py} recomputes",
+    "why": "The intervention outcomes and transition table are explicitly delegated to a script that does not ship, so those claims are not reproducible from the artifact.",
+    "fix": "Add scripts/ablation_localized.py to the ZIP and MANIFEST.sha256, or remove both citations and the recomputation claim."
+   },
+   {
+    "severity": "blocker",
+    "what": "The supplement promises scripts/fig_intervention.py, but that path is absent from the shipped ZIP listing.",
+    "evidence": "\\texttt{scripts/fig\\_intervention.py} draws the figure from the same source.",
+    "why": "The cited figure-generation path is unfulfilled, so the artifact does not provide the claimed route to regenerate the intervention figure.",
+    "fix": "Add scripts/fig_intervention.py to the ZIP and MANIFEST.sha256, or remove the figure-generation claim."
+   }
+  ],
+  "searched": "Checked all 17 unique artifact file or directory paths named by the supplement, including the archive root and repeated citations, against all 624 ZIP listing entries; 10 resolve and the seven paths reported above do not."
+ },
+ "intervention-six-arms": {
+  "lane": "intervention-six-arms",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The shipped intervention data does not identify the claimed Kimi no-output trial, so it cannot establish that this trial was scored as FAIL(correctness) rather than dropped.",
+    "evidence": "\"One Kimi trial produced no output at all across two attempts.\"",
+    "why": "The 17 Kimi rows contain only baseline and invariant_stated outcome codes plus model, task, and tier; none carries a no-output or attempt-status marker, so the paper's scoring assertion and its claimed conservative direction are not reproducible from the payload.",
+    "fix": "Annotate the affected Kimi pair with the no-output/two-attempt status and make the intervention checker assert that the annotated invariant_stated outcome is C and remains in the 102-pair population."
+   }
+  ],
+  "searched": "Recomputed the 102-row population, six 17-task configurations, both transition margins, the 3x3 transition table, pooled and per-configuration rot/pass percentages, summary fields, and all 17 Kimi rows; all arithmetic matches, but no row marks the no-output trial."
+ },
+ "anonymity-streams": {
+  "lane": "anonymity-streams",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "An extracted record stream contains a direct pointer to an external Git repository.",
+    "evidence": "https://github.com/mvdan/gofumpt.git",
+    "why": "The artifact explicitly must contain no pointer to an external repository under the stated double-blind requirement.",
+    "fix": "Redact external repository URLs from the record streams before packaging the supplement."
+   },
+   {
+    "severity": "concern",
+    "what": "Extracted streams expose the agent runtime's home-directory and vendor-specific tooling layout.",
+    "evidence": "/root/.grok",
+    "why": "This is unsanitized infrastructure metadata in the highest-risk verbatim stream content and could invite an anonymity objection.",
+    "fix": "Normalize absolute home and tooling paths to neutral placeholders such as <HOME> across every extracted stream."
+   }
+  ],
+  "searched": "Checked all three provided stream samples for usernames, home directories, hostnames, emails, credentials, account or job identifiers, cloud and registry endpoints, API URLs, external repositories, UUIDs, IP addresses, and absolute filesystem paths."
+ },
+ "supplement-vs-paper": {
+  "lane": "supplement-vs-paper",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The locked paper promises record-index citations in the supplement, but the supplement only says the coder produced and required indices and never reports any concrete trajectory-to-record citation.",
+    "evidence": "The full four-code implementation, record-index citations, and coding protocol are reported in the supplement.",
+    "why": "This is an unfulfilled reproducibility promise in the locked paper: the supplement supplies the taxonomy, prompt, and aggregate audits, but not the promised record-index evidence.",
+    "fix": "Add a generated supplement table or appendix listing the record-index citation for every coded cost-gap trajectory."
+   },
+   {
+    "severity": "concern",
+    "what": "The Network Exposure Audit repeats the paper's already-stated exposure count, ineligibility rule, and disabled-search disposition despite the supplement's only-deferred-material rule.",
+    "evidence": "An exposure audit found a scaffold search tool supplying pre-crawled text in 53 trial records; those are ineligible, and every reported replacement was rerun with server-side search disabled. / The server-side search channel that can bypass the container boundary appeared in 53 of 898 audited trial records; any trial exposed to it is ineligible.",
+    "why": "The duplicate result consumes supplement space without delivering material deferred by the paper and contradicts the supplement's stated editorial rule.",
+    "fix": "Remove the repeated 53-record result and eligibility statement, retaining only genuinely new audit detail such as the 898-record denominator and provider-specific channel coverage."
+   }
+  ],
+  "searched": "I searched every occurrence of supplement-related defer/report language in the main paper, mapped all five explicit promises to the supplement sections and inputs, and compared the supplement sections against the main paper for duplicated claims."
+ }
+}

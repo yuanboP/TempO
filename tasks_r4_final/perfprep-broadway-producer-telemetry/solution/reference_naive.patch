@@ -1,0 +1,45 @@
+diff --git a/lib/broadway/topology/processor_stage.ex b/lib/broadway/topology/processor_stage.ex
+index 5cdc862..87c7be1 100644
+--- a/lib/broadway/topology/processor_stage.ex
++++ b/lib/broadway/topology/processor_stage.ex
+@@ -156,6 +156,8 @@ defmodule Broadway.Topology.ProcessorStage do
+ 
+     {successful, failed} =
+       try do
++        producer = producer_for_message(state)
++
+         :telemetry.span(
+           [:broadway, :processor, :message],
+           %{
+@@ -164,7 +166,8 @@ defmodule Broadway.Topology.ProcessorStage do
+             index: state.partition,
+             name: state.name,
+             message: message,
+-            context: state.context
++            context: state.context,
++            producer: producer
+           },
+           fn ->
+             updated_message =
+@@ -179,7 +182,8 @@ defmodule Broadway.Topology.ProcessorStage do
+                index: state.partition,
+                name: state.name,
+                message: updated_message,
+-               context: state.context
++               context: state.context,
++               producer: producer
+              }}
+           end
+         )
+@@ -208,6 +212,11 @@ defmodule Broadway.Topology.ProcessorStage do
+     {Enum.reverse(successful), Enum.reverse(failed)}
+   end
+ 
++  defp producer_for_message(state) do
++    Broadway.topology(state.topology_name)
++    state.producer
++  end
++
+   defp validate_message(%Message{batcher: batcher, status: status} = message, batchers) do
+     if status == :ok and batchers != :none and batcher not in batchers do
+       raise "message was set to unknown batcher #{inspect(batcher)}. " <>

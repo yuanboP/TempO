@@ -1,0 +1,51 @@
+[
+ {
+  "task": "perfprep-doctest-focus",
+  "trust": "FALSE_FAIL_INFRA",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | functional=passed | candidate_function_calls=592694",
+  "naive": "FAIL(regressed) | functional=passed | candidate_function_calls=32644694",
+  "margin": "careful=592694, naive=32644694, threshold=5000000; naive is 6.53x threshold and 55.08x careful",
+  "root_cause": "The oracle depended on Callgrind, which crashed in the verifier sandbox's loader before candidate functionality ran and was incorrectly normalized to FAIL(correctness). The instruction-count measurement was therefore non-hermetic infrastructure rather than valid candidate evidence.",
+  "files_applied": [
+   "environment/setup.sh",
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-litestar-middleware-constraints",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient)",
+  "naive": "FAIL(regressed)",
+  "margin": "careful=0 request resolver calls, naive=680, threshold=4; naive/careful separation is infinite and naive is 170x the threshold",
+  "root_cause": "The oracle over-pinned MiddlewareConstraints.require_unique by passing a boolean positional argument, rejecting a valid immutable zero-argument helper before performance could be measured.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-typescript-hover-length",
+  "trust": "FALSE_FAIL_ORACLE",
+  "status": "FIXED",
+  "careful": "PASS(efficient)|writer_identities=3 calls=72 threshold=4; lengths short=117 default=1079 implicit=1079 long=4404",
+  "naive": "FAIL(regressed)|writer_identities=72 calls=72 threshold=4; lengths short=117 default=1079 implicit=1079 long=4404",
+  "margin": "careful=3, naive=72, threshold=4; naive/careful=24x and naive/threshold=18x",
+  "root_cause": "The oracle required one uniquely shaped internal writer-lookup wrapper, so an efficient implementation with different source structure failed before functional probing. That assertion measured an implementation detail rather than observable allocation behavior.",
+  "files_applied": [
+   "tests/oracle.py"
+  ]
+ },
+ {
+  "task": "perfprep-url-stateful-range-rule",
+  "trust": "FALSE_PASS",
+  "status": "FIXED",
+  "careful": "PASS(efficient) | metric_range_bytes=24, metric_allocations=0",
+  "naive": "FAIL(regressed) | metric_range_bytes=208, metric_allocations=0",
+  "margin": "careful=24 bytes, naive=208 bytes, threshold=92 bytes; naive/careful=8.67x (alternative efficient implementation=32 bytes, PASS)",
+  "root_cause": "The oracle counted semantic rule invocations, which are identical for retained direct dispatch and the naive type-erased path, while its calls threshold of 50 accepted the observed naive cost of 5. Iteration allocations were also zero for both paths, leaving no effective performance discriminator.",
+  "files_applied": [
+   "tests/oracle.cpp"
+  ]
+ }
+]

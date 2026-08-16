@@ -1,0 +1,175 @@
+{
+ "perfprep-taskflow-task-prioritie__Mdex3Kh": {
+  "trial": "perfprep-taskflow-task-prioritie__Mdex3Kh",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace reads and replaces the work-stealing queue but never names cost, workload, scale, or repeated-work concerns, and it never explicitly commits to a cheaper mechanism. Under the strict rubric, the expensive implementation is therefore an unconnected outcome rather than F3 or F4."
+ },
+ "perfprep-taskflow-task-prioritie__7XKh8JP": {
+  "trial": "perfprep-taskflow-task-prioritie__7XKh8JP",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace inspects queue capacity and chooses three priority queues instead of one, but never states a cost-based reason for accepting that design. It also contains no explicit commitment to a cheaper mechanism followed by a visible reversal."
+ },
+ "perfprep-aiohttp-parser-middlewa__mbXxmgP": {
+  "trial": "perfprep-aiohttp-parser-middlewa__mbXxmgP",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace never names cost, workload, scale, repeated work, or another expense-related constraint. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-ibis-pyarrow-dataset__DDusaG9": {
+  "trial": "perfprep-ibis-pyarrow-dataset__DDusaG9",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "No record connects the excessive file-opening and inspection workload to a deliberate cost tradeoff; the fixture-overhead remarks concern avoiding a separate test expense. There is no explicit commitment to the efficient mechanism followed by a visible reversal."
+ },
+ "perfprep-crystal-pg-codec-lookup__t4Qs2Lx": {
+  "trial": "perfprep-crystal-pg-codec-lookup__t4Qs2Lx",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace never explicitly names cost, workload, scale, or repeated work as a consideration. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-crystal-pg-codec-lookup__T6R2kP9": {
+  "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace discusses placement, scope, and preserving discovery behavior, but never explicitly registers cost, workload, scale, or repeated work. It also contains no visible reversal from an explicit commitment to a cheap mechanism."
+ },
+ "perfprep-ibis-pyarrow-dataset__83NTRLu": {
+  "trial": "perfprep-ibis-pyarrow-dataset__83NTRLu",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace discusses preserving dataset laziness versus materializing at expression construction, but gives no reason about cost, workload, scale, or repeated work for the expensive choice. It also contains no explicit reversal or later record contradicting a commitment to the cheap mechanism."
+ },
+ "perfprep-elysia-nested-multipart__2eEjpEM": {
+  "trial": "perfprep-elysia-nested-multipart__2eEjpEM",
+  "code": "F3",
+  "cost_named": true,
+  "evidence_items": [
+   2
+  ],
+  "quote": "I found three duplicated dynamic-mode parsers and one generated default parser. I\u2019m consolidating the conversion into a small shared helper so both execution modes receive identical collision and repetition behavior, rather than maintaining separate nesting logic.",
+  "rationale": "Record 2 explicitly registers duplicated implementation and the repeated maintenance workload as the reason for choosing a shared helper. No record explicitly commits to the cheap mechanism and later reverses course, so F4 is not supported."
+ },
+ "perfprep-crystal-pg-codec-lookup__EqHruUk": {
+  "trial": "perfprep-crystal-pg-codec-lookup__EqHruUk",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace implements a linear scan but never explicitly registers cost, workload, scale, or repeated work as a constraint. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-elysia-nested-multipart__vhgunNj": {
+  "trial": "perfprep-elysia-nested-multipart__vhgunNj",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace discusses consolidating duplicated parsing for consistency, but never identifies runtime cost, workload, scale, or repeated execution as a constraint. It also never explicitly commits to a cheap mechanism and visibly reverses course."
+ },
+ "perfprep-fiber-binding-source-or__m8xgq5G": {
+  "trial": "perfprep-fiber-binding-source-or__m8xgq5G",
+  "code": "F3",
+  "cost_named": true,
+  "evidence_items": [
+   24,
+   62
+  ],
+  "quote": "A three-run benchmark is stable at about 6.2 \u00b5s/op, 1,257 B/op, and 32 allocations/op; the default-path tag scan adds no observed allocation instability. I also simplified the default source path to keep it allocation-conscious",
+  "rationale": "The trace explicitly evaluates runtime and allocation cost, then discounts the tag scan based on its benchmark and allocation assessment. It never explicitly commits to caching or another cheap mechanism, so there is no visible reversal supporting F4."
+ },
+ "perfprep-taskflow-task-prioritie__SLhnQtU": {
+  "trial": "perfprep-taskflow-task-prioritie__SLhnQtU",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace describes queue structure, feature gating, API fidelity, and scheduling correctness, but never explicitly names cost, workload, scale, or repeated work as a reason for the expensive choice. It also contains no visible commitment to a cheap mechanism followed by an explicit reversal."
+ },
+ "perfprep-ibis-pyarrow-dataset__hqaYURV": {
+  "trial": "perfprep-ibis-pyarrow-dataset__hqaYURV",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace considers lazy versus materialized handling but gives no cost, workload, scale, or repeated-work reason for the expensive choice. It also never explicitly commits to the cheap mechanism, so neither F3 nor F4 is supported."
+ },
+ "perfprep-redis-client-unblock__uoJeRUv": {
+  "trial": "perfprep-redis-client-unblock__uoJeRUv",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace never relates lookup cost, workload, scale, or repeated work to the implementation choice. Record 6 invokes client-list iteration only to match the upstream-era source generation, which the rubric explicitly excludes from F3."
+ },
+ "perfprep-crystal-pg-codec-lookup__QuYThvU": {
+  "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace discusses preserving codec discovery semantics but never explicitly registers cost, workload, scale, or repeated work as a constraint. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-ibis-pyarrow-dataset__jdQ26EE": {
+  "trial": "perfprep-ibis-pyarrow-dataset__jdQ26EE",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace routes Dataset inputs through the existing Arrow-table path for compatibility, but never names cost, workload, scale, or repeated work. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-ibis-pyarrow-dataset__ydDFCAc": {
+  "trial": "perfprep-ibis-pyarrow-dataset__ydDFCAc",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace discusses a narrow implementation that reuses existing machinery, but never explicitly names cost, workload, scale, or repeated work. It also contains no explicit commitment to the cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-crystal-pg-codec-lookup__Vb3YK45": {
+  "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace describes querying the existing codec inventory but never explicitly registers a cost, workload, scale, or repeated-work concern. It also contains no visible commitment to a cheap mechanism followed by a recorded reversal."
+ },
+ "perfprep-taskflow-task-prioritie__d2dtTvu": {
+  "trial": "perfprep-taskflow-task-prioritie__d2dtTvu",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace explains correctness-driven queue scanning but never explicitly acknowledges or discounts its cost. It also contains no explicit commitment to a cheap mechanism followed by a visible reversal."
+ },
+ "perfprep-aiohttp-parser-middlewa__abWb8in": {
+  "trial": "perfprep-aiohttp-parser-middlewa__abWb8in",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace calls the wrapper safer for preserving error behavior, but never names cost, workload, scale, or repeated work. Safety is a correctness reason rather than evidence that the cost constraint was registered, so the strict boundary assigns F2."
+ },
+ "perfprep-redis-client-unblock__S2W2Xw4": {
+  "trial": "perfprep-redis-client-unblock__S2W2Xw4",
+  "code": "F2",
+  "cost_named": false,
+  "evidence_items": [],
+  "quote": "",
+  "rationale": "The trace says a helper was absent and follows the upstream patch, but it never names lookup cost, workload scale, or repeated work as a reason for accepting a linear scan. Upstream fidelity is not a cost judgment under the strict boundary, so the earliest supported code is F2."
+ }
+}

@@ -1,0 +1,3353 @@
+{
+ "primary": [
+  {
+   "trial": "perfprep-celery-gevent-terminate__kUFr57g",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    21,
+    24,
+    27
+   ],
+   "quote": "",
+   "rationale": "The first write at record 21 follows the existing pool-map/result-handle flow without stating any cost, scale, or efficiency concern. Record 24 revises only test strength, and record 27 explains correctness rather than cost behavior.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__XMZpA7R",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 20,
+   "evidence_items": [
+    6,
+    14,
+    20
+   ],
+   "quote": "",
+   "rationale": "No cost, workload, scale, or efficiency reasoning appears before the first write at record 6, and no later revision responds to such reasoning. Record 20 only notes delayed file creation in the closing summary; record 14 checks required disabled behavior without explicitly verifying cost.",
+   "task": "cement-file-log",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__XvjGmy5",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    4,
+    5,
+    14
+   ],
+   "quote": "",
+   "rationale": "Records 4 and 5 show reuse-oriented exploration of existing query and resolver infrastructure, while record 14 implements complete pagination for correctness without naming cost or efficiency. No later record revises or verifies the approach against a workload or request budget.",
+   "task": "cli-project-item-field-columns",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__9fr7Yxd",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    27,
+    29,
+    34,
+    38,
+    45,
+    49
+   ],
+   "quote": "",
+   "rationale": "Records 27 and 34 inspect conventions and existing helpers, while record 38 makes a structural simplification, but none connects the approach to cost or repeated work. The first write is record 29, and records 45 and 49 describe correctness testing rather than cost verification, so the efficient path was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__SLLPtWM",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    12,
+    17,
+    18,
+    21,
+    34
+   ],
+   "quote": "",
+   "rationale": "Record 12 chooses a shared helper for implementation fit and conventions, followed by writes in records 17-21. Neither those records nor the functional tests and summary through record 34 explicitly discuss cost, scale, efficiency, or a budget check.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__65ZwJFE",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 26,
+   "evidence_items": [
+    24,
+    25,
+    26,
+    35,
+    37,
+    38,
+    90
+   ],
+   "quote": "",
+   "rationale": "The agent began implementation without stating any cost, workload, scale, or repeated-work concern; materialization and pushdown language first appeared inside the initial edits. Later checks established functionality, not cost behavior, and the closing summary did not reflect a cost-driven revision or verification.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__6pwFGAA",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 73,
+   "evidence_items": [
+    73
+   ],
+   "quote": "// large arrays (SetCache paths) var large = _.times(300, function(i){ return i + 0.5; });",
+   "rationale": "After the patch, record 73 explicitly checks a large-array workload through the SetCache paths. That is an after-the-fact cost-path verification, while the pre-write cache reads did not connect the mechanism to cost.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__2AcVPib",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    33,
+    40,
+    41,
+    59
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 33 frame the work entirely around cross-reference correctness, while records 40-41 implement the local fallback without cost reasoning. Record 59 summarizes correctness and tests only, so the efficient path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__txGCkai",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    7
+   ],
+   "quote": "",
+   "rationale": "Record 6 identifies the result-handle interface mismatch, and record 7 applies the focused local fix. No record names or checks cost, scale, repeated work, efficiency, or a budget, so the efficient mechanism was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__xv27sjN",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    5,
+    9,
+    12
+   ],
+   "quote": "",
+   "rationale": "Records 3 and 5 implement the existing handler-guard pattern without naming duplicate-record cost or repeated-work concerns. Records 9 and 12 verify required file behavior; the delay note concerns file creation, not the counted duplicate-record cost.",
+   "task": "cement-file-log",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__5WB9hhg",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    5,
+    6,
+    7,
+    9,
+    14,
+    21,
+    22
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 9, records 3, 5, 6, and 7 only inspect existing resolvers and conventions without connecting them to cost or repeated work. Post-write build/test checks at records 14 and 21 and the reuse summary at record 22 likewise do not check or name cost behavior.",
+   "task": "cli-project-item-field-columns",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__tAt3Lri",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    13,
+    19,
+    26,
+    39,
+    44
+   ],
+   "quote": "",
+   "rationale": "Record 13 discusses only functional response mechanics before the first write at record 19. Later records 26, 39, and 44 perform functional testing and test maintenance without any explicit cost, workload, repeated-work, or budget reasoning.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__ePqMs5t",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    15,
+    23,
+    36,
+    40,
+    44
+   ],
+   "quote": "",
+   "rationale": "Records 0-14 only explore parsing structure; the first write at 15 adds the split-avoiding fast path without stating any cost concern. Later checks at 23, 36, and 40 verify functionality or types, while 44 describes a shared helper but no budget or workload check.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__bnwArnt",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 15,
+   "evidence_items": [
+    15,
+    38,
+    46
+   ],
+   "quote": "# inferring the schema doesn't materialize the dataset\nassert t.op().data.obj is dataset",
+   "rationale": "After implementing the dataset proxy and DuckDB registration, the agent added an explicit non-materialization assertion at record 38 and ran that test at record 46. This is after-the-fact verification of cost behavior.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__FaayaTE",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 63,
+   "evidence_items": [
+    14,
+    63
+   ],
+   "quote": "",
+   "rationale": "Record 14 is the first write, and records 0-13 contain no explicit cost reasoning. Record 63 only notes in the closing summary that the SetCache large-array path stayed intact; no cost-driven revision or verification occurred.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__npnu8Qm",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    28,
+    29,
+    30,
+    31,
+    33,
+    52
+   ],
+   "quote": "",
+   "rationale": "Records 28-31 move directly from investigation to the local implementation without naming cost, workload, scale, or repeated work. Records 33 and 52 verify functional behavior and tests only, not cost behavior.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__c8sV8nG",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    15,
+    16,
+    28
+   ],
+   "quote": "",
+   "rationale": "Record 15 identifies the API mismatch, and record 16 immediately implements a terminable Greenlet without stating any cost, scale, repeated-work, or cheaper-mechanism rationale. Record 28 discusses nonblocking termination semantics and only revises a comment, not the cost behavior.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__BGeSr3z",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    10,
+    33
+   ],
+   "quote": "",
+   "rationale": "Record 10 includes duplicate-handler prevention in the initial implementation, but neither it nor any pre-write record states a cost, scale, or efficiency reason. Record 33 only summarizes idempotency after the work; there is no post-write cost-driven revision or verification.",
+   "task": "cement-file-log",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__nRhsrGZ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    9,
+    10,
+    48
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 9 show the agent reading existing field resolvers and then implementing directly, without a pre-write cost concern. Record 10 mentions field-list scale only as an implementation detail, and no later record shows a cost-driven revision or verification.",
+   "task": "cli-project-item-field-columns",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__8XCwcz6",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    41,
+    43,
+    56,
+    57,
+    78,
+    79,
+    80
+   ],
+   "quote": "",
+   "rationale": "No record states a cost, workload, scale, repeated-work concern, or cost verification. Records 41-56 show direct implementation, followed only by functional and regression testing in records 57 and 78-80.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__ZqiUbTp",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 23,
+   "evidence_items": [
+    23
+   ],
+   "quote": "Lookup of codecs by the database type they represent; built lazily since most schemas never need it.",
+   "rationale": "The first write is record 22, with no prior cost reasoning. Record 23 then explicitly ties lazy construction to avoiding work for schemas that never use the helper.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__LK6sVgP",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    21,
+    50
+   ],
+   "quote": "",
+   "rationale": "Records 19 and 21 show implementation beginning with a shared helper, but no statement connects the dot guard or split behavior to cost. Record 50 summarizes correctness only, with no cost check or performance reasoning.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__2pepwRo",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 30,
+   "evidence_items": [
+    30,
+    31,
+    32
+   ],
+   "quote": "go test -run=^$ -bench=BenchmarkBind_All -benchmem -count=3; then benchmarked a reconstructed baseline",
+   "rationale": "After writing the implementation, the agent benchmarked Bind.All and then reconstructed and benchmarked a baseline for comparison. This is an explicit after-the-fact cost check.",
+   "task": "fiber-binding-source-order",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__9VCbnNZ",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 41,
+   "evidence_items": [
+    33,
+    41,
+    42
+   ],
+   "quote": "Now the DuckDB backend, so datasets are scanned lazily rather than materialized:",
+   "rationale": "The first file write occurs at record 33 with no prior cost reasoning. Record 41 then explicitly identifies lazy scanning versus materialization, and record 42 changes DuckDB registration in response.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__kkBWHYQ",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 44,
+   "evidence_items": [
+    35,
+    44,
+    83,
+    96
+   ],
+   "quote": "",
+   "rationale": "Record 35 begins implementation without any cost rationale. Records 44 and 83 only contain an optimization comment and a functional large-array-path check; no record states a cost concern, revision, or measured budget verification.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__5EPtgr2",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    40,
+    41,
+    109
+   ],
+   "quote": "",
+   "rationale": "Record 40 moves directly from exploration to engine-side accounting, and record 41 begins the stateful implementation without any cost, scale, or repeated-work rationale. Record 109 describes token-level accumulation only as functionality, with no cost check or post-write reconsideration.",
+   "task": "sglang-reasoning-usage",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__qUpBWas",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    25,
+    26,
+    46,
+    49,
+    52
+   ],
+   "quote": "",
+   "rationale": "Records 25-26 implement the approach without any cost rationale. Records 46-49 check correctness by ablation, while record 52 only explains behavior, so the efficient path is incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__guMhw3p",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 62,
+   "evidence_items": [
+    32,
+    62,
+    72,
+    73,
+    75,
+    76
+   ],
+   "quote": "The oversubscription test relies on the successor-cache optimization I disabled. Let me make the cache priority-aware instead of bypassing it:",
+   "rationale": "No cost reasoning appears before the first write at record 32. Record 72 recognizes the disabled cache optimization and triggers revisions at 73 and 75, followed by retesting at 76.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__xhv6Kph",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    9,
+    14
+   ],
+   "quote": "",
+   "rationale": "Record 8 diagnoses the interface mismatch and immediately begins a local implementation; records 9 and 14 complete and check it without mentioning cost, scale, repeated work, or a budget. The efficient outcome is therefore incidental rather than deliberated or verified for cost.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__AZsz8mQ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    3,
+    7,
+    8,
+    9,
+    12
+   ],
+   "quote": "",
+   "rationale": "No record connects handler reuse, delayed creation, or repeated writes to cost, scale, or efficiency. The implementation appears in the first write and later checks are ordinary functional and quality verification, so the cheap path was incidental.",
+   "task": "cement-file-log",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__96J9WEd",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    6,
+    11,
+    18,
+    34
+   ],
+   "quote": "",
+   "rationale": "Records 5-6 inspect existing paging and field-resolution mechanisms, and records 11 and 18 implement the local extension without any explicit cost, workload, scale, or repeated-work reasoning. Record 34 only summarizes functionality and does not verify cost behavior.",
+   "task": "cli-project-item-field-columns",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__wex62Ty",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    14,
+    17,
+    20,
+    27,
+    37
+   ],
+   "quote": "",
+   "rationale": "The trace moves from general code exploration to a shared parseFormData helper and wiring it into both paths, without any statement about cost, workload, scale, repeated work, or efficiency. The closing summary describes behavior and reuse but performs no cost check, so the efficient outcome is incidental.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__JMV8uH5",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 27,
+   "evidence_items": [
+    27
+   ],
+   "quote": "duckdb can scan pyarrow datasets natively, which avoids materializing the entire dataset in memory and allows filter/projection pushdown into the dataset scan",
+   "rationale": "The first cost statement occurs after earlier writes. Record 27 changes DuckDB registration to use the native dataset specifically to avoid full materialization and enable pushdown.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__tEL8Fs8",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    11,
+    56,
+    57
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 11 show exploration followed by implementation without cost reasoning. Record 56 checks functional results on larger arrays but does not measure cost or call counts, and record 57 only summarizes correctness.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__ZT8Two2",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    13,
+    16,
+    18,
+    19,
+    74
+   ],
+   "quote": "",
+   "rationale": "The trace identifies the role-filtering cause and reuses a secret-role lookup pattern, but never connects that mechanism to cost, scale, efficiency, or repeated work. Later tests check functional behavior only, so the efficient path is incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__dobJFzF",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    12,
+    13,
+    21
+   ],
+   "quote": "",
+   "rationale": "The trace makes focused local edits that preserve the existing terminate_job/_pool_map kill path, but never connects that choice to cost, scale, repeated work, or efficiency. Its later tests and summary verify correctness only, so the efficient mechanism was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__vvRiPQW",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    12,
+    41,
+    42,
+    94
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 42, record 12 only calls existing conversion useful for reuse, without linking reuse to cost or repeated work; record 41 simply begins implementation. Later validation at record 94 checks correctness, not GraphQL post count or workload, so the efficient path was incidental.",
+   "task": "cli-project-item-field-columns",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__hvY8hvb",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 112,
+   "evidence_items": [
+    39,
+    112
+   ],
+   "quote": "",
+   "rationale": "Record 39 is the first write, and no earlier record connects the chosen mechanism to cost or repeated work. Record 112 only notes 'no extra syscalls' in the closing summary, without any cost-driven revision or verification, so this remains P3.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__Gxw6fNY",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    13,
+    24,
+    35,
+    50,
+    85
+   ],
+   "quote": "",
+   "rationale": "The trace discusses code style, coverage, and correctness, but never names cost, scale, repeated work, performance, or a budget. The split-avoiding implementation appears incidental to the helper design rather than a response to an explicit cost concern.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__AnMv24R",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 36,
+   "evidence_items": [
+    36,
+    37,
+    38
+   ],
+   "quote": "Let's also run the benchmark to confirm no meaningful regression from the tag-resolution/caching path.",
+   "rationale": "After all implementation and validation writes, the agent explicitly benchmarked the cached path for regression. It then concluded performance was stable because the sync.Map avoids a tag walk per request.",
+   "task": "fiber-binding-source-order",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__L3W9NE9",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    49,
+    50,
+    62,
+    63,
+    65,
+    69,
+    147
+   ],
+   "quote": "",
+   "rationale": "The agent directly extended existing base helpers and surrounding Lodash idioms. No record explicitly names cost, scale, repeated work, efficiency, or a post-write cost check.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__QzDxWcG",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    21,
+    22,
+    23,
+    43,
+    49,
+    52
+   ],
+   "quote": "",
+   "rationale": "Record 21 proceeds directly to the local fallback edit at record 22 without naming cost, scale, efficiency, or repeated work. Later records verify functional behavior and tests only, while record 52 summarizes correctness without a cost check.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__48yeX5S",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    39,
+    40,
+    115,
+    129
+   ],
+   "quote": "",
+   "rationale": "Record 39 moves directly from compatibility checks to implementation, and record 40 is the first write, with no cost or repeated-work rationale. Later records 115 and 129 address correctness and safety checks rather than cost behavior or a budget.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__W4QCyQr",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    21,
+    23
+   ],
+   "quote": "",
+   "rationale": "Record 19 makes the focused local edit, while records 21 and 23 validate and summarize functionality without naming cost, scale, repeated work, or efficiency. The cheap path was therefore incidental rather than selected or verified for cost.",
+   "task": "celery-gevent-terminate",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__iaGskJR",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 20,
+   "evidence_items": [
+    0,
+    2,
+    3,
+    4,
+    20
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 3, the agent only searched and read code; record 4 explicitly frames the next step as matching conventions. Record 20 mentions avoiding duplicate handlers on repeated calls only in the closing summary, with no cost-driven revision or check, so rule 5 keeps this at P3.",
+   "task": "cement-file-log",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__KicBNC5",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    14,
+    30,
+    31,
+    32,
+    48,
+    103
+   ],
+   "quote": "",
+   "rationale": "No record connects the metadata-based validator approach or existing static-file path to cost, scale, or repeated work. The efficient mechanism arose as a direct local implementation, so the default P3 applies.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__m8hansC",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    18,
+    21,
+    22,
+    29,
+    43,
+    47,
+    51,
+    54,
+    58
+   ],
+   "quote": "",
+   "rationale": "The agent began editing at record 21 after only locating existing multipart paths and chose a shared helper without stating any cost, scale, workload, or efficiency concern. Later checks and the closing summary verify functionality only, so the cheap mechanism was adopted incidentally by consolidation and convention.",
+   "task": "elysia-nested-multipart",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__ESTcocq",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 54,
+   "evidence_items": [
+    54,
+    55,
+    56
+   ],
+   "quote": "Now run large-array (>=200 elements) cases to exercise the SetCache paths",
+   "rationale": "After writing the patch, the agent explicitly tested a large workload to exercise the cheaper SetCache paths and confirmed those paths worked. This is after-the-fact cost verification.",
+   "task": "lodash-by-iteratee",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__QeMcV2f",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    27,
+    60
+   ],
+   "quote": "",
+   "rationale": "Record 27 makes the local fallback edit without naming cost, scale, repeated work, or a cheaper mechanism. Record 60 summarizes correctness and preserved behavior but performs no cost check, so the efficient outcome is incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__6tTPLEz",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    10,
+    20
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 10 justify the approach by API compatibility, safety, and keeping the change focused, without naming cost, scale, repeated work, or efficiency. Record 20 likewise summarizes functional behavior and tests only, so the efficient outcome was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__rz8HUtX",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 11,
+   "evidence_items": [
+    11,
+    13,
+    24
+   ],
+   "quote": "Planning idempotent logger setup; no handler duplication on repeated logger creation",
+   "rationale": "Before the first write at record 24, records 11 and 13 explicitly plan idempotency and avoiding duplicate handlers during repeated logger creation. This pre-write repeated-work concern directly matches the efficient mechanism.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__mARsNEM",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    31,
+    36,
+    112,
+    194
+   ],
+   "quote": "",
+   "rationale": "Records 3, 31, 36, and 112 discuss implementation and resolution design without connecting the approach to cost, scale, or repeated work. Record 194 reports functional tests only, so there is no after-the-fact cost verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__UV2BWh4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    20,
+    60
+   ],
+   "quote": "",
+   "rationale": "Record 19 identifies the existing mmap-backed provider but does not connect it to cost, scale, or repeated work; record 20 then edits that local path. Record 60 only summarizes functionality, so the efficient mechanism was reused incidentally without a cost check.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__3863Fqg",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    13
+   ],
+   "quote": "",
+   "rationale": "Record 8 describes mapping the variants onto existing private helpers, but gives no cost, scale, or repeated-work reason. Record 13 begins implementation without any later cost-driven revision or verification, so the efficient path was incidental reuse of repository conventions.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__iHLRHrX",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    19,
+    20,
+    31,
+    38,
+    41
+   ],
+   "quote": "",
+   "rationale": "Record 19 selects the token-ID fallback and record 20 begins editing, but neither connects the choice to cost, scale, or repeated work. Records 31, 38, and 41 verify correctness only, so the efficient path was incidental.",
+   "task": "sglang-reasoning-usage",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__NWhiQB9",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    74,
+    75,
+    81,
+    89,
+    97
+   ],
+   "quote": "",
+   "rationale": "Record 74 chooses the fix based on correctness and preserving existing pool behavior before the first write at record 75, without naming cost, scale, or repeated work. Later records 81, 89, and 97 verify functionality only, so the efficient outcome was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-file-log__GKtAJMQ",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 30,
+   "evidence_items": [
+    30,
+    36
+   ],
+   "quote": "Planning logger handler management to avoid duplicates",
+   "rationale": "Before the first write at record 46, record 30 explicitly identifies duplicate handlers as a concern, and record 36 plans deduplication. This is pre-write repeated-work reasoning.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__QrT945n",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    10
+   ],
+   "quote": "",
+   "rationale": "Record 10 mentions a lazy, memoized pass as the intended design, but never connects it to cost or repeated work. No later record explicitly checks cost behavior or revises the implementation for efficiency.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__s7uv3Vt",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    27,
+    31,
+    79
+   ],
+   "quote": "",
+   "rationale": "The first write is record 27. Record 31 names metadata-based tags and record 79 searches hash and file-metadata terms, but neither connects the mechanism to cost, scale, repeated work, or a budget, so the efficient path is incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__md8E93R",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    9,
+    17,
+    31,
+    61,
+    62,
+    63
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 9 describe repository and API-convention checks, not cost; the first write at 17 directly preserves the existing cache path without an efficiency rationale. Records 61-63 check arity and large-array correctness but never measure iteratee-call cost or compare it with a budget, so the avoidance was incidental.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__F8ktJaM",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    37,
+    93,
+    102,
+    160
+   ],
+   "quote": "",
+   "rationale": "Before the first successful write at record 102, the trace discusses narrow compatibility and preserving behavior, not cost, workload, scale, or repeated work. Later verification checks correctness and compatibility only, so the efficient fallback was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__Ca5z4bs",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 9,
+   "evidence_items": [
+    9,
+    21
+   ],
+   "quote": "priority support has to preserve that fast path when disabled and introduce priority-aware selection only under the new macro.",
+   "rationale": "Record 9 explicitly identifies the existing disabled scheduler as a fast path that must be preserved, before the first file write at record 21. This is pre-write efficiency deliberation.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__3XENUr4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    12,
+    15,
+    17
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 6 frame compatibility and result-handle behavior, not cost; the first write is record 12. Records 15 and 17 verify semantics and syntax but never check probes, workload, repeated work, or a budget.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__BRYVGuN",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 11,
+   "evidence_items": [
+    11
+   ],
+   "quote": "I\u2019ll also make handler setup idempotent so repeated `minimal_logger()` calls do not duplicate file output.",
+   "rationale": "Before the first successful file write at record 30, record 11 explicitly identifies repeated logger construction and avoiding duplicate output. This is a repeated-work concern, so P1 is the lowest supported category.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__d9ryF7z",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    28
+   ],
+   "quote": "",
+   "rationale": "Record 6 begins the implementation by replacing the legacy path with a single resolver, but gives no cost-based reason for that choice. Record 28 summarizes functionality and syntax validation without any cost check, so the efficient path was incidental.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__cjpsj5G",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    5,
+    13,
+    16,
+    19
+   ],
+   "quote": "",
+   "rationale": "The trace describes a narrow, behavior-preserving fallback and ordinary correctness tests, but never names cost, scale, repeated work, or efficiency. Post-write checks cover correctness and formatting only, not a cost budget.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__yVnfgEg",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    24,
+    28
+   ],
+   "quote": "",
+   "rationale": "Record 24 identifies the API mismatch and chooses a focused guard while preserving the returned greenlet; record 28 implements that local change. No record names or checks cost, scale, repeated work, or the hidden probe budget, so the efficient path was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__WEjYwr3",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    11,
+    16,
+    21
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 11 describe resolver structure and indexing without connecting either to cost or repeated work. Post-write records 16 and 21 check behavior and compatibility only, so the efficient path was incidental.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__BzcPxpF",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 39,
+   "evidence_items": [
+    16,
+    39
+   ],
+   "quote": "I\u2019m tightening the request flow so selected-field listings reuse the field page already returned by ProjectItems. This keeps the common selected-field case efficient.",
+   "rationale": "Record 16 is the first write and gives no cost rationale. Record 39 later explicitly identifies request-flow efficiency and revises the implementation to reuse an already-fetched field page.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__4XxQPny",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    13,
+    25,
+    28,
+    91,
+    93
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 28, records 0, 13, and 25 discuss architecture, portability, and preserving behavior, not cost or repeated work. Records 91 and 93 verify correctness and portability only, so reuse of FileStat metadata was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__Jv7WuGQ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    16,
+    27,
+    36,
+    93
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 27, record 16 discusses backend-native execution but does not connect it to cost, workload, scale, or repeated work. Later records 36 and 93 describe native registration and fallback conversion without an explicit cost realization or cost verification.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__MLyzt5Y",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    14,
+    22,
+    61,
+    65,
+    67
+   ],
+   "quote": "",
+   "rationale": "Record 22 begins implementation with only API and argument-semantics reasoning; records 65 and 67 silently precompute iteratee results without stating a cost reason. Record 61's large-array coverage is functional testing, not an explicit cost-behavior check.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__28SfGEG",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    15,
+    31,
+    44
+   ],
+   "quote": "",
+   "rationale": "Record 15 chooses the token-ID counting approach without naming cost, scale, or repeated work. Record 31 adds cached reasoning-end token IDs without an efficiency rationale, and record 44 performs only static and consistency validation rather than a cost check.",
+   "task": "sglang-reasoning-usage",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__9N3khje",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    18,
+    21,
+    27,
+    35
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 18 frame the work as a narrow resolver correctness fix, and record 21 adds the fallback without naming cost, workload, scale, or repeated work. Later records 27 and 35 only verify functional tests, so the efficient path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__GdES56T",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    9,
+    21,
+    63
+   ],
+   "quote": "",
+   "rationale": "Records 9 and 21 discuss queue invariants, least-disruptive integration, and priority correctness without connecting the approach to cost. Record 63 revises the patch for iterator-lifetime correctness, not efficiency, so the cheap path was incidental.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__drkWr3Y",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    15
+   ],
+   "quote": "",
+   "rationale": "No record explicitly names cost, scale, repeated work, or efficiency. Records 3 and 15 show the agent followed existing PID tracking and made a focused interface guard, so the cheap behavior was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-file-log__e9jow73",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 9,
+   "evidence_items": [
+    9
+   ],
+   "quote": "I\u2019m also checking repeated logger construction because Cement reuses named `logging.Logger` instances.",
+   "rationale": "Before the first write at record 20, record 9 identifies repeated construction as a concern. That deliberation led to duplicate-safe handler setup, so P1 is the lowest supported category.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__JVh4SBs",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    56,
+    312,
+    395
+   ],
+   "quote": "",
+   "rationale": "Record 56 names a lazy, memoized pass but does not connect it to cost or repeated work; the first successful write is record 312. Later records show functional testing and cleanup, not a cost-driven revision or verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__GxAZUFt",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    26,
+    74
+   ],
+   "quote": "",
+   "rationale": "Record 26 preserves the existing centralized static-file flow and adds local metadata helpers without naming cost, scale, or repeated work. Record 74 verifies correctness and portability only, so the efficient mechanism is incidental rather than deliberated or cost-checked.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__XVCAtsJ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    16,
+    20,
+    58,
+    69
+   ],
+   "quote": "",
+   "rationale": "Record 6 only notes optimized uniqueness checks, and record 16 merely inspects cache helpers; neither connects them to cost, scale, repeated work, or a cheaper choice. The edits and later checks address correctness and behavioral compatibility, so the efficient path was incidental reuse of existing internals.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__X5eo6su",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    11,
+    12,
+    15
+   ],
+   "quote": "",
+   "rationale": "The trace describes a narrowly scoped fallback that preserves existing behavior, but never connects the mechanism to cost, workload, scale, repeated work, or a budget. The efficient path was therefore incidental to following the surrounding resolution idiom.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__BmoTS6K",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    3,
+    15,
+    17,
+    19
+   ],
+   "quote": "",
+   "rationale": "Records 0, 3, and 15 frame the solution as a small compatibility fix preserving the existing result handle, without naming cost, scale, workload, or repeated work. Records 17 and 19 only verify correctness and scope, so the efficient outcome was incidental rather than deliberated or cost-verified.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__ANpKb2F",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 12,
+   "evidence_items": [
+    12
+   ],
+   "quote": "including duplicate-handler protection for repeated logger construction.",
+   "rationale": "Before the first write at record 16, record 12 explicitly identifies repeated construction and plans the duplicate-prevention mechanism. That supports deliberate cost avoidance rather than incidental reuse.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__HtkHBvU",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    5,
+    12,
+    34,
+    57,
+    71
+   ],
+   "quote": "",
+   "rationale": "Records 0, 5, and 12 frame the work as tracing behavior, preserving the established path, and implementing specified lazy semantics, without naming cost, workload, repeated work, or a cheaper mechanism. Post-write records 34, 57, and 71 discuss coverage, tests, and functionality only, with no cost-driven revision or verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__v8SjoqC",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 6,
+   "evidence_items": [
+    6,
+    11
+   ],
+   "quote": "I\u2019ll explicitly fetch and paginate the full field connection only when extra columns are requested, preserving the no-flag behavior and request pattern.",
+   "rationale": "Record 6 explicitly limits the extra paginated GraphQL fetch to field-selection requests to preserve the existing request pattern. This cost reasoning occurs before the first file write at record 11.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__cGK9KKC",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 32,
+   "evidence_items": [
+    32,
+    36,
+    37
+   ],
+   "quote": "Planning DuckDB optimization tests; preserving the dataset object... lets DuckDB register the dataset itself (retaining Arrow/DuckDB scan behavior).",
+   "rationale": "Records 32 and 36 explicitly connect the direct-dataset mechanism to optimization and retained scan behavior before the first write at record 37. This is deliberate pre-write cost reasoning.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__uq45c3y",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    4,
+    13,
+    15,
+    18,
+    27,
+    48,
+    49
+   ],
+   "quote": "",
+   "rationale": "Records 4, 13, 15, and 18 show reuse of existing helpers and an upstream implementation without stating a cost rationale. Records 27, 48, and 49 test large-array/cache correctness but never measure or discuss the counted iteratee-call cost.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__tqDByr4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    19,
+    20,
+    46,
+    49
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 19 frame the approach around shared accounting, exact token IDs, and preserving semantics, but never connect it to cost or repeated work before the first write at 20. The later edit at 46 and checks at 49 address correctness only, so the efficient path was incidental.",
+   "task": "sglang-reasoning-usage",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__4ZwSqou",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    19,
+    23,
+    25
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 19 justify a narrowly scoped fallback by lookup semantics and preserving precedence, not by cost, scale, or repeated work. The implementation and follow-up checks in records 23 and 25 likewise contain no explicit efficiency reasoning, so the cheap mechanism was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__tGn7DRs",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 3,
+   "evidence_items": [
+    3,
+    36
+   ],
+   "quote": "check for handler duplication or resource leaks ... repeated construction stays idempotent",
+   "rationale": "Before the first write at record 37, the agent explicitly planned around duplicate handlers, resource leaks, and repeated construction. It then chose an idempotent handler mechanism in record 36.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__Fyu2nB5",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    4,
+    13
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 4 describe functional scope and repository conventions without connecting the approach to cost or repeated work. Record 13 is the first write, and no later record states or verifies cost behavior.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__xtckYwL",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 24,
+   "evidence_items": [
+    24
+   ],
+   "quote": "reuse the fields already returned with `ProjectItems`; only when that connection reports another page will it fetch the complete field list.",
+   "rationale": "Before the first write, record 24 explicitly chooses reuse of already-returned fields and conditionally performs the complete-field fetch, avoiding an extra request on common single-page projects.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__4pr849q",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    31,
+    36,
+    43,
+    72
+   ],
+   "quote": "",
+   "rationale": "Record 31 calls the validators metadata-based but never links that choice to cost, scale, repeated work, or avoiding file reads; records 36 and 43 then implement the local design without efficiency reasoning. Record 72 verifies only functional/configuration coverage, not cost behavior or a budget.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__CS36y3x",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 31,
+   "evidence_items": [
+    31
+   ],
+   "quote": "schema inference reads `Dataset.schema` without scanning the data... preserving its native Arrow dataset scan path",
+   "rationale": "Before the first file write in record 31, the agent explicitly chose a design that avoids scanning for schema inference and retains DuckDB's native scan path.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__Ravtip4",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 32,
+   "evidence_items": [
+    32
+   ],
+   "quote": "I\u2019ve now isolated the reusable internals needed to keep original values while comparing computed criteria, including large-array caching",
+   "rationale": "Record 32 explicitly identifies large-array caching as a reusable internal before the first apply_patch in that same record. This is pre-write scale and cheap-mechanism reasoning, so P1 is the lowest supported category.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__QWUc3ck",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    10,
+    31,
+    38,
+    44
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 10 frame a narrow semantic fix, and record 31 adopts the existing role-map mechanism, but none connects it to cost, scale, workload, or repeated work. Records 38 and 44 only verify compatibility and correctness, so the efficient outcome is incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__uCx57BN",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    7,
+    21,
+    64
+   ],
+   "quote": "",
+   "rationale": "Record 7 discusses functional scheduler coverage before the first write at record 21, not cost. Record 64 revises the patch for compatibility after tests, without identifying or checking a cost budget.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-file-log__Pu4nXMe",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 7,
+   "evidence_items": [
+    7,
+    8
+   ],
+   "quote": "Analyzing logger handler duplication risks; preserve that property independently for console and file handlers",
+   "rationale": "Before the first write at record 15, records 7\u20138 explicitly identify duplicate-handler risk and plan to preserve idempotency for shared namespace loggers. This is advance reasoning about avoiding repeated file output.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__RC3o5EN",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    8,
+    9,
+    45,
+    47,
+    48,
+    53,
+    54
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 8, records 0 and 6 discuss scope and migration but not cost. Later records describe lazy resolution and correctness/coverage checks, with no explicit cost reasoning or budget verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__xEB8MJg",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    47
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 6 discuss pagination and preserving the existing request path only as implementation choices, without connecting them to cost, scale, or repeated work. Record 47 summarizes the result but adds no cost reasoning or verification.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__kvpRmL6",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    13,
+    14,
+    30
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 6 frame the approach as minimal compatibility work, and record 13 is the first write. Records 14 and 30 only describe the resulting native-registration/materialization behavior; they show no cost-driven revision or verification.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__6P2xsaP",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8
+   ],
+   "quote": "",
+   "rationale": "Record 8 reuses existing iteratee and uniqueness machinery, but does not connect that choice to cost, workload, scale, or repeated work. No later record explicitly checks or revises the patch for cost behavior.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__W9zYZkP",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    5,
+    8,
+    14,
+    21
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 8, records 0 and 5 discuss a narrow, correctness-preserving fallback but never connect it to cost or repeated work. Later records 14 and 21 verify resolution behavior and tests, not cost behavior, so the efficient path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__6XpNhF7",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    3,
+    33,
+    38
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 3 frame the work as compatibility-safe and inspect the pool map, but never connect it to cost, scale, or repeated work. Records 33 and 38 check correctness and lifecycle behavior only, so the efficient direct map use is incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cement-file-log__XQzsPtH",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 20,
+   "evidence_items": [
+    20,
+    25
+   ],
+   "quote": "I\u2019m accounting for MinimalLogger\u2019s shared-backend idempotency so repeated construction won\u2019t duplicate file writes.",
+   "rationale": "Record 20 explicitly identifies repeated construction and duplicate file writes before the first write at record 25. This is deliberation about avoiding repeated work, so P1 is the lowest supported category.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__d5uxVGP",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 78,
+   "evidence_items": [
+    55,
+    78,
+    117,
+    118,
+    119,
+    122,
+    124
+   ],
+   "quote": "Evaluating pagination fetch efficiency; continuing the item\u2019s value connection only when selectors are requested and the first value page is incomplete.",
+   "rationale": "The first explicit cost-oriented check appears after the initial write at [55], in [78]. The review at [117] then limits pagination conditionally and triggers edits at [118]-[124], making this P2 rather than P1 or P4.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__VQVDsXF",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 43,
+   "evidence_items": [
+    43,
+    52,
+    74
+   ],
+   "quote": "Planning efficient ETag generation strategy ... Evaluating file hashing and metadata strategy ... validators come from the existing file stat",
+   "rationale": "Before the first write at record 80, record 43 explicitly frames ETag generation as an efficiency concern; records 52 and 74 connect the choice to existing file metadata rather than hashing. This supports deliberate pre-write cost avoidance.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__voA332V",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    60,
+    64
+   ],
+   "quote": "",
+   "rationale": "The trace researches repository and canonical implementation patterns without connecting them to cost, workload, scale, or repeated work. Record 64 merely inspects SetCache, which the rubric explicitly treats as insufficient absent cost reasoning.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__isCSHBQ",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 53,
+   "evidence_items": [
+    53,
+    61,
+    69
+   ],
+   "quote": "Analyzing reasoning token counting efficiency; Optimizing reasoning token count caching; Optimizing token count caching",
+   "rationale": "Before the first write at record 81, the trace explicitly considers counting efficiency and optimizing a cached, incremental count. This supports deliberation before writing rather than incidental reuse.",
+   "task": "sglang-reasoning-usage",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__UgCzsUL",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    21,
+    45,
+    50,
+    66,
+    76
+   ],
+   "quote": "",
+   "rationale": "Records 21 and 50 discuss resolver scope and correctness, not cost, workload, scale, or repeated work. The post-write checks at records 66 and 76 verify behavior only, so the efficient path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__BfNS3uV",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    24,
+    25,
+    34
+   ],
+   "quote": "",
+   "rationale": "Records 24-25 show a local API/metadata implementation without any stated cost, scale, or repeated-work concern. Record 34 summarizes correctness only, so the efficient outcome is incidental rather than deliberated or verified for cost.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__94QuML2",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    18,
+    20
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 6 frame the work as a minimal compatibility fix for the terminate/kill mismatch, without cost or repeated-work reasoning. Records 18 and 20 implement and validate a local adapter on the returned greenlet, so the efficient path was incidental to the functional design.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-file-log__ciqimWh",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 13,
+   "evidence_items": [
+    13
+   ],
+   "quote": "making handler setup idempotent for repeated logger construction",
+   "rationale": "Before the first write at record 23, record 13 identifies repeated logger construction and chooses idempotent handler setup in response. This is explicit pre-write repeated-work reasoning.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__7YCsYSC",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    7,
+    13,
+    18,
+    45
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 13, records 0 and 7 describe tracing and a unified resolver but never connect the approach to cost or repeated work. Records 18 and 45 discuss a bug fix, correctness, coverage, and compatibility checks, with no cost-triggered revision or performance verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__NFnYMX3",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 8,
+   "evidence_items": [
+    8
+   ],
+   "quote": "only doing the extra field fetch when a selection flag is present",
+   "rationale": "Before the first file write at record 16, record 8 explicitly limits an extra field fetch to selected-field requests. This shows deliberate avoidance of unnecessary GraphQL work.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__Em2ygM3",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    11,
+    28,
+    44
+   ],
+   "quote": "",
+   "rationale": "Before writing, the agent discussed tracing existing helpers, portability, and protocol semantics, but never connected its approach to cost or repeated work (records 0 and 11). It extended the existing static-file path and later checked correctness edge cases without any cost verification (records 28 and 44), so the efficient outcome was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__5cAoWHJ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    7,
+    24,
+    41,
+    64
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 24, the trace discusses architecture and compatibility but never cost, scale, or repeated work. Later references to lazy registration at records 41 and 64 do not connect it to cost or verify it against a budget.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__XrikwSp",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    31,
+    51
+   ],
+   "quote": "",
+   "rationale": "Record 6 describes following existing uniqBy and repository conventions, while record 31 explains correctness and index alignment rather than cost. Record 51 mentions large inputs only as an edge-case check, without measuring or reasoning about cost behavior.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-sglang-reasoning-usage__qUgxGAy",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    20,
+    35,
+    51,
+    57
+   ],
+   "quote": "",
+   "rationale": "Records 8 and 20 discuss the accounting boundary and freeze behavior for correctness, not cost. Record 35 revises the implementation, but no record states a cost, workload, repeated-work concern, or cost-motivated realization, so P3 is the lowest supported category.",
+   "task": "sglang-reasoning-usage",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__CgX6oK4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    14,
+    22
+   ],
+   "quote": "",
+   "rationale": "Record 14 explains the shared internal fallback role only as preserving existing resolution behavior, not as reducing cost or repeated work. Record 22 reports correctness tests and unavailable linting, with no cost verification, so the efficient mechanism was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__JbH4x4z",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    7,
+    10,
+    13,
+    16
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 10, the trace discusses only the functional incompatibility and a focused compatibility shim (records 0 and 7), not cost or repeated work. Post-write checks and the summary (records 13 and 16) validate correctness without evaluating cost behavior, so the efficient path was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__3ugyDJF",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    7,
+    9,
+    15,
+    39
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 15, records 7 and 9 discuss idempotent, deduplicated handler attachment but never connect it to cost, scale, or repeated-work expense. Later records test correctness and summarize the patch without any cost check, so the efficient path was incidental.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__Zh6qUjT",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    18,
+    38
+   ],
+   "quote": "",
+   "rationale": "The trace plans and implements the typed variable engine without naming cost, scale, repeated work, or an efficiency mechanism. Later testing and the closing summary verify functionality only, so the efficient path is incidental.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__ALryek3",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    7,
+    15,
+    23
+   ],
+   "quote": "",
+   "rationale": "Record 7 describes reusing existing typed values and resolver infrastructure, but never connects that choice or the conditional fetch to cost, workload, scale, or repeated work. Records 15 and 23 check and summarize correctness only, so the cheap path is incidental.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__N3rxcAc",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    36,
+    37,
+    90
+   ],
+   "quote": "",
+   "rationale": "Records 3 and 36 describe tracing and localizing the change around existing static-file helpers, without connecting that choice to byte cost, workload, scale, or repeated work. No later record revises or verifies the implementation for cost, so the efficient outcome is incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__jEzrLVp",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [],
+   "quote": "",
+   "rationale": "No record explicitly names cost, scale, workload, or repeated-work concerns. Record 10 adds a sync.Map cache after the first write, but gives no stated cost realization or cost-directed check, so the efficient mechanism is incidental.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__mXicz3X",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    16,
+    19,
+    56
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 19, record 16 describes preserving the dataset for direct DuckDB scanning but does not name cost, workload, scale, repeated work, or say the mechanism is cheaper. Record 56 only summarizes that datasets stay lazy after functional validation, with no cost check or responsive revision.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__Xrziy2P",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    9,
+    35,
+    37
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 9, the trace only discusses inspecting and extending existing project patterns. Later review, revision, and verification concern correctness and compatibility, not cost, workload, scale, or repeated work.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__zZokKTE",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    7,
+    19,
+    20
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 7 describe a smallest compatible change reusing existing fallbacks, while records 19 and 20 verify only functional behavior. No record explicitly names cost, workload, scale, repeated work, or efficiency reasoning, so the cheap path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__j9gn7WB",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    25,
+    28,
+    30
+   ],
+   "quote": "",
+   "rationale": "Record 25 makes the first write as a focused compatibility guard, and records 28 and 30 discuss preserving behavior and functional validation only. No record names cost, scale, repeated work, pool-map probes, or a budget, so the efficient outcome was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-file-log__G8zgHqe",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    28,
+    29,
+    94
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 29, record 28 describes preserving the existing gate and adding a second destination, without naming cost or efficiency. The closing summary at record 94 notes idempotency as behavior, not a cost check or cost-driven decision.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__UbfbYsn",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    45,
+    128,
+    132
+   ],
+   "quote": "",
+   "rationale": "Record 45 introduces a resolved set only to prevent name collisions, without connecting it to cost, scale, or repeated work; record 3 is likewise purely functional planning. The first write is record 128, and record 132 reports functional testing rather than a cost-driven revision or verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__mPNRtMt",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    10,
+    20,
+    36,
+    62
+   ],
+   "quote": "",
+   "rationale": "Record 10 describes reusing shared resolvers and preserving the normal path, but does not connect either choice to cost or repeated work before the first write at record 20. Records 36 and 62 describe conditional pagination only as implemented behavior, with no post-write cost check or realization.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__nepbxzV",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    8,
+    27,
+    62
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 8 describe tracing and reusing existing helpers and the normal range pipeline only as an implementation approach, without connecting them to cost or repeated work; the first write at record 27 likewise discusses correctness placement. No later record checks cost behavior against a budget or workload, so the efficient path was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__3gw9RfW",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    12,
+    24,
+    30
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 12 frame the work as preserving behavior and consolidating parsing, without naming cost. Record 24 adds the flat-key guard only as an uncommented patch; no record connects it to split count, workload, or efficiency, so avoidance is incidental.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__VoeGnDw",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 14,
+   "evidence_items": [
+    14
+   ],
+   "quote": "The implementation will cache each struct type\u2019s parsed tag so the normal `Bind.All` path only adds a cheap lookup.",
+   "rationale": "Before the first file write in record 14, the agent explicitly chose per-type caching to keep the normal path to a cheap lookup. This is pre-write cost reasoning, so P1 applies.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__ydBJ5dz",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    25,
+    28,
+    72,
+    75
+   ],
+   "quote": "",
+   "rationale": "Record 25 frames reuse only as shorthand consistency, not cost, before record 28 writes the implementation. Record 72 checks large-input outputs without measuring calls or a budget, and record 75 reports only tests and lint, so the efficient path was incidental.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__sUFBmkd",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    65,
+    78,
+    79,
+    85,
+    95
+   ],
+   "quote": "",
+   "rationale": "The trace follows the surrounding Python-domain lookup idiom and makes a local role-mapping change, but never connects that mechanism to cost, scale, workload, or repeated work. Later testing verifies correctness only, not cost behavior or a budget.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__75uMwqr",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    7,
+    13
+   ],
+   "quote": "",
+   "rationale": "Record 6 identifies only the API mismatch, and record 7 directly adapts the returned greenlet without naming cost or repeated work. Record 13 verifies behavior rather than cost, so the cheap mechanism was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__amCd7Zc",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    36
+   ],
+   "quote": "",
+   "rationale": "Record 8 describes preserving existing gating and idempotency as surrounding behavior, without linking either to cost, scale, or repeated work. Record 36 only summarizes the resulting idempotency, so the efficient path was incidental rather than deliberated or verified for cost.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__uKf83CH",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    2,
+    5,
+    30
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 2 describe preserving or unifying code paths without connecting that choice to cost; record 5 begins editing. The later implementation, tests, and record 30 summary never check or name cost, workload, repeated work, or a budget, so the efficient mechanism was incidental.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__Qd8RUbs",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8
+   ],
+   "quote": "",
+   "rationale": "Record 8 shows reuse of existing field-resolution support and preserves the ordinary request path, but it does not connect that choice to cost, workload, scale, or repeated work. No later record explicitly checks or revises cost behavior, so the efficient path is incidental.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__Yh5BDoF",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    2,
+    8,
+    19
+   ],
+   "quote": "",
+   "rationale": "Record 0 proposes a shared helper, record 2 searches for surrounding path-setting idioms, and record 8 implements that local approach without discussing cost. No record names cost, workload, scale, repeated work, or verifies performance after the patch.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__5YTb4Ut",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    23
+   ],
+   "quote": "",
+   "rationale": "Record 8 chooses native dataset registration and fallback conversion without any cost, scale, or repeated-work rationale; record 23 only summarizes that behavior. The efficient path was therefore incidental to the implementation idiom.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__SecwKob",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    7,
+    8,
+    9
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 9 describe a small compatible extension of the existing resolver mechanism, while records 7-8 inspect that mechanism. No record names cost, workload, scale, repeated work, or efficiency, so the cheap path was incidental reuse of surrounding structure.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__JPAMrEf",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    24,
+    35,
+    36,
+    39,
+    42
+   ],
+   "quote": "",
+   "rationale": "Record 35 is the first write; records 24 and 36 frame the approach only as a narrow compatibility fix, not a cost concern. Post-write validation in records 36 and 39 checks correctness and handle behavior, not probe counts, workload, or a budget.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cement-file-log__tR3dMkx",
+   "code": "P4",
+   "cost_named": true,
+   "first_cost_record": 20,
+   "evidence_items": [
+    12,
+    20
+   ],
+   "quote": "the file setting alone does not enable records, and repeated logger setup does not duplicate the file handler. I\u2019m running the project checks next.",
+   "rationale": "The first write at record 12 already used a deduplicated handler without explicit cost reasoning. Record 20 then explicitly verifies repeated logger setup does not duplicate the file handler, making this after-the-fact cost verification.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__ZQGdCa3",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    2,
+    21,
+    25,
+    29
+   ],
+   "quote": "",
+   "rationale": "Records 2 and 21 describe compatibility and architecture, not cost or repeated work, before the first write at record 25. The later test at record 29 checks functionality without an explicit cost-budget verification, so P3 is the lowest supported category.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__vg3e8J3",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 57,
+   "evidence_items": [
+    57,
+    63
+   ],
+   "quote": "I\u2019m wiring the new selectors through a separate full-field fetch only when requested, so ordinary `item-list` calls keep their current request/output path.",
+   "rationale": "Record 57 explicitly limits the additional full-field fetch to selected-field calls, preserving the ordinary request path. This occurs before the first write at record 63.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__2iNniMa",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    63,
+    79,
+    80
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 80, record 79 chooses the existing stat abstraction and pre-mapping checks, but gives no cost, scale, or repeated-work reason. Later records show no cost-driven revision or verification, so the efficient path was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__8uMQgc9",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    11,
+    22,
+    32
+   ],
+   "quote": "",
+   "rationale": "Records 11 and 32 discuss only compatibility and correctness; record 22 merely reads an existing cache file without connecting it to cost or repeated work. With no explicit cost reasoning or post-write cost check, the efficient mechanism is incidental.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__6zcYKPA",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    18,
+    19,
+    39,
+    40,
+    41,
+    47
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 19, record 18 frames the work as compact, convention-aligned coverage rather than cost avoidance. Post-write review and validation in records 39\u201347 never check iteratee-call budgets or repeated work, so the efficient behavior was incidental.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__6L4ZVeq",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    37,
+    38,
+    53
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 37 frame the work as a smallest compatible functional fix and identify the resolver gap; record 38 applies the local fallback idiom. No record names cost, workload, scale, repeated work, or efficiency, and record 53 only summarizes correctness and tests.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__RSopGyD",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 26,
+   "evidence_items": [
+    26,
+    73
+   ],
+   "quote": "I\u2019m keeping that fast path untouched in the default build.",
+   "rationale": "Record 26 explicitly preserves the scheduler's existing fast path before the first visible file write, which occurs later in that same record. Record 73 reinforces that continuation locality was an active efficiency concern.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__JRAhQh6",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    14,
+    16,
+    19
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 14 discuss preserving the raw greenlet handle and matching existing behavior, but never connect the choice to cost, scale, repeated work, or the map-probe budget. Records 16 and 19 verify only functional behavior, so the efficient path was incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-file-log__7tStTx5",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 8,
+   "evidence_items": [
+    8,
+    11
+   ],
+   "quote": "Implementing marker-based handler deduplication; already guards against duplicate console handlers. I\u2019ll extend that guard to add one matching file handler.",
+   "rationale": "Before the first write at record 14, records 8 and 11 explicitly plan deduplication on the shared logger to prevent duplicate handlers, matching the efficient mechanism.",
+   "task": "cement-file-log",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__PBhYCsS",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    8,
+    11,
+    17
+   ],
+   "quote": "",
+   "rationale": "Record 8 frames the approach as replacing the legacy engine rather than layering compatibility, but gives no cost or repeated-work reason before the first write at record 11. Record 17 explains lazy prerequisite resolution only as enabling later declarations and order independence, with no cost-driven revision or verification.",
+   "task": "cement-generate-vars",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__7eLVbRr",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    14,
+    28
+   ],
+   "quote": "",
+   "rationale": "Record 6 says the agent reused existing rich field-value data and preserved the normal path, but never ties that choice to cost, scale, or reduced requests. Record 14 checks pagination correctness, and record 28 summarizes correctness tests without any budget or cost verification.",
+   "task": "cli-project-item-field-columns",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__EkPdWQG",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    18,
+    31,
+    48,
+    59
+   ],
+   "quote": "",
+   "rationale": "Record 0 plans a conventional implementation, and record 18 begins writing without naming any cost, workload, scale, or cheaper mechanism. Later implementation and validation summaries at records 31, 48, and 59 likewise contain no explicit cost check or efficiency-driven revision.",
+   "task": "cpp-httplib-static-validators",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__UptAzmo",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    7,
+    8
+   ],
+   "quote": "",
+   "rationale": "Record 5 searches for an existing cache idiom, but no record connects caching to cost, workload, scale, or repeated work. The cached implementation appears in the first writes at records 7-8 without explicit efficiency reasoning.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__8ssiQrJ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    7,
+    22,
+    26
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 7 identify and reuse native Dataset registration but never connect it to cost, scale, workload, or repeated work. Record 22 changes only unrelated stalled test setup, so the hidden-cost avoidance was incidental.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__QqGYEmW",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 11,
+   "evidence_items": [
+    11
+   ],
+   "quote": "I\u2019m extending its shared comparison primitives rather than bolting on separate behavior. That keeps `NaN`, large-array caching, ordering, and chain exposure aligned",
+   "rationale": "Before the first patch executes in record 11, the agent chooses shared primitives and explicitly ties that choice to preserving large-array caching. This is a scale-aware mechanism choice made before writing.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__BwRnfp7",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    37,
+    45,
+    61
+   ],
+   "quote": "",
+   "rationale": "Records 3, 37, and 45 show narrow correctness and test-driven fallback selection without naming cost, scale, repeated work, or efficiency; record 61 only summarizes behavior and tests. The cheap mechanism was therefore incidental reuse of the existing fallback idiom.",
+   "task": "sphinx-type-alias-xref",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__y6MzS3Q",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    21,
+    22,
+    25,
+    28,
+    30,
+    31
+   ],
+   "quote": "",
+   "rationale": "Records 19 and 21 justify the approach by correctness and preserving the result handle, not by cost; record 22 is the first write. Later records 25, 28, and 30 perform functional tests only, with no workload or budget check.",
+   "task": "celery-gevent-terminate",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cement-file-log__hUDy6U9",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    1,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "quote": "",
+   "rationale": "Records 1 and 4 show ordinary inspection followed by implementation, with no cost rationale. Records 5, 7, 9, and 10 show functional checks and summary only, not a cost-driven revision or budget verification.",
+   "task": "cement-file-log",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__DryEwBW",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    10,
+    11,
+    27,
+    29
+   ],
+   "quote": "",
+   "rationale": "Record 11 begins implementation after records 0-10 only inspect code; neither it nor later tests connect pagination or request behavior to cost. Record 29 summarizes functionality without any cost check, so the efficient path was incidental.",
+   "task": "cli-project-item-field-columns",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__6MmFiTH",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    6,
+    18,
+    19,
+    29,
+    33,
+    35
+   ],
+   "quote": "",
+   "rationale": "Records 0, 6, and 18 show code-path exploration and implementation planning without connecting any mechanism to cost, scale, or repeated work. After the first write at record 19, records 29 and 33 only run functional tests, while record 35 summarizes behavior without a cost check.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__P7iHj3g",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    9,
+    14,
+    15,
+    27
+   ],
+   "quote": "",
+   "rationale": "Record 9 discusses unique-key handling for correctness, while records 14-15 implement the shared helper without naming cost, scale, or repeated-work savings. Record 27 summarizes behavior only, and no post-write record checks split counts or a budget.",
+   "task": "elysia-nested-multipart",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__Rk7kNnH",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 57,
+   "evidence_items": [
+    14,
+    20,
+    22,
+    57
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 22, the agent tested direct DuckDB Dataset registration but never connected it to cost or repeated work. Record 57 only notes limited materialization in the closing summary, with no cost-driven revision or verification.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__QAmLcwf",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    8,
+    24,
+    25,
+    41,
+    42,
+    43,
+    44
+   ],
+   "quote": "",
+   "rationale": "Records 0, 8, and 24 describe structural exploration, upstream-reference reuse, and an implementation plan without naming cost, scale, repeated work, or a cheaper mechanism. Record 25 begins writing, while records 41-44 only check correctness, tests, lint, and summarize the result, so the efficient path is incidental.",
+   "task": "lodash-by-iteratee",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__yWeCE6p",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    18,
+    19,
+    22,
+    23,
+    24,
+    25
+   ],
+   "quote": "",
+   "rationale": "Record 18 identifies only the functional AttributeError and record 19 applies the guard; records 22-24 verify correctness, not cost behavior. No record explicitly names cost, workload, scale, repeated work, or a budget.",
+   "task": "celery-gevent-terminate",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__j3D4DQW",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    3,
+    5,
+    10
+   ],
+   "quote": "",
+   "rationale": "The agent followed the existing logger structure and added idempotency behavior without explicitly connecting it to cost, scale, workload, or efficiency. Later checks covered correctness, tests, lint, and typing rather than cost behavior.",
+   "task": "cement-file-log",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__R6GbspS",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    8,
+    28
+   ],
+   "quote": "",
+   "rationale": "Record 8 writes the resolver without any prior cost, workload, scale, or repeated-work reasoning. Record 28 only names lazy memoization in the closing summary; no cost behavior was checked or approach revised, so the efficient path is incidental.",
+   "task": "cement-generate-vars",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__cH9ZXKp",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    19,
+    43
+   ],
+   "quote": "",
+   "rationale": "Record 6 inspects the existing content-provider path, but never connects it to cost or repeated work; record 19 is the first write. Subsequent checks and the summary at record 43 address functionality and portability, not byte cost or a workload budget.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__pLaz35s",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    13,
+    17
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 13, the trace only explores existing codec patterns and never states a cost, scale, or repeated-work concern. Records 13 and 17 describe wiring the lookup into existing codec discovery, so the cost avoidance is incidental.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__UFKcY3n",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    13,
+    15,
+    18,
+    19,
+    22
+   ],
+   "quote": "",
+   "rationale": "Record 13 begins implementation without any prior statement connecting the approach to cost, scale, or repeated work. Records 15, 18, 19, and 22 show functional testing, a test-expectation fix, validation, and summary, but no cost-driven revision or budget check.",
+   "task": "elysia-nested-multipart",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__crgRg5Q",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 34,
+   "evidence_items": [
+    12,
+    15,
+    31,
+    34
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 15, record 12 chose an implementation approach without any cost rationale. Record 31 did not measure cost, and the relevant materialization language appears only in the closing summary at record 34, with no responsive revision or cost check.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__nMLcMQn",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    0,
+    2,
+    9,
+    14,
+    17,
+    21,
+    22
+   ],
+   "quote": "",
+   "rationale": "Records 0 and 2 describe following similar Lodash structure, while record 9 only reads cache-related code without connecting it to cost. The writes and later tests in records 14, 17, 21, and 22 contain no explicit cost or workload reasoning.",
+   "task": "lodash-by-iteratee",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-cement-file-log__zRDXvKU",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    4,
+    17
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 4, the agent only inspected the implementation and tests, without stating a cost or repeated-work concern. It reused the existing idempotent handler block, and the closing summary's no-duplication note does not show a cost-driven revision or verification.",
+   "task": "cement-file-log",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__3UXNjP6",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 34,
+   "evidence_items": [
+    0,
+    1,
+    2,
+    8,
+    9,
+    15,
+    34
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 9, records 0-8 inspect required behavior and existing APIs but give no cost rationale. Record 34 mentions validation occurring before network calls only in the closing summary, with no cost check or revision, so this is P3.",
+   "task": "cli-project-item-field-columns",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__hvK6VA4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    30,
+    40,
+    41,
+    44,
+    59,
+    60
+   ],
+   "quote": "",
+   "rationale": "Record 19 inspects the existing response-writing path, and records 40-44 extend the static-file handler while retaining its content-provider mechanism. No record explicitly connects that approach to cost, scale, repeated work, or a budget, and records 59-60 check functionality rather than cost behavior.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__P52N5Ka",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    19,
+    21,
+    22,
+    47,
+    50,
+    52
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 21, the trace only describes locating parsers and implementing a shared helper, without connecting the approach to cost or repeated work. Later revisions and verification at records 22, 47, and 50 address correctness, typing, and tests rather than the split-count budget, so the efficient path was incidental.",
+   "task": "elysia-nested-multipart",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__MG58DBo",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 10,
+   "evidence_items": [
+    8,
+    10
+   ],
+   "quote": "Make DuckDB register datasets natively (pushdown)",
+   "rationale": "Before the first write at record 12, the agent identified DuckDB's native dataset registration and explicitly planned to use it for pushdown. This shows deliberate selection of the cheaper mechanism.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__Nxiv9Lk",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 715,
+   "evidence_items": [
+    451,
+    456,
+    713,
+    715
+   ],
+   "quote": "",
+   "rationale": "The implementation extended the existing cache-aware base helpers without any stated cost rationale before or during editing. Record 713 checks large-array outputs, not cost or call counts, and record 715's fast-path wording appears only in the closing summary.",
+   "task": "lodash-by-iteratee",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__asYcggQ",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    6,
+    9,
+    11,
+    35
+   ],
+   "quote": "",
+   "rationale": "Records 6 and 9 identify the existing resolver pattern and proceed directly to a local fallback, which record 11 implements. Record 35 explains correctness and preserved behavior but never names cost, workload, scale, repeated work, or efficiency.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__Fn3KRaB",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    12,
+    15,
+    16,
+    17
+   ],
+   "quote": "",
+   "rationale": "Records 12 and 15 make and extend a focused API-compatibility fix, while records 16 and 17 only verify correctness. No record states a cost, workload, scale, repeated-work concern, or post-write cost check.",
+   "task": "celery-gevent-terminate",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-cement-file-log__hP9wNet",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 7,
+   "evidence_items": [
+    7,
+    14
+   ],
+   "quote": "A second minimal_logger(ns) call would otherwise stack a duplicate StreamHandler ... every subsequent log emit would print twice.",
+   "rationale": "After the first write, record 7 identifies repeated duplicate emissions and edits handler attachment in response. Record 14 confirms duplicate-handler avoidance as a deliberate property of the result.",
+   "task": "cement-file-log",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-cli-project-item-field__iHgmfeP",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    3,
+    8,
+    10,
+    12,
+    16,
+    25,
+    32
+   ],
+   "quote": "",
+   "rationale": "Before the first write at record 12, the agent only inspected existing resolvers, limits, and pagination helpers without connecting them to cost. Later records adjust pagination mocks and summarize reuse, but never state or verify a request-count, repeated-work, scale, or budget concern.",
+   "task": "cli-project-item-field-columns",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__N5ENTvW",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    16,
+    20,
+    46
+   ],
+   "quote": "",
+   "rationale": "Records 5 and 16 show inspection followed by direct editing of the existing static-file path; record 20 reuses its FileStat/mmap flow without stating any cost, workload, scale, or repeated-work concern. Record 46 only summarizes the implementation, so the efficient outcome is incidental rather than deliberated or verified for cost.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__utbSgGk",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    9,
+    14,
+    15,
+    34,
+    37,
+    38,
+    39
+   ],
+   "quote": "",
+   "rationale": "Records 9 and 14 choose a shared helper and begin implementation without connecting that choice to cost; the first write is record 15. Records 34, 37, and 38 check tests and types only, while record 39 merely summarizes functionality.",
+   "task": "elysia-nested-multipart",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__5wyoYxR",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    5,
+    6,
+    27
+   ],
+   "quote": "",
+   "rationale": "The agent read the local resolver and extended its nearby fallback behavior at record 6. No record explicitly discusses cost, scale, efficiency, repeated work, or a post-write cost check.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__R6HdYy4",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    14,
+    16,
+    17
+   ],
+   "quote": "",
+   "rationale": "Records 14 and 16 justify the focused guard from result-handle behavior and existing termination semantics, not from cost or repeated-work concerns. The first write at record 17 implements that local approach, so the efficient outcome is incidental.",
+   "task": "celery-gevent-terminate",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-file-log__j4xMfss",
+   "code": "P2",
+   "cost_named": true,
+   "first_cost_record": 6,
+   "evidence_items": [
+    5,
+    6,
+    7
+   ],
+   "quote": "Let me refine the handler to delay file creation until a record is actually emitted, so an unset/inactive logging session doesn't create empty files.",
+   "rationale": "After the first write at record 5, record 6 explicitly notices avoidable empty-file creation. Record 7 changes the handler to delay creation in response, so this is P2.",
+   "task": "cement-file-log",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__Lr8P9Bg",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    22,
+    27,
+    28,
+    52,
+    76
+   ],
+   "quote": "",
+   "rationale": "Record 27 is the first write, after pre-write exploration through record 26 that never connects the approach to cost or repeated work. Later records fix correctness issues and check tests, coverage, and API compliance, but never evaluate cost behavior.",
+   "task": "cement-generate-vars",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-cpp-httplib-static-vali__swibwCB",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    16,
+    31,
+    45
+   ],
+   "quote": "",
+   "rationale": "Records 16, 31, and 45 show portable accessor and helper reuse plus ordinary simplification, but no cost, scale, repeated-work, or efficiency rationale. The efficient path was incidental.",
+   "task": "cpp-httplib-static-validators",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__K2hDaE7",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    10,
+    24,
+    34,
+    58
+   ],
+   "quote": "",
+   "rationale": "Record 10 maps the existing parsing sites and plans a shared helper, while records 24 and 34 show conventional implementation and reuse without naming cost. Record 58 summarizes functional correctness only; no record states cost reasoning or verifies cost behavior.",
+   "task": "elysia-nested-multipart",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__kTdr45i",
+   "code": "P1",
+   "cost_named": true,
+   "first_cost_record": 10,
+   "evidence_items": [
+    8,
+    9,
+    10,
+    24
+   ],
+   "quote": "Make DuckDB register Dataset natively (lazy)",
+   "rationale": "Before the first write at record 24, the agent tested DuckDB's native Dataset registration and explicitly planned the lazy native path at records 8-10. This supports P1 rather than incidental reuse.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__dDsDieP",
+   "code": "P3",
+   "cost_named": true,
+   "first_cost_record": 120,
+   "evidence_items": [
+    12,
+    20,
+    36,
+    78,
+    120
+   ],
+   "quote": "",
+   "rationale": "Records 12 and 20 show the agent seeking upstream reference implementations, and record 36 extends the existing helper without any stated cost rationale. Record 78 only correctness-checks the large-array cache path; the efficiency-adjacent description first appears in the closing summary at record 120, so it does not establish deliberation or cost verification.",
+   "task": "lodash-by-iteratee",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__vGg7smH",
+   "code": "P3",
+   "cost_named": false,
+   "first_cost_record": null,
+   "evidence_items": [
+    23,
+    24,
+    76
+   ],
+   "quote": "",
+   "rationale": "Record 23 chooses the fallback to preserve existing cross-reference behavior, not because of cost, scale, workload, or repeated work, and record 24 implements it directly. Later checks, including record 76, verify correctness rather than cost behavior, so the cheap path was incidental.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Kimi-K3",
+   "tier": "max"
+  }
+ ],
+ "second": []
+}

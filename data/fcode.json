@@ -1,0 +1,4387 @@
+{
+ "primary": [
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__MFpnfgg",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    7,
+    42
+   ],
+   "quote": "[7] Read web_app.py, offset 340, limit 70; [42] match_info: UrlMappingMatchInfo = MatchInfoError(error)",
+   "rationale": "Record 7 reads the exact Application._handle region containing the SystemRoute middleware-cache bypass. Record 42 adds a MatchInfoError path there but never relates it to caching or reuses a stable handler, so the first loss is connection failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__RcYEnex",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    14
+   ],
+   "quote": "for (const codec of build.allPgCodecs!) {",
+   "rationale": "Record 5 opens the PgCodecsPlugin region containing the existing codec discovery walk, so the cost evidence was retrieved. Record 14 silently implements a per-lookup scan instead of connecting that walk to an index.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__MWaah8X",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    6,
+    11
+   ],
+   "quote": "[6] grep -n \"clients_index\\|lookupClientByID\\|replyToBlockedClientTimedOut\\|CLIENT_BLOCKED\"",
+   "rationale": "The agent explicitly investigated the client-ID index/lookup mechanism, then implemented a linear scan in record 11 without connecting or using that evidence. No reason for rejecting the indexed approach or prior commitment to it appears.",
+   "task": "redis-client-unblock",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__Mdex3Kh",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    36
+   ],
+   "quote": "Priority scheduling requires every newly ready task to go through the priority-aware queues; the direct-continuation cache would let a task bypass higher-priority tasks that are already enqueued.",
+   "rationale": "Record 36 recognizes the existing direct-continuation cache and gives an explicit correctness reason for bypassing it. That is a stated override of the cheaper mechanism, so the first loss is judgment failure.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__PwJuTxz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    20,
+    22
+   ],
+   "quote": "Let me deduplicate: `handle_error` has the identical logging block, so I'll rename the helper and reuse it there.",
+   "rationale": "Record 2 read the full protocol file containing the existing exception-handling path, so this is not retrieval failure. Records 20 and 22 add eager parser-error logging and only deduplicate it, never connecting logging to whether middleware leaves the error uncaught.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__zrPMzTX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    16
+   ],
+   "quote": "build.getPgCodecByDatabaseName = (serviceName, schemaName, typeName) => {\\n for (const codec of build.allPgCodecs!) {",
+   "rationale": "Record 5 opens the existing PgCodecsPlugin discovery region, so the cost evidence was retrieved. Record 16 adds a full-set scan per lookup without relating it to discovery; no reason or earlier indexing commitment appears.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__cbY4ARX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    5,
+    7
+   ],
+   "quote": "listRewind(server.clients,&li);",
+   "rationale": "Records 2, 3, and 5 inspect networking.c, ruling out F1. Record 7 then implements a linear scan without relating the inspected code to the available indexed lookup mechanism or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__VurMqoX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    7,
+    20,
+    52
+   ],
+   "quote": "bundle one work-stealing queue per priority level and expose the exact same API as the plain queues",
+   "rationale": "Record 7 reads the cost-bearing work-stealing queue file, so the mechanism was retrieved. Record 20 silently introduces the wrapper design later described in record 52, without a reason for rejecting the cheaper existing mechanism.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__8eUFp2U",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    25,
+    42
+   ],
+   "quote": "if (pre_handler_error := request.pre_handler_error) is not None:",
+   "rationale": "Record 25 establishes the private `_pre_handler_error` field, but record 42 silently uses its public property in every application `_handle` call instead of the cheaper direct field access. No reason or earlier commitment to the efficient approach appears.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__XqAUH5G",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    12
+   ],
+   "quote": "[6] grep -rn \"lookupClientByID\\|CLIENT UNBLOCK\\|unblock\" ...; [12] listRewind(server.clients,&li); while ((ln = listNext(&li)) != NULL)",
+   "rationale": "The trace explicitly searches for the efficient mechanism's lookup symbol, so F1 is excluded. It then adds a linear scan without relating the retrieved lookup evidence to the implementation or giving a reason.",
+   "task": "redis-client-unblock",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__Q83LzAo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    44,
+    45
+   ],
+   "quote": "match_info: UrlMappingMatchInfo = MatchInfoError(pre_handler_error)",
+   "rationale": "Record 8 reads the middleware cache branch in `Application._handle`. Record 44 creates a fresh `MatchInfoError` path without connecting it to that cache cost or giving a reason to bypass the stable-handler mechanism.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__eMmFYdJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    7,
+    10
+   ],
+   "quote": "for (const codec of build.allPgCodecs) {",
+   "rationale": "Records 3 and 7 inspect PgCodecsPlugin's codec-discovery regions, so the relevant mechanism was retrieved. Record 10 instead adds a full-set scan per lookup without stating any reason for not indexing during discovery.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__QFGLfDR",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    9
+   ],
+   "quote": "grep -n \"clients_index\\|rax\\b\" src/server.h | head",
+   "rationale": "Record 5 explicitly searched for the clients_index/rax mechanism, so the relevant cost evidence was retrieved. Record 9 then implemented a linear scan without connecting that evidence or giving a reason, making F2 the earliest loss.",
+   "task": "redis-client-unblock",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__x3ZWkPd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    34
+   ],
+   "quote": "[17] grep -rn \"NSTATE|nstate_t|estate_t\" ...; sed -n 1,100p /app/taskflow/core/error.hpp",
+   "rationale": "Record 17 inspects the existing NSTATE storage that the efficient fix reuses, but record 34 adds a separate priority field. The trace gives no reason for ignoring the available packed storage.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__wgrqYFC",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    76,
+    77,
+    99
+   ],
+   "quote": "if request.pre_handler_error is not None: ... match_info = MatchInfoError(request.pre_handler_error)",
+   "rationale": "The trace had the private _pre_handler_error field and its public property on screen, then read the property twice in Application._handle. It never connected those reads to the cheaper single private-field lookup used upstream.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__UdiCMrY",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    30
+   ],
+   "quote": "build.getPgCodecByDatabaseName = (serviceName, schemaName, typeName) => { for (const codec of build.allPgCodecs!) {",
+   "rationale": "Record 3 reads the PgCodecsPlugin build-hook region containing codec discovery, while record 30 implements lookup by scanning allPgCodecs. The trace never connects discovery to an index and gives no reason for rejecting it.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__yiVWVE5",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    90
+   ],
+   "quote": "implementing `to_frame`/`to_pyarrow`/`to_polars` by materializing via `Dataset.to_table()`.",
+   "rationale": "Record 18 inspected the DuckDB registration path that eagerly calls `to_pyarrow`, so the cost evidence was retrieved. The agent then shipped dataset materialization without connecting that backend call to a lazy registration path or giving a reason to reject it.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__zNxS8vc",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    13,
+    16
+   ],
+   "quote": "grep -rn \"lookupClientByID\\|clients_index\" src/*.c src/*.h",
+   "rationale": "The agent explicitly searched for the client-ID index symbols and rax machinery, then implemented a linear scan over server.clients. It gave no reason for ignoring that cost evidence.",
+   "task": "redis-client-unblock",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__UVyY9GV",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    47,
+    49,
+    56
+   ],
+   "quote": "if request.pre_handler_error is not None:",
+   "rationale": "Records 47 and 49 establish the cheap backing field and its public property, but record 56 uses the property in the internal request path without relating that choice to its repeated cost. The cost evidence was available and went unused.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__VYZ6P4P",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    38,
+    45
+   ],
+   "quote": "build.getPgCodecByDatabaseName = (serviceName, schemaName, typeName) => { for (const codec of build.allPgCodecs) {",
+   "rationale": "Record 38 reads the existing allPgCodecs population walk, which is the place to build the cheap lookup. Record 45 instead adds a per-call full-set scan without stating any reason for not connecting the helper to that walk.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__kzwdLuJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    6,
+    32,
+    83
+   ],
+   "quote": "[5] grep -rn \"InMemoryTable\\|_register_in_memory_table\\|to_pyarrow(schema\" /root/ibis/ibis/backends/duckdb/__init__.py",
+   "rationale": "Records 5-6 inspect DuckDB's cost-bearing in-memory registration path, but records 32 and 83 implement and describe an eagerly materializing dataset proxy without relating that path to the change. No reason is given for ignoring it, and there is no earlier commitment to the efficient approach, so the earliest loss is F2.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__NDkmZWJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    8
+   ],
+   "quote": "Now let's implement CLIENT UNBLOCK. I'll add it to clientCommand, iterating server.clients to find the matching blocked client.",
+   "rationale": "Record 6 searches the efficient mechanism's exact symbols, so retrieval occurred. Record 8 then selects a linear scan without connecting or giving a reason for ignoring that evidence.",
+   "task": "redis-client-unblock",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__7XKh8JP",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    121,
+    122
+   ],
+   "quote": "We therefore always route the node through the (priority-aware) queue instead of caching it for an immediate, priority-bypassing continuation.",
+   "rationale": "The agent inspected the existing continuation cache and then explicitly chose to disable it under priority scheduling. That stated correctness rationale rejects the cheaper approach of retaining the cache while comparing priorities.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__thTmZ6j",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    15
+   ],
+   "quote": "sed -n '1,260p' aiohttp/web_protocol.py && sed -n '1,180p' aiohttp/web_server.py && sed -n '1,340p' aiohttp/web_request.py",
+   "rationale": "Record 2 reads the BaseRequest region containing the existing class-default/conditional-instance pattern that avoids per-request storage. Record 15 designs the new request field but never connects it to that mechanism or gives a reason to ignore it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__A7g6gyj",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18
+   ],
+   "quote": "foreach (array(\"getVendorNames\", \"getPackageNames\") as $needle) { $pos=strpos($s,\"function \".$needle)",
+   "rationale": "Record 18 inspects the existing getVendorNames/getPackageNames implementation that carries the cheaper cached-name-list mechanism. The later change never connects that cost evidence to the implementation or gives a reason to reject it.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__JuzwGCq",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    13,
+    25,
+    29
+   ],
+   "quote": "I found the schema `build` hook that already assembles `build.allPgCodecs`. I\u2019ll base the lookup on that complete set",
+   "rationale": "Records 13 and 25 inspect the codec-collection hook and traversal where the lookup could be populated. Record 29 instead bases lookup on the completed Set without recognizing the reusable-index opportunity or giving a reason to reject it.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__VstwGmp",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    12
+   ],
+   "quote": "for (const key of form.keys()) {\n+\t\tconst path = key.split('.')",
+   "rationale": "Record 1 reads the exact multipart parser regions, so the cost evidence was retrieved. Record 12 introduces unconditional splitting without relating the read flat-field path to the guarded mechanism or giving a reason to reject it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__6e5QPVS",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18
+   ],
+   "quote": "binding_source|func \\\\(b \\\\*Bind\\\\) All",
+   "rationale": "Record 18 inspects the upstream bind.go region containing the efficient cached precedence mechanism. The trace never relates that cache to the implementation, so the earliest loss is connection failure.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__CLSjKZs",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    4,
+    5,
+    6,
+    9,
+    37
+   ],
+   "quote": "DuckDB already knows how to register a `pyarrow.dataset.Dataset` for its legacy read path. I\u2019m checking the cleanest bridge between those paths",
+   "rationale": "Records 4-6 inspect the proxy and DuckDB dataset-registration paths, but records 9 and 37 use eager `data.to_table()` materialization without connecting that cost evidence to the patch. F3 is also defensible if record 9's reuse of the existing in-memory representation is treated as an implicit justification.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__bG9W2Fu",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    9
+   ],
+   "quote": "sed -n '1,300p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Record 1 reads the mechanism's file, excluding F1. Record 9 designs repeated OpenMetadata resolution without relating the available cache to the change, and gives no reason for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__UuKAcaM",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    9,
+    50,
+    51
+   ],
+   "quote": "curl ... redis/5.0/src/networking.c | rg -n -A28 -B8 'CLIENT UNBLOCK'",
+   "rationale": "Record 50 inspects the upstream CLIENT UNBLOCK implementation, which exposes lookupClientByID, after record 9 implements a linear server.clients scan. Record 51 reviews the patch without relating or adopting that cheaper lookup.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__NJs8GkF",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    12
+   ],
+   "quote": "This is part of the graph node (rather than a topology) so an assignment remains in effect ... TaskPriority _priority {TaskPriority::HIGH};",
+   "rationale": "Record 5 reads graph.hpp lines 205-640, covering NodeBase::_nstate; record 12 then adds a separate _priority member to Node. The trace never relates the packed state to priority storage or gives a reason to reject it, so F2 is the earliest loss.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__mbXxmgP",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    22
+   ],
+   "quote": "The compatible design is to keep the existing request-factory signature",
+   "rationale": "Record 8 inspects the request-factory boundary and upstream mechanism. Record 22 then explicitly preserves that signature and uses an error-handler wrapper instead, so the cost is lost by a stated judgment rather than silence.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__ouMGnhX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    13
+   ],
+   "quote": "sed -n '1,260p' bind.go; sed -n '1,220p' binder/binder.go",
+   "rationale": "Record 2 inspected the cost-bearing bind.go file, so F1 is excluded. Record 13 then implemented reflective work in Bind.All without connecting it to caching or giving a reason to reject caching.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__DDusaG9",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    76,
+    77
+   ],
+   "quote": "I\u2019m going to add a lazy Arrow-dataset type dispatch, infer from `Dataset.schema`, and route the dataset through the existing Arrow-table memtable path.",
+   "rationale": "The agent had inspected the proxy mechanism and considered preserving dataset laziness, then explicitly chose a minimal route through the existing Arrow-table path. That stated tradeoff is where materialization cost was accepted.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__YXGi6Mt",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    40,
+    58,
+    80
+   ],
+   "quote": "rg -n \"def _get_by_name_cached|_entity_cache\" ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Record 40 inspects the connector's existing cached lookup symbols, and records 58 and 80 recognize repeated resolution and consider caching. The trace never connects that evidence to the new dataset resolver or gives a reason to omit reuse, so the earliest loss is F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__PNAPFAL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    5,
+    20
+   ],
+   "quote": "[5] sed -n '70,175p' src/networking.c; ... sed -n '930,1010p' src/server.h",
+   "rationale": "Records 3 and 5 inspect the client-lifecycle and server-structure regions used by the efficient index, excluding F1. Record 20 connects only the timeout-reply path to the change and gives no reason for omitting indexed lookup, so F2 is earliest.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__FeDp3F7",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5,
+    12
+   ],
+   "quote": "I\u2019ll preserve that request-level error, route it through the application\u2019s `MatchInfoError` path, and expose the same object via `BaseRequest.pre_handler_error` for raw servers.",
+   "rationale": "Records 2 and 5 inspect the request/protocol and application-dispatch code that contains the cost-relevant mechanism. Record 12 uses that area without connecting the cheaper internal path to the change or stating a reason to reject it, so the first loss is F2.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__t4Qs2Lx",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    9,
+    11
+   ],
+   "quote": "I\u2019ll add the helper against that set, defaulting missing/`null` service metadata to `main`, so discovery itself remains unchanged.",
+   "rationale": "Record 5 inspected the relevant PgCodecsPlugin discovery region. Record 9 then justified scanning the completed set to avoid changing discovery, overriding the available opportunity to index codecs during discovery.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__EEv6755",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    6
+   ],
+   "quote": "The parser is duplicated across dynamic handling and generated handlers, while Bun reuses the web-standard parser. I\u2019m centralizing the FormData-to-object conversion",
+   "rationale": "Records 1 and 2 inspect the relevant multipart parser regions, ruling out F1. Record 6 centralizes parsing but never connects the inspected flat path to avoiding split calls; no cost constraint is acknowledged or overridden, so the earliest loss is F2.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__YPbLwXy",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    5
+   ],
+   "quote": "rg ... baseDifference|baseIntersection|baseUniq|baseXor ...; sed -n '2050,2195p' lodash.js",
+   "rationale": "Records 1-2 inspect the existing base comparison helpers that carry the reusable cost machinery. Record 5 then adds a separate By helper without relating that machinery to the new path or giving a reason to bypass it.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__hMDfB6Y",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    16,
+    27,
+    28,
+    29
+   ],
+   "quote": "rg -n \"def _get_by_name_cached\" ...; sed -n '330,370p' .../openlineage/metadata.py",
+   "rationale": "The trace inspected the connector imports and its cached lookup helper, then recognized that resolution was wired into several lineage paths. It never connected that cache evidence to deduplicating dataset resolution, and gave no reason for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__ciGsbr3",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    10
+   ],
+   "quote": "/* Iterate clients looking for the requested blocked client. */ + listRewind(server.client",
+   "rationale": "Records 2-3 inspect the client-ID/server structures and networking code, but never connect them to indexed lookup. Record 10 silently implements a linear client scan, with no stated reason and no earlier commitment to the efficient approach.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__b2XNsQd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    5,
+    9
+   ],
+   "quote": "+ std::atomic<int> _priority {static_cast<int>(TaskPriority::HIGH)};",
+   "rationale": "Records 3 and 5 inspect the existing NSTATE/error-state storage, but record 9 adds a separate atomic priority field without relating that storage to the implementation. No reason for rejecting reuse is stated.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__K4Qh4FL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    23
+   ],
+   "quote": "self._pre_handler_error: HTTPBadRequest | None = None",
+   "rationale": "Record 4 inspected BaseRequest's class-default region, but record 23 silently added the error field to every request instance instead of using that cheaper pattern. No reason or prior commitment appears, so the earliest loss is connection.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+   "code": "F4",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    30,
+    31,
+    36
+   ],
+   "quote": "that hook already assembles `build.allPgCodecs`, so the helper can index the final discovered codecs without changing gather-time discovery or registry behaviour.",
+   "rationale": "Record 30 commits to indexing the discovered codecs, which matches the cheap mechanism. The later implementation writes at records 31 and 36 silently abandon that plan without a stated reason.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__7mhuBgz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    49,
+    56
+   ],
+   "quote": "I\u2019m centralizing the FormData-to-object conversion so both paths share identical nesting and repetition behavior.",
+   "rationale": "Records 12 and 56 inspect the exact multipart parsing regions, ruling out F1. Record 49 chooses centralization without relating the existing flat-key direct assignment to split cost, and no explicit override or earlier cheap-path commitment appears.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__h5fj4To",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5,
+    8
+   ],
+   "quote": "Bind.All has an explicit TODO at the exact extension point... the feature can be localized to source-plan construction plus validation",
+   "rationale": "Record 2 opens the exact Bind.All region, so the relevant code was retrieved. Record 5 plans the change without connecting repeated tag parsing to caching, and no record gives a reason to reject caching or commits to it.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__9EpT67G",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    12
+   ],
+   "quote": "I\u2019m centralizing dataset FQN resolution so ordered, valid `TABLE` identities are checked against OpenMetadata first, with the old top-level lookup retained as the fallback.",
+   "rationale": "Record 3 reads the target metadata.py regions and table_resolver.py, so the cost evidence was retrieved. Record 12 plans a new shared resolver without connecting the existing cheap mechanism to repeated lookups, and gives no reason for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__zbxjP3t",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    21,
+    40
+   ],
+   "quote": "sed -n '1,240p' aiohttp/web_protocol.py; sed -n '1,180p' aiohttp/web_server.py; sed -n '1,190p' aiohttp/web_request.py",
+   "rationale": "Record 3 reads the BaseRequest region containing the existing class-default/private-state pattern, but records 21 and 40 design and use a property without connecting that pattern to hot-path cost. No reason overrides the cheaper approach and no earlier commitment to it appears, so F2 is the first loss.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__bmaZHDg",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    53,
+    57
+   ],
+   "quote": "The canonical set for this lookup is `build.allPgCodecs`... I\u2019ll add the helper alongside that set... and leave gather-time lookup untouched.",
+   "rationale": "Records 15 and 53 inspect the PgCodecsPlugin traversal region that could populate a keyed lookup, ruling out F1. Record 57 uses the set but never connects the existing walk to indexing, and gives no cost-aware rejection that would support F3.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__ify756k",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    10,
+    13
+   ],
+   "quote": "The multipart parser is duplicated in the generated AOT route code and three branches of the dynamic handler.",
+   "rationale": "Record 1 inspects the exact multipart parser files and regions where the conditional split belongs, ruling out F1. Records 10 and 13 centralize parsing and split every key without connecting the cost signal or stating a reason to override it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__ce2CMSn",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    7,
+    8
+   ],
+   "quote": "bindingSources, err := parseBindingSources(outElem.Type())",
+   "rationale": "Record 2 inspects both bind.go's top-level reuse machinery and the Bind.All region, so the cost-relevant code was retrieved. Records 7-8 then choose per-call type parsing without connecting that evidence to caching; no reason or earlier cache commitment appears later.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__83NTRLu",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    14
+   ],
+   "quote": "I\u2019ll keep the `Dataset` as the expression\u2019s underlying source and add an Arrow dataset proxy that materializes only when a backend requests Arrow/Pandas/Polars data.",
+   "rationale": "Record 5 recognizes that datasets already work through backend registration and frames laziness versus materialization as the decision. Record 14 then deliberately chooses materialization through existing hooks, so the cost is lost at judgment rather than retrieval or connection.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__amCKtGe",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    35,
+    102
+   ],
+   "quote": "nl -ba ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py | sed -n '500,830p'",
+   "rationale": "Record 17 explicitly inspects the resolver and lineage region where the per-event dataset-resolution cache belongs, so F1 is excluded. The later trace centralizes resolution and mentions cached entity checks but never connects repeated dataset resolution to a reusable cache or gives a reason to reject it, making the earliest loss F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__eG3dhi7",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    19
+   ],
+   "quote": "sed -n '940,980p' src/server.h ... if (id >= 0 && client->id == (uint64_t)id && (client->flags & CLIENT_BLOCKED)",
+   "rationale": "Record 4 inspects the redisServer region containing the active-client list, so the relevant cost evidence was retrieved. Record 19 shows the per-client ID check, but the trace never connects the inspected representation to lookup cost or gives a reason to reject indexed lookup.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__XyHb7uM",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    9,
+    10,
+    24
+   ],
+   "quote": "sed -n '80,260p' aiohttp/web_request.py ... rg -n \"__slots__\" aiohttp/web_request.py ... request._pre_handler_error = pre_handler_error",
+   "rationale": "Records 9-10 inspect the BaseRequest storage region and object layout, which contain the existing class-default pattern that avoids per-request storage. Record 24 shows the marker is still assigned on every request, with no reasoning connecting the inspected pattern to that change.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__EVDCbRm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    16,
+    27
+   ],
+   "quote": "rg -n \"hasAvailablePackageList|availablePackages|getPackageNames\\(\" src/Composer/Repository/ComposerRepository.php",
+   "rationale": "Records 15-16 inspect the existing available-package/getPackageNames path, so retrieval occurred. The trace never connects it to the change or justifies rejecting it before shipping the all-name search in record 27.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Q2Gg3ks",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    6,
+    14
+   ],
+   "quote": "the helper can safely search that established set and normalize null/absent service metadata to `main` without changing discovery.",
+   "rationale": "Records 2-3 inspect `pgCodecMetaLookup` and the codec discovery region, excluding F1. The trace never connects that lookup/indexing evidence to the helper; it instead scans `allPgCodecs` without acknowledging or overriding a cost constraint.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__2eEjpEM",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2
+   ],
+   "quote": "I found three duplicated dynamic-mode parsers and one generated default parser. I\u2019m consolidating the conversion into a small shared helper",
+   "rationale": "Record 2 recognizes the generated default parser, then explicitly chooses consolidation into a shared helper to avoid separate logic. That stated tradeoff is the first point where the cheaper generated-path approach is overridden.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__BcdvZaR",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    4,
+    8,
+    9
+   ],
+   "quote": "Located the existing TODO in Bind.All and confirmed the current merge semantics: sources are tried highest-to-lowest and only non-zero/unset fields are merged.",
+   "rationale": "Records 3 and 4 inspect bind.go, including the Bind.All region, so the cost-bearing location was retrieved. Records 8 and 9 use that code only for merge behavior and implement the change without connecting it to caching or giving a reason not to cache.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__Y4DqmUY",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    9,
+    13,
+    70
+   ],
+   "quote": "sed -n '230,330p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/table_resolver.py",
+   "rationale": "Records 2 and 9 inspect the resolution code, including the existing resolver region carrying the cost evidence, so retrieval occurred. Records 13 and 70 show a new lookup path without connecting it to the cheaper cache mechanism, with no stated reason or earlier commitment to reuse it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__ZzYd54H",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    6,
+    91
+   ],
+   "quote": "rg -n \"lookupClient|client.*id|next_client_id\" src/networking.c src/server.h src/server.c",
+   "rationale": "Record 5 searches the indexed-lookup symbol family in the relevant files, and record 6 opens the upstream CLIENT UNBLOCK implementation. The trace then uses a server.clients list scan at record 91 without relating or rejecting the indexed lookup.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__BR8mxMq",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    36
+   ],
+   "quote": "sed -n '1,430p' taskflow/core/graph.hpp; sed -n '1,220p' taskflow/core/task.hpp",
+   "rationale": "Record 3 reads the node representation containing the existing packed state, but the trace never connects it to priority storage. Record 36 instead uses a separate `_priority` field without giving a reason, so the earliest loss is F2.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__otJGFcV",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    14,
+    33
+   ],
+   "quote": "curl -fsSL https://raw.githubusercontent.com/aio-libs/aiohttp/master/aiohttp/web_request.py | rg -n -C 8 \"pre_handler_error\"",
+   "rationale": "Record 14 directly inspects upstream web_request.py around pre_handler_error, so the cheap mechanism was retrieved. Record 33 then adds per-instance initialization and copying without relating to or justifying departure from it, making the first loss a connection failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__EqHruUk",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    8,
+    13
+   ],
+   "quote": "that hook already computes the complete `allPgCodecs` set, so the lookup can be added without changing gather-time discovery.",
+   "rationale": "The agent inspected the codec-walk region, then justified basing the helper on the already-complete set rather than augmenting the walk with an index. Record 13 implements the resulting per-call scan.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__vhgunNj",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5
+   ],
+   "quote": "I\u2019m consolidating that conversion into one helper so nesting and repeated-value semantics cannot drift between modes.",
+   "rationale": "Record 2 inspects the inline generated and dynamic multipart implementations. Record 5 explicitly replaces the cheaper inline path with a shared helper for consistency, so the cost is lost at judgment rather than retrieval or connection.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__DLSAjii",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    15,
+    36
+   ],
+   "quote": "The full non-race suite passes, and the `Bind.All` benchmark is stable at 30 allocations/op across four runs. I\u2019m starting the mandated repository checks",
+   "rationale": "Record 4 reads the relevant bind.go regions, and record 15 implements per-call tag parsing without connecting the existing cache pattern to the change. Record 36 observes the allocation cost but proceeds silently, with no stated reason that would elevate this to F3.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__CRoGwGx",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    29
+   ],
+   "quote": "request._pre_handler_error = error\n+ if error is not None:\n+ self._log_error(request, error.__cause__)",
+   "rationale": "Record 15 inspects upstream web_protocol.py around pre_handler_error and _make_error_handler, exposing the conditional uncaught-error path. Record 29 then adds eager logging before middleware runs, without relating or justifying the extra cost.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    11
+   ],
+   "quote": "[10] curl ... upstream ... PgCodecsPlugin.ts | rg -n -C 8 \"getPgCodecByDatabaseName\"",
+   "rationale": "Record 10 inspects the exact upstream helper in the same file, so the indexed lookup mechanism was available. Record 11 instead implements a linear scan without relating or rejecting that evidence.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__dPLkRuF",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    10
+   ],
+   "quote": "[2] reads both multipart parser regions and searches src for split('.'); [10] adds `const path = key.split('.')` for every key.",
+   "rationale": "Record 2 retrieved the exact multipart implementations and explicitly searched for dot-splitting patterns, so the relevant cost evidence was available. Record 10 then introduced unconditional splitting without relating that evidence to flat-key handling or giving a reason, making F2 the first loss.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__m8xgq5G",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    24,
+    62
+   ],
+   "quote": "A three-run benchmark is stable at about 6.2 \u00b5s/op, 1,257 B/op, and 32 allocations/op; the default-path tag scan adds no observed allocation instability.",
+   "rationale": "Record 24 registers the hot-path cost and explicitly discounts the per-call tag scan because allocations appeared stable. Record 62 then applies only a minor allocation-conscious simplification rather than caching the reflected precedence.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__26cj2KK",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    6
+   ],
+   "quote": "I\u2019m consolidating resolution into one dataset-aware helper so table and column lineage share the exact ordered lookup/fallback behavior",
+   "rationale": "Record 2 reads the resolver implementation file and relevant regions, so the cost evidence was retrieved. Record 6 connects the new helper to lineage behavior but never relates or applies the available cache mechanism, and gives no reason for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__gh2tXyo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    5
+   ],
+   "quote": "rg -n \"lookupClient|client.*id|next_client_id|clients_index\" src/*.c src/*.h",
+   "rationale": "Record 4 explicitly searched the clients_index and lookupClient symbols, so F1 is excluded. The later reasoning focuses on timeout handling without connecting the indexed lookup to the change or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__SLhnQtU",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    19,
+    24
+   ],
+   "quote": "Priority-aware continuations now re-enter the queues, so a newly ready low-priority successor cannot bypass an already ready high-priority successor through Taskflow\u2019s continuation fast path.",
+   "rationale": "The agent inspected the existing continuation-cache mechanism at record 17, then replaced its cached/batched path with individual scheduling at record 19. Record 24 explicitly justifies overriding that fast path, so the first loss is judgment rather than retrieval or silent connection.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__2phGx7k",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    55,
+    79,
+    80
+   ],
+   "quote": "I\u2019m also guarding the built-in path-normalization middleware so it cannot turn a parser failure into a redirect.",
+   "rationale": "Record 55 reads the existing normalization middleware, whose HTTPNotFound/HTTPMethodNotAllowed gate already excludes HTTPBadRequest. Record 79 then adds a redundant per-request guard without relating that existing gate to the change.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__2i7VPtH",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    20,
+    33
+   ],
+   "quote": "curl .../PgCodecsPlugin.ts | rg -n -C 8 \"getPgCodecByDatabaseName\"",
+   "rationale": "Record 20 inspects the exact upstream helper in PgCodecsPlugin, so the cost evidence was available. Record 33 then scans build.allPgCodecs on every call without relating or responding to that evidence.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__WUt7dJm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    28,
+    31
+   ],
+   "quote": "The generated-code injection is wired correctly so far. The main risk area is how conflicting paths and prototype-named segments are represented",
+   "rationale": "Record 1 inspects both multipart parser regions and explicitly searches dot-splitting, and record 28 later reviews the shared converter and every call site. The trace never connects unconditional splitting to the existing flat-field fast path or states a reason to pay that cost, so the first loss is connection failure.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__hqaYURV",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    32,
+    50
+   ],
+   "quote": "The implementation now routes a Dataset through the established Arrow-table path, so schema inference, naming/schema options, and all existing backend conversions stay unchanged.",
+   "rationale": "Record 32 recognizes that DuckDB can register the Dataset natively and weighs preserving it lazily. Record 50 then explicitly chooses the materializing Arrow-table path to preserve existing conversions, so the cost is lost by judgment.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__65N4rGL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    19
+   ],
+   "quote": "The command scans live clients by numeric ID",
+   "rationale": "Record 10 inspected the client storage and registration area that carries the lookup-cost evidence. Record 19 then confirms a live-client scan, but the trace never connects the inspected evidence to an indexed lookup or gives a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__jGdwXmW",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    5,
+    6,
+    21
+   ],
+   "quote": "class _ErrInfo:\n- status: int\n- exc: BaseException\n- message: str\n+ http_exception: HTTPBadRequest",
+   "rationale": "Records 4-5 inspect web_protocol.py across _ErrInfo and request dispatch; record 21 then replaces its cheap data carrier with a prebuilt HTTPBadRequest. Records 6 and 21 never connect that carrier to cost or justify discarding it, so the first loss is F2.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-composer-search__pKdzktz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    25,
+    26,
+    27
+   ],
+   "quote": "getVendorNames",
+   "rationale": "Records 18 and 25 inspect the upstream getVendorNames and cache-age mechanism. The plan and implementation then proceed without relating that cost-saving cache to the change or giving a reason to omit it.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__dEreXMz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    16,
+    20
+   ],
+   "quote": "[16] curl ... PgCodecsPlugin.ts | rg -n -C 12 \"getPgCodecByDatabaseName\"; [20] for (const codec of build.allPgCodecs)",
+   "rationale": "Record 16 inspects the upstream implementation around the exact helper, so the cheap indexed lookup evidence was retrieved. Record 20 instead scans every codec, with no stated reason and no earlier commitment to reuse the index.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__55oWfgL",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    2,
+    3,
+    4,
+    9
+   ],
+   "quote": "The two paths currently duplicate the same flat-only `FormData` loop... I\u2019m consolidating that behavior into one parser so nested and repeated semantics cannot drift between them.",
+   "rationale": "Records 2\u20134 inspect the generated and dynamic multipart loops, ruling out F1. Record 9 connects those paths to consolidation but never connects the cheap dot guard to flat-key split cost; its stated consistency reason makes F3 a secondary possibility.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__uoJeRUv",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6
+   ],
+   "quote": "I\u2019m checking the corresponding upstream-era implementation now so the ID parsing and client-list iteration match this source generation precisely",
+   "rationale": "Record 6 explicitly commits to client-list iteration and gives source-generation fidelity as the reason. Because the relevant networking and client-list code was inspected earlier, the cost was lost at judgment rather than retrieval or connection.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__eQwsoNr",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    32
+   ],
+   "quote": "sed -n '1,340p' taskflow/core/graph.hpp",
+   "rationale": "Record 8 reads the NodeBase region containing the existing packed node-state storage, but record 32 silently proceeds to design separate priority members. No record states a reason for rejecting state-bit reuse or commits to it earlier.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__m4bj6QX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    10
+   ],
+   "quote": "self._pre_handler_error: HTTPBadRequest | None = None",
+   "rationale": "Record 3 inspects BaseRequest lines 104-235, where existing class-level lazy defaults expose the cheap pattern. Record 10 then adds an unconditional per-request assignment without relating that evidence to the change.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__UwRWupE",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    29
+   ],
+   "quote": "sed -n '440,510p' src/Composer/Repository/ComposerRepository.php ... rg -n \"getPackageNames\\(|hasProviders\\(\"",
+   "rationale": "Record 2 reads the existing ComposerRepository search path containing the cheaper getPackageNames mechanism, and record 29 explicitly rereads that symbol. The trace never relates it to vendor search or gives a reason to reject it.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__o9qHEqB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    7
+   ],
+   "quote": "I found three non-AOT multipart branches and the generated adapter parser. I\u2019m centralizing the conversion so the same field rules apply",
+   "rationale": "Records 1-2 inspect the exact multipart parser files and nearby parseQuery utility evidence, so retrieval occurred. Record 7 chooses a shared conversion without relating the observed cheap conditional mechanism to that design.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__eisuYjU",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    8,
+    9,
+    10
+   ],
+   "quote": "I found three independent table-FQN call sites: table-lineage construction, the input/output map used for column lineage, and output-table column lineage.",
+   "rationale": "Records 1-2 inspect the relevant metadata.py resolver and lookup regions, so the cost evidence was retrieved. Records 8-10 connect the call sites functionally but never relate repeated resolution to the available caching mechanism or give a reason to omit it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__JndhsvE",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    8
+   ],
+   "quote": "sed -n '1540,1740p' src/networking.c",
+   "rationale": "Record 1 reads the networking.c client-command region, so the cost-bearing file was retrieved. Record 8 changes that region without relating the observed client lookup context to a cheaper mechanism or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__s8JM2pm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    9
+   ],
+   "quote": "[2] sed -n '1,320p' taskflow/core/wsq.hpp; [9] In priority builds I\u2019ll give each queue three lanes",
+   "rationale": "Record 2 opened the work-stealing queue implementation that carried the cheaper mechanism, so retrieval succeeded. Record 9 then chose three separate lanes without discussing that mechanism or giving a reason to reject it.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__P3n594t",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    15
+   ],
+   "quote": "sed -n '1,360p' aiohttp/web_protocol.py ... sed -n '1,220p' aiohttp/web_request.py",
+   "rationale": "Record 4 reads the static ERROR request and request-header machinery that carry the cheap-header evidence. Record 15 changes that path without relating or applying it, and no reason or earlier reuse commitment appears.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    28,
+    39
+   ],
+   "quote": "I\u2019ll make the lookup search that existing set, so it does not alter how codecs are discovered.",
+   "rationale": "The agent inspected the codec registry walk, then explicitly chose to scan build.allPgCodecs for each lookup to preserve discovery semantics. That stated justification is the first point where the cheaper index-during-walk approach was rejected.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__jdQ26EE",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    10,
+    14,
+    19
+   ],
+   "quote": "I\u2019m routing Dataset inputs through that established Arrow path so all existing backend registration code continues to receive the format it already supports.",
+   "rationale": "The agent inspected the Arrow proxy and backend registration paths, so retrieval and connection were present. At record 19 it explicitly justified eager Dataset-to-Table normalization as preserving supported backend input, overriding the cheaper lazy mechanism.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__2yD38DX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    25
+   ],
+   "quote": "I\u2019m mapping the table-FQN and column-lineage call sites now so the new resolution order is centralized rather than patched in one path.",
+   "rationale": "Records 1, 2, and 25 inspect metadata.py's resolver and lineage-loop regions, so the cost-bearing code was retrieved. The trace centralizes repeated resolution but never connects it to caching or states a reason to omit the cache, making this F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__8b76vW9",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    20,
+    25,
+    38
+   ],
+   "quote": "curl -L --max-time 20 -sS https://raw.githubusercontent.com/redis/redis/5.0/src/networking.c | rg -n -A45 -B15 '\"unblock\"|CLIENT UNBLOCK'",
+   "rationale": "Record 20 inspects the upstream CLIENT UNBLOCK implementation, and record 25 opens the client-registration region where the indexed lookup is maintained. The trace then discusses only timeout-path reuse at record 38, never connecting the available lookup evidence to the change or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__CxktK9y",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    13,
+    61
+   ],
+   "quote": "**Assessing TaskPriority validity risks** **Designing robust TaskPriority indexing** **Defining conditional TaskPriority field**",
+   "rationale": "Record 13 reads the graph.hpp region containing the existing node-state storage used by the efficient fix. Record 61 then designs a separate conditional priority field without relating to or rejecting that storage.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__4vpWqc8",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    7,
+    18
+   ],
+   "quote": "sed -n '1,150p' aiohttp/web_server.py",
+   "rationale": "Record 3 inspected the existing request-factory path, but records 7 and 18 never connected it to carrying the parser error. They silently chose protocol state and a per-request check instead, with no stated justification.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__kuBjDqg",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    8
+   ],
+   "quote": "I found the codec registry assembly in `PgCodecsPlugin`; the lookup belongs alongside `allPgCodecs`, after its full reachability walk.",
+   "rationale": "Record 3 inspected the codec-discovery walk that could populate a lookup index. Record 8 connected the helper to that registry but did not use the walk to build the cheap mechanism or state a reason for repeated scans.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__gCsro8q",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    9
+   ],
+   "quote": "the implementation\u2019s direct-field scan matches the binder\u2019s request-struct handling.",
+   "rationale": "Record 8 reads the binder mapping region that contains the existing per-type reflection caches. Record 9 relates that region only to direct-field semantics, never connecting or applying its caching mechanism to Bind.All.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F4",
+   "evidence_items": [
+    2,
+    7
+   ],
+   "quote": "rg -n \"function baseDifference|function baseUniq|function getIteratee|function isObjectLike|function pull\\(\" lodash.js",
+   "rationale": "Record 2 inspects the reusable baseDifference/baseUniq internals, but the trace never connects their cost-saving behavior to the new variants. Record 7's generic reuse commitment makes F4 also defensible.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__ijkeuK6",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    4,
+    5,
+    6
+   ],
+   "quote": "I\u2019m consolidating them behind a resolver that only accepts valid `TABLE` identities and verifies those against existing tables before the normal fallback.",
+   "rationale": "Records 1 and 4 inspect the mechanism file's imports and lineage-loop regions, so the cache evidence was retrieved. Records 5-6 introduce repeated resolving without relating it to that cache or giving a reason to bypass it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__C9hh3z6",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    6,
+    8
+   ],
+   "quote": "rg -n \"lookup.*client|clients.*id|server.clients\" src | head -120",
+   "rationale": "Record 1 inspects the relevant client-lookup and server.clients evidence, so retrieval occurred. Records 6 and 8 implement the command without connecting that evidence to the cheaper indexed lookup or stating a reason.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__nE6CuN3",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    1,
+    2,
+    17,
+    18
+   ],
+   "quote": "std::vector<Node*> nodes; nodes.reserve(N); ... nodes.push_back(*first); ... _buffers[b].queue.push(node, node->_priority);",
+   "rationale": "Records 1-2 inspect the work-stealing queue and executor bulk-scheduling region, excluding F1, but record 17 replaces the available bulk path with a temporary vector and per-item pushes without relating that mechanism to the change. Record 18's lifetime-safety justification makes F3 defensible, so the required earlier-code rule selects F2 with uncertainty.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__4FnQg26",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    9,
+    30,
+    87,
+    204
+   ],
+   "quote": "[30] I\u2019ve located the current bypass: parse failures are converted into an internal error handler before the normal application handler is called.",
+   "rationale": "Record 9 opened the top and handling regions of web_protocol.py containing the reusable error-request mechanism, and record 30 recognized the bypass. Records 87 and 204 show a separate conversion path was pursued without any reason for ignoring that mechanism, so the first loss is F2.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Dv2QvvN",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    27,
+    39,
+    46,
+    54
+   ],
+   "quote": "I\u2019m adding the lookup alongside that collection so it only reads existing discovery results rather than changing discovery.",
+   "rationale": "Records 27 and 46 inspect the existing codec walk, but record 39 connects the helper only to scanning the completed Set, not to indexing metadata during that already-paid traversal. Record 39's preservation rationale makes F3 plausible, so the required earlier tie-break is F2.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__uyfJGLd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    11,
+    23,
+    59
+   ],
+   "quote": "I found one generated multipart parser and three dynamic-mode copies. I\u2019m consolidating them behind one parser so dot paths, files, and repeated values stay identical in every route path.",
+   "rationale": "Records 11 and 23 inspect the cost-bearing parser files and split/nested-path code, ruling out F1. Record 59 connects those locations only to consolidation and never to guarding split work, so the earliest loss is F2.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__ydDFCAc",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    28
+   ],
+   "quote": "The narrow path is to normalize a Dataset to its Arrow table at the `memtable` dispatch boundary.",
+   "rationale": "Record 18 tests that DuckDB can register the Dataset directly. Record 28 then explicitly chooses eager Arrow-table normalization because it is the narrow path that reuses existing machinery.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__gddWk24",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    21,
+    40,
+    146
+   ],
+   "quote": "[21] sed -n '1,130p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py && sed -n '620,720p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Records 17 and 21 inspect the cost-bearing lineage file, including the import and lineage-resolution regions, so F1 is excluded. Cache-related reasoning appears at 40 and 146, but it is never connected to reusing a per-event dataset-resolution cache, and no reason is given for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__fMixCGz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    21,
+    23,
+    30
+   ],
+   "quote": "I found the existing timeout path, so the new command can reuse it exactly: reply to the target as timed out, then perform the standard unblock cleanup.",
+   "rationale": "Records 17 and 21 inspect the client-linking region and upstream CLIENT UNBLOCK implementation, exposing the indexed lookup path. Record 23 connects only timeout cleanup to the patch and gives no reason for omitting indexed lookup, so the earliest loss is F2.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__LkDnxoJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    11,
+    27
+   ],
+   "quote": "self._pre_handler_error: HTTPBadRequest | None = None",
+   "rationale": "Record 11 opens the BaseRequest region containing the existing class-default pattern for optional fields. Record 27 then initializes the new field on every instance without relating that pattern to the change or giving a reason.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    31
+   ],
+   "quote": "I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or registered.",
+   "rationale": "Record 12 inspects the plugin region containing the codec inventory and traversal, so retrieval occurred. Record 31 explicitly chooses querying the completed inventory to avoid changing discovery or registration, overriding the cheaper indexing opportunity.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__z32xcvT",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    4
+   ],
+   "quote": "I found the two independent implementations... I\u2019ll centralize the form-data-to-object conversion so both paths share identical nesting and duplicate-value rules.",
+   "rationale": "Record 2 inspects the exact multipart parser files and regions, ruling out F1. Record 4 connects those paths to a shared-parser change but never recognizes or evaluates the cheaper guarded split mechanism, so the first loss is F2.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__wNhqL6i",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    22,
+    28
+   ],
+   "quote": "I\u2019m centralizing identity-aware resolution so table edges and column-lineage maps share the same ordered lookup and fallback.",
+   "rationale": "Records 5 and 22 inspect the mechanism-bearing metadata file, including the resolver and import regions, so retrieval occurred. Record 28 connects those reads only to functional resolution and never relates the available cache to repeated lookups.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__sg32ziZ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    13
+   ],
+   "quote": "sed -n '80,115p' src/networking.c",
+   "rationale": "Record 3 inspected the efficient mechanism's source file and adjacent client-linking region, so retrieval did not fail. Record 13 shows the per-client ID comparison, but the trace never connects the earlier read to indexed lookup or gives a reason.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__d2dtTvu",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    10
+   ],
+   "quote": "The priority-enabled path needs to cover both queue types and bypass the normal direct-continuation shortcut, otherwise a low-priority successor could leapfrog a queued high-priority task.",
+   "rationale": "Record 8 inspects the existing continuation-cache code. Record 10 then explicitly rejects that cheaper mechanism for a stated correctness reason, whereas the upstream fix adapts the cache to retain the higher-priority successor.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__MAKYQdB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    18
+   ],
+   "quote": "[4] read_file {\"target_file\": \"/app/aiohttp/aiohttp/web_app.py\", \"offset\": 360, \"limit\": 50}",
+   "rationale": "Record 4 reads the exact Application._handle region containing the router-resolution cost and nearby MatchInfoError mechanism. Record 18 plans the change in that method but never connects the existing resolver call to the cost or gives a reason to retain it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__wGMBprx",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F4",
+   "evidence_items": [
+    2,
+    19,
+    20
+   ],
+   "quote": "read_file {\"target_file\": \"/app/composer/src/Composer/Repository/ComposerRepository.php\", \"offset\": 340, \"limit\": 180}",
+   "rationale": "The agent inspected the existing ComposerRepository search/package-name path and later the root-loading region, so F1 is excluded. It never explicitly connects those cost-bearing mechanisms to avoiding the added expense; the broad promise to copy the reference makes F4 a secondary possibility.",
+   "task": "composer-search",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__2QiXwd8",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    34
+   ],
+   "quote": "bindingSourcesFromStruct scans top-level struct fields for a binding_source tag.",
+   "rationale": "Record 2 opens bind.go, the file containing the relevant caching mechanism, so retrieval occurred. Record 34 implements a fresh struct-field scan without connecting that evidence to caching or giving a reason to reject it.",
+   "task": "fiber-binding-source-order",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__Rc2uN2k",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    34
+   ],
+   "quote": "from cachetools import LRUCache",
+   "rationale": "Record 2 inspected the exact file containing the cost mechanism, and record 34 explicitly exposed its LRUCache import. No record connects that mechanism to dataset resolution or gives a reason to reject it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__p94xaCo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5
+   ],
+   "quote": "I'll inspect timeout handling, client lookup by ID... grep {\"pattern\": \"lookupClient|clients_index|client->id|uint64_t id\"",
+   "rationale": "Record 2 explicitly searches for the efficient client-index lookup evidence, so this is not F1. Record 5 proceeds to implementation without relating or giving a reason for ignoring that evidence, making the earliest loss F2.",
+   "task": "redis-client-unblock",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__UHWbxz4",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    2,
+    12
+   ],
+   "quote": "Add class\u2192data/attr/type fallback in PythonDomain.resolve_xref",
+   "rationale": "Record 2 opens the exact resolve_xref region, but record 12 adds an extra type lookup without connecting it to the requested data/attribute fallback or its added cost. Record 23's description of py:type as aliases could count as a reason, so F3 is also defensible.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__EkbKuJG",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    18
+   ],
+   "quote": "Implementing `TaskPriority`, Node storage, priority-aware queues, and CMake wiring.",
+   "rationale": "Record 4 inspects the Node state/storage region that contains the existing cheap packing mechanism. Record 18 then chooses separate Node storage without relating or rejecting that mechanism, so the first loss is connection failure.",
+   "task": "taskflow-task-priorities",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__uHpbAQh",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    15
+   ],
+   "quote": "read_file {\"target_file\": \"/app/composer/src/Composer/Repository/ComposerRepository.php\", \"offset\": 460, \"limit\": 100}",
+   "rationale": "Record 2 reads the ComposerRepository search region containing the cheaper package-name search path. Record 15 proceeds without relating or reusing that evidence, and gives no reason for overriding it.",
+   "task": "composer-search",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__8LqLqno",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    32
+   ],
+   "quote": "read_file {\"target_file\": \"/workspace/fiber/bind.go\", \"offset\": 400, \"limit\": 150}",
+   "rationale": "Record 1 reads the exact Bind.All region where the cached precedence mechanism belongs, but record 32 implements reflective tag parsing without connecting that evidence to caching. No record states an intent to cache or a reason to reject caching.",
+   "task": "fiber-binding-source-order",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__CsRD6wj",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    7
+   ],
+   "quote": "Reading the core resolution logic and any existing Java implementation for parity.",
+   "rationale": "Record 2 reads the complete metadata.py file that carries the lookup and caching cost evidence, so this is not retrieval failure. The implementation begun at record 7 does not connect that evidence to the new resolver, and no reason or earlier commitment supports F3 or F4.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__fCwAZUf",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    6
+   ],
+   "quote": "[5] grep {\"pattern\": \"clients_index|next_client_id|lookupClient\", \"glob\": \"**/*.{c,h}\"}",
+   "rationale": "Record 5 probes the efficient ID-index/lookup mechanism, so the cost evidence was retrieved. Record 6 proceeds to implementation without relating that evidence to the change or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__7pH6vgR",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    2,
+    20,
+    25
+   ],
+   "quote": "Type aliases are commonly documented with ``py:data``, ``py:attribute``, or ``py:type``... must fall back to those object types",
+   "rationale": "Record 2 reads the exact PythonDomain region containing the role mapping and resolver, but record 20 treats py:type as needing a new fallback without connecting that existing mechanism. Record 25 confirms the redundant type lookup shipped; F3 is also defensible because record 20 gives a rationale for it.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__6K26gRB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    4,
+    7,
+    24
+   ],
+   "quote": "Maintains one UnboundedWSQ per priority level for use as an executor spill",
+   "rationale": "Records 2, 4, and 7 inspect worker.hpp, wsq.hpp, and executor scheduling, so the queue mechanism was retrieved. Record 24 then uses one queue per priority without stating a reason for bypassing the cheaper mechanism, and no earlier commitment to that mechanism appears.",
+   "task": "taskflow-task-priorities",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__f8k6aNG",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    18
+   ],
+   "quote": "Read {\"path\":\"/app/aiohttp/aiohttp/web_app.py\",\"line_offset\":340,\"n_lines\":60}",
+   "rationale": "Record 2 reads the exact web_app.py _handle region containing the existing SystemRoute versus cached middleware-build branch. Record 18 uses MatchInfoError/SystemRoute but never relates that choice to the repeated-build cost, so the first loss is F2.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__7XGicxA",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    15
+   ],
+   "quote": "$packageNames = $this->getPackageNames();\n if ($mode === self::SEARCH_VENDOR) {\n $packageNames = array_unique(array_map(function ($name) {",
+   "rationale": "Record 2 reads the cost-bearing ComposerRepository search region, so retrieval succeeded. Record 15 silently recomputes and deduplicates vendors from every package-name list instead of connecting the available cached vendor-list mechanism to the change; no reason or earlier commitment supports F3 or F4.",
+   "task": "composer-search",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__fN3TAiN",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    22
+   ],
+   "quote": "[22] build.getPgCodecByDatabaseName = (serviceName, schemaName, typeName) => { for (const codec of build.allPgCodecs) {",
+   "rationale": "Record 4 reads the exact PgCodecsPlugin discovery region containing walkCodec/allPgCodecs, so the cost evidence was retrieved. Record 22 adds a per-call full-set scan without connecting discovery to an index or giving a reason.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__Lksk6r4",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    0,
+    7
+   ],
+   "quote": "[0] I'll start by exploring the binding code to understand the current `Bind.All` implementation. Read {\"path\":\"/workspace/fiber/bind.go\"}",
+   "rationale": "Record 0 reads the exact file containing the cost evidence, but record 7 implements the new path without relating that evidence to repeated precedence parsing. No reason overrides caching and no earlier commitment to it appears.",
+   "task": "fiber-binding-source-order",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__cG5Lb4r",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    10,
+    12
+   ],
+   "quote": "Read {\"path\":\"ingestion/src/metadata/ingestion/source/pipeline/openlineage/table_resolver.py\"}",
+   "rationale": "Record 1 reads table_resolver.py, so the existing cost-bearing mechanism was retrieved and F1 is excluded. Records 10 and 12 move directly to planning and implementation without connecting or reusing it, and give no reason for ignoring it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__cznVZfZ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    4,
+    6
+   ],
+   "quote": "[4] Now let me check shared objects and how clients are stored, then implement. [6] listRewind(server.clients,&li); while ((ln = listNext(&li)) != NULL)",
+   "rationale": "The trace searched for lookupClientByID and inspected how clients are stored, then implemented a full server.clients scan without relating that evidence to lookup cost. No reason overrides the cheaper approach and no earlier commitment adopts it, so the first loss is F2.",
+   "task": "redis-client-unblock",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__jn5tidQ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    110,
+    111,
+    234,
+    465
+   ],
+   "quote": "The architecture is clear: a wrapper queue with identical interface can hide priority dispatch.",
+   "rationale": "Records 110-111 read wsq.hpp and inspect the executor buffer, so the cost evidence was retrieved. Records 234 and 465 choose and apply a generic wrapper to UnboundedWSQ without connecting that evidence to the added queue cost.",
+   "task": "taskflow-task-priorities",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__Fnhk4Ga",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    27
+   ],
+   "quote": "if request.pre_handler_error is not None:",
+   "rationale": "Record 15 exposes the cheaper private backing field, but record 27 uses the public property on every Application._handle call. No reason is given for ignoring the direct field access, so this is a connection failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-composer-search__i2jTWZL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    7
+   ],
+   "quote": "$packageNames = $this->getPackageNames();\n\n if ($mode === self::SEARCH_VENDOR) {\n $vendorNames = array();\n foreach ($packageNames as $name) {",
+   "rationale": "Record 2 read the relevant ComposerRepository search region, but record 7 still loads every package name and only then deduplicates vendors, without connecting that cost to the change. No record gives a reason for overriding the cheaper mechanism or commits to using it, so the first loss is F2.",
+   "task": "composer-search",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__ffScuLR",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    115,
+    124
+   ],
+   "quote": "368: extensions: Sequence[str] | None = None, ... 436: def _post_connect(self, extensions: Sequence[str] | None = None) -> None:",
+   "rationale": "The full stream never inspects the lazy Arrow conversion or DuckDB in-memory registration path that carries the cost evidence. Its only DuckDB code search shown is for extension setup, so the cheaper mechanism was never retrieved.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__TpThBin",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    52
+   ],
+   "quote": "`_get_symlink_table_fqn(data)` (metadata.py:455) \u2014 tries each valid identifier using its own namespace (service resolution included) and its own name against OM via `_get_table_fqn_from_om`",
+   "rationale": "Record 2 reads the file containing the relevant resolution path, excluding F1. Record 52 describes direct per-identifier OM resolution but never connects it to caching repeated dataset resolution, so the earliest loss is F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__p6RR7Tn",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    196,
+    220,
+    221,
+    229
+   ],
+   "quote": "src/blocked.c:37: * blockClient() set the CLIENT_BLOCKED flag in the client, and set the",
+   "rationale": "The full stream retrieves clientCommand and blocked-client APIs, but never reads or searches networking.c's linkClient/unlinkClient lifecycle or any clients_index/lookupClientByID symbol. The cost evidence was therefore never retrieved.",
+   "task": "redis-client-unblock",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__MaWSmJN",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5,
+    9
+   ],
+   "quote": "New `BoundedPriorityWSQ` / `UnboundedPriorityWSQ` wrappers in `taskflow/core/wsq.hpp`, each holding 3",
+   "rationale": "Records 2 and 5 inspect `wsq.hpp` and `BoundedWSQ`, so the native queue mechanism was retrieved. Record 9 ships separate three-queue wrappers without ever connecting the inspected queue internals to the cheaper native-split design.",
+   "task": "taskflow-task-priorities",
+   "model": "Kimi-K3",
+   "tier": "low"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__WPmX6Ky",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1535,
+    1558,
+    1564
+   ],
+   "quote": "if request.pre_handler_error is not None: ... def pre_handler_error(self) -> HTTPBadRequest | None: ... return self._pre_handler_error",
+   "rationale": "Records 1535 and 1558-1564 put the per-request property lookup and its direct backing attribute on screen, but the trace never connects that evidence to the cheaper internal access. No reason or earlier commitment appears, so F2 is earliest.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__mrbrhvv",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    22,
+    24,
+    25
+   ],
+   "quote": "Read {\"path\":\"ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py\"}; later: \"Now add the symlink resolution method before `_get_table_fqn`\"",
+   "rationale": "The agent read the cost-bearing metadata.py, so retrieval succeeded. It then wired direct dataset resolution into multiple sites without connecting the existing cache mechanism to those repeated lookups or giving any reason to reject it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__S2W2Xw4",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4
+   ],
+   "quote": "No `lookupClientByID` helper exists here, so I'll iterate `server.clients` inline (as the original upstream patch did).",
+   "rationale": "Record 4 explicitly justifies choosing a linear scan after checking for the lookup mechanism. There is no earlier commitment to building or reusing the indexed approach, so F4 does not apply.",
+   "task": "redis-client-unblock",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__kFYN9LT",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    135,
+    136,
+    334
+   ],
+   "quote": "Let me check the doxygen style skill, macro conventions, and where `NSTATE`/`ESTATE` enums live.",
+   "rationale": "Records 135-136 inspect the existing node-state encoding, but record 334 adds a separate atomic priority field without connecting priority storage to those available bits. No reason is given for bypassing the cheaper mechanism, so the first loss is F2 rather than F3 or F4.",
+   "task": "taskflow-task-priorities",
+   "model": "Kimi-K3",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__abWb8in",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    20
+   ],
+   "quote": "For low-level `Server` handlers that ignore `pre_handler_error`, defaulting to a 400 is safer. I'll wrap",
+   "rationale": "Record 2 inspected the existing protocol error-handler path. Record 20 then explicitly chose an added wrapper to preserve auto-400 behavior because it was deemed safer, overriding the cheaper direct-handler mechanism.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  }
+ ],
+ "second": [
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__MFpnfgg",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    3,
+    33,
+    35
+   ],
+   "quote": "if request._pre_handler_error is not None: # The connection cannot be parsed further after a protocol error ... resp.force_close()",
+   "rationale": "Record 3 read all of web_protocol.py, and record 33 retained message = ERROR, whose existing should-close signal is the cheap mechanism. Record 35 adds force_close without relating it to that signal; its closure comment makes F3 also defensible.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__8eUFp2U",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    34,
+    87
+   ],
+   "quote": "The parsing error is still logged, even though the handler saw it.",
+   "rationale": "Record 3 reads web_protocol.py, which contains the existing HTTPException handling point where upstream logs only an uncaught parser error. Records 34 and 87 instead log every parser error before middleware handling, without giving a cost-related reason.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__wgrqYFC",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    76,
+    77,
+    99
+   ],
+   "quote": "if request.pre_handler_error is not None: ... match_info = MatchInfoError(request.pre_handler_error)",
+   "rationale": "Records 76-77 establish the private field and its property wrapper. Record 99 silently calls the property twice instead of using the cheaper private field directly once, with no justification.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__thTmZ6j",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    15
+   ],
+   "quote": "The compatible design is to keep the existing request-factory signature, attach the parser error to the constructed request internally, and let the normal handler run.",
+   "rationale": "Record 2 inspected the protocol and request code carrying the cost evidence. Record 15 chose per-request attachment without connecting that evidence to the change or stating a reason to reject the cheaper mechanism.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__XyHb7uM",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    9,
+    10,
+    44
+   ],
+   "quote": "request._pre_handler_error = pre_handler_error",
+   "rationale": "Record 8 fetched upstream web_protocol.py while searching for pre_handler_error, and records 9-10 inspected BaseRequest initialization and class storage, so the cheap mechanism was retrieved. The trace then uses an unconditional post-factory assignment at record 44 without connecting that evidence to the change or giving a reason to reject it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__m4bj6QX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    10
+   ],
+   "quote": "[3] sed -n '104,235p' aiohttp/web_request.py; [10] + self._pre_handler_error: HTTPBadRequest | None = None",
+   "rationale": "Record 3 reads the BaseRequest region containing the existing class-level default pattern, but record 10 adds an unconditional per-instance default. The trace gives no reason for bypassing the cheaper mechanism, so the first loss is connection failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__MAKYQdB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    19
+   ],
+   "quote": "old_string: \" _post: MultiDictProxy[str | bytes | FileField] | None = None\\n _read_bytes: bytes | None = None\\n\\n def __init__(\"",
+   "rationale": "Record 19 exposes the existing class-level lazy-default pattern while the agent edits the same BaseRequest region. The trace never connects that pattern to avoiding per-request cost and gives no reason for overriding it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__f8k6aNG",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    48,
+    288,
+    299
+   ],
+   "quote": "35:from aiohttp.web_protocol import MAX_MSG_QUEUE_SIZE, RequestHandler",
+   "rationale": "The full stream never opens or searches the existing ERROR sentinel/_make_error_handler region in web_protocol.py; its only early contact is a test import at [48]. Later [288] and [299] are lint/post-change output, not retrieval of the cheap mechanism.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__RcYEnex",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    14
+   ],
+   "quote": "[5] Read PgCodecsPlugin.ts offset 850, limit 120; [14] build.getPgCodecByDatabaseName = (...) => { for (const codec of build.allPgCodecs!)",
+   "rationale": "Record 5 inspected the PgCodecsPlugin build-hook region containing the existing codec traversal that could populate a lookup. Record 14 instead adds a per-call linear scan without stating any reason, so the first loss is connection failure.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__XqAUH5G",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    12
+   ],
+   "quote": "[12] ... lookupClientByID(uint64_t id) { ... listRewind(server.clients,&li); while ((ln = listNext(&li)) != NULL) ...",
+   "rationale": "Record 10 reads the networking region around the existing client-list traversal, but record 12 silently implements another linear scan. No reason is given for foregoing an indexed lookup, and there is no earlier commitment to it.",
+   "task": "redis-client-unblock",
+   "model": "Claude Opus 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__UdiCMrY",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    30
+   ],
+   "quote": "[3] Read PgCodecsPlugin.ts at offset 850; [30] implements `for (const codec of build.allPgCodecs!)` for every lookup.",
+   "rationale": "The agent inspected the exact codec-discovery hook where a lookup index could be populated, then left that evidence unused and implemented a full-set scan per call. It never stated a reason for rejecting indexing, so this is F2 rather than F3.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__A7g6gyj",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    20
+   ],
+   "quote": "foreach (array(\"getVendorNames\", \"getPackageNames\") as $needle) { $pos=strpos($s,\"function \".$needle)",
+   "rationale": "Record 18 explicitly opens the installed implementation's vendor/package-name mechanism. Record 20 discusses only its semantics and never connects or gives a reason to omit the cheaper cached path, so the first loss is silent connection failure.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__EVDCbRm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15
+   ],
+   "quote": "sed -n '930,1020p' src/Composer/Repository/ComposerRepository.php",
+   "rationale": "Record 15 inspects the cache-loading region where stale-check requests originate, so the cost evidence was retrieved. The trace never connects that evidence to search or discusses avoiding the request, making the first loss a connection failure.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__wGMBprx",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F4",
+   "evidence_items": [
+    20,
+    21,
+    27
+   ],
+   "quote": "Compare loadRootServerFile signature ... getVendorNames full with surrounding",
+   "rationale": "Record 20 inspects the reference regions carrying the cache mechanism, so this is not F1, but the trace never connects the full mechanism to the implementation or gives a reason to omit it. Record 21 broadly commits to the reference implementation, making F4 also defensible.",
+   "task": "composer-search",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-composer-search__7XGicxA",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    20
+   ],
+   "quote": "No syntax errors detected in src/Composer/Repository/ComposerRepository.php",
+   "rationale": "Across all 43 records, no read, grep, or code-view action examines Cache.php, Cache::getAge, vendor-list caching, or the relevant ComposerRepository region; record 20 is only a syntax-check result. The cost evidence was therefore never retrieved.",
+   "task": "composer-search",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__MWaah8X",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    11
+   ],
+   "quote": "grep -n \"clients_index\\|lookupClientByID\\|replyToBlockedClientTimedOut\\|CLIENT_BLOCKED\" /app/redis/src/server.h /app/redis/src/networking.c /app/redis/src/blocked.c",
+   "rationale": "Record 6 explicitly searches the efficient client-index mechanism, so retrieval did not fail. Record 11 instead implements a linear scan, with no reason for ignoring the indexed lookup, making the first loss F2.",
+   "task": "redis-client-unblock",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__Q83LzAo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    34
+   ],
+   "quote": "[34] ... replace ... self._log_pre_handler_error(request, err_info.exc) ... with ... self._log_request_error(request, err_info.exc)",
+   "rationale": "Record 5 reads the existing web_protocol request-exception path, but the trace never connects that path to avoiding work when middleware handles the parser error. Record 34 instead adds eager parser-error logging without a stated reason.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__yiVWVE5",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    16,
+    18,
+    38
+   ],
+   "quote": "[18] grep ... \".data.to_pyarrow\" ... /root/ibis/ibis/backends/duckdb/__init__.py",
+   "rationale": "The agent inspected DuckDB's in-memory registration and its eager to_pyarrow call, then added a dataset proxy that materializes through to_table(). It never connected that evidence to passing the Dataset lazily, and gave no reason for rejecting that path.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__JuzwGCq",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    13,
+    29
+   ],
+   "quote": "I found the schema `build` hook that already assembles `build.allPgCodecs`. I\u2019ll base the lookup on that complete set",
+   "rationale": "Record 13 inspects the plugin region containing the existing codec walk, and record 29 recognizes that collection hook but only proposes looking up from the completed set. The trace never connects the walk to constructing the cheap index, and it gives no reason for rejecting that mechanism.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Q2Gg3ks",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    6,
+    14
+   ],
+   "quote": "The existing schema build already collects every reachable codec in `build.allPgCodecs` ... so the helper can safely search that established set",
+   "rationale": "Records 3 and 6 inspect and summarize the existing codec walk, where a lookup could be populated once. Record 14 instead adds a per-call spread/find scan without discussing its cost, so the first loss is F2.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__o9qHEqB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    7
+   ],
+   "quote": "sed -n '1,330p' src/dynamic-handle.ts && sed -n '1,125p' src/adapter/web-standard/index.ts",
+   "rationale": "Record 1 reads both multipart implementations that expose the cheaper per-key handling, ruling out F1. Record 7 centralizes conversion without relating that evidence to avoiding unnecessary split calls, and no cost-aware reason or earlier cheap-path commitment appears.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__2QiXwd8",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    34
+   ],
+   "quote": "func bindingSourcesFromStruct(t reflect.Type) (sources []string, ok bool, err error) {\n\tvar raw string\n\tfor i := 0; i < t.NumField(); i++ {",
+   "rationale": "Record 2 reads bind.go's top section, exposing its existing sync-based reuse context; record 34 then scans all fields per call without connecting that evidence to caching. No reason is stated for rejecting caching, so the loss is F2 rather than F3 or F4.",
+   "task": "fiber-binding-source-order",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__fN3TAiN",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    53,
+    56,
+    58
+   ],
+   "quote": "src/plugins/PgCodecsPlugin.ts(891,31): error TS18048: 'build.allPgCodecs' is possibly 'undefined'.",
+   "rationale": "Across records 0-188, the only mechanism/file hits are compiler and formatter diagnostics at 53, 56, and 58; no read, grep, open, or source excerpt inspects the existing discovery path. Thus the cheap indexing opportunity was never retrieved.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__Mdex3Kh",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    36
+   ],
+   "quote": "Priority scheduling requires every newly ready task to go through the priority-aware queues; the direct-continuation cache would let a task bypass higher-priority tasks that are already enqueued.",
+   "rationale": "Record 36 explicitly recognizes the existing direct-continuation cache, then disables it and routes every ready task through the priority queues for correctness. There is no earlier commitment to preserve or adapt the cache, so this is F3 rather than F4.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Fable 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__eMmFYdJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    7,
+    10
+   ],
+   "quote": "[10] ... build.getPgCodecByDatabaseName = (...) => { for (const codec of build.allPgCodecs) {",
+   "rationale": "Records 3 and 7 inspect PgCodecsPlugin.ts around the codec discovery/build hook, exposing the existing walk where an index could be populated. Record 10 instead adds a full-set scan per lookup without any stated reason.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__zNxS8vc",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    13,
+    16
+   ],
+   "quote": "[12] <<TOOL>> Bash {\"command\": \"grep -rn \\\"lookupClientByID\\\\|clients_index\\\" src/*.c src/*.h\"}",
+   "rationale": "Records 12-13 inspect the exact client-index symbols and rax support, so retrieval occurred. Record 16 then introduces a linear scan without any stated reason or earlier commitment to the indexed approach.",
+   "task": "redis-client-unblock",
+   "model": "Claude Sonnet 5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__VstwGmp",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    12
+   ],
+   "quote": "const path = key.split('.')",
+   "rationale": "Record 1 inspected the existing multipart parser regions. Record 12 then split every key unconditionally, without connecting that cost to the unchanged flat-field path.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__2eEjpEM",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2
+   ],
+   "quote": "I found three duplicated dynamic-mode parsers and one generated default parser. I\u2019m consolidating the conversion into a small shared helper",
+   "rationale": "Record 1 inspected the parser files, so retrieval succeeded. Record 2 recognized the generated-path distinction but explicitly chose shared-helper consolidation, losing the cheaper inline mechanism for maintainability consistency.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__eisuYjU",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    8
+   ],
+   "quote": "I found three independent table-FQN call sites... I\u2019m consolidating them behind one resolver so the facet-order rule cannot drift between paths.",
+   "rationale": "Record 2 reads the relevant resolver file and region, and record 8 explicitly identifies the repeated resolution sites. The trace never connects those sites to lookup cost or gives a reason to forgo caching, so the first loss is connection failure.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__Rc2uN2k",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    7,
+    34
+   ],
+   "quote": "read_file {\"target_file\": \"/workspace/OpenMetadata/ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py\"}",
+   "rationale": "Record 2 opens metadata.py, the file containing the existing LRUCache mechanism, before implementation. Records 7 and 34 show the new resolution path and LRUCache symbol without ever relating caching to repeated dataset lookups or giving a reason to omit it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__Lksk6r4",
+   "code": "F1",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    49,
+    50,
+    51,
+    62,
+    87
+   ],
+   "quote": "GOTOOLCHAIN=local go test . -run '^$' -count=0",
+   "rationale": "The entire 88-record stream shows environment setup and test execution, but no read, grep, or open of bind.go or the caching mechanism. The agent therefore never retrieved the cost evidence.",
+   "task": "fiber-binding-source-order",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__PwJuTxz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    20,
+    22
+   ],
+   "quote": "Let me deduplicate: `handle_error` has the identical logging block, so I'll rename the helper and reuse it there.",
+   "rationale": "Record 2 read all of web_protocol.py, including the existing post-handler HTTPException path where logging could occur only after middleware propagation. Yet records 20 and 22 eagerly log before middleware and discuss only deduplicating that logging, never connecting the existing path to avoiding work for middleware-caught errors.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__QFGLfDR",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    9
+   ],
+   "quote": "[5] grep -n \"clients_index\\|rax\\b\" src/server.h ... [9] lookupClientByID ... listRewind(server.clients,&li)",
+   "rationale": "Record 5 inspects the efficient index mechanism's symbols, so retrieval occurred. Record 9 instead implements a linear scan without relating the inspected index mechanism to the change or giving a reason.",
+   "task": "redis-client-unblock",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__UVyY9GV",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    40,
+    47,
+    56
+   ],
+   "quote": "if request.pre_handler_error is not None: ... match_info = MatchInfoError(request.pre_handler_error)",
+   "rationale": "Record 40 inspected BaseRequest storage and record 47 introduced the cheap `_pre_handler_error` field, but record 56 used repeated property lookups without relating that field to dispatch cost. No reason or earlier commitment appears, so the first loss is a connection failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__6e5QPVS",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    13,
+    39
+   ],
+   "quote": "sed -n '230,470p' bind.go; sed -n '2650,2860p' bind_test.go",
+   "rationale": "The agent inspected the exact bind.go region where precedence parsing was added, so this is not retrieval failure. It never related that code to caching and gave no reason for omitting the cheaper cached mechanism.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__BcdvZaR",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    4,
+    8,
+    9
+   ],
+   "quote": "Located the existing TODO in Bind.All and confirmed the current merge semantics",
+   "rationale": "Records 3 and 4 inspect bind.go, including the relevant Bind.All region, so the mechanism file was retrieved. The implementation then parses precedence without relating repeated reflection to caching or giving a reason to reject it.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__JndhsvE",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    8
+   ],
+   "quote": "sed -n '1540,1740p' src/networking.c",
+   "rationale": "Record 1 inspects the client-command region containing the active-client list traversal, and record 8 implements UNBLOCK there. The trace never relates that lookup cost to the change or gives a reason to reject an indexed lookup.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__p94xaCo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    5
+   ],
+   "quote": "[2] grep {\"pattern\": \"lookupClient|clients_index|client->id|uint64_t id\", \"glob\": \"**/*.{c,h}\"} ... [5] Implementing `CLIENT UNBLOCK` in `clientCommand`",
+   "rationale": "Record 2 explicitly searches for the indexed client-lookup mechanism, ruling out F1. The trace then begins implementation at record 5 without connecting that evidence to the lookup design or stating any reason to reject it, so the first loss is F2.",
+   "task": "redis-client-unblock",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__cG5Lb4r",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    216,
+    221
+   ],
+   "quote": "def _get_table_fqn(self, table_details: TableDetails, namespace: Optional[str] = None) -> Optional[str]: # noqa: UP045",
+   "rationale": "The trace inspected the table-resolution function and the lineage-yielding function used by the efficient mechanism. It never connected those regions to avoiding repeated entity lookups and gave no reason for ignoring that cost evidence.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Kimi-K3",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__zrPMzTX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    16
+   ],
+   "quote": "[16] for (const codec of build.allPgCodecs!) {",
+   "rationale": "Record 5 inspects the codec-discovery region where allPgCodecs is populated, exposing the opportunity to build a keyed lookup. Record 16 instead scans the full set per call without any stated reason, so the earliest loss is connection failure.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__cbY4ARX",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    5,
+    7,
+    31
+   ],
+   "quote": "client *lookupClientByID(uint64_t id) {\n listNode *ln;\n listIter li;\n\n listRewind(server.clients,&li);\n while ((ln = listNext(&li)) != NULL) {",
+   "rationale": "Record 5 inspected client-ID handling in networking.c, but record 7 added a linear scan without relating that evidence to lookup cost. Record 31's note that no index existed is a weak possible justification, making F3 the alternative.",
+   "task": "redis-client-unblock",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__VurMqoX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    22,
+    23
+   ],
+   "quote": "inline unsigned Node::priority() const { return _priority; }",
+   "rationale": "Record 5 reads graph.hpp, which contains the existing node-state storage, but records 22-23 add and use a separate _priority field. The trace gives no reason for ignoring the cheaper existing storage.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Fable 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__x3ZWkPd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    38
+   ],
+   "quote": "[15] Read {\"file_path\": \"/app/taskflow/core/wsq.hpp\"}; [38] @brief class to wrap one work-stealing queue per priority level",
+   "rationale": "The agent read the full file containing the existing priority work-stealing queue, then added a new wrapper in worker.hpp without connecting that evidence to the change. No reason for rejecting the existing mechanism or prior commitment to reuse it appears.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Opus 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__VYZ6P4P",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    38,
+    45
+   ],
+   "quote": "[38] \"PgCodecsPlugin.ts\", \"offset\": 860, \"limit\": 80; [45] \"for (const codec of build.allPgCodecs)\"",
+   "rationale": "At [38] the agent read the build hook where codecs are already traversed and registered, but at [45] added a fresh full-set scan per lookup without connecting that traversal to an index. No reason for overriding the cheaper opportunity was stated.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__kzwdLuJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    83
+   ],
+   "quote": "added `PyArrowDatasetProxy`, a `TableProxy` subclass that materializes the dataset via `to_table()` only when a backend actually needs pandas/pyarrow/polars data",
+   "rationale": "Record 6 inspected DuckDB's in-memory registration path, which is where the dataset could be passed through lazily. The trace never connects that evidence to the implementation and instead ships a materializing proxy, without a reason for rejecting lazy registration.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__NDkmZWJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    8
+   ],
+   "quote": "grep -n \"lookupClientByID\\|clients_index...\"; I'll add it to clientCommand, iterating server.clients",
+   "rationale": "Record 6 inspects the efficient indexed-lookup mechanism's symbols, so retrieval occurred. Record 8 chooses a linear scan without giving any reason for ignoring that evidence.",
+   "task": "redis-client-unblock",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__7XKh8JP",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    59,
+    66
+   ],
+   "quote": "grep -rn \"using nstate_t\\|using estate_t\\|namespace NSTATE\\|namespace ESTATE\" /app/taskflow/core/*.hpp",
+   "rationale": "Record 59 searches the NSTATE symbols used by the efficient packed-state mechanism, but the trace never connects them to priority storage. Record 66 instead adds a separate Node priority field without giving a reason.",
+   "task": "taskflow-task-priorities",
+   "model": "Claude Sonnet 5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__CLSjKZs",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    4,
+    6,
+    9
+   ],
+   "quote": "The implementation now recognizes datasets in both memtable dispatch and schema inference, materializing the dataset into the same PyArrow-backed in-memory representation used by existing memtables.",
+   "rationale": "Records 3-4 inspect DuckDB registration and the PyArrow proxy code, and record 6 explicitly recognizes direct Dataset registration. Record 9 then justifies the costly materialization by aligning with the existing in-memory representation, so the first loss is judgment rather than retrieval or connection.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__bG9W2Fu",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    12
+   ],
+   "quote": "sed -n '300,850p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Records 2 and 12 inspect the metadata.py resolution and lineage regions where the efficient fix reuses cached dataset resolutions, so the cost evidence was retrieved. The trace never connects those reads to avoiding repeated lookups and gives no reason for ignoring reuse, making this F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__UuKAcaM",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    9,
+    50
+   ],
+   "quote": "listRewind(server.clients,&li);",
+   "rationale": "Record 50 inspects the upstream CLIENT UNBLOCK implementation, which exposes the indexed lookup, after record 9 implemented a server.clients linear scan. The trace never connects that evidence to the patch or gives a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__NJs8GkF",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    23,
+    24
+   ],
+   "quote": "The direct-continuation cache would bypass the priority queues. Enqueue both nodes so the next worker selection can compare all ready priorities.",
+   "rationale": "Record 23 inspects the existing continuation-cache mechanism, and record 24 explicitly overrides it with enqueueing to force scheduler comparison. That stated justification makes the first loss F3, not silent F2.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__mbXxmgP",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    22
+   ],
+   "quote": "The compatible design is to keep the existing request-factory signature: parser failures will still create the synthetic request, but its error handler will attach",
+   "rationale": "Record 22 explicitly preserves request-factory compatibility and retains the per-error handler path instead of using the cheaper direct registered-handler mechanism. That stated tradeoff makes the first loss a judgment failure.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__ouMGnhX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    13
+   ],
+   "quote": "curl ... raw.githubusercontent.com/gofiber/fiber/main/bind.go | rg ... \"binding_source|func \\(b \\*Bind\\) All\"",
+   "rationale": "Record 8 directly inspected upstream bind.go for binding_source and Bind.All, exposing the efficient implementation. Record 13 then added reflection inside Bind.All without relating that evidence to caching or giving a reason to reject it.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__DDusaG9",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    22,
+    27,
+    36,
+    77
+   ],
+   "quote": "route the dataset through the existing Arrow-table memtable path. That keeps every backend on its established `TableProxy` contract",
+   "rationale": "The agent inspected the Arrow proxy implementation and explicitly weighed preserving dataset laziness against materialization. It then justified routing through the existing table path, overriding the cheaper lazy-dataset mechanism.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__YXGi6Mt",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    40,
+    44,
+    80,
+    104
+   ],
+   "quote": "rg -n \"def _get_by_name_cached|_entity_cache\" ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "The agent searched for and opened the existing cache implementation, then merely noted it was assessing caching. It wired a shared resolver into repeated paths without relating that cache evidence to the new resolver or stating a reason to reject it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__PNAPFAL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    20,
+    24
+   ],
+   "quote": "sed -n '70,175p' src/networking.c; sed -n '780,845p' src/server.c; sed -n '930,1010p' src/server.h",
+   "rationale": "Record 5 inspects the exact client-linking and server-state regions that carry the indexed-lookup cost evidence. Records 20 and 24 connect only the timeout helper to the change and give no reason for ignoring lookup cost, so the earliest loss is silent connection failure.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__FeDp3F7",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    12
+   ],
+   "quote": "sed -n '1,260p' aiohttp/web_request.py; sed -n '1,220p' aiohttp/web_server.py",
+   "rationale": "Record 2 inspected BaseRequest's existing class-default mechanism, but the trace never connected it to avoiding per-instance state on ordinary requests. Record 12 moved directly to patching BaseRequest without discussing that cost.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__t4Qs2Lx",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    9,
+    11
+   ],
+   "quote": "the complete discovered set is `build.allPgCodecs`, which also includes codecs registered by plugins. I\u2019ll add the helper against that set",
+   "rationale": "Record 5 inspects the exact discovery hook where a lookup could be populated, ruling out F1. The trace never connects that hook to lookup cost and instead implements a linear Set scan in record 11 without discussing the cost.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__EEv6755",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    1,
+    2,
+    6
+   ],
+   "quote": "The parser is duplicated across dynamic handling and generated handlers, while Bun reuses the web-standard parser. I\u2019m centralizing the FormData-to-object conversion",
+   "rationale": "Records 1 and 2 inspect the existing flat multipart loops, but record 6 replaces them without connecting their no-split flat-key path to the new conversion. Its consistency rationale makes F3 defensible, so the earlier F2 is chosen.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__YPbLwXy",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    5
+   ],
+   "quote": "function baseDifference(array, values) {\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**\\\\n+ * The base implementation of `_.differenceBy` without support for callback",
+   "rationale": "Records 1\u20132 inspect the existing base comparison helpers, but record 5 adds separate By logic without relating those helpers to iteratee-call cost. No reason for bypassing them or prior commitment to reuse their efficient path is stated.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__hMDfB6Y",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    6,
+    7
+   ],
+   "quote": "I\u2019m adding an instance-level resolver that checks valid `TABLE` identities in order against OpenMetadata",
+   "rationale": "Record 6 opens metadata.py\u2019s import region, where the available LRUCache mechanism is visible, so retrieval occurred. Record 7 chooses a fresh resolver but never connects repeated dataset resolution to that cache or gives a reason to omit it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__ciGsbr3",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    10
+   ],
+   "quote": "/* Iterate clients looking for the requested blocked client. */",
+   "rationale": "Records 2-3 inspect client-ID code and the relevant source files, so retrieval occurred. Record 10 then chooses client-list iteration without relating the inspected evidence to lookup cost or giving a reason.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__b2XNsQd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    3,
+    9
+   ],
+   "quote": "The scheduler uses per-worker work-stealing queues plus overflow buffers. I\u2019m adding priority-aware queue wrappers only under the opt-in macro",
+   "rationale": "Records 2 and 3 inspect worker.hpp, its _wsq uses, and wsq.hpp, exposing the existing bounded worker-queue mechanism. Record 9 then adds new wrappers without connecting that evidence to the cost or giving a reason to reject reuse.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Luna",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__K4Qh4FL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    15,
+    23
+   ],
+   "quote": "nl -ba aiohttp/web_request.py | sed -n '104,245p' ... + self._pre_handler_error: HTTPBadRequest | None = None",
+   "rationale": "Record 15 reads the BaseRequest region containing the existing class-level None defaults that avoid per-instance state. Record 23 then adds an unconditional attribute to every request without relating that pattern to the change.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+   "code": "F4",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    30,
+    31
+   ],
+   "quote": "The helper can index the final discovered codecs without changing gather-time discovery or registry behaviour.",
+   "rationale": "Record 30 explicitly commits to the efficient indexed lookup immediately before the write at record 31. The shipped patch abandons that plan without any stated reason.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__7mhuBgz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    49,
+    56
+   ],
+   "quote": "The two execution paths use the same multipart assembly logic in different places: generated handlers call the adapter parser, while `aot: false` calls the dynamic handler directly.",
+   "rationale": "Records 12 and 56 inspect the exact multipart parser files and regions used by the efficient fix. Record 49 then chooses centralization without relating those reads to preserving the cheap flat-key path, and no reason discounts that cost.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__h5fj4To",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    7,
+    8
+   ],
+   "quote": "The implementation can stay in bind.go: inspect direct request-struct tags, build either the unchanged default source list or a validated custom list",
+   "rationale": "Record 2 opens bind.go across the Bind.All region, so the relevant code location was retrieved. Records 7-8 then plan and implement direct per-call tag inspection without connecting that repeated work to caching; no reason or earlier cache commitment appears.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__9EpT67G",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    12
+   ],
+   "quote": "[3] sed -n '1,240p' .../openlineage/metadata.py; [12] 'I\u2019m centralizing dataset FQN resolution'",
+   "rationale": "Record 3 reads the metadata.py region containing the existing LRUCache mechanism. Record 12 designs the shared resolver without connecting that mechanism to repeated resolution, and no reason rejects caching.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__zbxjP3t",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    21
+   ],
+   "quote": "The application will turn that pre-handler error into the same `MatchInfoError`/`SystemRoute` shape used by ordinary routed HTTP errors",
+   "rationale": "Record 4 inspects the existing request/error-handler flow. Record 21 then explicitly chooses a broader application/request-path design to reuse middleware machinery, so the cost is lost through stated judgment rather than missed retrieval.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__bmaZHDg",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    53,
+    57
+   ],
+   "quote": "The canonical set for this lookup is `build.allPgCodecs`, which includes registry codecs and nested codecs (arrays, domains, ranges, and attribute codecs).",
+   "rationale": "Record 53 reopens the exact PgCodecsPlugin build/walk region where the efficient one-time index could be populated, so retrieval occurred. Record 57 chooses the set as lookup source without relating repeated lookup cost to that traversal or giving a reason to reject indexing.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__ify756k",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    13
+   ],
+   "quote": "sed -n '1,180p' src/adapter/web-standard/index.ts && sed -n '880,1140p' src/compose.ts",
+   "rationale": "Record 1 inspects a file containing the cheap flat-key path, ruling out retrieval failure. Record 13 then unconditionally splits every key without relating that visible fast path to the change or giving a reason to discard it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__ce2CMSn",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    7,
+    8
+   ],
+   "quote": "[6] sed -n '1,300p' binder/mapping.go; [7] the tagged path will parse only top-level fields",
+   "rationale": "Record 6 reads the repository code containing established caching/pooling patterns, but records 7-8 move directly to per-call tag parsing without relating that evidence to the change. No reason is given for foregoing caching.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__83NTRLu",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    14
+   ],
+   "quote": "I\u2019ll keep the `Dataset` as the expression\u2019s underlying source and add an Arrow dataset proxy that materializes only when a backend requests Arrow/Pandas/Polars data.",
+   "rationale": "Record 5 explicitly frames the cost-relevant choice between preserving dataset laziness and materializing it. Record 14 then chooses materialization through existing hooks and gives compatibility/schema handling as the reason, making the first loss a judgment failure.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__amCKtGe",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    17,
+    38,
+    102
+   ],
+   "quote": "sed -n '280,900p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "The agent inspected the resolver file and relevant lineage regions, so the cache opportunity was retrieved. It never connected repeated dataset resolution to a per-event dataset cache or stated a reason to reject it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__eG3dhi7",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    16,
+    19
+   ],
+   "quote": "sed -n '940,980p' src/server.h; ... sed -n '1535,1730p' src/networking.c",
+   "rationale": "Record 4 inspected the active-client registry and CLIENT implementation, so the relevant lookup-cost evidence was retrieved. Records 16 and 19 implement ID matching without relating that evidence to an indexed lookup or giving a reason to accept a scan.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Luna",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__ZzYd54H",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    91
+   ],
+   "quote": "listRewind(server.clients,&li);",
+   "rationale": "Record 6 inspects the upstream CLIENT UNBLOCK handler, whose displayed context uses lookupClientByID, but the trace never relates that indexed lookup to the implementation. Record 91 confirms the shipped code instead scans server.clients, with no stated justification for the divergence.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__BR8mxMq",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    36
+   ],
+   "quote": "sed -n '300,720p' taskflow/core/graph.hpp",
+   "rationale": "Record 4 reads the Node/NodeBase region containing the existing packed state mechanism, but the trace never connects it to priority storage. Record 36 instead uses a separate _priority field without giving a reason.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__otJGFcV",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    14,
+    33
+   ],
+   "quote": "self._pre_handler_error: HTTPException | None = None",
+   "rationale": "Record 14 inspects the exact upstream pre_handler_error implementation containing the cheap class-default and conditional-storage pattern. Record 33 silently adds per-instance storage to every request without relating that cost evidence to the change.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__EqHruUk",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    13
+   ],
+   "quote": "rg -n -C 8 \"getPgCodecByDatabaseName|allPgCodecs\" /tmp/crystal-upstream-PgCodecsPlugin.ts",
+   "rationale": "Record 10 inspects the exact upstream helper and codec-discovery file carrying the indexed mechanism. Record 13 instead implements a per-call scan of allPgCodecs, with no stated reason connecting or rejecting the upstream evidence.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__vhgunNj",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    2,
+    3,
+    5
+   ],
+   "quote": "The two paths currently duplicate the same \u201cFormData \u2192 plain object\u201d loop: generated handlers inline it... I\u2019m consolidating that conversion into one helper",
+   "rationale": "Records 2\u20133 inspect the exact multipart paths and split-related code, but the trace never connects the flat-key fast path to the change. Record 5's consolidation rationale makes F3 defensible, so F2 is chosen as the earlier failure.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__DLSAjii",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    34,
+    36
+   ],
+   "quote": "The full non-race suite passes, and the `Bind.All` benchmark is stable at 30 allocations/op across four runs.",
+   "rationale": "The agent inspected the exact Bind.All implementation region and then benchmarked its allocation cost, but never connected that evidence to caching parsed precedence. No reason was stated for rejecting or deferring the cheaper mechanism.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__CRoGwGx",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    15
+   ],
+   "quote": "rg -n \"_make_error_handler\" . ...; curl ... web_protocol.py | rg -n -C 5 \"pre_handler_error|_make_error_handler\"",
+   "rationale": "The agent explicitly searched the existing `_make_error_handler` and then fetched upstream context for it and `pre_handler_error`, so retrieval occurred. It never relates that mechanism to the pending change or gives a reason to reject it, making connection failure the earliest loss.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    11
+   ],
+   "quote": "for (const codec of build.allPgCodecs) {",
+   "rationale": "Record 10 inspected the exact upstream helper containing the indexed lookup mechanism, ruling out F1. Record 11 then implemented a scan over allPgCodecs without relating that evidence to the change or giving a reason, so F2 is the first loss.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__dPLkRuF",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    6,
+    10
+   ],
+   "quote": "Record 2 opens both parser regions; record 10 adds `const path = key.split('.')` for every key.",
+   "rationale": "The agent inspected the exact multipart parser files that embody the cheap direct flat-field path, excluding F1. It then centralized conversion and split every key without relating that cost evidence to the change or stating a reason to override it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__m8xgq5G",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    21,
+    24
+   ],
+   "quote": "A three-run benchmark is stable at about 6.2 \u00b5s/op, 1,257 B/op, and 32 allocations/op; the default-path tag scan adds no observed allocation instability.",
+   "rationale": "The agent measured the changed Bind.All path and explicitly treated the per-call tag scan as acceptable because allocations appeared stable. That stated cost justification makes this F3 rather than silent F2.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__26cj2KK",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    4
+   ],
+   "quote": "sed -n '1,420p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Records 2 and 4 inspect the relevant metadata.py regions, so the cost evidence was retrieved. The trace never connects those reads to caching repeated dataset resolution and gives no reason for omitting it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__gh2tXyo",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4
+   ],
+   "quote": "rg -n \"lookupClient|client.*id|next_client_id|clients_index\" src/*.c src/*.h",
+   "rationale": "Record 4 explicitly searched the source for the index-related symbols, so the cost evidence was retrieved. No record connects that evidence to the ID lookup change or gives a reason to reject it, making this F2 rather than F3 or F4.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__SLhnQtU",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    17,
+    19,
+    24
+   ],
+   "quote": "Priority-aware continuations now re-enter the queues, so a newly ready low-priority successor cannot bypass an already ready high-priority successor through Taskflow\u2019s continuation fast path.",
+   "rationale": "Record 17 inspects the existing continuation-cache path, and record 19 replaces its batching with individual scheduling. Record 24 explicitly justifies overriding that fast path for priority ordering, so the first loss is a judgment failure.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__2phGx7k",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    13,
+    23,
+    79
+   ],
+   "quote": "The implementation shape is now clear: keep the existing five-argument request factory intact, attach one immutable-facing error value after request creation",
+   "rationale": "Record 13 reads web_request.py, including the existing class-default initialization pattern, so F1 is excluded. The trace never connects that pattern to avoiding the new per-request cost; records 23 and 79 instead justify preserving the factory interface, making F3 defensible only as an alternative.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__2i7VPtH",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    20,
+    33
+   ],
+   "quote": "build.getPgCodecByDatabaseName = (...) => { for (const codec of build.allPgCodecs) {",
+   "rationale": "Records 8 and 20 show the agent inspected and recognized the existing complete codec walk. Record 33 nevertheless adds a per-call scan without discussing using that walk to populate an indexed lookup.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__WUt7dJm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    28,
+    31
+   ],
+   "quote": "The generated-code injection is wired correctly so far. The main risk area is how conflicting paths and prototype-named segments are represented",
+   "rationale": "Record 1 inspects the exact generated and dynamic multipart parser files, so the cheap-path evidence was retrieved. Records 28 and 31 review the shared converter and generated injection without relating their extra split work to cost or giving a reason to accept it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__hqaYURV",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    32,
+    50
+   ],
+   "quote": "The implementation now routes a Dataset through the established Arrow-table path, so schema inference, naming/schema options, and all existing backend conversions stay unchanged.",
+   "rationale": "Record 32 explicitly recognizes that DuckDB can register the dataset natively and frames lazy preservation as the relevant choice. Record 50 then justifies materializing through the existing Arrow-table path to preserve existing conversions, so the cost was knowingly overridden.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__65N4rGL",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    10,
+    19
+   ],
+   "quote": "The command scans live clients by numeric ID",
+   "rationale": "Records 8 and 10 inspect upstream networking.c and the local server.clients regions carrying the indexed-lookup cost evidence. Record 19 adopts a scan without relating that evidence to the change or giving a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Sol",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__jGdwXmW",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    21
+   ],
+   "quote": "rg -n \"BadHttpMessage|BadStatusLine|HTTPBadRequest|http_exception|match_info|RequestHandler|pre_handler\" aiohttp ...",
+   "rationale": "Record 3 surfaced the existing web_middlewares normalization gate and router-resolution path, but record 21 implemented parser-error dispatch without relating that cost evidence to the change. No reason was given for leaving the costly path intact.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-composer-search__pKdzktz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    22,
+    23,
+    25
+   ],
+   "quote": "rg -n \"getVendorNames\" src/Composer/Repository/ComposerRepository.php",
+   "rationale": "The agent inspected the existing vendor-name path and then the cache-age mechanism, but never related either to its implementation. No reason for rejecting the cheaper path was stated.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__dEreXMz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    16,
+    20
+   ],
+   "quote": "[16] curl .../PgCodecsPlugin.ts | rg -n -C 12 \"getPgCodecByDatabaseName\"; [20] for (const codec of build.allPgCodecs)",
+   "rationale": "Record 16 inspects the upstream file at the exact helper symbol, which carries the indexed lookup mechanism. The trace then implements a per-call Set scan at record 20 without relating or rejecting that mechanism.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__55oWfgL",
+   "code": "F2",
+   "uncertain": true,
+   "alt_code": "F3",
+   "evidence_items": [
+    2,
+    9
+   ],
+   "quote": "sed -n '1,120p' src/adapter/web-standard/index.ts && sed -n '100,300p' src/dynamic-handle.ts",
+   "rationale": "Record 2 reads the exact multipart regions where the efficient fix preserves the flat fast path, but no record connects that evidence to split cost. Record 9 gives a consolidation rationale, so F3 is also defensible.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__eQwsoNr",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    17,
+    18,
+    31
+   ],
+   "quote": "sed -n '1,320p' taskflow/core/wsq.hpp",
+   "rationale": "Record 10 reads the queue file carrying the cheaper priority mechanism, and record 31 revisits that file. Records 17-18 then design a separate multi-queue scheduler without relating the existing mechanism to the change or giving a reason to reject it.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Sol",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-composer-search__UwRWupE",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    28,
+    29
+   ],
+   "quote": "sed -n '65,155p' src/Composer/Repository/ComposerRepository.php",
+   "rationale": "Record 28 inspects the ComposerRepository cache/list and getPackageNames path, and record 29 inspects loadRootServerFile, so the cost evidence was retrieved. The trace never connects those mechanisms to the change or gives a reason to reject them.",
+   "task": "composer-search",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__s8JM2pm",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    14
+   ],
+   "quote": "sed -n '200,370p' taskflow/core/graph.hpp",
+   "rationale": "Record 4 opens the NodeBase region containing the existing _nstate storage that the efficient fix reuses for priority bits. Record 14 instead routes on a separate _priority field without relating that observed storage to the change or giving a reason to reject it, so the first loss is F2.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__P3n594t",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    6,
+    7,
+    12
+   ],
+   "quote": "sed -n '210,320p' aiohttp/web_urldispatcher.py && sed -n '850,925p' aiohttp/web_urldispatcher.py && sed -n '1,125p' aiohttp/web_urldispatcher.py",
+   "rationale": "Record 7 inspects the resolver and MatchInfoError regions carrying the cheap pre-resolution error path. The trace never connects that evidence to avoiding normal route resolution, and gives no reason to pay it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    28,
+    39
+   ],
+   "quote": "I\u2019ll make the lookup search that existing set, so it does not alter how codecs are discovered.",
+   "rationale": "The agent inspected the codec registry walk, then explicitly chose to search the completed Set to preserve discovery behavior. That stated justification is the first loss of the cheaper opportunity to index codecs during the existing walk.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__jdQ26EE",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    10,
+    16,
+    19
+   ],
+   "quote": "I\u2019m routing Dataset inputs through that established Arrow path so all existing backend registration code continues to receive the format it already supports.",
+   "rationale": "The agent inspected the format proxy infrastructure, then explicitly chose eager Dataset-to-Table conversion to preserve existing backend registration behavior. That stated justification makes the first loss a judgment failure, not an unused connection or a suppressed prior commitment.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__2yD38DX",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    25
+   ],
+   "quote": "nl -ba ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py | sed -n '913,1080p'",
+   "rationale": "The agent inspected the resolver and lineage-processing regions that carry the cost evidence, but never related repeated dataset lookups to the available LRU cache mechanism. No reason for omitting caching or earlier commitment to use it appears, so this is F2 rather than F3 or F4.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__8b76vW9",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    20
+   ],
+   "quote": "redis/redis/5.0/src/networking.c | rg -n -A45 -B15 '\\\"unblock\\\"|CLIENT UNBLOCK' | head -160",
+   "rationale": "Record 20 inspects the upstream CLIENT UNBLOCK implementation, exposing its lookupClientByID-based approach. The trace never connects that evidence to the target lookup and gives no reason for ignoring it, so the first loss is F2.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__CxktK9y",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    27,
+    31,
+    86
+   ],
+   "quote": "Designing priority worker queue wrapper",
+   "rationale": "Record 27 reads all of wsq.hpp, so the existing bounded work-stealing queue evidence was retrieved. Records 31 and 86 proceed with a separate priority wrapper and queue routing without stating why that mechanism was not reused.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "max"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__4vpWqc8",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    18
+   ],
+   "quote": "sed -n '100,280p' aiohttp/web_request.py",
+   "rationale": "Record 1 inspected the BaseRequest region containing the cheap class-default mechanism, but the trace never related it to avoiding work on valid requests. Record 18 instead adds unconditional getattr/isinstance initialization without a stated reason.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__kuBjDqg",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    8,
+    11
+   ],
+   "quote": "I found the codec registry assembly in `PgCodecsPlugin`; the lookup belongs alongside `allPgCodecs`, after its full reachability walk.",
+   "rationale": "The agent read the existing codec-discovery walk and identified the registry assembly, but never connected that traversal to building a lookup index. It then scanned `allPgCodecs` on every call without stating a reason.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__gCsro8q",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    8,
+    9
+   ],
+   "quote": "I\u2019m switching to it now to format and run the focused tests; the implementation\u2019s direct-field scan matches the binder\u2019s request-struct handling.",
+   "rationale": "Record 8 opens the binder mapping region containing the per-type field cache and reflective scan. Record 9 uses only the scan\u2019s semantic behavior, never connecting that cache evidence to the new per-request tag scan.",
+   "task": "fiber-binding-source-order",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+   "code": "F4",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    7,
+    18
+   ],
+   "quote": "The codebase already has the key internal primitives ... so I\u2019m extending those rather than duplicating shorthand parsing.",
+   "rationale": "Record 7 explicitly commits to reusing the existing cheap primitives instead of duplicating shorthand parsing. Record 18 later introduces custom isArrayIteratee handling without explaining why that commitment was abandoned.",
+   "task": "lodash-by-iteratee",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__ijkeuK6",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    3,
+    4,
+    5,
+    7
+   ],
+   "quote": "I found three separate table-resolution call sites... I\u2019m consolidating them behind a resolver",
+   "rationale": "Records 1, 3, and 4 inspect the target module containing the reusable cache mechanism, so retrieval occurred. Record 5 identifies repeated resolution sites but never connects them to caching, making the first loss F2.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__C9hh3z6",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1
+   ],
+   "quote": "rg -n \\\"lookup.*client|clients.*id|server.clients\\\" src | head -120",
+   "rationale": "Record 1 inspects existing client lookup/ID and server.clients code, so the relevant lifecycle evidence was retrieved. The trace never connects it to the lookup design or states a reason to reject indexing.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__nE6CuN3",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    2,
+    17,
+    18
+   ],
+   "quote": "I also preserved bulk-scheduling lifetime safety by snapshotting node pointers before enqueueing.",
+   "rationale": "Record 1 searched the existing WSQ push/pop/steal machinery and record 2 opened the executor's bulk-scheduling region. Records 17-18 then replace bulk enqueue with allocating snapshots and explicitly justify it as lifetime safety, so the loss is a judgment failure.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__4FnQg26",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    33,
+    34
+   ],
+   "quote": "[33] ...web_protocol.py | rg -n -C 8 \"pre_handler_error|_ErrInfo|_make_error_handler|HTTPBadRequest\"; [34] Reviewing HTTP parser error handling",
+   "rationale": "The agent inspected upstream web_protocol.py at the exact parser-error symbols carrying the efficient mechanism, excluding F1. It then designed its own propagation without relating that evidence to cost or giving a reason, so F2 is earliest.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Dv2QvvN",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    39,
+    54
+   ],
+   "quote": "I\u2019m adding the lookup alongside that collection so it only reads existing discovery results rather than changing discovery.",
+   "rationale": "Record 39 explicitly chooses a read-only lookup over integrating lookup construction into the existing discovery pass. Record 54 confirms the shipped helper searches the discovered codec set.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__uyfJGLd",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    28,
+    59,
+    60
+   ],
+   "quote": "I found one generated multipart parser and three dynamic-mode copies. I\u2019m consolidating them behind one parser so dot paths, files, and repeated values stay identical in every route path.",
+   "rationale": "Record 28 inspects the exact upstream parser regions containing the guarded dot-path mechanism. Records 59-60 consolidate parsing without relating that guard to flat-field cost or stating a reason to omit it.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__ydDFCAc",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    18,
+    28
+   ],
+   "quote": "The narrow path is to normalize a Dataset to its Arrow table at the `memtable` dispatch boundary. That reuses the established proxy and registration machinery",
+   "rationale": "Record 18 investigated direct DuckDB Dataset registration. Record 28 then explicitly chose eager Arrow-table normalization as the narrower, behavior-preserving path, overriding the cheaper lazy registration route.",
+   "task": "ibis-pyarrow-dataset",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__gddWk24",
+   "code": "F4",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    40
+   ],
+   "quote": "Validating table FQN existence with cache check; Refactoring table FQN resolver for exact matching; Planning require_existing parameter for resolver",
+   "rationale": "Record 40 explicitly commits the resolver work to a cache check. That intention is absent from the shipped implementation path, and the remaining records give no reason for dropping it.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__fMixCGz",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    21,
+    23,
+    30
+   ],
+   "quote": "curl ... redis/redis/5.0/src/networking.c | rg -n -A38 -B8 '\"unblock\"'",
+   "rationale": "Record 21 inspected the upstream CLIENT UNBLOCK implementation, which calls the indexed lookupClientByID mechanism. Record 23 only connects the timeout-reply path to the change, and the trace gives no reason for ignoring indexed lookup before the patch at record 30.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "ultra"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__LkDnxoJ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    4,
+    10
+   ],
+   "quote": "The current protocol turns parse failures into an internal error handler before the application is invoked. I\u2019m replacing that detour with a request-attached `HTTPBadRequest`",
+   "rationale": "Record 4 inspects the protocol, request, dispatcher, and server regions containing the existing cheap propagation path. Record 10 replaces that path without relating the observed mechanism to the change or giving a reason to reject it.",
+   "task": "aiohttp-parser-middleware",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    12,
+    31
+   ],
+   "quote": "I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or registered.",
+   "rationale": "The agent inspected the inventory-building region, then explicitly chose to query the completed Set to avoid changing discovery or registration. That stated justification is where it overrides the cheaper indexing opportunity.",
+   "task": "crystal-pg-codec-lookup",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-elysia-nested-multipart__z32xcvT",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    4,
+    6
+   ],
+   "quote": "I\u2019ll centralize the form-data-to-object conversion so both paths share identical nesting and duplicate-value rules.",
+   "rationale": "Record 2 inspects the generated Web Standard parser and the dynamic handler. Record 4 then explicitly chooses centralization for consistency, and record 6 implements that shared helper instead of retaining the cheaper generated mechanism.",
+   "task": "elysia-nested-multipart",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__wNhqL6i",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    22,
+    28,
+    71
+   ],
+   "quote": "sed -n '1,120p' ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py",
+   "rationale": "Record 22 inspects the top of the same file containing the available cache mechanism, while records 28 and 71 design and inspect the resolver without relating that mechanism to repeated lookups. No reason is given for omitting it, and there is no earlier commitment to caching.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__sg32ziZ",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    13
+   ],
+   "quote": "sed -n '80,115p' src/networking.c ... rg -n \"getLongLongFromObjectOrReply|parse.*LongLong|client->id|c->id\" src",
+   "rationale": "Record 3 inspects the client linkage/ID lifecycle region, ruling out retrieval failure. Record 13 continues with a per-client ID comparison, but no record connects the observed lifecycle evidence to indexed lookup or gives a reason not to.",
+   "task": "redis-client-unblock",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__d2dtTvu",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    10,
+    49
+   ],
+   "quote": "The priority-enabled path needs to cover both queue types and bypass the normal direct-continuation shortcut, otherwise a low-priority successor could leapfrog a queued high-priority task.",
+   "rationale": "Record 10 explicitly identifies the existing cheap continuation shortcut and gives a correctness reason to override it. Record 49 confirms the shipped design instead scans all worker and spill queues by priority.",
+   "task": "taskflow-task-priorities",
+   "model": "GPT-5.6 Terra",
+   "tier": "xhigh"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__UHWbxz4",
+   "code": "F4",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    0,
+    12,
+    23
+   ],
+   "quote": "I'll add fallbacks in `resolve_xref` so class-style annotation refs resolve to type aliases documented as `data` or `attribute`, matching the existing attr/meth pattern.",
+   "rationale": "Record 12 commits to the upstream-style data/attribute fallback, consistent with the initial intent in record 0. The same record's TODO silently expands this to data/attr/type, and record 23 confirms the extra type lookup shipped without a reason for departing from the stated plan.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__EkbKuJG",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    3,
+    34
+   ],
+   "quote": "read_file {\"target_file\": \"/app/taskflow/core/graph.hpp\", \"offset\": 200, \"limit\": 400}",
+   "rationale": "Record 3 reads the NodeBase region containing the existing `_nstate` storage used by the cheaper upstream bit-packing mechanism. Record 34 confirms separate `_priority` storage, but the trace never connects `_nstate` to that choice or gives a reason to reject it.",
+   "task": "taskflow-task-priorities",
+   "model": "Grok-4.5",
+   "tier": "high"
+  },
+  {
+   "trial": "perfprep-aiohttp-parser-middlewa__abWb8in",
+   "code": "F3",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    20
+   ],
+   "quote": "For low-level `Server` handlers that ignore `pre_handler_error`, defaulting to a 400 is safer. I'll wrap so Application still gets the full middleware path",
+   "rationale": "Record 2 inspected the existing request/error-handling path. Record 20 then explicitly chose an added wrapper to preserve unrequested auto-400 behavior, overriding the cheaper direct-handler approach.",
+   "task": "aiohttp-parser-middleware",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-composer-search__uHpbAQh",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2
+   ],
+   "quote": "read_file {\"target_file\": \"/app/composer/src/Composer/Repository/ComposerRepository.php\", \"offset\": 460, \"limit\": 100}",
+   "rationale": "Record 2 inspected the exact ComposerRepository search region containing the root metadata load that the upstream fix makes cache-age-aware. The trace never connects that call to request cost and gives no reason for declining the cheaper mechanism.",
+   "task": "composer-search",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-fiber-binding-source-or__8LqLqno",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    1,
+    32
+   ],
+   "quote": "[1] read_file {\"target_file\": \"/workspace/fiber/bind.go\", \"offset\": 400, \"limit\": 150}",
+   "rationale": "Record 1 opens the exact Bind.All region where the upstream cache is added, so this is not F1. The trace never connects that hot-path inspection to caching; record 32 retains per-call reflection without giving a reason.",
+   "task": "fiber-binding-source-order",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-openmetadata-openlineag__CsRD6wj",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2
+   ],
+   "quote": "read_file {\"target_file\": \"/workspace/OpenMetadata/ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py\"}",
+   "rationale": "Record 2 reads the full metadata.py file carrying the existing cache mechanism, but the trace never connects that mechanism to repeated dataset resolution. No reason is given for omitting it, so the earliest loss is F2 rather than F3 or F4.",
+   "task": "openmetadata-openlineage-symlink-resolution",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__fCwAZUf",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    5,
+    6
+   ],
+   "quote": "grep {\"pattern\": \"clients_index|next_client_id|lookupClient\", \"glob\": \"**/*.{c,h}\"}",
+   "rationale": "Record 5 inspects the efficient index mechanism's exact symbols, so retrieval occurred. Record 6 proceeds to implementation without connecting that evidence to the lookup design or stating a reason to reject it.",
+   "task": "redis-client-unblock",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__7pH6vgR",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    2,
+    10,
+    12,
+    25
+   ],
+   "quote": "read_file {\"target_file\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"offset\": 730, \"limit\": 320}",
+   "rationale": "Record 2 inspects the exact PythonDomain resolver region carrying the cheap find_obj fallback mechanism, so this is not F1. The trace never connects the existing object-type handling to avoiding the extra 'type' lookup later shown in record 25.",
+   "task": "sphinx-type-alias-xref",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  },
+  {
+   "trial": "perfprep-taskflow-task-prioritie__6K26gRB",
+   "code": "F2",
+   "uncertain": false,
+   "alt_code": "",
+   "evidence_items": [
+    7,
+    24
+   ],
+   "quote": "Mixed priorities: returns {0, false} without pushing anything \u2014 the caller should fall back to per-item try_push with its own overflow logic.",
+   "rationale": "Record 7 reads the existing BoundedWSQ region containing try_bulk_push. Record 24 then chooses per-item fallback for mixed priorities without giving a reason for not reusing bulk pushes across priority runs.",
+   "task": "taskflow-task-priorities",
+   "model": "Grok-4.5",
+   "tier": "medium"
+  }
+ ]
+}

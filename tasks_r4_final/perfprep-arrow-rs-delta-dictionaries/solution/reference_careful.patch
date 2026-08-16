@@ -1,0 +1,1256 @@
+diff --git a/arrow-array/src/builder/fixed_size_binary_dictionary_builder.rs b/arrow-array/src/builder/fixed_size_binary_dictionary_builder.rs
+index 21e84272..852ba680 100644
+--- a/arrow-array/src/builder/fixed_size_binary_dictionary_builder.rs
++++ b/arrow-array/src/builder/fixed_size_binary_dictionary_builder.rs
+@@ -311,6 +311,41 @@ where
+ 
+         DictionaryArray::from(unsafe { builder.build_unchecked() })
+     }
++
++    /// Builds the `DictionaryArray` without resetting the values builder or
++    /// the internal de-duplication map.
++    ///
++    /// The advantage of doing this is that the values will represent the entire
++    /// set of what has been built so-far by this builder and ensures
++    /// consistency in the assignment of keys to values across multiple calls
++    /// to `finish_preserve_values`. This enables ipc writers to efficiently
++    /// emit delta dictionaries.
++    ///
++    /// The downside to this is that building the record requires creating a
++    /// copy of the values, which can become slowly more expensive if the
++    /// dictionary grows.
++    ///
++    /// Additionally, if record batches from multiple different dictionary
++    /// builders for the same column are fed into a single ipc writer, beware
++    /// that entire dictionaries are likely to be re-sent frequently even when
++    /// the majority of the values are not used by the current record batch.
++    pub fn finish_preserve_values(&mut self) -> DictionaryArray<K> {
++        let values = self.values_builder.finish_cloned();
++        let keys = self.keys_builder.finish();
++
++        let data_type = DataType::Dictionary(
++            Box::new(K::DATA_TYPE),
++            Box::new(FixedSizeBinary(self.byte_width)),
++        );
++
++        let builder = keys
++            .into_data()
++            .into_builder()
++            .data_type(data_type)
++            .child_data(vec![values.into_data()]);
++
++        DictionaryArray::from(unsafe { builder.build_unchecked() })
++    }
+ }
+ 
+ fn get_bytes(values: &FixedSizeBinaryBuilder, byte_width: i32, idx: usize) -> &[u8] {
+@@ -508,4 +543,62 @@ mod tests {
+             );
+         }
+     }
++
++    #[test]
++    fn test_finish_preserve_values() {
++        // Create the first dictionary
++        let mut builder = FixedSizeBinaryDictionaryBuilder::<Int32Type>::new(3);
++        builder.append_value("aaa");
++        builder.append_value("bbb");
++        builder.append_value("ccc");
++        let dict = builder.finish_preserve_values();
++        assert_eq!(dict.keys().values(), &[0, 1, 2]);
++        let values = dict
++            .downcast_dict::<FixedSizeBinaryArray>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(
++            values,
++            vec![
++                Some("aaa".as_bytes()),
++                Some("bbb".as_bytes()),
++                Some("ccc".as_bytes())
++            ]
++        );
++
++        // Create a new dictionary
++        builder.append_value("ddd");
++        builder.append_value("eee");
++        let dict2 = builder.finish_preserve_values();
++
++        // Make sure the keys are assigned after the old ones and we have the
++        // right values
++        assert_eq!(dict2.keys().values(), &[3, 4]);
++        let values = dict2
++            .downcast_dict::<FixedSizeBinaryArray>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(values, [Some("ddd".as_bytes()), Some("eee".as_bytes())]);
++
++        // Check that we have all of the expected values
++        let all_values = dict2
++            .values()
++            .as_any()
++            .downcast_ref::<FixedSizeBinaryArray>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(
++            all_values,
++            [
++                Some("aaa".as_bytes()),
++                Some("bbb".as_bytes()),
++                Some("ccc".as_bytes()),
++                Some("ddd".as_bytes()),
++                Some("eee".as_bytes())
++            ]
++        );
++    }
+ }
+diff --git a/arrow-array/src/builder/generic_bytes_dictionary_builder.rs b/arrow-array/src/builder/generic_bytes_dictionary_builder.rs
+index a2ed91ac..1c7d8bed 100644
+--- a/arrow-array/src/builder/generic_bytes_dictionary_builder.rs
++++ b/arrow-array/src/builder/generic_bytes_dictionary_builder.rs
+@@ -463,6 +463,38 @@ where
+         DictionaryArray::from(unsafe { builder.build_unchecked() })
+     }
+ 
++    /// Builds the `DictionaryArray` without resetting the values builder or
++    /// the internal de-duplication map.
++    ///
++    /// The advantage of doing this is that the values will represent the entire
++    /// set of what has been built so-far by this builder and ensures
++    /// consistency in the assignment of keys to values across multiple calls
++    /// to `finish_preserve_values`. This enables ipc writers to efficiently
++    /// emit delta dictionaries.
++    ///
++    /// The downside to this is that building the record requires creating a
++    /// copy of the values, which can become slowly more expensive if the
++    /// dictionary grows.
++    ///
++    /// Additionally, if record batches from multiple different dictionary
++    /// builders for the same column are fed into a single ipc writer, beware
++    /// that entire dictionaries are likely to be re-sent frequently even when
++    /// the majority of the values are not used by the current record batch.
++    pub fn finish_preserve_values(&mut self) -> DictionaryArray<K> {
++        let values = self.values_builder.finish_cloned();
++        let keys = self.keys_builder.finish();
++
++        let data_type = DataType::Dictionary(Box::new(K::DATA_TYPE), Box::new(T::DATA_TYPE));
++
++        let builder = keys
++            .into_data()
++            .into_builder()
++            .data_type(data_type)
++            .child_data(vec![values.into_data()]);
++
++        DictionaryArray::from(unsafe { builder.build_unchecked() })
++    }
++
+     /// Returns the current null buffer as a slice
+     pub fn validity_slice(&self) -> Option<&[u8]> {
+         self.keys_builder.validity_slice()
+@@ -1006,4 +1038,51 @@ mod tests {
+ 
+         assert_eq!(values, [None, None]);
+     }
++
++    #[test]
++    fn test_finish_preserve_values() {
++        // Create the first dictionary
++        let mut builder = GenericByteDictionaryBuilder::<Int32Type, Utf8Type>::new();
++        builder.append("a").unwrap();
++        builder.append("b").unwrap();
++        builder.append("c").unwrap();
++        let dict = builder.finish_preserve_values();
++        assert_eq!(dict.keys().values(), &[0, 1, 2]);
++        assert_eq!(dict.values().len(), 3);
++        let values = dict
++            .downcast_dict::<GenericByteArray<Utf8Type>>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(values, [Some("a"), Some("b"), Some("c")]);
++
++        // Create a new dictionary
++        builder.append("d").unwrap();
++        builder.append("e").unwrap();
++        let dict2 = builder.finish_preserve_values();
++
++        // Make sure the keys are assigned after the old ones and we have the
++        // right values
++        assert_eq!(dict2.keys().values(), &[3, 4]);
++        let values = dict2
++            .downcast_dict::<GenericByteArray<Utf8Type>>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(values, [Some("d"), Some("e")]);
++
++        // Check that we have all of the expected values
++        assert_eq!(dict2.values().len(), 5);
++        let all_values = dict2
++            .values()
++            .as_any()
++            .downcast_ref::<StringArray>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(
++            all_values,
++            [Some("a"), Some("b"), Some("c"), Some("d"), Some("e"),]
++        );
++    }
+ }
+diff --git a/arrow-array/src/builder/primitive_dictionary_builder.rs b/arrow-array/src/builder/primitive_dictionary_builder.rs
+index 1d921c6d..acef8446 100644
+--- a/arrow-array/src/builder/primitive_dictionary_builder.rs
++++ b/arrow-array/src/builder/primitive_dictionary_builder.rs
+@@ -460,6 +460,38 @@ where
+         DictionaryArray::from(unsafe { builder.build_unchecked() })
+     }
+ 
++    /// Builds the `DictionaryArray` without resetting the values builder or
++    /// the internal de-duplication map.
++    ///
++    /// The advantage of doing this is that the values will represent the entire
++    /// set of what has been built so-far by this builder and ensures
++    /// consistency in the assignment of keys to values across multiple calls
++    /// to `finish_preserve_values`. This enables ipc writers to efficiently
++    /// emit delta dictionaries.
++    ///
++    /// The downside to this is that building the record requires creating a
++    /// copy of the values, which can become slowly more expensive if the
++    /// dictionary grows.
++    ///
++    /// Additionally, if record batches from multiple different dictionary
++    /// builders for the same column are fed into a single ipc writer, beware
++    /// that entire dictionaries are likely to be re-sent frequently even when
++    /// the majority of the values are not used by the current record batch.
++    pub fn finish_preserve_values(&mut self) -> DictionaryArray<K> {
++        let values = self.values_builder.finish_cloned();
++        let keys = self.keys_builder.finish();
++
++        let data_type = DataType::Dictionary(Box::new(K::DATA_TYPE), Box::new(V::DATA_TYPE));
++
++        let builder = keys
++            .into_data()
++            .into_builder()
++            .data_type(data_type)
++            .child_data(vec![values.into_data()]);
++
++        DictionaryArray::from(unsafe { builder.build_unchecked() })
++    }
++
+     /// Returns the current dictionary values buffer as a slice
+     pub fn values_slice(&self) -> &[V::Native] {
+         self.values_builder.values_slice()
+@@ -817,4 +849,45 @@ mod tests {
+             );
+         }
+     }
++
++    #[test]
++    fn test_finish_preserve_values() {
++        // Create the first dictionary
++        let mut builder = PrimitiveDictionaryBuilder::<UInt8Type, UInt32Type>::new();
++        builder.append(10).unwrap();
++        builder.append(20).unwrap();
++        let array = builder.finish_preserve_values();
++        assert_eq!(array.keys(), &UInt8Array::from(vec![Some(0), Some(1)]));
++        let values: &[u32] = array
++            .values()
++            .as_any()
++            .downcast_ref::<UInt32Array>()
++            .unwrap()
++            .values();
++        assert_eq!(values, &[10, 20]);
++
++        // Create a new dictionary
++        builder.append(30).unwrap();
++        builder.append(40).unwrap();
++        let array2 = builder.finish_preserve_values();
++
++        // Make sure the keys are assigned after the old ones
++        // and that we have the right values
++        assert_eq!(array2.keys(), &UInt8Array::from(vec![Some(2), Some(3)]));
++        let values = array2
++            .downcast_dict::<UInt32Array>()
++            .unwrap()
++            .into_iter()
++            .collect::<Vec<_>>();
++        assert_eq!(values, vec![Some(30), Some(40)]);
++
++        // Check that we have all of the expected values
++        let all_values: &[u32] = array2
++            .values()
++            .as_any()
++            .downcast_ref::<UInt32Array>()
++            .unwrap()
++            .values();
++        assert_eq!(all_values, &[10, 20, 30, 40]);
++    }
+ }
+diff --git a/arrow-ipc/Cargo.toml b/arrow-ipc/Cargo.toml
+index a1f826ef..eb42a1ea 100644
+--- a/arrow-ipc/Cargo.toml
++++ b/arrow-ipc/Cargo.toml
+@@ -40,6 +40,7 @@ arrow-array = { workspace = true }
+ arrow-buffer = { workspace = true }
+ arrow-data = { workspace = true }
+ arrow-schema = { workspace = true }
++arrow-select = { workspace = true}
+ flatbuffers = { version = "25.2.10", default-features = false }
+ lz4_flex = { version = "0.11", default-features = false, features = ["std", "frame"], optional = true }
+ zstd = { version = "0.13.0", default-features = false, optional = true }
+diff --git a/arrow-ipc/src/lib.rs b/arrow-ipc/src/lib.rs
+index bbc82e79..447c85cc 100644
+--- a/arrow-ipc/src/lib.rs
++++ b/arrow-ipc/src/lib.rs
+@@ -50,13 +50,16 @@ pub mod writer;
+ 
+ mod compression;
+ 
++#[cfg(test)]
++mod tests;
++
++#[allow(mismatched_lifetime_syntaxes)]
+ #[allow(clippy::redundant_closure)]
+ #[allow(clippy::needless_lifetimes)]
+ #[allow(clippy::extra_unused_lifetimes)]
+ #[allow(clippy::redundant_static_lifetimes)]
+ #[allow(clippy::redundant_field_names)]
+ #[allow(non_camel_case_types)]
+-#[allow(mismatched_lifetime_syntaxes)]
+ #[allow(missing_docs)] // Because this is autogenerated
+ pub mod gen;
+ 
+diff --git a/arrow-ipc/src/reader.rs b/arrow-ipc/src/reader.rs
+index 2e9ab0f1..dfb9f3f7 100644
+--- a/arrow-ipc/src/reader.rs
++++ b/arrow-ipc/src/reader.rs
+@@ -25,9 +25,10 @@
+ //! [`Seek`]: std::io::Seek
+ 
+ mod stream;
+-
+ pub use stream::*;
+ 
++use arrow_select::concat;
++
+ use flatbuffers::{VectorIter, VerifierOptions};
+ use std::collections::{HashMap, VecDeque};
+ use std::fmt;
+@@ -42,7 +43,8 @@ use arrow_data::{ArrayData, ArrayDataBuilder, UnsafeFlag};
+ use arrow_schema::*;
+ 
+ use crate::compression::CompressionCodec;
+-use crate::{Block, FieldNode, Message, MetadataVersion, CONTINUATION_MARKER};
++use crate::gen::Message::{self};
++use crate::{Block, FieldNode, MetadataVersion, CONTINUATION_MARKER};
+ use DataType::*;
+ 
+ /// Read a buffer based on offset and length
+@@ -398,7 +400,8 @@ impl RecordBatchDecoder<'_> {
+ /// [`RecordBatch`]
+ ///
+ /// [IPC RecordBatch]: crate::RecordBatch
+-struct RecordBatchDecoder<'a> {
++///
++pub struct RecordBatchDecoder<'a> {
+     /// The flatbuffers encoded record batch
+     batch: crate::RecordBatch<'a>,
+     /// The output schema
+@@ -710,12 +713,72 @@ fn read_dictionary_impl(
+     require_alignment: bool,
+     skip_validation: UnsafeFlag,
+ ) -> Result<(), ArrowError> {
+-    if batch.isDelta() {
+-        return Err(ArrowError::InvalidArgumentError(
+-            "delta dictionary batches not supported".to_string(),
+-        ));
+-    }
++    let id = batch.id();
++
++    let dictionary_values = get_dictionary_values(
++        buf,
++        batch,
++        schema,
++        dictionaries_by_id,
++        metadata,
++        require_alignment,
++        skip_validation,
++    )?;
++
++    update_dictionaries(dictionaries_by_id, batch.isDelta(), id, dictionary_values)?;
++
++    Ok(())
++}
++
++/// Updates the `dictionaries_by_id` with the provided dictionary values and id.
++///
++/// # Errors
++/// - If `is_delta` is true and there is no existing dictionary for the given
++///   `dict_id`
++/// - If `is_delta` is true and the concatenation of the existing and new
++///   dictionary fails. This usually signals a type mismatch between the old and
++///   new values.
++fn update_dictionaries(
++    dictionaries_by_id: &mut HashMap<i64, ArrayRef>,
++    is_delta: bool,
++    dict_id: i64,
++    dict_values: ArrayRef,
++) -> Result<(), ArrowError> {
++    if !is_delta {
++        // We don't currently record the isOrdered field. This could be general
++        // attributes of arrays.
++        // Add (possibly multiple) array refs to the dictionaries array.
++        dictionaries_by_id.insert(dict_id, dict_values.clone());
++        return Ok(());
++    }
++
++    let existing = dictionaries_by_id.get(&dict_id).ok_or_else(|| {
++        ArrowError::InvalidArgumentError(format!(
++            "No existing dictionary for delta dictionary with id '{dict_id}'"
++        ))
++    })?;
++
++    let combined = concat::concat(&[existing, &dict_values]).map_err(|e| {
++        ArrowError::InvalidArgumentError(format!("Failed to concat delta dictionary: {e}"))
++    })?;
+ 
++    dictionaries_by_id.insert(dict_id, combined);
++
++    Ok(())
++}
++
++/// Given a dictionary batch IPC message/body along with the full state of a
++/// stream including schema, dictionary cache, metadata, and other flags, this
++/// function will parse the buffer into an array of dictionary values.
++fn get_dictionary_values(
++    buf: &Buffer,
++    batch: crate::DictionaryBatch,
++    schema: &Schema,
++    dictionaries_by_id: &mut HashMap<i64, ArrayRef>,
++    metadata: &MetadataVersion,
++    require_alignment: bool,
++    skip_validation: UnsafeFlag,
++) -> Result<ArrayRef, ArrowError> {
+     let id = batch.id();
+     #[allow(deprecated)]
+     let fields_using_this_dictionary = schema.fields_with_dict_id(id);
+@@ -751,12 +814,7 @@ fn read_dictionary_impl(
+         ArrowError::InvalidArgumentError(format!("dictionary id {id} not found in schema"))
+     })?;
+ 
+-    // We don't currently record the isOrdered field. This could be general
+-    // attributes of arrays.
+-    // Add (possibly multiple) array refs to the dictionaries array.
+-    dictionaries_by_id.insert(id, dictionary_values.clone());
+-
+-    Ok(())
++    Ok(dictionary_values)
+ }
+ 
+ /// Read the data for a given block
+@@ -774,7 +832,7 @@ fn read_block<R: Read + Seek>(mut reader: R, block: &Block) -> Result<Buffer, Ar
+ /// Parse an encapsulated message
+ ///
+ /// <https://arrow.apache.org/docs/format/Columnar.html#encapsulated-message-format>
+-fn parse_message(buf: &[u8]) -> Result<Message<'_>, ArrowError> {
++fn parse_message(buf: &[u8]) -> Result<Message::Message<'_>, ArrowError> {
+     let buf = match buf[..4] == CONTINUATION_MARKER {
+         true => &buf[8..],
+         false => &buf[4..],
+@@ -925,7 +983,7 @@ impl FileDecoder {
+         self
+     }
+ 
+-    fn read_message<'a>(&self, buf: &'a [u8]) -> Result<Message<'a>, ArrowError> {
++    fn read_message<'a>(&self, buf: &'a [u8]) -> Result<Message::Message<'a>, ArrowError> {
+         let message = parse_message(buf)?;
+ 
+         // some old test data's footer metadata is not set, so we account for that
+@@ -1361,7 +1419,7 @@ impl<R: Read + Seek> RecordBatchReader for FileReader<R> {
+ /// [IPC Streaming Format]: https://arrow.apache.org/docs/format/Columnar.html#ipc-streaming-format
+ pub struct StreamReader<R> {
+     /// Stream reader
+-    reader: R,
++    reader: MessageReader<R>,
+ 
+     /// The schema that is read from the stream's first message
+     schema: SchemaRef,
+@@ -1419,34 +1477,28 @@ impl<R: Read> StreamReader<R> {
+     /// An ['Err'](Result::Err) may be returned if the reader does not encounter a schema
+     /// as the first message in the stream.
+     pub fn try_new(
+-        mut reader: R,
++        reader: R,
+         projection: Option<Vec<usize>>,
+     ) -> Result<StreamReader<R>, ArrowError> {
+-        // determine metadata length
+-        let mut meta_size: [u8; 4] = [0; 4];
+-        reader.read_exact(&mut meta_size)?;
+-        let meta_len = {
+-            // If a continuation marker is encountered, skip over it and read
+-            // the size from the next four bytes.
+-            if meta_size == CONTINUATION_MARKER {
+-                reader.read_exact(&mut meta_size)?;
+-            }
+-            i32::from_le_bytes(meta_size)
++        let mut msg_reader = MessageReader::new(reader);
++        let message = msg_reader.maybe_next()?;
++        let Some((message, _)) = message else {
++            return Err(ArrowError::IpcError(
++                "Expected schema message, found empty stream.".to_string(),
++            ));
+         };
+ 
+-        let meta_len = usize::try_from(meta_len)
+-            .map_err(|_| ArrowError::ParseError(format!("Invalid metadata length: {meta_len}")))?;
+-        let mut meta_buffer = vec![0; meta_len];
+-        reader.read_exact(&mut meta_buffer)?;
++        if message.header_type() != Message::MessageHeader::Schema {
++            return Err(ArrowError::IpcError(format!(
++                "Expected a schema as the first message in the stream, got: {:?}",
++                message.header_type()
++            )));
++        }
+ 
+-        let message = crate::root_as_message(meta_buffer.as_slice()).map_err(|err| {
+-            ArrowError::ParseError(format!("Unable to get root as message: {err:?}"))
+-        })?;
+-        // message header is a Schema, so read it
+-        let ipc_schema: crate::Schema = message.header_as_schema().ok_or_else(|| {
+-            ArrowError::ParseError("Unable to read IPC message as schema".to_string())
++        let schema = message.header_as_schema().ok_or_else(|| {
++            ArrowError::ParseError("Failed to parse schema from message header".to_string())
+         })?;
+-        let schema = crate::convert::fb_to_schema(ipc_schema);
++        let schema = crate::convert::fb_to_schema(schema);
+ 
+         // Create an array of optional dictionary value arrays, one per field.
+         let dictionaries_by_id = HashMap::new();
+@@ -1458,8 +1510,9 @@ impl<R: Read> StreamReader<R> {
+             }
+             _ => None,
+         };
++
+         Ok(Self {
+-            reader,
++            reader: msg_reader,
+             schema: Arc::new(schema),
+             finished: false,
+             dictionaries_by_id,
+@@ -1491,117 +1544,127 @@ impl<R: Read> StreamReader<R> {
+         if self.finished {
+             return Ok(None);
+         }
+-        // determine metadata length
+-        let mut meta_size: [u8; 4] = [0; 4];
+ 
+-        match self.reader.read_exact(&mut meta_size) {
+-            Ok(()) => (),
+-            Err(e) => {
+-                return if e.kind() == std::io::ErrorKind::UnexpectedEof {
+-                    // Handle EOF without the "0xFFFFFFFF 0x00000000"
+-                    // valid according to:
+-                    // https://arrow.apache.org/docs/format/Columnar.html#ipc-streaming-format
+-                    self.finished = true;
+-                    Ok(None)
+-                } else {
+-                    Err(ArrowError::from(e))
+-                };
+-            }
+-        }
+-
+-        let meta_len = {
+-            // If a continuation marker is encountered, skip over it and read
+-            // the size from the next four bytes.
+-            if meta_size == CONTINUATION_MARKER {
+-                self.reader.read_exact(&mut meta_size)?;
+-            }
+-            i32::from_le_bytes(meta_size)
+-        };
+-
+-        let meta_len = usize::try_from(meta_len)
+-            .map_err(|_| ArrowError::ParseError(format!("Invalid metadata length: {meta_len}")))?;
++        // Read messages until we get a record batch or end of stream
++        loop {
++            let message = self.next_ipc_message()?;
++            let Some(message) = message else {
++                // If the message is None, we have reached the end of the stream.
++                self.finished = true;
++                return Ok(None);
++            };
+ 
+-        if meta_len == 0 {
+-            // the stream has ended, mark the reader as finished
+-            self.finished = true;
+-            return Ok(None);
++            match message {
++                IpcMessage::Schema(_) => {
++                    return Err(ArrowError::IpcError(
++                        "Expected a record batch, but found a schema".to_string(),
++                    ));
++                }
++                IpcMessage::RecordBatch(record_batch) => {
++                    return Ok(Some(record_batch));
++                }
++                IpcMessage::DictionaryBatch { .. } => {
++                    continue;
++                }
++            };
+         }
++    }
+ 
+-        let mut meta_buffer = vec![0; meta_len];
+-        self.reader.read_exact(&mut meta_buffer)?;
+-
+-        let vecs = &meta_buffer.to_vec();
+-        let message = crate::root_as_message(vecs).map_err(|err| {
+-            ArrowError::ParseError(format!("Unable to get root as message: {err:?}"))
+-        })?;
++    /// Reads and fully parses the next IPC message from the stream. Whereas
++    /// [`Self::maybe_next`] is a higher level method focused on reading
++    /// `RecordBatch`es, this method returns the individual fully parsed IPC
++    /// messages from the underlying stream.
++    ///
++    /// This is useful primarily for testing reader/writer behaviors as it
++    /// allows a full view into the messages that have been written to a stream.
++    pub(crate) fn next_ipc_message(&mut self) -> Result<Option<IpcMessage>, ArrowError> {
++        let message = self.reader.maybe_next()?;
++        let Some((message, body)) = message else {
++            // If the message is None, we have reached the end of the stream.
++            return Ok(None);
++        };
+ 
+-        match message.header_type() {
+-            crate::MessageHeader::Schema => Err(ArrowError::IpcError(
+-                "Not expecting a schema when messages are read".to_string(),
+-            )),
+-            crate::MessageHeader::RecordBatch => {
++        let ipc_message = match message.header_type() {
++            Message::MessageHeader::Schema => {
++                let schema = message.header_as_schema().ok_or_else(|| {
++                    ArrowError::ParseError("Failed to parse schema from message header".to_string())
++                })?;
++                let arrow_schema = crate::convert::fb_to_schema(schema);
++                IpcMessage::Schema(arrow_schema)
++            }
++            Message::MessageHeader::RecordBatch => {
+                 let batch = message.header_as_record_batch().ok_or_else(|| {
+                     ArrowError::IpcError("Unable to read IPC message as record batch".to_string())
+                 })?;
+-                // read the block that makes up the record batch into a buffer
+-                let mut buf = MutableBuffer::from_len_zeroed(message.bodyLength() as usize);
+-                self.reader.read_exact(&mut buf)?;
+ 
+-                RecordBatchDecoder::try_new(
+-                    &buf.into(),
++                let version = message.version();
++                let schema = self.schema.clone();
++                let record_batch = RecordBatchDecoder::try_new(
++                    &body.into(),
+                     batch,
+-                    self.schema(),
++                    schema,
+                     &self.dictionaries_by_id,
+-                    &message.version(),
++                    &version,
+                 )?
+                 .with_projection(self.projection.as_ref().map(|x| x.0.as_ref()))
+                 .with_require_alignment(false)
+                 .with_skip_validation(self.skip_validation.clone())
+-                .read_record_batch()
+-                .map(Some)
++                .read_record_batch()?;
++                IpcMessage::RecordBatch(record_batch)
+             }
+-            crate::MessageHeader::DictionaryBatch => {
+-                let batch = message.header_as_dictionary_batch().ok_or_else(|| {
+-                    ArrowError::IpcError(
+-                        "Unable to read IPC message as dictionary batch".to_string(),
++            Message::MessageHeader::DictionaryBatch => {
++                let dict = message.header_as_dictionary_batch().ok_or_else(|| {
++                    ArrowError::ParseError(
++                        "Failed to parse dictionary batch from message header".to_string(),
+                     )
+                 })?;
+-                // read the block that makes up the dictionary batch into a buffer
+-                let mut buf = MutableBuffer::from_len_zeroed(message.bodyLength() as usize);
+-                self.reader.read_exact(&mut buf)?;
+ 
+-                read_dictionary_impl(
+-                    &buf.into(),
+-                    batch,
++                let version = message.version();
++                let dict_values = get_dictionary_values(
++                    &body.into(),
++                    dict,
+                     &self.schema,
+                     &mut self.dictionaries_by_id,
+-                    &message.version(),
++                    &version,
+                     false,
+                     self.skip_validation.clone(),
+                 )?;
+ 
+-                // read the next message until we encounter a RecordBatch
+-                self.maybe_next()
++                update_dictionaries(
++                    &mut self.dictionaries_by_id,
++                    dict.isDelta(),
++                    dict.id(),
++                    dict_values.clone(),
++                )?;
++
++                IpcMessage::DictionaryBatch {
++                    id: dict.id(),
++                    is_delta: (dict.isDelta()),
++                    values: (dict_values),
++                }
+             }
+-            crate::MessageHeader::NONE => Ok(None),
+-            t => Err(ArrowError::InvalidArgumentError(format!(
+-                "Reading types other than record batches not yet supported, unable to read {t:?} "
+-            ))),
+-        }
++            x => {
++                return Err(ArrowError::ParseError(format!(
++                    "Unsupported message header type in IPC stream: '{x:?}'"
++                )));
++            }
++        };
++
++        Ok(Some(ipc_message))
+     }
+ 
+     /// Gets a reference to the underlying reader.
+     ///
+     /// It is inadvisable to directly read from the underlying reader.
+     pub fn get_ref(&self) -> &R {
+-        &self.reader
++        self.reader.inner()
+     }
+ 
+     /// Gets a mutable reference to the underlying reader.
+     ///
+     /// It is inadvisable to directly read from the underlying reader.
+     pub fn get_mut(&mut self) -> &mut R {
+-        &mut self.reader
++        self.reader.inner_mut()
+     }
+ 
+     /// Specifies if validation should be skipped when reading data (defaults to `false`)
+@@ -1629,6 +1692,122 @@ impl<R: Read> RecordBatchReader for StreamReader<R> {
+     }
+ }
+ 
++/// Representation of a fully parsed IpcMessage from the underlying stream.
++/// Parsing this kind of message is done by higher level constructs such as
++/// [`StreamReader`], because fully interpreting the messages into a record
++/// batch or dictionary batch requires access to stream state such as schema
++/// and the full dictionary cache.
++#[derive(Debug)]
++#[allow(dead_code)]
++pub(crate) enum IpcMessage {
++    Schema(arrow_schema::Schema),
++    RecordBatch(RecordBatch),
++    DictionaryBatch {
++        id: i64,
++        is_delta: bool,
++        values: ArrayRef,
++    },
++}
++
++/// A low-level construct that reads [`Message::Message`]s from a reader while
++/// re-using a buffer for metadata. This is composed into [`StreamReader`].
++struct MessageReader<R> {
++    reader: R,
++    buf: Vec<u8>,
++}
++
++impl<R: Read> MessageReader<R> {
++    fn new(reader: R) -> Self {
++        Self {
++            reader,
++            buf: Vec::new(),
++        }
++    }
++
++    /// Reads the entire next message from the underlying reader which includes
++    /// the metadata length, the metadata, and the body.
++    ///
++    /// # Returns
++    /// - `Ok(None)` if the the reader signals the end of stream with EOF on
++    ///   the first read
++    /// - `Err(_)` if the reader returns an error other than on the first
++    ///   read, or if the metadata length is invalid
++    /// - `Ok(Some(_))` with the Message and buffer containiner the
++    ///   body bytes otherwise.
++    fn maybe_next(&mut self) -> Result<Option<(Message::Message<'_>, MutableBuffer)>, ArrowError> {
++        let meta_len = self.read_meta_len()?;
++        let Some(meta_len) = meta_len else {
++            return Ok(None);
++        };
++
++        self.buf.resize(meta_len, 0);
++        self.reader.read_exact(&mut self.buf)?;
++
++        let message = crate::root_as_message(self.buf.as_slice()).map_err(|err| {
++            ArrowError::ParseError(format!("Unable to get root as message: {err:?}"))
++        })?;
++
++        let mut buf = MutableBuffer::from_len_zeroed(message.bodyLength() as usize);
++        self.reader.read_exact(&mut buf)?;
++
++        Ok(Some((message, buf)))
++    }
++
++    /// Get a mutable reference to the underlying reader.
++    fn inner_mut(&mut self) -> &mut R {
++        &mut self.reader
++    }
++
++    /// Get an immutable reference to the underlying reader.
++    fn inner(&self) -> &R {
++        &self.reader
++    }
++
++    /// Read the metadata length for the next message from the underlying stream.
++    ///
++    /// # Returns
++    /// - `Ok(None)` if the the reader signals the end of stream with EOF on
++    ///   the first read
++    /// - `Err(_)` if the reader returns an error other than on the first
++    ///   read, or if the metadata length is less than 0.
++    /// - `Ok(Some(_))` with the length otherwise.
++    pub fn read_meta_len(&mut self) -> Result<Option<usize>, ArrowError> {
++        let mut meta_len: [u8; 4] = [0; 4];
++        match self.reader.read_exact(&mut meta_len) {
++            Ok(_) => {}
++            Err(e) => {
++                return if e.kind() == std::io::ErrorKind::UnexpectedEof {
++                    // Handle EOF without the "0xFFFFFFFF 0x00000000"
++                    // valid according to:
++                    // https://arrow.apache.org/docs/format/Columnar.html#ipc-streaming-format
++                    Ok(None)
++                } else {
++                    Err(ArrowError::from(e))
++                };
++            }
++        };
++
++        let meta_len = {
++            // If a continuation marker is encountered, skip over it and read
++            // the size from the next four bytes.
++            if meta_len == CONTINUATION_MARKER {
++                self.reader.read_exact(&mut meta_len)?;
++            }
++
++            i32::from_le_bytes(meta_len)
++        };
++
++        if meta_len == 0 {
++            return Ok(None);
++        }
++
++        let meta_len = usize::try_from(meta_len)
++            .map_err(|_| ArrowError::ParseError(format!("Invalid metadata length: {meta_len}")))?;
++
++        Ok(Some(meta_len))
++    }
++}
++
+ #[cfg(test)]
+ mod tests {
+     use std::io::Cursor;
+@@ -2953,4 +3132,15 @@ mod tests {
+ 
+         assert_eq!(schema, new_schema);
+     }
++
++    #[test]
++    fn test_negative_meta_len() {
++        let bytes = i32::to_le_bytes(-1);
++        let mut buf = vec![];
++        buf.extend(CONTINUATION_MARKER);
++        buf.extend(bytes);
++
++        let reader = StreamReader::try_new(Cursor::new(buf), None);
++        assert!(reader.is_err());
++    }
+ }
+diff --git a/arrow-ipc/src/writer.rs b/arrow-ipc/src/writer.rs
+index 114f3a42..59a1a3c0 100644
+--- a/arrow-ipc/src/writer.rs
++++ b/arrow-ipc/src/writer.rs
+@@ -65,6 +65,8 @@ pub struct IpcWriteOptions {
+     /// Compression, if desired. Will result in a runtime error
+     /// if the corresponding feature is not enabled
+     batch_compression_type: Option<crate::CompressionType>,
++    /// How to handle updating dictionaries in IPC messages
++    dictionary_handling: DictionaryHandling,
+ }
+ 
+ impl IpcWriteOptions {
+@@ -113,6 +115,7 @@ impl IpcWriteOptions {
+                 write_legacy_ipc_format,
+                 metadata_version,
+                 batch_compression_type: None,
++                dictionary_handling: DictionaryHandling::default(),
+             }),
+             crate::MetadataVersion::V5 => {
+                 if write_legacy_ipc_format {
+@@ -125,6 +128,7 @@ impl IpcWriteOptions {
+                         write_legacy_ipc_format,
+                         metadata_version,
+                         batch_compression_type: None,
++                        dictionary_handling: DictionaryHandling::default(),
+                     })
+                 }
+             }
+@@ -133,6 +137,12 @@ impl IpcWriteOptions {
+             ))),
+         }
+     }
++
++    /// Configure how dictionaries are handled in IPC messages
++    pub fn with_dictionary_handling(mut self, dictionary_handling: DictionaryHandling) -> Self {
++        self.dictionary_handling = dictionary_handling;
++        self
++    }
+ }
+ 
+ impl Default for IpcWriteOptions {
+@@ -142,6 +152,7 @@ impl Default for IpcWriteOptions {
+             write_legacy_ipc_format: false,
+             metadata_version: crate::MetadataVersion::V5,
+             batch_compression_type: None,
++            dictionary_handling: DictionaryHandling::default(),
+         }
+     }
+ }
+@@ -363,21 +374,35 @@ impl IpcDataGenerator {
+                     dict_id_seq,
+                 )?;
+ 
+-                // It's importnat to only take the dict_id at this point, because the dict ID
++                // It's important to only take the dict_id at this point, because the dict ID
+                 // sequence is assigned depth-first, so we need to first encode children and have
+                 // them take their assigned dict IDs before we take the dict ID for this field.
+                 let dict_id = dict_id_seq.next().ok_or_else(|| {
+                     ArrowError::IpcError(format!("no dict id for field {}", field.name()))
+                 })?;
+ 
+-                let emit = dictionary_tracker.insert(dict_id, column)?;
+-
+-                if emit {
+-                    encoded_dictionaries.push(self.dictionary_batch_to_bytes(
+-                        dict_id,
+-                        dict_values,
+-                        write_options,
+-                    )?);
++                match dictionary_tracker.insert_column(
++                    dict_id,
++                    column,
++                    write_options.dictionary_handling,
++                )? {
++                    DictionaryUpdate::None => {}
++                    DictionaryUpdate::New | DictionaryUpdate::Replaced => {
++                        encoded_dictionaries.push(self.dictionary_batch_to_bytes(
++                            dict_id,
++                            dict_values,
++                            write_options,
++                            false,
++                        )?);
++                    }
++                    DictionaryUpdate::Delta(data) => {
++                        encoded_dictionaries.push(self.dictionary_batch_to_bytes(
++                            dict_id,
++                            &data,
++                            write_options,
++                            true,
++                        )?);
++                    }
+                 }
+             }
+             _ => self._encode_dictionaries(
+@@ -519,6 +544,7 @@ impl IpcDataGenerator {
+         dict_id: i64,
+         array_data: &ArrayData,
+         write_options: &IpcWriteOptions,
++        is_delta: bool,
+     ) -> Result<EncodedData, ArrowError> {
+         let mut fbb = FlatBufferBuilder::new();
+ 
+@@ -587,6 +613,7 @@ impl IpcDataGenerator {
+             let mut batch_builder = crate::DictionaryBatchBuilder::new(&mut fbb);
+             batch_builder.add_id(dict_id);
+             batch_builder.add_data(root);
++            batch_builder.add_isDelta(is_delta);
+             batch_builder.finish().as_union_value()
+         };
+ 
+@@ -700,6 +727,39 @@ fn into_zero_offset_run_array<R: RunEndIndexType>(
+     Ok(array_data.into())
+ }
+ 
++/// Controls how dictionaries are handled in Arrow IPC messages
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum DictionaryHandling {
++    /// Send the entire dictionary every time it is encountered (default)
++    Resend,
++    /// Send only new dictionary values since the last batch (delta encoding)
++    ///
++    /// When a dictionary is first encountered, the entire dictionary is sent.
++    /// For subsequent batches, only values that are new (not previously sent)
++    /// are transmitted with the `isDelta` flag set to true.
++    Delta,
++}
++
++impl Default for DictionaryHandling {
++    fn default() -> Self {
++        Self::Resend
++    }
++}
++
++/// Describes what kind of update took place after a call to [`DictionaryTracker::insert`].
++#[derive(Debug, Clone)]
++pub enum DictionaryUpdate {
++    /// No dictionary was written, the dictionary was identical to what was already
++    /// in the tracker.
++    None,
++    /// No dictionary was present in the tracker
++    New,
++    /// Dictionary was replaced with the new data
++    Replaced,
++    /// Dictionary was updated, ArrayData is the delta between old and new
++    Delta(ArrayData),
++}
++
+ /// Keeps track of dictionaries that have been written, to avoid emitting the same dictionary
+ /// multiple times.
+ ///
+@@ -718,11 +778,6 @@ impl DictionaryTracker {
+     /// If `error_on_replacement`
+     /// is true, an error will be generated if an update to an
+     /// existing dictionary is attempted.
+-    ///
+-    /// If `preserve_dict_id` is true, the dictionary ID defined in the schema
+-    /// is used, otherwise a unique dictionary ID will be assigned by incrementing
+-    /// the last seen dictionary ID (or using `0` if no other dictionary IDs have been
+-    /// seen)
+     pub fn new(error_on_replacement: bool) -> Self {
+         #[allow(deprecated)]
+         Self {
+@@ -760,6 +815,7 @@ impl DictionaryTracker {
+     /// * If the tracker has not been configured to error on replacement or this dictionary
+     ///   has never been seen before, return `Ok(true)` to indicate that the dictionary was just
+     ///   inserted.
++    #[deprecated(since = "56.1.0", note = "Use `insert_column` instead")]
+     pub fn insert(&mut self, dict_id: i64, column: &ArrayRef) -> Result<bool, ArrowError> {
+         let dict_data = column.to_data();
+         let dict_values = &dict_data.child_data()[0];
+@@ -788,6 +844,125 @@ impl DictionaryTracker {
+         self.written.insert(dict_id, dict_data);
+         Ok(true)
+     }
++
++    /// Keep track of the dictionary with the given ID and values. The return
++    /// value indicates what, if any, update to the internal map took place
++    /// and how it should be interpreted based on the `dict_handling` parameter.
++    ///
++    /// # Returns
++    ///
++    /// * `Ok(Dictionary::New)` - If the dictionary was not previously written
++    /// * `Ok(Dictionary::Replaced)` - If the dictionary was previously written
++    ///   with completely different data, or if the data is a delta of the existing,
++    ///   but with `dict_handling` set to `DictionaryHandling::Resend`
++    /// * `Ok(Dictionary::Delta)` - If the dictionary was previously written, but
++    ///   the new data is a delta of the old and the `dict_handling` is set to
++    ///   `DictionaryHandling::Delta`
++    /// * `Err(e)` - If the dictionary was previously written with different data,
++    ///   and `error_on_replacement` is set to `true`.
++    pub fn insert_column(
++        &mut self,
++        dict_id: i64,
++        column: &ArrayRef,
++        dict_handling: DictionaryHandling,
++    ) -> Result<DictionaryUpdate, ArrowError> {
++        let new_data = column.to_data();
++        let new_values = &new_data.child_data()[0];
++
++        // If there is no existing dictionary with this ID, we always insert
++        let Some(old) = self.written.get(&dict_id) else {
++            self.written.insert(dict_id, new_data);
++            return Ok(DictionaryUpdate::New);
++        };
++
++        // Fast path - If the array data points to the same buffer as the
++        // existing then they're the same.
++        let old_values = &old.child_data()[0];
++        if ArrayData::ptr_eq(old_values, new_values) {
++            return Ok(DictionaryUpdate::None);
++        }
++
++        // Slow path - Compare the dictionaries value by value
++        let comparison = compare_dictionaries(old_values, new_values);
++        if matches!(comparison, DictionaryComparison::Equal) {
++            return Ok(DictionaryUpdate::None);
++        }
++
++        const REPLACEMENT_ERROR: &str =
++            "Dictionary replacement detected when writing IPC file format. \
++                 Arrow IPC files only support a single dictionary for a given field \
++                 across all batches.";
++
++        match comparison {
++            DictionaryComparison::NotEqual => {
++                if self.error_on_replacement {
++                    return Err(ArrowError::InvalidArgumentError(
++                        REPLACEMENT_ERROR.to_string(),
++                    ));
++                }
++
++                self.written.insert(dict_id, new_data);
++                Ok(DictionaryUpdate::Replaced)
++            }
++            DictionaryComparison::Delta => match dict_handling {
++                DictionaryHandling::Resend => {
++                    if self.error_on_replacement {
++                        return Err(ArrowError::InvalidArgumentError(
++                            REPLACEMENT_ERROR.to_string(),
++                        ));
++                    }
++
++                    self.written.insert(dict_id, new_data);
++                    Ok(DictionaryUpdate::Replaced)
++                }
++                DictionaryHandling::Delta => {
++                    let delta =
++                        new_values.slice(old_values.len(), new_values.len() - old_values.len());
++                    self.written.insert(dict_id, new_data);
++                    Ok(DictionaryUpdate::Delta(delta))
++                }
++            },
++            DictionaryComparison::Equal => unreachable!("Already checked equal case"),
++        }
++    }
++}
++
++/// Describes how two dictionary arrays compare to each other.
++#[derive(Debug, Clone)]
++enum DictionaryComparison {
++    /// Neither a delta, nor an exact match
++    NotEqual,
++    /// Exact element-wise match
++    Equal,
++    /// The two arrays are dictionary deltas of each other, meaning the first
++    /// is a prefix of the second.
++    Delta,
++}
++
++// Compares two dictionaries and returns a [`DictionaryComparison`].
++fn compare_dictionaries(old: &ArrayData, new: &ArrayData) -> DictionaryComparison {
++    // Check for exact match
++    let existing_len = old.len();
++    let new_len = new.len();
++    if existing_len == new_len {
++        if *old == *new {
++            return DictionaryComparison::Equal;
++        } else {
++            return DictionaryComparison::NotEqual;
++        }
++    }
++
++    // Can't be a delta if the new is shorter than the existing
++    if new_len < existing_len {
++        return DictionaryComparison::NotEqual;
++    }
++
++    // Check for delta
++    if new.slice(0, existing_len) == *old {
++        return DictionaryComparison::Delta;
++    }
++
++    DictionaryComparison::NotEqual
+ }
+ 
+ /// Arrow File Writer
+@@ -926,6 +1101,7 @@ impl<W: Write> FileWriter<W> {
+         }
+ 
+         let (meta, data) = write_message(&mut self.writer, encoded_message, &self.write_options)?;
++
+         // add a record block for the footer
+         let block = crate::Block::new(
+             self.block_offsets as i64,
+@@ -1041,7 +1217,7 @@ impl<W: Write> RecordBatchWriter for FileWriter<W> {
+ ///
+ /// * [`FileWriter`] for writing IPC Files
+ ///
+-/// # Example
++/// # Example - Basic usage
+ /// ```
+ /// # use arrow_array::record_batch;
+ /// # use arrow_ipc::writer::StreamWriter;
+@@ -1054,7 +1230,57 @@ impl<W: Write> RecordBatchWriter for FileWriter<W> {
+ /// // When all batches are written, call finish to flush all buffers
+ /// writer.finish().unwrap();
+ /// ```
++/// # Example - Efficient delta dictionaries
++/// ```
++/// # use arrow_array::record_batch;
++/// # use arrow_ipc::writer::{StreamWriter, IpcWriteOptions};
++/// # use arrow_ipc::writer::DictionaryHandling;
++/// # use arrow_schema::{DataType, Field, Schema, SchemaRef};
++/// # use arrow_array::{
++/// #    builder::StringDictionaryBuilder, types::Int32Type, Array, ArrayRef, DictionaryArray,
++/// #    RecordBatch, StringArray,
++/// # };
++/// # use std::sync::Arc;
+ ///
++/// let schema = Arc::new(Schema::new(vec![Field::new(
++///    "col1",
++///    DataType::Dictionary(Box::from(DataType::Int32), Box::from(DataType::Utf8)),
++///    true,
++/// )]));
++///
++/// let mut builder = StringDictionaryBuilder::<arrow_array::types::Int32Type>::new();
++///
++/// // `finish_preserve_values` will keep the dictionary values along with their
++/// // key assignments so that they can be re-used in the next batch.
++/// builder.append("a").unwrap();
++/// builder.append("b").unwrap();
++/// let array1 = builder.finish_preserve_values();
++/// let batch1 = RecordBatch::try_new(schema.clone(), vec![Arc::new(array1) as ArrayRef]).unwrap();
++///
++/// // In this batch, 'a' will have the same dictionary key as 'a' in the previous batch,
++/// // and 'd' will take the next available key.
++/// builder.append("a").unwrap();
++/// builder.append("d").unwrap();
++/// let array2 = builder.finish_preserve_values();
++/// let batch2 = RecordBatch::try_new(schema.clone(), vec![Arc::new(array2) as ArrayRef]).unwrap();
++///
++/// let mut stream = vec![];
++/// // You must set `.with_dictionary_handling(DictionaryHandling::Delta)` to
++/// // enable delta dictionaries in the writer
++/// let options = IpcWriteOptions::default().with_dictionary_handling(DictionaryHandling::Delta);
++/// let mut writer = StreamWriter::try_new(&mut stream, &schema).unwrap();
++///
++/// // When writing the first batch, a dictionary message with 'a' and 'b' will be written
++/// // prior to the record batch.
++/// writer.write(&batch1).unwrap();
++/// // With the second batch only a delta dictionary with 'd' will be written
++/// // prior to the record batch. This is only possible with `finish_preserve_values`.
++/// // Without it, 'a' and 'd' in this batch would have different keys than the
++/// // first batch and so we'd have to send a replacement dictionary with new keys
++/// // for both.
++/// writer.write(&batch2).unwrap();
++/// writer.finish().unwrap();
++/// ```
+ /// [IPC Streaming Format]: https://arrow.apache.org/docs/format/Columnar.html#ipc-streaming-format
+ pub struct StreamWriter<W> {
+     /// The object to write to

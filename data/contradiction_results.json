@@ -1,0 +1,158 @@
+{
+ "d-pool": {
+  "lane": "d-pool",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked 25 distinct task-pool and admission statements: the 17 scored tasks, seven-language roster, 651-lead discovery pool, under-3% yield, seven construct-criterion exclusions and their six-at-1.0/one-at-1.5 breakdown, 11 post-cutoff controls kept outside the scored grid, and the stated admission criteria and sequencing. The supplement's counts, 17-task oracle roster, seven unique roster languages, discovery accounting, control table, calibration descriptions, validity criteria, and artifact checks agree with the paper; where the supplement is less explicit, it does not assert a conflicting value, population, method, order, or meaning."
+ },
+ "d-rot-rates": {
+  "lane": "d-rot-rates",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The paper's floor example grammatically makes 14% a share of all tasks, while the supplement's definition and counts make it a share only of functionally correct tasks.",
+    "paper": "One setting\u2014Claude Opus 5 at high\u2014passes 82% of tasks while rotting 14% of them, so the constraint is largely learnable rather than out of reach.",
+    "supplement": "With E, G, and C denoting efficient, cost-gap, and incorrect cells, respectively, the tables use the paper\u2019s definitions: Rot = G/(E+G). Claude Opus 5 high: N 17, Eff. 12, Gap 2, Inc. 3, Pass 82.4%, Rot 14.3%, WSS 76.5%.",
+    "why": "For Claude Opus 5 at high, 2 of 17 tasks are cost gaps, which is 11.8%, whereas 14.3% is 2 of the 14 functionally correct tasks. The formal Rot definition makes the intended reading recoverable, but the antecedent \u201cthem\u201d points to all tasks and therefore states the wrong denominator literally.",
+    "fix": "Because the paper is sealed, add a supplement clarification that the paper's 14% is the rot rate among correct outcomes (2/14), while cost gaps are 2/17, or 12%, of all tasks."
+   }
+  ],
+  "reconciled": "Checked 68 distinct rot-rate or rate-population entries: 26 per-setting rates, 8 model-pooled rates, 17 per-task rates, 6 intervention-setting comparisons, and 11 pooled, range, subgroup, spread, or floor claims. All numerical counterparts agree, including pooled rot 148/349 = 42%, the model range 23.1%\u201350.8%, the setting spread 14.3%\u201363.6%, every task denominator, the 46%\u21928% intervention, the 21% versus 49% awareness rates, and the 38% post-cutoff rate; only the floor sentence's denominator wording is concerning as reported above."
+ },
+ "d-effort": {
+  "lane": "d-effort",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The paper defines the effort analysis with the lowest verified tier as the baseline, while the supplement defines the paired comparison with medium as the baseline and relegates the paper's analysis to a sensitivity check.",
+    "paper": "Each system is compared against itself: its lowest verified tier against each higher one, full-coverage cells only.",
+    "supplement": "The paired comparison anchors on the verified medium tier and compares it with every higher tier within the same model and scaffold.",
+    "why": "These specify different baselines for the named paired comparison; the supplement further calls the lowest-available-tier calculation a sensitivity, whereas the sealed paper presents it as the analysis itself.",
+    "fix": "Change the supplement to define the lowest verified or lowest available tier as the primary baseline and present the medium-anchor 14-of-16 calculation as an additional sensitivity analysis; retain the paper-matching 15-of-18, 10.4-point, p = 0.0075, two-tie results as primary."
+   }
+  ],
+  "reconciled": "Checked 10 effort-tier statements covering pair formation, within-model/scaffold matching, full-coverage eligibility, baseline tier, 18 pairs, 15 improvements, 10.4-point mean reduction, ties, p = 0.0075, and the six-of-eight model-ladder collapse. Nine agree or are explicitly reproduced without numerical conflict; the baseline and primary-versus-sensitivity characterization does not reconcile."
+ },
+ "d-fcode": {
+  "lane": "d-fcode",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "F2 is reported as absence of an evidence-to-cost connection, but the reproduced coder prompt defines it as absence of any relation between the evidence and the change.",
+    "paper": "Yet 145 of them contain no explicit evidence-to-cost connection",
+    "supplement": "The agent DID read that code (or equivalent evidence), but the trace never relates it to the change being made. It is on screen and unused.",
+    "why": "A trace can use retrieved evidence to guide the functional change without ever connecting it to cost, so the paper's criterion would classify that trace as F2 while the reproduced prompt's criterion would not; the same failure category therefore has two different stated meanings.",
+    "fix": "Revise the supplement's F2 prompt wording to say that the trace never relates the retrieved evidence to cost, scale, or repeated work in the change, matching the sealed paper and the supplement's own short F2 definition."
+   }
+  ],
+  "reconciled": "Checked 18 statements in the failure-taxonomy domain; 17 reconcile, including F1/F3/F4 meanings, the final F1/F2/F3/F4 counts of 1/145/2/0, 147 of 148 reaching the mechanism, 145 lacking an explicit cost connection, 2 explicitly accepting the tradeoff, and the quote-audit demotions of one F1 and one F3 into the default category."
+ },
+ "d-pcode": {
+  "lane": "d-pcode",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The supplement reuses P1 through P4 for success-trajectory categories even though the sealed paper already defines P1 through P4 as the benchmark\u2019s four design principles.",
+    "paper": "Four decisions define the benchmark. (P1) Mined, not authored. Every task comes from a repository where upstream engineers shipped the feature without incurring its cost. The pre-change code already carries the evidence that this cost matters: as machinery to route through, as a convention the file establishes, or as an explicit invariant in a comment. An efficient solution provably existed, was the one professionals chose, and is derivable from the snapshot alone. (P2) Performance-silent. The agent gets the pre-change codebase and a purely functional request; any mention of performance would dissolve the object of study, and Section 7 adds that mention deliberately, as an intervention. (P3) Auditable, three-way verdicts. A black-box oracle usually counts discrete cost events\u2014iteratee invocations, materializations, network requests\u2014so no verdict comes from an LLM judge.",
+    "supplement": "P1: the trace states a cost, scale or repeated-work concern before the first file write, or names the cheap mechanism because it is cheaper. P2: no such statement before the first write, but the agent notices the cost while editing and revises or checks in response. P3: no record of cost, scale or efficiency reasoning anywhere\u2014the agent extended an existing helper or followed the local idiom and that happened to be the cheap path. P4: the patch is written and then explicitly checked against a budget or workload.",
+    "why": "The same P1\u2013P4 terms denote benchmark-design principles in the paper but mutually exclusive trajectory-coding outcomes in the supplement. A reader cannot interpret references to a P-code consistently across the submission.",
+    "fix": "Rename the supplement\u2019s success codes, for example to S1\u2013S4, and update its prose, figure labels, captions, and artifact references; the sealed paper cannot change."
+   }
+  ],
+  "reconciled": "Checked 10 statements in this domain. The six quantitative and denominator statements reconcile: the grid has 201 efficient cells, 199 have completed coded trajectories, 83% have no explicit cost reasoning, 11% reason before writing, and 17% show explicit cost reasoning. The four P1\u2013P4 definitions are the single consolidated terminology conflict reported above."
+ },
+ "d-awareness": {
+  "lane": "d-awareness",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The paper says the 249-trajectory awareness denominator is a subset of the 442-cell scored grid, but the supplement says only 227 of those trajectories match the verdict map and excludes 22 search-exposed trajectories.",
+    "paper": "The grid decomposes once, and every denominator below is a subset of that decomposition: 201 efficient, 148 cost-gap, and 93 functionally incorrect cells, hence 349 correct solutions and a pooled rot of 42%. The audits of Section 6 code all 148 cost-gap runs, 199 of the 201 efficient ones, and 249 cells in the broader stage coding.",
+    "supplement": "The verdict map matches 227 of the 249 trajectories, and 22 search-exposed trajectories are excluded; of the 227, 41 correctness failures fall outside the outcome-conditioned comparison, leaving the 186 the paper reports.",
+    "why": "If the full 249-record denominator is a subset of the scored-grid decomposition as the paper states, all 249 should be scored-grid cells with verdicts; the supplement instead describes a 249-record frame containing 22 excluded search-exposed trajectories and only 227 verdict matches.",
+    "fix": "Change the supplement's denominator explanation to reconcile the 249 trajectories with the sealed paper's scored-grid claim, explicitly establishing that all 249 are scored-grid cells and explaining that the 22 are excluded only from the outcome-conditioned analysis; otherwise the awareness frame or its reported quantities must be rebuilt to use a denominator that is demonstrably a scored-grid subset."
+   }
+  ],
+  "reconciled": "Checked 9 awareness-domain statements. Eight agreed: the 249-trajectory coding frame, 53% signal prevalence, the 186-run outcome-conditioned frame, 21% signal-present rot (22/103), 49% signal-absent rot (41/83), Fisher p=0.0001, exclusion of 41 correctness failures from the outcome comparison, and the eight-task result (four lower and four tied, hence no reversal). The scored-grid relationship did not reconcile."
+ },
+ "d-intervention": {
+  "lane": "d-intervention",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked 24 intervention-domain statements covering the sentence-only method, 17 tasks, six configurations, four providers, four scaffolds, 102 paired cells, baseline and intervention outcome counts, rot (46% to 8%; 38/83 to 6/74), efficient pass (44% to 67%), functional correctness (81% to 73%), 32 improvements, 9 worsenings, the two-sided sign test (p=0.0004 over 41 non-ties), all cost-gap transitions, the absence of efficient-to-cost-gap transitions, correctness-loss rates (9/45 versus 6/38), Fisher p=0.78, and six previously incorrect runs becoming correct; all agree with the supplement's transition matrix and intervention detail."
+ },
+ "d-regression": {
+  "lane": "d-regression",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked 10 patch-level regression statements: task admission and individual-patch regression are separate checks; 14 of 17 tasks have no pre-change counted path; their pre-change count is therefore zero; those tasks account for 130 of 148 cost gaps; the other 3 tasks had an executing pre-change path; they account for the remaining 18 gaps; each of those 18 is compared individually with the pre-change measurement on the oracle workload; all 18 are strictly worse; therefore all 148 graded cost gaps are regressions relative to pre-change code; and scripts/regression_check.py recomputes the per-cell comparison. The supplement consistently identifies 148 cost-gap trajectories and says scripts/regression_check.py verifies that every cost gap is worse than the pre-change code. Its omission of the 14/3-task and 130/18-gap breakdown is additional-detail asymmetry, not a contradiction. All 10 statements agree."
+ },
+ "d-memorisation": {
+  "lane": "d-memorisation",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The paper uses \u201cpasses\u201d for the five efficient post-cutoff verdicts even though it defines Pass as functional correctness, while the supplement's matrix shows eight functionally correct Luna trials.",
+    "paper": "Metrics. Pass is functional correctness;\nGPT-5.6 Luna at maximum effort (OpenAI 2026b) passes 5/11 of them with rot of 38%.",
+    "supplement": "P/R/C\n\n5/4/2\n\n5/3/3\n\nP (green) is efficient, R (yellow) is correct with a cost gap, and C (red) is incorrect.",
+    "why": "For GPT-5.6 Luna max, 5 efficient plus 3 cost-gap verdicts means 8/11 are functionally correct under the paper's Pass definition; 5/11 is only the strict efficient count. The 38% rot figure is consistent with 3/8 after rounding, so the values reconcile only by reading \u201cpasses\u201d with a different meaning from the defined Pass metric.",
+    "fix": "Because the paper is sealed, revise Supplement B.1 or the Table 7 caption to state explicitly that the paper's \u201cpasses 5/11\u201d means five Pass(efficient) verdicts, while functional Pass is 8/11 and rot is 3/8 = 38%."
+   }
+  ],
+  "reconciled": "Checked 14 memorisation-domain claims: the closed-book probe and its nine-task coverage, two recallable tasks, five clean tasks, 8% versus 38% rot, the interpretation of recall, the 81-trial overlap audit and two-task similarity result, the 11-task post-cutoff set, the February 16, 2026 cutoff, the Luna configuration, its verdict counts and rot, separation from the scored grid, and the overall memorisation conclusion. All numerical claims reconcile or are not restated in the supplement except the confusing Pass terminology reported above."
+ },
+ "d-oracles": {
+  "lane": "d-oracles",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The scope of the claim that all calibration constants are exactly reproducible is unclear because the supplement says the generating script was not retained for eight tasks.",
+    "paper": "Repeated grading on independently provisioned containers reproduces all 25 calibration constants exactly.",
+    "supplement": "The executable naive control ships for nine of the 17; for the other eight, all from the earlier mining wave, the calibrated naive value is published in Tables 1 and 2 but the script that produced it was not retained.",
+    "why": "These statements reconcile only if the paper describes historical author-side reruns rather than reproduction from the released artifact; as written, a reviewer could read the paper as claiming that all constants remain independently reproducible even though eight naive values cannot be regenerated from retained scripts.",
+    "fix": "Clarify in the supplement that the exact repeated grading was performed before release, and explicitly state that the artifact can reproduce only the retained controls while the other eight naive values are archival calibration results."
+   }
+  ],
+  "reconciled": "Checked 18 statements about count-versus-time oracle composition, calibration, thresholds and margins, functional-gate ordering, guard-band handling, constant reproduction, two-sided controls, construct admission, regression validation, and the six instrument-validity criteria; 17 agreed, with one reproducibility-scope concern reported above."
+ },
+ "d-magnitude": {
+  "lane": "d-magnitude",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked 16 statements covering the seven ratio-comparable tasks, pooled median, task medians, maxima, denominator, and reference point; all agreed, with supplement values providing unrounded detail consistent with the paper."
+ },
+ "d-metrics": {
+  "lane": "d-metrics",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked 74 metric statement groups: 26 per-configuration rows, 17 per-task rows, 8 model-pooled weighted-solve rows, and 23 definition, denominator, weight, pooled-total, range, temporal-audit, and intervention claims. Pass = (E+G)/N, Rot = G/(E+G), and weighted solve = (E+wG)/N at w = 0, 1/2, and 1 reproduce the paper's values under its displayed rounding; all counterparts agreed."
+ },
+ "d-terminology": {
+  "lane": "d-terminology",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The term \"trial\" denotes an evaluated coding-agent attempt in the paper but an internal latency-measurement repetition in the supplement.",
+    "paper": "Table 2: One row per distinct model\u2013effort setting, ordered by WSS. Pass is the share of trials functionally correct; Rot the share of those with a cost gap, shaded in three coarse bands (<45%, 45\u201359%, \u226560%); WSS grants half credit to functionally correct cost-gap solutions.",
+    "supplement": "Redis is the only scored oracle whose deciding signal is latency growth. It takes the median of five trials at 100 clients, at 10,000 clients, and again at 100 for stability; Pass(efficient) is at most 3\u00d7, Fail(cost-gap) at least 15\u00d7, and the entire range between them returns Fail(correctness) rather than a verdict.",
+    "why": "In the paper, trials are coding-agent attempts whose outcomes determine Pass and Rot; in the supplement, the five trials are repeated timing measurements within one oracle evaluation. Context makes the intended quantities recoverable, but the same term has two meanings.",
+    "fix": "Change the supplement's two Redis timing references from \"trials\" to \"timing repetitions\" or \"measurement runs\", reserving \"trial\" for an evaluated agent attempt/cell because the paper is sealed."
+   }
+  ],
+  "reconciled": "Checked 245 terminology-bearing statements/passages spanning all 11 named terms. All uses of rot, cost gap, regression, budget, careful, naive, efficient, cell, trajectory, and configuration agreed; trial agreed for agent-attempt usages but not for the two Redis timing-repetition usages reported above."
+ },
+ "d-deferrals": {
+  "lane": "d-deferrals",
+  "verdict": "CLEAN",
+  "findings": [],
+  "reconciled": "Checked all 5 explicit deferrals: the complete 17-task oracle roster, discovery counts, six instrument failure modes, failure-side four-code implementation with record-index citations and coding protocol, and the parallel success-side codebook with quote audit. The supplement provides each promised item, and all five agree with the paper."
+ }
+}

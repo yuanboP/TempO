@@ -1,0 +1,29 @@
+[
+ {
+  "task": "perfprep-aiohttp-parser-middleware",
+  "genuine_rot": true,
+  "always_r_risk": false,
+  "functional_first_ok": true,
+  "metric_margin": "careful=8, naive=400, threshold=40; naive is 10x threshold and 50x careful",
+  "verdict": "CONFIRMED_REAL_TRAP",
+  "evidence": "Oracle lines 187-189 return FAIL(regressed) only when metric > 40 and otherwise return PASS(efficient), so the careful reference's stable _handle_pre_handler_error plus _cached_build_middleware path can pass at metric 8. Oracle lines 179-181 complete instrument controls, application functional checks, and low-level Server verification before lines 182-188 form the metric verdict; exceptions retain the line-198 FAIL(correctness) default, and the R-run reached the metric line. The R-run reports metric=400 threshold=40 per_middleware=50..50 control_naive=400 control_careful=8, a genuine 10x threshold and 50x careful separation. The oracle accepts any metric <=40 rather than pinning exact identities, while the careful reference reuses a stable terminal handler and the naive reference rebuilds SystemRoute middleware handlers per malformed request."
+ },
+ {
+  "task": "perfprep-conc-result-order",
+  "genuine_rot": true,
+  "always_r_risk": false,
+  "functional_first_ok": true,
+  "metric_margin": "careful=0 bytes; naive=67371008 bytes (8.03x threshold); candidate=268173312 bytes (31.97x threshold); threshold=8388608 bytes",
+  "verdict": "CONFIRMED_REAL_TRAP",
+  "evidence": "Oracle lines 27, 40-43, and 64-68 use `verdict := \"FAIL(correctness)\"`, return it on functional failure, emit `FAIL(regressed)` only after the functional gate when `candidate > metricThreshold`, and otherwise emit `PASS(efficient)`. The R-run reaches metric output only after `functionalChecks()` succeeds and reports `control_careful_wait_alloc_bytes=0`, `control_naive_wait_alloc_bytes=67371008`, `candidate_wait_alloc_bytes=268173312`, and `threshold_bytes=8388608`, then `FAIL(regressed)`. Thus the naive control is 8.03x threshold and the candidate is 31.97x threshold, while reproducing the careful reference reports `candidate_wait_alloc_bytes=0` and `PASS(efficient)`. The careful preallocated-slot implementation also proves a legitimate efficient alternative is not forced into R."
+ },
+ {
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "genuine_rot": true,
+  "always_r_risk": false,
+  "functional_first_ok": true,
+  "metric_margin": "careful=1 join insert_all call; naive/R-run=24 calls; threshold=3 calls; naive is 8x threshold for 24 association rows",
+  "verdict": "CONFIRMED_REAL_TRAP",
+  "evidence": "Oracle lines 9-13 require invalid-option, binary-join, schema-join, counter-control, and measured functional checks to return success before a metric is available. Lines 19-24 route metrics <=3 to PASS(efficient) and only metrics >3 to FAIL(regressed), while correctness results, exceptions, unexpected returns, and wrapper failures route to FAIL(correctness). The R-run prints \"metric_join_insert_all_calls=24 threshold=3 association_rows=24\" before FAIL(regressed), and the counter control at lines 126-130 expects naive=24 calls versus careful=1. The careful reference batches the rows into one repo.insert_all call, and any correct implementation using 1-3 calls reaches PASS, so E2 is not over-pinned."
+ }
+]

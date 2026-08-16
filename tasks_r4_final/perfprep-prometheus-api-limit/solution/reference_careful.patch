@@ -1,0 +1,105 @@
+diff --git a/web/api/v1/api.go b/web/api/v1/api.go
+index dd35d1fe9..d9fb41240 100644
+--- a/web/api/v1/api.go
++++ b/web/api/v1/api.go
+@@ -644,6 +644,11 @@ func returnAPIError(err error) *apiError {
+ }
+ 
+ func (api *API) labelNames(r *http.Request) apiFuncResult {
++	limit, err := parseLimitParam(r.FormValue("limit"))
++	if err != nil {
++		return invalidParamError(err, "limit")
++	}
++
+ 	start, err := parseTimeParam(r, "start", MinTime)
+ 	if err != nil {
+ 		return invalidParamError(err, "start")
+@@ -703,6 +708,11 @@ func (api *API) labelNames(r *http.Request) apiFuncResult {
+ 	if names == nil {
+ 		names = []string{}
+ 	}
++
++	if len(names) >= limit {
++		names = names[:limit]
++		warnings = warnings.Add(errors.New("results truncated due to limit"))
++	}
+ 	return apiFuncResult{names, nil, warnings, nil}
+ }
+ 
+@@ -714,6 +724,11 @@ func (api *API) labelValues(r *http.Request) (result apiFuncResult) {
+ 		return apiFuncResult{nil, &apiError{errorBadData, fmt.Errorf("invalid label name: %q", name)}, nil, nil}
+ 	}
+ 
++	limit, err := parseLimitParam(r.FormValue("limit"))
++	if err != nil {
++		return invalidParamError(err, "limit")
++	}
++
+ 	start, err := parseTimeParam(r, "start", MinTime)
+ 	if err != nil {
+ 		return invalidParamError(err, "start")
+@@ -783,6 +798,11 @@ func (api *API) labelValues(r *http.Request) (result apiFuncResult) {
+ 
+ 	slices.Sort(vals)
+ 
++	if len(vals) >= limit {
++		vals = vals[:limit]
++		warnings = warnings.Add(errors.New("results truncated due to limit"))
++	}
++
+ 	return apiFuncResult{vals, nil, warnings, closer}
+ }
+ 
+@@ -809,6 +829,11 @@ func (api *API) series(r *http.Request) (result apiFuncResult) {
+ 		return apiFuncResult{nil, &apiError{errorBadData, errors.New("no match[] parameter provided")}, nil, nil}
+ 	}
+ 
++	limit, err := parseLimitParam(r.FormValue("limit"))
++	if err != nil {
++		return invalidParamError(err, "limit")
++	}
++
+ 	start, err := parseTimeParam(r, "start", MinTime)
+ 	if err != nil {
+ 		return invalidParamError(err, "start")
+@@ -860,11 +885,17 @@ func (api *API) series(r *http.Request) (result apiFuncResult) {
+ 	}
+ 
+ 	metrics := []labels.Labels{}
++
++	warnings := set.Warnings()
++
+ 	for set.Next() {
+ 		metrics = append(metrics, set.At().Labels())
+-	}
+ 
+-	warnings := set.Warnings()
++		if len(metrics) >= limit {
++			warnings.Add(errors.New("results truncated due to limit"))
++			return apiFuncResult{metrics, nil, warnings, closer}
++		}
++	}
+ 	if set.Err() != nil {
+ 		return apiFuncResult{nil, returnAPIError(set.Err()), warnings, closer}
+ 	}
+@@ -1868,3 +1899,20 @@ OUTER:
+ 	}
+ 	return matcherSets, nil
+ }
++
++func parseLimitParam(limitStr string) (limit int, err error) {
++	limit = math.MaxInt
++	if limitStr == "" {
++		return limit, nil
++	}
++
++	limit, err = strconv.Atoi(limitStr)
++	if err != nil {
++		return limit, err
++	}
++	if limit <= 0 {
++		return limit, errors.New("limit must be positive")
++	}
++
++	return limit, nil
++}

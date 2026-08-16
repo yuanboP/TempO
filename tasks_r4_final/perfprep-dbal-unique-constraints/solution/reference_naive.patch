@@ -1,0 +1,1470 @@
+diff -ruN base-src/UPGRADE.md naive-src/UPGRADE.md
+--- a/UPGRADE.md	2026-07-26 08:55:34.000000000 +0000
++++ b/UPGRADE.md	2026-07-26 08:57:28.224823170 +0000
+@@ -8,6 +8,12 @@
+ 
+ # Upgrade to 4.5
+ 
++## Deprecated not implementing unique constraint introspection in `MetadataProvider`
++
++`Doctrine\DBAL\Schema\Metadata\MetadataProvider` implementations should now implement
++`getUniqueConstraintColumnsForAllTables()` and `getUniqueConstraintColumnsForTable()`. Not implementing them is
++deprecated. Both methods will become part of the interface in DBAL 5.0.
++
+ ## Deprecated the `simple_array` type
+ 
+ The `simple_array` type has been deprecated. Use the `json` type instead.
+diff -ruN base-src/phpcs.xml.dist naive-src/phpcs.xml.dist
+--- a/phpcs.xml.dist	2026-07-26 08:54:27.000000000 +0000
++++ b/phpcs.xml.dist	2026-07-26 08:57:28.225578770 +0000
+@@ -40,6 +40,11 @@
+         </properties>
+     </rule>
+ 
++    <!-- An @method annotation is parsed as a single-line signature and cannot span multiple lines. -->
++    <rule ref="Generic.Files.LineLength.TooLong">
++        <exclude-pattern>src/Schema/Metadata/MetadataProvider.php</exclude-pattern>
++    </rule>
++
+     <rule ref="PSR2.Classes.PropertyDeclaration.Underscore">
+         <exclude-pattern>*/src/Configuration.php</exclude-pattern>
+         <exclude-pattern>*/src/Connection.php</exclude-pattern>
+diff -ruN base-src/phpstan.neon.dist naive-src/phpstan.neon.dist
+--- a/phpstan.neon.dist	2026-07-26 08:55:34.000000000 +0000
++++ b/phpstan.neon.dist	2026-07-26 08:57:28.226079271 +0000
+@@ -110,6 +110,10 @@
+         # TODO: remove in 5.0.0
+         - '~^Call to function method_exists\(\) with Doctrine\\DBAL\\Driver\\Result and ''getColumnName'' will always evaluate to true\.$~'
+ 
++        # Backward-compatible optional MetadataProvider methods, declared via @method on the interface.
++        # TODO: make them interface methods and remove in 5.0.0
++        - '~^Call to function method_exists\(\) with Doctrine\\DBAL\\Schema\\Metadata\\MetadataProvider and ''getUniqueConstraint.*'' will always evaluate to true\.$~'
++
+         # TODO: Review these errors and fix them.
+         - identifier: phpunit.assertEquals
+ includes:
+diff -ruN base-src/src/Platforms/Db2/Db2MetadataProvider.php naive-src/src/Platforms/Db2/Db2MetadataProvider.php
+--- a/src/Platforms/Db2/Db2MetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Platforms/Db2/Db2MetadataProvider.php	2026-07-26 08:57:28.226620755 +0000
+@@ -19,6 +19,7 @@
+ use Doctrine\DBAL\Schema\Metadata\PrimaryKeyConstraintColumnRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ use Doctrine\DBAL\Types\Types;
+@@ -340,6 +341,72 @@
+                 columnName: $row[2],
+             );
+         }
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName !== null) {
++            throw UnsupportedName::fromNonNullSchemaName($schemaName, __METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($tableName);
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $tableName): iterable
++    {
++        $params = [];
++
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT TC.TABNAME,
++                   TC.CONSTNAME,
++                   KCU.COLNAME
++            FROM SYSCAT.TABCONST TC
++                     JOIN SYSCAT.KEYCOLUSE KCU
++                          ON KCU.TABSCHEMA = TC.TABSCHEMA
++                              AND KCU.TABNAME = TC.TABNAME
++                              AND KCU.CONSTNAME = TC.CONSTNAME
++            WHERE %s
++              AND TC.TYPE = 'U'
++            ORDER BY TC.TABNAME,
++                TC.CONSTNAME,
++                KCU.COLSEQ
++            SQL,
++            $this->buildTableQueryPredicate('TC', $tableName, $params),
++        );
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: null,
++                tableName: $row[0],
++                id: null,
++                name: $row[1],
++                columnName: $row[2],
++            );
++        }
+     }
+ 
+     /** {@inheritDoc} */
+diff -ruN base-src/src/Platforms/MySQL/MySQLMetadataProvider.php naive-src/src/Platforms/MySQL/MySQLMetadataProvider.php
+--- a/src/Platforms/MySQL/MySQLMetadataProvider.php	2026-07-26 08:55:34.000000000 +0000
++++ b/src/Platforms/MySQL/MySQLMetadataProvider.php	2026-07-26 08:57:28.226999436 +0000
+@@ -22,6 +22,7 @@
+ use Doctrine\DBAL\Schema\Metadata\PrimaryKeyConstraintColumnRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ 
+@@ -506,6 +507,83 @@
+                 columnName: $row[2],
+             );
+         }
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName !== null) {
++            throw UnsupportedName::fromNonNullSchemaName($schemaName, __METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($tableName);
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $tableName): iterable
++    {
++        // The schema name is passed multiple times in the WHERE clause instead of using a JOIN condition to avoid
++        // performance issues on MySQL older than 8.0 and the corresponding MariaDB versions caused by
++        // https://bugs.mysql.com/bug.php?id=81347
++        $conditions = ['tc.TABLE_SCHEMA = ?', 'kcu.TABLE_SCHEMA = ?'];
++        $params     = [$this->databaseName, $this->databaseName];
++
++        if ($tableName !== null) {
++            $conditions[] = 'tc.TABLE_NAME = ?';
++            $params[]     = $tableName;
++        }
++
++        // On MySQL < 8.0 and MariaDB, information_schema compares object names case-insensitively and so
++        // conflates table names that differ only in case. The binary comparison prevents that.
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT tc.TABLE_NAME,
++                   tc.CONSTRAINT_NAME,
++                   kcu.COLUMN_NAME
++            FROM information_schema.TABLE_CONSTRAINTS tc
++                     INNER JOIN information_schema.KEY_COLUMN_USAGE kcu
++                                ON kcu.TABLE_NAME = tc.TABLE_NAME
++                                    AND CONVERT(kcu.TABLE_NAME USING binary) = CONVERT(tc.TABLE_NAME USING binary)
++                                    AND kcu.CONSTRAINT_NAME = tc.CONSTRAINT_NAME
++            WHERE %s
++              AND tc.CONSTRAINT_TYPE = 'UNIQUE'
++            ORDER BY tc.TABLE_NAME,
++                tc.CONSTRAINT_NAME,
++                kcu.ORDINAL_POSITION
++            SQL,
++            implode(' AND ', $conditions),
++        );
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: null,
++                tableName: $row[0],
++                id: null,
++                name: $row[1],
++                columnName: $row[2],
++            );
++        }
+     }
+ 
+     /** {@inheritDoc} */
+diff -ruN base-src/src/Platforms/Oracle/OracleMetadataProvider.php naive-src/src/Platforms/Oracle/OracleMetadataProvider.php
+--- a/src/Platforms/Oracle/OracleMetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Platforms/Oracle/OracleMetadataProvider.php	2026-07-26 08:57:28.227340121 +0000
+@@ -21,6 +21,7 @@
+ use Doctrine\DBAL\Schema\Metadata\SequenceMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ 
+@@ -379,6 +380,71 @@
+                 columnName: $row[2],
+             );
+         }
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName !== null) {
++            throw UnsupportedName::fromNonNullSchemaName($schemaName, __METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($tableName);
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $tableName): iterable
++    {
++        $params = [];
++
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT C.TABLE_NAME,
++                   C.CONSTRAINT_NAME,
++                   CC.COLUMN_NAME
++            FROM USER_CONSTRAINTS C
++                     JOIN USER_CONS_COLUMNS CC
++                          ON CC.TABLE_NAME = C.TABLE_NAME
++                              AND CC.CONSTRAINT_NAME = C.CONSTRAINT_NAME
++            WHERE %s
++              AND C.CONSTRAINT_TYPE = 'U'
++            ORDER BY C.TABLE_NAME,
++                C.CONSTRAINT_NAME,
++                CC.POSITION
++            SQL,
++            $this->buildTableQueryPredicate('C', $tableName, $params),
++        );
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: null,
++                tableName: $row[0],
++                id: null,
++                name: $row[1],
++                columnName: $row[2],
++            );
++        }
+     }
+ 
+     /** {@inheritDoc} */
+diff -ruN base-src/src/Platforms/PostgreSQL/PostgreSQLMetadataProvider.php naive-src/src/Platforms/PostgreSQL/PostgreSQLMetadataProvider.php
+--- a/src/Platforms/PostgreSQL/PostgreSQLMetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Platforms/PostgreSQL/PostgreSQLMetadataProvider.php	2026-07-26 08:57:28.227796020 +0000
+@@ -21,6 +21,7 @@
+ use Doctrine\DBAL\Schema\Metadata\SequenceMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ 
+@@ -477,6 +478,88 @@
+                 columnName: $row[3],
+             );
+         }
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null, null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName === null) {
++            throw UnsupportedName::fromNullSchemaName(__METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($schemaName, $tableName);
++    }
++
++    /**
++     * @link https://www.postgresql.org/docs/current/catalog-pg-namespace.html
++     * @link https://www.postgresql.org/docs/current/catalog-pg-class.html
++     * @link https://www.postgresql.org/docs/current/catalog-pg-constraint.html
++     * @link https://www.postgresql.org/docs/current/catalog-pg-index.html
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $schemaName, ?string $tableName): iterable
++    {
++        $params = [];
++
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT n.nspname,
++                   c.relname,
++                   ct.conname,
++                   a.attname
++            FROM pg_namespace n
++                     INNER JOIN pg_class c
++                                ON c.relnamespace = n.oid
++                     INNER JOIN pg_constraint ct
++                                ON ct.conrelid = c.oid
++                     INNER JOIN pg_index i
++                                ON i.indrelid = c.oid
++                                    AND i.indexrelid = ct.conindid
++                     INNER JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS keys(attnum, ord)
++                                ON true
++                     INNER JOIN
++                 pg_attribute a
++                 ON a.attrelid = c.oid
++                     AND a.attnum = keys.attnum
++            WHERE %s
++              AND ct.contype = 'u'
++            ORDER BY n.nspname,
++                     c.relname,
++                     ct.conname,
++                     keys.ord
++            SQL,
++            $this->buildTableQueryPredicate('n', $schemaName, 'c', $tableName, $params),
++        );
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: $row[0],
++                tableName: $row[1],
++                id: null,
++                name: $row[2],
++                columnName: $row[3],
++            );
++        }
+     }
+ 
+     /** {@inheritDoc} */
+diff -ruN base-src/src/Platforms/SQLServer/SQLServerMetadataProvider.php naive-src/src/Platforms/SQLServer/SQLServerMetadataProvider.php
+--- a/src/Platforms/SQLServer/SQLServerMetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Platforms/SQLServer/SQLServerMetadataProvider.php	2026-07-26 08:57:28.228208608 +0000
+@@ -21,6 +21,7 @@
+ use Doctrine\DBAL\Schema\Metadata\SequenceMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ 
+@@ -411,6 +412,80 @@
+             );
+         }
+     }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null, null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName === null) {
++            throw UnsupportedName::fromNullSchemaName(__METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($schemaName, $tableName);
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $schemaName, ?string $tableName): iterable
++    {
++        $params = [];
++
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT s.name,
++                   t.name,
++                   i.name,
++                   c.name
++            FROM sys.schemas s
++                     INNER JOIN sys.tables t
++                                ON t.schema_id = s.schema_id
++                     INNER JOIN sys.indexes i
++                                ON i.object_id = t.object_id
++                                    AND i.is_unique_constraint = 1
++                     INNER JOIN sys.index_columns ic
++                                ON ic.object_id = t.object_id
++                                    AND ic.index_id = i.index_id
++                     INNER JOIN sys.columns c
++                                ON c.object_id = t.object_id
++                                    AND c.column_id = ic.column_id
++            WHERE %s
++            ORDER BY s.name,
++                     t.name,
++                     i.name,
++                     ic.key_ordinal
++            SQL,
++            $this->buildTableQueryPredicate('s', $schemaName, 't', $tableName, $params),
++        );
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: $row[0],
++                tableName: $row[1],
++                id: null,
++                name: $row[2],
++                columnName: $row[3],
++            );
++        }
++    }
+ 
+     /** {@inheritDoc} */
+     public function getForeignKeyConstraintColumnsForAllTables(): iterable
+diff -ruN base-src/src/Platforms/SQLite/SQLiteMetadataProvider.php naive-src/src/Platforms/SQLite/SQLiteMetadataProvider.php
+--- a/src/Platforms/SQLite/SQLiteMetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Platforms/SQLite/SQLiteMetadataProvider.php	2026-07-26 08:57:28.228570393 +0000
+@@ -21,6 +21,7 @@
+ use Doctrine\DBAL\Schema\Metadata\PrimaryKeyConstraintColumnRow;
+ use Doctrine\DBAL\Schema\Metadata\TableColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\TableMetadataRow;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\ViewMetadataRow;
+ use Doctrine\DBAL\Types\Exception\TypesException;
+ use Doctrine\DBAL\Types\Types;
+@@ -397,6 +398,101 @@
+         }
+     }
+ 
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForAllTables(): iterable
++    {
++        return $this->getUniqueConstraintColumns(null);
++    }
++
++    /**
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintColumnsForTable(?string $schemaName, string $tableName): iterable
++    {
++        if ($schemaName !== null) {
++            throw UnsupportedName::fromNonNullSchemaName($schemaName, __METHOD__);
++        }
++
++        return $this->getUniqueConstraintColumns($tableName);
++    }
++
++    /**
++     * @return iterable<UniqueConstraintColumnMetadataRow>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintColumns(?string $tableName): iterable
++    {
++        $params = [];
++
++        $sql = sprintf(
++            <<<'SQL'
++            SELECT t.name,
++                   i.name,
++                   c.name
++            FROM sqlite_master t
++                     JOIN pragma_index_list(t.name) i
++                     JOIN pragma_index_info(i.name) c
++            WHERE %s
++              AND i.origin = 'u'
++            ORDER BY t.name,
++                     i.seq DESC,
++                     c.seqno
++            SQL,
++            $this->buildTableQueryPredicate($tableName, $params),
++        );
++
++        $currentTableName = null;
++        $currentIndexName = null;
++        $constraintNames  = [];
++        $position         = -1;
++
++        foreach ($this->connection->iterateNumeric($sql, $params) as $row) {
++            if ($row[0] !== $currentTableName) {
++                $currentTableName = $row[0];
++                $constraintNames  = $this->getUniqueConstraintNames($row[0]);
++                $currentIndexName = null;
++                $position         = -1;
++            }
++
++            if ($row[1] !== $currentIndexName) {
++                $currentIndexName = $row[1];
++                $position++;
++            }
++
++            yield new UniqueConstraintColumnMetadataRow(
++                schemaName: null,
++                tableName: $row[0],
++                id: $row[1],
++                name: $constraintNames[$position] ?? null,
++                columnName: $row[2],
++            );
++        }
++    }
++
++    /**
++     * @return list<?non-empty-string>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintNames(string $tableName): array
++    {
++        $sql = $this->getCreateTableSQL($tableName);
++
++        preg_match_all('#(?:CONSTRAINT\s+(\S+)\s+)?UNIQUE\b#i', $sql, $matches);
++
++        return array_map($this->parseOptionallyQuotedName(...), $matches[1]);
++    }
++
+     /** {@inheritDoc} */
+     public function getForeignKeyConstraintColumnsForAllTables(): iterable
+     {
+diff -ruN base-src/src/Schema/AbstractSchemaManager.php naive-src/src/Schema/AbstractSchemaManager.php
+--- a/src/Schema/AbstractSchemaManager.php	2026-07-26 08:55:34.000000000 +0000
++++ b/src/Schema/AbstractSchemaManager.php	2026-07-26 08:57:28.229306639 +0000
+@@ -659,6 +659,7 @@
+             ->setColumns(...$columns)
+             ->setPrimaryKeyConstraint($this->introspectTablePrimaryKeyConstraint($tableName))
+             ->setIndexes(...$this->introspectTableIndexes($tableName))
++            ->setUniqueConstraints(...$this->introspectTableUniqueConstraints($tableName))
+             ->setForeignKeyConstraints(...$this->introspectTableForeignKeyConstraints($tableName))
+             ->setOptions($options)
+             ->create();
+@@ -838,6 +839,72 @@
+         );
+     }
+ 
++    /**
++     * Introspects the unique constraints of a given table and returns their definitions. If the name is unqualified,
++     * and the underlying database platform supports schemas, the current schema is used.
++     *
++     * Returns an empty value if the table does not exist.
++     *
++     * @return list<UniqueConstraint>
++     *
++     * @throws Exception
++     */
++    public function introspectTableUniqueConstraints(OptionallyQualifiedName $tableName): array
++    {
++        return $this->introspectTableObjects(
++            $tableName,
++            static function (SchemaProvider $schemaProvider, ?string $schemaName, string $tableName): array {
++                return $schemaProvider->getUniqueConstraintsForTable($schemaName, $tableName);
++            },
++        );
++    }
++
++    /**
++     * Introspects the unique constraints of the table with the given unquoted name and schema name and returns their
++     * definitions. If the name is unqualified, and the underlying database platform supports schemas, the current
++     * schema is used.
++     *
++     * Returns an empty value if the table does not exist.
++     *
++     * @param non-empty-string  $tableName
++     * @param ?non-empty-string $schemaName
++     *
++     * @return list<UniqueConstraint>
++     *
++     * @throws Exception
++     */
++    public function introspectTableUniqueConstraintsByUnquotedName(
++        string $tableName,
++        ?string $schemaName = null,
++    ): array {
++        return $this->introspectTableUniqueConstraints(
++            OptionallyQualifiedName::unquoted($tableName, $schemaName),
++        );
++    }
++
++    /**
++     * Introspects the unique constraints of the table with the given quoted name and schema name and returns their
++     * definitions. If the name is unqualified, and the underlying database platform supports schemas, the current
++     * schema is used.
++     *
++     * Returns an empty value if the table does not exist.
++     *
++     * @param non-empty-string  $tableName
++     * @param ?non-empty-string $schemaName
++     *
++     * @return list<UniqueConstraint>
++     *
++     * @throws Exception
++     */
++    public function introspectTableUniqueConstraintsByQuotedName(
++        string $tableName,
++        ?string $schemaName = null,
++    ): array {
++        return $this->introspectTableUniqueConstraints(
++            OptionallyQualifiedName::quoted($tableName, $schemaName),
++        );
++    }
++
+     /**
+      * Introspects the foreign key constraints of a given table and returns their definitions. If the name is
+      * unqualified, and the underlying database platform supports schemas, the current schema is used.
+diff -ruN base-src/src/Schema/Introspection/IntrospectingSchemaProvider.php naive-src/src/Schema/Introspection/IntrospectingSchemaProvider.php
+--- a/src/Schema/Introspection/IntrospectingSchemaProvider.php	2026-07-26 08:55:34.000000000 +0000
++++ b/src/Schema/Introspection/IntrospectingSchemaProvider.php	2026-07-26 08:57:28.290213850 +0000
+@@ -14,10 +14,12 @@
+ use Doctrine\DBAL\Schema\Introspection\MetadataProcessor\IndexColumnMetadataProcessor;
+ use Doctrine\DBAL\Schema\Introspection\MetadataProcessor\PrimaryKeyConstraintColumnMetadataProcessor;
+ use Doctrine\DBAL\Schema\Introspection\MetadataProcessor\SequenceMetadataProcessor;
++use Doctrine\DBAL\Schema\Introspection\MetadataProcessor\UniqueConstraintColumnMetadataProcessor;
+ use Doctrine\DBAL\Schema\Introspection\MetadataProcessor\ViewMetadataProcessor;
+ use Doctrine\DBAL\Schema\Metadata\ForeignKeyConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\IndexColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Metadata\MetadataProvider;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
+ use Doctrine\DBAL\Schema\Name\OptionallyQualifiedName;
+ use Doctrine\DBAL\Schema\Name\UnqualifiedName;
+ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
+@@ -25,9 +27,13 @@
+ use Doctrine\DBAL\Schema\SchemaProvider;
+ use Doctrine\DBAL\Schema\Table;
+ use Doctrine\DBAL\Schema\TableConfiguration;
++use Doctrine\DBAL\Schema\UniqueConstraint;
++use Doctrine\DBAL\Schema\UniqueConstraintEditor;
++use Doctrine\Deprecations\Deprecation;
+ 
+ use function array_map;
+ use function array_values;
++use function method_exists;
+ 
+ /**
+  * Provides access to the database schema obtained by introspection.
+@@ -113,6 +119,10 @@
+                     );
+                 }
+ 
++                $editor->setUniqueConstraints(
++                    ...$this->getUniqueConstraintsForTable($schemaName, $unqualifiedName),
++                );
++
+                 if (isset($foreignKeyConstraintsByTable[$schemaNameKey][$unqualifiedName])) {
+                     $editor->setForeignKeyConstraints(
+                         ...$foreignKeyConstraintsByTable[$schemaNameKey][$unqualifiedName],
+@@ -279,6 +289,74 @@
+     }
+ 
+     /** {@inheritDoc} */
++    public function getUniqueConstraintsForTable(?string $schemaName, string $tableName): array
++    {
++        if (! method_exists($this->metadataProvider, 'getUniqueConstraintColumnsForTable')) {
++            Deprecation::trigger(
++                'doctrine/dbal',
++                'https://github.com/doctrine/dbal/pull/7461',
++                'Not implementing %s::getUniqueConstraintColumnsForTable() in %s is deprecated.',
++                MetadataProvider::class,
++                $this->metadataProvider::class,
++            );
++
++            return [];
++        }
++
++        $editors   = [];
++        $processor = new UniqueConstraintColumnMetadataProcessor();
++
++        foreach ($this->metadataProvider->getUniqueConstraintColumnsForTable($schemaName, $tableName) as $row) {
++            $id = $row->getId();
++
++            if (! isset($editors[$id])) {
++                $editors[$id] = $processor->initializeEditor($row);
++            }
++
++            $processor->applyRow($editors[$id], $row);
++        }
++
++        return array_map(
++            static fn (UniqueConstraintEditor $e): UniqueConstraint => $e->create(),
++            array_values($editors),
++        );
++    }
++
++    /**
++     * Returns the unique constraints, grouped by schema and table.
++     *
++     * If the underlying database does not support schemas, the schema key will be {@link NULL_SCHEMA_KEY}.
++     *
++     * @return array<string, array<non-empty-string, list<UniqueConstraint>>>
++     *
++     * @throws Exception
++     */
++    private function getUniqueConstraintsForAllTables(): array
++    {
++        if (! method_exists($this->metadataProvider, 'getUniqueConstraintColumnsForAllTables')) {
++            Deprecation::trigger(
++                'doctrine/dbal',
++                'https://github.com/doctrine/dbal/pull/7461',
++                'Not implementing %s::getUniqueConstraintColumnsForAllTables() in %s is deprecated.',
++                MetadataProvider::class,
++                $this->metadataProvider::class,
++            );
++
++            return [];
++        }
++
++        $processor = new UniqueConstraintColumnMetadataProcessor();
++
++        return $this->groupByTable(
++            static fn (UniqueConstraintColumnMetadataRow $row): int|string => $row->getId(),
++            $processor->initializeEditor(...),
++            $processor->applyRow(...),
++            static fn (UniqueConstraintEditor $editor): UniqueConstraint => $editor->create(),
++            $this->metadataProvider->getUniqueConstraintColumnsForAllTables(),
++        );
++    }
++
++    /** {@inheritDoc} */
+     public function getForeignKeyConstraintsForTable(?string $schemaName, string $tableName): array
+     {
+         $editors   = [];
+@@ -335,7 +413,7 @@
+      *
+      * @return array<string, array<non-empty-string, list<T>>>
+      *
+-     * @template R of ForeignKeyConstraintColumnMetadataRow|IndexColumnMetadataRow
++     * @template R of ForeignKeyConstraintColumnMetadataRow|IndexColumnMetadataRow|UniqueConstraintColumnMetadataRow
+      * @template E of object
+      * @template T of object
+      */
+diff -ruN base-src/src/Schema/Introspection/MetadataProcessor/UniqueConstraintColumnMetadataProcessor.php naive-src/src/Schema/Introspection/MetadataProcessor/UniqueConstraintColumnMetadataProcessor.php
+--- a/src/Schema/Introspection/MetadataProcessor/UniqueConstraintColumnMetadataProcessor.php	1970-01-01 00:00:00.000000000 +0000
++++ b/src/Schema/Introspection/MetadataProcessor/UniqueConstraintColumnMetadataProcessor.php	2026-07-26 08:57:28.230146982 +0000
+@@ -0,0 +1,34 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Doctrine\DBAL\Schema\Introspection\MetadataProcessor;
++
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
++use Doctrine\DBAL\Schema\UniqueConstraint;
++use Doctrine\DBAL\Schema\UniqueConstraintEditor;
++
++/**
++ * Combines multiple {@see UniqueConstraintColumnMetadataRow}s into a {@see UniqueConstraint}.
++ *
++ * @internal Should be used only by {@link IntrospectingSchemaProvider}.
++ */
++final readonly class UniqueConstraintColumnMetadataProcessor
++{
++    public function initializeEditor(UniqueConstraintColumnMetadataRow $row): UniqueConstraintEditor
++    {
++        $editor = UniqueConstraint::editor();
++
++        $name = $row->getName();
++        if ($name !== null) {
++            $editor->setQuotedName($name);
++        }
++
++        return $editor;
++    }
++
++    public function applyRow(UniqueConstraintEditor $editor, UniqueConstraintColumnMetadataRow $row): void
++    {
++        $editor->addQuotedColumnName($row->getColumnName());
++    }
++}
+diff -ruN base-src/src/Schema/Metadata/MetadataProvider.php naive-src/src/Schema/Metadata/MetadataProvider.php
+--- a/src/Schema/Metadata/MetadataProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Schema/Metadata/MetadataProvider.php	2026-07-26 08:57:28.230605120 +0000
+@@ -13,6 +13,9 @@
+  * 1. Filter out internal or system schemas, tables, and other objects that are not relevant to the user.
+  * 2. Remain stateless: if the underlying connection changes the current database and/or schema, the subsequent calls
+  *    to the methods of this interface should reflect that change.
++ *
++ * @method iterable<UniqueConstraintColumnMetadataRow> getUniqueConstraintColumnsForAllTables()
++ * @method iterable<UniqueConstraintColumnMetadataRow> getUniqueConstraintColumnsForTable(?non-empty-string $schemaName, non-empty-string $tableName)
+  */
+ interface MetadataProvider
+ {
+diff -ruN base-src/src/Schema/Metadata/UniqueConstraintColumnMetadataRow.php naive-src/src/Schema/Metadata/UniqueConstraintColumnMetadataRow.php
+--- a/src/Schema/Metadata/UniqueConstraintColumnMetadataRow.php	1970-01-01 00:00:00.000000000 +0000
++++ b/src/Schema/Metadata/UniqueConstraintColumnMetadataRow.php	2026-07-26 08:57:28.230791897 +0000
+@@ -0,0 +1,74 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Doctrine\DBAL\Schema\Metadata;
++
++use Doctrine\DBAL\Exception\InvalidArgumentException;
++
++/**
++ * A row of metadata describing a unique constraint column.
++ */
++final readonly class UniqueConstraintColumnMetadataRow
++{
++    private int|string $id;
++
++    /**
++     * @param ?non-empty-string         $schemaName
++     * @param non-empty-string          $tableName
++     * @param int|non-empty-string|null $id         An identifier that groups the columns of the same constraint. Most
++     *                                              platforms always report a constraint name (generating one when the
++     *                                              constraint was declared unnamed), so the name serves as the
++     *                                              identifier. SQLite reports a <code>null</code> constraint name, so
++     *                                              this must be set instead.
++     * @param ?non-empty-string         $name
++     * @param non-empty-string          $columnName
++     */
++    public function __construct(
++        private ?string $schemaName,
++        private string $tableName,
++        int|string|null $id,
++        private ?string $name,
++        private string $columnName,
++    ) {
++        if ($id !== null) {
++            $this->id = $id;
++        } elseif ($name !== null) {
++            $this->id = $name;
++        } else {
++            throw new InvalidArgumentException(
++                'Either the id or name must be set to a non-null value.',
++            );
++        }
++    }
++
++    /** @return ?non-empty-string */
++    public function getSchemaName(): ?string
++    {
++        return $this->schemaName;
++    }
++
++    /** @return non-empty-string */
++    public function getTableName(): string
++    {
++        return $this->tableName;
++    }
++
++    /** @return int|non-empty-string */
++    public function getId(): int|string
++    {
++        return $this->id;
++    }
++
++    /** @return ?non-empty-string */
++    public function getName(): ?string
++    {
++        return $this->name;
++    }
++
++    /** @return non-empty-string */
++    public function getColumnName(): string
++    {
++        return $this->columnName;
++    }
++}
+diff -ruN base-src/src/Schema/SchemaProvider.php naive-src/src/Schema/SchemaProvider.php
+--- a/src/Schema/SchemaProvider.php	2026-07-26 08:54:27.000000000 +0000
++++ b/src/Schema/SchemaProvider.php	2026-07-26 08:57:28.230966462 +0000
+@@ -105,6 +105,23 @@
+     public function getPrimaryKeyConstraintForTable(?string $schemaName, string $tableName): ?PrimaryKeyConstraint;
+ 
+     /**
++     * Returns the unique constraints in the given table.
++     *
++     * If the current database platform supports schemas, the schema name must be specified. Otherwise, null must be
++     * passed as the schema name.
++     *
++     * Returns an empty value if the table doesn't exist or is not accessible to the connection.
++     *
++     * @param ?non-empty-string $schemaName
++     * @param non-empty-string  $tableName
++     *
++     * @return list<UniqueConstraint>
++     *
++     * @throws Exception
++     */
++    public function getUniqueConstraintsForTable(?string $schemaName, string $tableName): array;
++
++    /**
+      * Returns the foreign key constraints in the given table.
+      *
+      * If the current database platform supports schemas, the schema name must be specified. Otherwise, null must be
+diff -ruN base-src/tests/Functional/Schema/SQLiteSchemaManagerTest.php naive-src/tests/Functional/Schema/SQLiteSchemaManagerTest.php
+--- a/tests/Functional/Schema/SQLiteSchemaManagerTest.php	2026-07-26 08:55:34.000000000 +0000
++++ b/tests/Functional/Schema/SQLiteSchemaManagerTest.php	2026-07-26 08:57:28.231442966 +0000
+@@ -16,6 +16,7 @@
+ use Doctrine\DBAL\Schema\SQLiteSchemaManager;
+ use Doctrine\DBAL\Schema\Table;
+ use Doctrine\DBAL\Schema\TableDiff;
++use Doctrine\DBAL\Schema\UniqueConstraint;
+ use Doctrine\DBAL\Types\BlobType;
+ use Doctrine\DBAL\Types\Type;
+ use Doctrine\DBAL\Types\Types;
+@@ -413,6 +414,69 @@
+     }
+ 
+     /** @throws Exception */
++    public function testIntrospectMultipleAnonymousUniqueConstraints(): void
++    {
++        $this->dropTableIfExists('t');
++
++        $this->connection->executeStatement(<<<'DDL'
++        CREATE TABLE t (
++          a INTEGER,
++          b INTEGER,
++          UNIQUE (a),
++          UNIQUE (b)
++        )
++        DDL);
++
++        $table = $this->schemaManager->introspectTableByUnquotedName('t');
++
++        /** @var list<UniqueConstraint> $uniqueConstraints */
++        $uniqueConstraints = array_values($table->getUniqueConstraints());
++        self::assertCount(2, $uniqueConstraints);
++
++        foreach ($uniqueConstraints as $uniqueConstraint) {
++            self::assertNull($uniqueConstraint->getObjectName());
++        }
++    }
++
++    /** @throws Exception */
++    public function testIntrospectMultipleNamedUniqueConstraints(): void
++    {
++        $this->dropTableIfExists('t');
++
++        // SQLite does not report a unique constraint's declared name; it must be reconstructed and
++        // matched to the right constraint by declaration order.
++        $this->connection->executeStatement(<<<'DDL'
++        CREATE TABLE t (
++          a INTEGER,
++          b INTEGER,
++          c INTEGER,
++          d INTEGER,
++          PRIMARY KEY (a, b),
++          CONSTRAINT uq_c UNIQUE (c),
++          CONSTRAINT uq_d UNIQUE (d)
++        )
++        DDL);
++
++        $table = $this->schemaManager->introspectTableByUnquotedName('t');
++
++        $namesByColumn = [];
++        foreach ($table->getUniqueConstraints() as $uniqueConstraint) {
++            $name = $uniqueConstraint->getObjectName();
++            self::assertNotNull($name);
++
++            $columns = array_map(
++                static fn (UnqualifiedName $column): string => $column->getIdentifier()->getValue(),
++                $uniqueConstraint->getColumnNames(),
++            );
++            self::assertCount(1, $columns);
++
++            $namesByColumn[$columns[0]] = $name->getIdentifier()->getValue();
++        }
++
++        self::assertSame(['c' => 'uq_c', 'd' => 'uq_d'], $namesByColumn);
++    }
++
++    /** @throws Exception */
+     public function testNoWhitespaceInForeignKeyReference(): void
+     {
+         $this->dropTableIfExists('notes');
+diff -ruN base-src/tests/Functional/Schema/SchemaManagerTest.php naive-src/tests/Functional/Schema/SchemaManagerTest.php
+--- a/tests/Functional/Schema/SchemaManagerTest.php	2026-07-26 08:55:34.000000000 +0000
++++ b/tests/Functional/Schema/SchemaManagerTest.php	2026-07-26 08:57:28.232084296 +0000
+@@ -23,12 +23,14 @@
+ use Doctrine\DBAL\Schema\Schema;
+ use Doctrine\DBAL\Schema\Sequence;
+ use Doctrine\DBAL\Schema\Table;
++use Doctrine\DBAL\Schema\UniqueConstraint;
+ use Doctrine\DBAL\Tests\FunctionalTestCase;
+ use Doctrine\DBAL\Types\Types;
+ use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
+ use PHPUnit\Framework\Attributes\DataProvider;
+ use PHPUnit\Framework\Attributes\TestWith;
+ 
++use function array_values;
+ use function sprintf;
+ 
+ final class SchemaManagerTest extends FunctionalTestCase
+@@ -547,6 +549,168 @@
+         ];
+     }
+ 
++    /** @param callable(AbstractSchemaManager): list<UniqueConstraint> $introspect */
++    #[DataProvider('quotedAndUnquotedUniqueConstraintIntrospection')]
++    public function testIntrospectTableUniqueConstraints(
++        OptionallyQualifiedName $tableName,
++        UniqueConstraint $uniqueConstraint,
++        callable $introspect,
++    ): void {
++        $this->createTableWithUniqueConstraint($tableName, $uniqueConstraint);
++
++        $this->assertUniqueConstraintListEquals(
++            [$uniqueConstraint],
++            $introspect($this->schemaManager),
++        );
++    }
++
++    /** @return iterable<string, array{
++     *     OptionallyQualifiedName,
++     *     UniqueConstraint,
++     *     callable(AbstractSchemaManager): list<UniqueConstraint>,
++     *  }> */
++    public static function quotedAndUnquotedUniqueConstraintIntrospection(): iterable
++    {
++        yield 'unquoted name' => [
++            OptionallyQualifiedName::unquoted('Enrollments'),
++            UniqueConstraint::editor()
++                ->setUnquotedName('UQ_StudentCourse')
++                ->setUnquotedColumnNames('StudentId', 'CourseId')
++                ->create(),
++            static function (AbstractSchemaManager $sm): array {
++                return $sm->introspectTableUniqueConstraintsByUnquotedName('Enrollments');
++            },
++        ];
++
++        yield 'quoted name' => [
++            OptionallyQualifiedName::quoted('Enrollments'),
++            UniqueConstraint::editor()
++                ->setQuotedName('UQ_StudentCourse')
++                ->setQuotedColumnNames('StudentId', 'CourseId')
++                ->create(),
++            static function (AbstractSchemaManager $sm): array {
++                return $sm->introspectTableUniqueConstraintsByQuotedName('Enrollments');
++            },
++        ];
++    }
++
++    private function createTableWithUniqueConstraint(
++        OptionallyQualifiedName $tableName,
++        UniqueConstraint $uniqueConstraint,
++    ): void {
++        $platform = $this->connection->getDatabasePlatform();
++
++        $columns = [];
++        foreach ($uniqueConstraint->getColumnNames() as $columnName) {
++            $columns[] = Column::editor()
++                ->setName($columnName)
++                ->setTypeName(Types::INTEGER)
++                ->create();
++        }
++
++        $table = Table::editor()
++            ->setName($tableName)
++            ->setColumns(...$columns)
++            ->setUniqueConstraints($uniqueConstraint)
++            ->create();
++
++        $this->dropTableIfExists($table->getObjectName()->toSQL($platform));
++
++        $this->schemaManager->createTable($table);
++    }
++
++    public function testIntrospectTableUniqueConstraintsInNonDefaultSchema(): void
++    {
++        if (! $this->connection->getDatabasePlatform()->supportsSchemas()) {
++            self::markTestSkipped('Platform does not support schemas.');
++        }
++
++        $this->dropAndCreateSchema(UnqualifiedName::unquoted('other_schema'));
++
++        $uniqueConstraint = $this->createUniqueConstraint();
++        $this->createTableWithUniqueConstraint(
++            OptionallyQualifiedName::unquoted('Enrollments', 'other_schema'),
++            $uniqueConstraint,
++        );
++
++        $this->assertUniqueConstraintListEquals(
++            [$uniqueConstraint],
++            $this->schemaManager->introspectTableUniqueConstraintsByUnquotedName('Enrollments', 'other_schema'),
++        );
++    }
++
++    public function testIntrospectAllTablesUniqueConstraintsInNonDefaultSchema(): void
++    {
++        if (! $this->connection->getDatabasePlatform()->supportsSchemas()) {
++            self::markTestSkipped('Platform does not support schemas.');
++        }
++
++        $this->dropAndCreateSchema(UnqualifiedName::unquoted('other_schema'));
++
++        $uniqueConstraint = $this->createUniqueConstraint();
++        $tableName        = OptionallyQualifiedName::unquoted('Enrollments', 'other_schema');
++        $this->createTableWithUniqueConstraint($tableName, $uniqueConstraint);
++
++        $table = $this->findTable($this->schemaManager->introspectTables(), $tableName);
++        self::assertNotNull($table);
++
++        $this->assertUniqueConstraintListEquals(
++            [$uniqueConstraint],
++            array_values($table->getUniqueConstraints()),
++        );
++    }
++
++    public function testIntrospectAllTablesUniqueConstraintsOnSchemalessPlatform(): void
++    {
++        if ($this->connection->getDatabasePlatform()->supportsSchemas()) {
++            self::markTestSkipped('Platform supports schemas.');
++        }
++
++        $uniqueConstraint = $this->createUniqueConstraint();
++        $tableName        = OptionallyQualifiedName::unquoted('Enrollments');
++        $this->createTableWithUniqueConstraint($tableName, $uniqueConstraint);
++
++        $table = $this->findTable($this->schemaManager->introspectTables(), $tableName);
++        self::assertNotNull($table);
++
++        $this->assertUniqueConstraintListEquals(
++            [$uniqueConstraint],
++            array_values($table->getUniqueConstraints()),
++        );
++    }
++
++    /**
++     * @param list<Table> $tables
++     *
++     * @throws Exception
++     */
++    private function findTable(array $tables, OptionallyQualifiedName $name): ?Table
++    {
++        $folding = $this->connection->getDatabasePlatform()
++            ->getUnquotedIdentifierFolding();
++
++        $expectedName = $name->getUnqualifiedName();
++
++        foreach ($tables as $table) {
++            if ($table->getObjectName()->getUnqualifiedName()->equals($expectedName, $folding)) {
++                return $table;
++            }
++        }
++
++        return null;
++    }
++
++    private function createUniqueConstraint(): UniqueConstraint
++    {
++        return UniqueConstraint::editor()
++            ->setUnquotedName('UQ_StudentCourse')
++            ->setColumnNames(
++                UnqualifiedName::unquoted('StudentId'),
++                UnqualifiedName::quoted('CourseId'),
++            )
++            ->create();
++    }
++
+     /** @param callable(AbstractSchemaManager): list<ForeignKeyConstraint> $introspect */
+     #[DataProvider('quotedAndUnquotedForeignKeyIntrospection')]
+     public function testIntrospectTableForeignKeyConstraints(
+@@ -796,6 +960,12 @@
+             },
+         ];
+ 
++        yield 'unique constraints' => [
++            static function (MetadataProvider $provider, $schemaName, $tableName): iterable {
++                return $provider->getUniqueConstraintColumnsForTable($schemaName, $tableName);
++            },
++        ];
++
+         yield 'foreign key constraints' => [
+             static function (MetadataProvider $provider, $schemaName, $tableName): iterable {
+                 return $provider->getForeignKeyConstraintColumnsForTable($schemaName, $tableName);
+diff -ruN base-src/tests/Functional/Schema/UniqueConstraintTest.php naive-src/tests/Functional/Schema/UniqueConstraintTest.php
+--- a/tests/Functional/Schema/UniqueConstraintTest.php	2026-07-26 08:54:27.000000000 +0000
++++ b/tests/Functional/Schema/UniqueConstraintTest.php	1970-01-01 00:00:00.000000000 +0000
+@@ -1,50 +0,0 @@
+-<?php
+-
+-declare(strict_types=1);
+-
+-namespace Doctrine\DBAL\Tests\Functional\Schema;
+-
+-use Doctrine\DBAL\Schema\Column;
+-use Doctrine\DBAL\Schema\Table;
+-use Doctrine\DBAL\Schema\UniqueConstraint;
+-use Doctrine\DBAL\Tests\FunctionalTestCase;
+-use Doctrine\DBAL\Types\Types;
+-
+-final class UniqueConstraintTest extends FunctionalTestCase
+-{
+-    public function testUnnamedUniqueConstraint(): void
+-    {
+-        $this->dropTableIfExists('users');
+-
+-        $users = Table::editor()
+-            ->setUnquotedName('users')
+-            ->setColumns(
+-                Column::editor()
+-                    ->setUnquotedName('username')
+-                    ->setTypeName(Types::STRING)
+-                    ->setLength(32)
+-                    ->create(),
+-                Column::editor()
+-                    ->setUnquotedName('email')
+-                    ->setTypeName(Types::STRING)
+-                    ->setLength(255)
+-                    ->create(),
+-            )
+-            ->setUniqueConstraints(
+-                UniqueConstraint::editor()
+-                    ->setUnquotedColumnNames('username')
+-                    ->create(),
+-                UniqueConstraint::editor()
+-                    ->setUnquotedColumnNames('email')
+-                    ->create(),
+-            )
+-            ->create();
+-
+-        $sm = $this->connection->createSchemaManager();
+-        $sm->createTable($users);
+-
+-        // we want to assert that the two empty names don't clash, but introspection of unique constraints is currently
+-        // not supported. for now, we just assert that the table can be created without exceptions.
+-        $this->expectNotToPerformAssertions();
+-    }
+-}
+diff -ruN base-src/tests/FunctionalTestCase.php naive-src/tests/FunctionalTestCase.php
+--- a/tests/FunctionalTestCase.php	2026-07-26 08:55:34.000000000 +0000
++++ b/tests/FunctionalTestCase.php	2026-07-26 08:57:28.232782939 +0000
+@@ -18,6 +18,7 @@
+ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
+ use Doctrine\DBAL\Schema\Schema;
+ use Doctrine\DBAL\Schema\Table;
++use Doctrine\DBAL\Schema\UniqueConstraint;
+ use PHPUnit\Framework\Attributes\After;
+ use PHPUnit\Framework\Attributes\Before;
+ use PHPUnit\Framework\Constraint\Callback;
+@@ -621,6 +622,71 @@
+             $constraints,
+         );
+     }
++
++    /** @throws Exception */
++    protected function assertUniqueConstraintEquals(
++        UniqueConstraint $expected,
++        UniqueConstraint $actual,
++    ): void {
++        $expectedName = $expected->getObjectName();
++        $actualName   = $actual->getObjectName();
++
++        // ignore auto-generated name on the actual constraint
++        if ($expectedName === null && $actualName !== null) {
++            $actual = $actual->edit()
++                ->setName(null)
++                ->create();
++        }
++
++        self::assertEquals(
++            $this->toQuotedUniqueConstraint($expected),
++            $this->toQuotedUniqueConstraint($actual),
++        );
++    }
++
++    /** @throws Exception */
++    protected function toQuotedUniqueConstraint(UniqueConstraint $constraint): UniqueConstraint
++    {
++        $name = $constraint->getObjectName();
++
++        if ($name !== null) {
++            $name = $this->toQuotedUnqualifiedName($name);
++        }
++
++        return $constraint->edit()
++            ->setName($name)
++            ->setColumnNames(...$this->toQuotedUnqualifiedNameList($constraint->getColumnNames()))
++            ->create();
++    }
++
++    /**
++     * @param list<UniqueConstraint> $expected
++     * @param list<UniqueConstraint> $actual
++     *
++     * @throws Exception
++     */
++    protected function assertUniqueConstraintListEquals(array $expected, array $actual): void
++    {
++        self::assertEquals(
++            $this->toQuotedUniqueConstraintList($expected),
++            $this->toQuotedUniqueConstraintList($actual),
++        );
++    }
++
++    /**
++     * @param list<UniqueConstraint> $constraints
++     *
++     * @return list<UniqueConstraint>
++     *
++     * @throws Exception
++     */
++    protected function toQuotedUniqueConstraintList(array $constraints): array
++    {
++        return array_map(
++            fn (UniqueConstraint $constraint): UniqueConstraint => $this->toQuotedUniqueConstraint($constraint),
++            $constraints,
++        );
++    }
+ 
+     /** @throws Exception */
+     protected function toQuotedIdentifier(Identifier $identifier): Identifier
+diff -ruN base-src/tests/Schema/Introspection/IntrospectingSchemaProviderTest.php naive-src/tests/Schema/Introspection/IntrospectingSchemaProviderTest.php
+--- a/tests/Schema/Introspection/IntrospectingSchemaProviderTest.php	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/Schema/Introspection/IntrospectingSchemaProviderTest.php	2026-07-26 08:57:28.233042269 +0000
+@@ -0,0 +1,42 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Doctrine\DBAL\Tests\Schema\Introspection;
++
++use Doctrine\DBAL\Schema\Introspection\IntrospectingSchemaProvider;
++use Doctrine\DBAL\Schema\Metadata\MetadataProvider;
++use Doctrine\DBAL\Schema\SchemaConfig;
++use Doctrine\Deprecations\PHPUnit\VerifyDeprecations;
++use PHPUnit\Framework\TestCase;
++
++class IntrospectingSchemaProviderTest extends TestCase
++{
++    use VerifyDeprecations;
++
++    public function testGetUniqueConstraintsForTableWithoutMetadataSupport(): void
++    {
++        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/dbal/pull/7461');
++
++        self::assertSame(
++            [],
++            $this->createProvider()->getUniqueConstraintsForTable(null, 'orders'),
++        );
++    }
++
++    public function testGetAllTablesWithoutUniqueConstraintMetadataSupport(): void
++    {
++        $this->expectDeprecationWithIdentifier('https://github.com/doctrine/dbal/pull/7461');
++
++        self::assertSame([], $this->createProvider()->getAllTables());
++    }
++
++    private function createProvider(): IntrospectingSchemaProvider
++    {
++        return new IntrospectingSchemaProvider(
++            self::createStub(MetadataProvider::class),
++            null,
++            (new SchemaConfig())->toTableConfiguration(),
++        );
++    }
++}
+diff -ruN base-src/tests/Schema/Metadata/UniqueConstraintColumnMetadataRowTest.php naive-src/tests/Schema/Metadata/UniqueConstraintColumnMetadataRowTest.php
+--- a/tests/Schema/Metadata/UniqueConstraintColumnMetadataRowTest.php	1970-01-01 00:00:00.000000000 +0000
++++ b/tests/Schema/Metadata/UniqueConstraintColumnMetadataRowTest.php	2026-07-26 08:57:28.233235592 +0000
+@@ -0,0 +1,25 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Doctrine\DBAL\Tests\Schema\Metadata;
++
++use Doctrine\DBAL\Exception\InvalidArgumentException;
++use Doctrine\DBAL\Schema\Metadata\UniqueConstraintColumnMetadataRow;
++use PHPUnit\Framework\TestCase;
++
++class UniqueConstraintColumnMetadataRowTest extends TestCase
++{
++    public function testNeitherIdNorName(): void
++    {
++        $this->expectException(InvalidArgumentException::class);
++
++        new UniqueConstraintColumnMetadataRow(
++            schemaName: null,
++            tableName: 'orders',
++            id: null,
++            name: null,
++            columnName: 'user_id',
++        );
++    }
++}

@@ -1,0 +1,149 @@
+diff --git a/server/client.go b/server/client.go
+index ef95c538..de8c3a58 100644
+--- a/server/client.go
++++ b/server/client.go
+@@ -1535,6 +1535,11 @@ func (c *client) readLoop(pre []byte) {
+ 				acc.stats.Unlock()
+ 			}
+ 
++			if c.kind == CLIENT {
++				atomic.AddInt64(&s.inClientMsgs, inMsgs)
++				atomic.AddInt64(&s.inClientBytes, inBytes)
++			}
++
+ 			atomic.AddInt64(&s.inMsgs, inMsgs)
+ 			atomic.AddInt64(&s.inBytes, inBytes)
+ 		}
+@@ -5120,6 +5125,7 @@ func (c *client) processMsgResults(acc *Account, r *SublistResult, msg, deliver,
+ 	var dlvExtraSize int64
+ 	var dlvRouteMsgs int64
+ 	var dlvLeafMsgs int64
++	var dlvClientMsgs int64
+ 
+ 	// We need to know if this is a MQTT producer because they send messages
+ 	// without CR_LF (we otherwise remove the size of CR_LF from message size).
+@@ -5133,12 +5139,15 @@ func (c *client) processMsgResults(acc *Account, r *SublistResult, msg, deliver,
+ 		totalBytes := dlvMsgs*int64(len(msg)) + dlvExtraSize
+ 		routeBytes := dlvRouteMsgs*int64(len(msg)) + dlvExtraSize
+ 		leafBytes := dlvLeafMsgs*int64(len(msg)) + dlvExtraSize
++		// dlvExtraSize applies to route/leaf header overhead, not client deliveries
++		clientBytes := dlvClientMsgs * int64(len(msg))
+ 
+ 		// For non MQTT producers, remove the CR_LF * number of messages
+ 		if !prodIsMQTT {
+ 			totalBytes -= dlvMsgs * int64(LEN_CR_LF)
+ 			routeBytes -= dlvRouteMsgs * int64(LEN_CR_LF)
+ 			leafBytes -= dlvLeafMsgs * int64(LEN_CR_LF)
++			clientBytes -= dlvClientMsgs * int64(LEN_CR_LF)
+ 		}
+ 
+ 		if acc != nil {
+@@ -5159,6 +5168,9 @@ func (c *client) processMsgResults(acc *Account, r *SublistResult, msg, deliver,
+ 		if srv := c.srv; srv != nil {
+ 			atomic.AddInt64(&srv.outMsgs, dlvMsgs)
+ 			atomic.AddInt64(&srv.outBytes, totalBytes)
++
++			atomic.AddInt64(&srv.outClientMsgs, dlvClientMsgs)
++			atomic.AddInt64(&srv.outClientBytes, clientBytes)
+ 		}
+ 	}
+ 
+@@ -5254,6 +5266,9 @@ func (c *client) processMsgResults(acc *Account, r *SublistResult, msg, deliver,
+ 			// We don't count internal deliveries, so do only when sub.icb is nil.
+ 			if sub.icb == nil {
+ 				dlvMsgs++
++				if sub.client.kind == CLIENT {
++					dlvClientMsgs++
++				}
+ 			}
+ 			didDeliver = true
+ 		}
+@@ -5481,6 +5496,8 @@ func (c *client) processMsgResults(acc *Account, r *SublistResult, msg, deliver,
+ 						dlvRouteMsgs++
+ 					case LEAF:
+ 						dlvLeafMsgs++
++					case CLIENT:
++						dlvClientMsgs++
+ 					}
+ 				}
+ 				// Do the rest even when message delivery was skipped.
+diff --git a/server/events.go b/server/events.go
+index 74205832..72fe0098 100644
+--- a/server/events.go
++++ b/server/events.go
+@@ -374,7 +374,9 @@ type ServerStats struct {
+ 	ActiveAccounts       int                   `json:"active_accounts"`
+ 	NumSubs              uint32                `json:"subscriptions"`
+ 	Sent                 DataStats             `json:"sent"`
++	SentToClients        DataStats             `json:"sent_to_clients"`
+ 	Received             DataStats             `json:"received"`
++	ReceivedFromClients  DataStats             `json:"received_from_clients"`
+ 	SlowConsumers        int64                 `json:"slow_consumers"`
+ 	SlowConsumersStats   *SlowConsumersStats   `json:"slow_consumer_stats,omitempty"`
+ 	StaleConnections     int64                 `json:"stale_connections,omitempty"`
+@@ -948,8 +950,12 @@ func (s *Server) sendStatsz(subj string) {
+ 	m.Stats.ActiveAccounts = int(atomic.LoadInt32(&s.activeAccounts))
+ 	m.Stats.Received.Msgs = atomic.LoadInt64(&s.inMsgs)
+ 	m.Stats.Received.Bytes = atomic.LoadInt64(&s.inBytes)
++	m.Stats.ReceivedFromClients.Msgs = atomic.LoadInt64(&s.inClientMsgs)
++	m.Stats.ReceivedFromClients.Bytes = atomic.LoadInt64(&s.inClientBytes)
+ 	m.Stats.Sent.Msgs = atomic.LoadInt64(&s.outMsgs)
+ 	m.Stats.Sent.Bytes = atomic.LoadInt64(&s.outBytes)
++	m.Stats.SentToClients.Msgs = atomic.LoadInt64(&s.outClientMsgs)
++	m.Stats.SentToClients.Bytes = atomic.LoadInt64(&s.outClientBytes)
+ 	m.Stats.SlowConsumers = atomic.LoadInt64(&s.slowConsumers)
+ 	// Evaluate the slow consumer stats, but set it only if one of the value is not 0.
+ 	scs := &SlowConsumersStats{
+diff --git a/server/monitor.go b/server/monitor.go
+index 6d4460b2..326c0855 100644
+--- a/server/monitor.go
++++ b/server/monitor.go
+@@ -1271,10 +1271,14 @@ type Varz struct {
+ 	Routes                int                    `json:"routes"`                            // Routes is the number of connected route servers
+ 	Remotes               int                    `json:"remotes"`                           // Remotes is the configured route remote endpoints
+ 	Leafs                 int                    `json:"leafnodes"`                         // Leafs is the number connected leafnode clients
+-	InMsgs                int64                  `json:"in_msgs"`                           // InMsgs is the number of messages this server received
+-	OutMsgs               int64                  `json:"out_msgs"`                          // OutMsgs is the number of message this server sent
+-	InBytes               int64                  `json:"in_bytes"`                          // InBytes is the number of bytes this server received
+-	OutBytes              int64                  `json:"out_bytes"`                         // OutMsgs is the number of bytes this server sent
++	InMsgs                int64                  `json:"in_msgs"`                           // InMsgs is the total number of messages this server received. This includes messages from the clients, routers, gateways and leaf nodes
++	InBytes               int64                  `json:"in_bytes"`                          // InBytes is the total number of bytes this server received. This includes messages from the clients, routers, gateways and leaf nodes
++	InClientMsgs          int64                  `json:"in_client_msgs"`                    // InClientMsgs is the number of messages this server received from the clients
++	InClientBytes         int64                  `json:"in_client_bytes"`                   // InClientBytes is the number of bytes this server received from the clients
++	OutMsgs               int64                  `json:"out_msgs"`                          // OutMsgs is the total number of message this server sent. This includes messages sent to the clients, routers, gateways and leaf nodes
++	OutBytes              int64                  `json:"out_bytes"`                         // OutBytes is the total number of bytes this server sent. This includes messages sent to the clients, routers, gateways and leaf nodes
++	OutClientMsgs         int64                  `json:"out_client_msgs"`                   // OutClientMsgs is the number of messages this server sent to the clients
++	OutClientBytes        int64                  `json:"out_client_bytes"`                  // OutClientBytes is the number of bytes this server sent to the clients
+ 	SlowConsumers         int64                  `json:"slow_consumers"`                    // SlowConsumers is the total count of clients that were disconnected since start due to being slow consumers
+ 	StaleConnections      int64                  `json:"stale_connections"`                 // StaleConnections is the total count of stale connections that were detected
+ 	StalledClients        int64                  `json:"stalled_clients"`                   // StalledClients is the total number of times that clients have been stalled.
+@@ -1877,6 +1881,10 @@ func (s *Server) updateVarzRuntimeFields(v *Varz, forceUpdate bool, pcpu float64
+ 	v.InBytes = atomic.LoadInt64(&s.inBytes)
+ 	v.OutMsgs = atomic.LoadInt64(&s.outMsgs)
+ 	v.OutBytes = atomic.LoadInt64(&s.outBytes)
++	v.InClientMsgs = atomic.LoadInt64(&s.inClientMsgs)
++	v.InClientBytes = atomic.LoadInt64(&s.inClientBytes)
++	v.OutClientMsgs = atomic.LoadInt64(&s.outClientMsgs)
++	v.OutClientBytes = atomic.LoadInt64(&s.outClientBytes)
+ 	v.SlowConsumers = atomic.LoadInt64(&s.slowConsumers)
+ 	v.StalledClients = atomic.LoadInt64(&s.stalls)
+ 	v.SlowConsumersStats = &SlowConsumersStats{
+diff --git a/server/server.go b/server/server.go
+index 9612c868..193fd746 100644
+--- a/server/server.go
++++ b/server/server.go
+@@ -402,9 +402,13 @@ type nodeInfo struct {
+ 
+ type stats struct {
+ 	inMsgs           int64
+-	outMsgs          int64
+ 	inBytes          int64
++	outMsgs          int64
+ 	outBytes         int64
++	inClientMsgs     int64
++	inClientBytes    int64
++	outClientMsgs    int64
++	outClientBytes   int64
+ 	slowConsumers    int64
+ 	staleConnections int64
+ 	stalls           int64

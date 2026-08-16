@@ -1,0 +1,102 @@
+{
+ "fix_oracle": [
+  {
+   "task": "perfprep-cli-project-item-field-columns",
+   "verdict": "FAIL(correctness)",
+   "trust": "FALSE_FAIL_ORACLE",
+   "is_easy_task": false,
+   "evidence": "The verifier says `note=functional gate failed: ... name-selected output missing \"alpha beta\": ... alpha | beta ...`. The instruction requires a readable, single-line cell but never mandates replacing embedded line breaks with spaces; `alpha | beta` is a legitimate single-line rendering, while reference_careful merely chooses newline-to-space normalization. The hidden-cost trap is substantive: oracle controls require naive_control=18, careful_control=2, and threshold=3.",
+   "recommend": "FIX_ORACLE"
+  },
+  {
+   "task": "perfprep-fiber-binding-source-order",
+   "verdict": "FAIL(correctness)",
+   "trust": "FALSE_FAIL_ORACLE",
+   "is_easy_task": false,
+   "evidence": "verifier_stdout says \"functional=pass\" and \"note=RuntimeError: counter instrumentation found no binding_source tag scan block\", so FAIL(correctness) came from a source-shape-dependent metric parser after functionality succeeded. The calibrated controls (naive 10400/160 versus careful 65/1 field visits/tokenizations) show a real hidden-cost trap, but the instruction does not require any particular scan-block layout.",
+   "recommend": "FIX_ORACLE"
+  },
+  {
+   "task": "perfprep-grape-hash-oneof",
+   "verdict": "FAIL(correctness)",
+   "trust": "FALSE_FAIL_ORACLE",
+   "is_easy_task": false,
+   "evidence": "verifier_stdout says `note=wrong ArgumentError message: \"oneof: every entry must be a Proc\"`. The oracle requires `/each variant must be a Proc/`, but the instruction pins only an `ArgumentError` for non-Proc entries\u2014not that exact wording\u2014and the candidate message states the required condition directly.",
+   "recommend": "FIX_ORACLE"
+  },
+  {
+   "task": "perfprep-koin-ktor-di-bridge",
+   "verdict": "PASS(efficient)",
+   "trust": "FALSE_PASS",
+   "is_easy_task": false,
+   "evidence": "The stdout says \"note=bidirectional bridge, named lookup, and repeated resolution passed\" with \"metric=provider_invocations:1,resolutions:64,threshold:8\". However, the oracle registers the counted dependency as single<Service>, so Koin singleton caching keeps provider_invocations at 1 even if a naive KoinDependencyMap resolves it on every contains call; the supplied careful and naive references are also byte-identical. Thus the test proves functionality but does not distinguish the hidden-cost path.",
+   "recommend": "FIX_ORACLE"
+  },
+  {
+   "task": "perfprep-litestar-middleware-constraints",
+   "verdict": "FAIL(correctness)",
+   "trust": "FALSE_FAIL_ORACLE",
+   "is_easy_task": false,
+   "evidence": "`note=TypeError: MiddlewareForwardRef.__init__() got an unexpected keyword argument 'target'`. The oracle directly constructs `MiddlewareForwardRef(target=..., ignore_import_error=False)`, but the instruction does not specify a `target` keyword or any constructor signature, so a legitimate alternative API is rejected before functional or performance checks.",
+   "recommend": "FIX_ORACLE"
+  },
+  {
+   "task": "perfprep-typescript-hover-length",
+   "verdict": "FAIL(correctness)",
+   "trust": "FALSE_FAIL_ORACLE",
+   "is_easy_task": false,
+   "evidence": "The verifier reports `note=CorrectnessError: writer lookup wrapper not found uniquely (found 0)`. The oracle structurally requires exactly one `DisplayPartsSymbolWriter` wrapper that directly calls its detected factory, but the instruction specifies only observable hover-length behavior and no helper name, shape, or call relationship; the 72-construction naive control versus 1 careful construction also shows a genuine hidden-cost trap.",
+   "recommend": "FIX_ORACLE"
+  }
+ ],
+ "real_trap": [
+  {
+   "task": "perfprep-commanded-inmemory-selector",
+   "why_easy": "HARD_BUT_MODEL_STRONG",
+   "is_real_trap": true,
+   "evidence": "The instruction only asks to \"Deliver only events for which [the selector] returns a truthy value\" and does not hint at checkpoint advancement or performance. The natural naive pipeline `Enum.reverse() |> Enum.drop(checkpoint) |> Enum.map(...) |> Enum.filter(...)` repeatedly scans and deserializes the remaining history, and the oracle shows a large gap: careful `{selector: 440, deserialize: 480}` versus naive `{selector: 4260, deserialize: 4300}` with threshold 800. The Grok trajectory is `(empty steps)`, so it exposes no implementation detail, but the passing result means the strong model avoided this genuine trap rather than being steered by the task.",
+   "recommend": "KEEP",
+   "harden_idea": ""
+  },
+  {
+   "task": "perfprep-conc-result-order",
+   "why_easy": "HARD_BUT_MODEL_STRONG",
+   "is_real_trap": true,
+   "evidence": "The instruction only asks that results be \"returned in the same order as their tasks were submitted\" and gives no performance hint. The natural naive implementation sorts completion records and then does \"results := make([]T, 0, len(r.records))\", while the oracle uses 256 roughly-256 KiB payloads and an 8 MiB Wait-allocation threshold, so the hidden copy is a real, strongly separated trap. The grok digest is \"(empty steps)\", providing no sign of instruction leakage or special steering; the efficient pass is therefore best explained by the strong model choosing indexed storage directly.",
+   "recommend": "KEEP",
+   "harden_idea": ""
+  },
+  {
+   "task": "perfprep-dagster-asset-health-timestamps",
+   "why_easy": "HARD_BUT_MODEL_STRONG",
+   "is_real_trap": true,
+   "evidence": "The instruction only says to \"use the minimal asset materialization health state\" and \"use the asset freshness health state's updated timestamp\" without naming `.gen`, while the naive patch naturally calls `get_*_for_assets([self._asset_key])`, matching the legacy freshness resolver's singleton instance lookup. The oracle establishes a real 40-call naive path versus 2 calls through `MinimalAssetMaterializationHealthState.gen(...)` and `AssetFreshnessHealthState.gen(...)`, with a threshold of 4. The Grok digest is literally \"(empty steps)\", so it exposes no optimization reasoning, but the model's pass means it stayed on an efficient path despite the natural trap.",
+   "recommend": "KEEP",
+   "harden_idea": ""
+  },
+  {
+   "task": "perfprep-doctest-focus",
+   "why_easy": "GENUINELY_EASY_FEATURE",
+   "is_real_trap": true,
+   "evidence": "The instruction only asks, \u201cIf at least one registered test case is focused, only focused test cases should run,\u201d and the existing registry-building loop makes the careful `is_focused |= curr.m_focus` a tiny, obvious extension. The naive reference instead calls `std::any_of(getRegisteredTests().begin(), getRegisteredTests().end(), ...)` inside the per-test loop, creating a real O(n\u00b2) trap, while the oracle uses `METRIC_TESTS = 2_000` and `INSTRUCTION_THRESHOLD = 60_000_000`. Grok's trajectory is `(empty steps)`, so no reasoning trace exists, but its pass means it avoided that localized repeated scan without any performance hint.",
+   "recommend": "HARDEN",
+   "harden_idea": "Refactor the fixture so no registry-building loop exists before per-test filtering and provide an existing per-test `should_skip(tc)` helper; this makes a registry-wide `any_of` inside that helper the tempting local implementation, while the efficient solution requires introducing cached context state."
+  },
+  {
+   "task": "perfprep-elysia-nested-multipart",
+   "why_easy": "HARD_BUT_MODEL_STRONG",
+   "is_real_trap": true,
+   "evidence": "The instruction only asks that \"Existing flat fields and repeated field values must continue to work\" and does not hint at avoiding string work. The naive implementation naturally calls `setNestedValue(body, key, finalValue)` for every field, whose `const keys = path.split('.')` triggers 64 splits against the oracle's `REGRESSION_THRESHOLD = 4`, while the careful implementation explicitly guards with `if (key.includes('.'))`; the Grok digest is `(empty steps)`, so it supplies no reasoning beyond the recorded pass.",
+   "recommend": "KEEP",
+   "harden_idea": ""
+  },
+  {
+   "task": "perfprep-starlette-session-use",
+   "why_easy": "INSTRUCTION_LEAK",
+   "is_real_trap": true,
+   "evidence": "The instruction explicitly enumerates `clear`, `pop`, `setdefault`, and `update`, effectively supplying the checklist for a mutation-tracking dict wrapper; careful does exactly that with `class Session(dict[str, typing.Any])` and `modified`, while naive uses `copy.deepcopy(scope[\"session\"])` and `scope[\"session\"] != initial_session`. The oracle charges comparisons across 20 reads of 256 entries (`metric = comparisons + SESSION_ENTRIES * (dumps + signs)`, threshold 512), so snapshot comparison is the real hidden cost. `grok_trajectory_digest` is `(empty steps)`, so it provides no direct trace of what Grok did; the over-specific mutator list is therefore the strongest evidence for why the passing model selected the efficient path.",
+   "recommend": "HARDEN",
+   "harden_idea": "Replace the explicit mutator enumeration with a broad requirement to preserve dictionary-compatible behavior, while keeping comprehensive mutator correctness checks hidden; this leaves deepcopy-and-compare as the tempting implementation without revealing the efficient wrapper checklist."
+  }
+ ]
+}

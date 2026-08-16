@@ -1,12 +1,19 @@
-"""Paired tests for the instruction ladder, pooled over BOTH waves.
-Per task the statistic is the number of waves passed (0/1/2), so no single
-wave anchors the test. Two-sided Wilcoxon, Holm-corrected across the four arms.
+"""Paired tests for the eight-task server-search-free instruction ladder.
+
+Per task the statistic is the number of runs passed (0/1/2). Tests are
+two-sided Wilcoxon, Holm-corrected across the three treated arms.
 """
 import json
 from scipy import stats
 
+from pool24_map import EXCLUDED
+
 d = json.load(open('data/o1_wave_verdicts.json'))
-TASKS = sorted({t for w in d.values() for t in w})
+TASKS = sorted(
+    {t for outcomes in d.values() for t in outcomes}
+    - EXCLUDED
+    - {"composer-search"}
+)
 ARMS = {'baseline':   ['terra-med-clean19', 'terramed-clean'],
         'generic':    ['terra-med-h1', 'terra-med-h1-k2'],
         'process':    ['terra-med-h2', 'terra-med-h2-k2'],
@@ -16,7 +23,7 @@ def passes(jobs):
     return {t: sum(1 for j in jobs if (d[j].get(t) or '').startswith('PASS')) for t in TASKS}
 
 base = passes(ARMS['baseline'])
-print(f"{'arm':16}{'passes/26':>10}{'better':>8}{'worse':>7}{'W':>7}{'p (2-sided)':>13}")
+print(f"{'arm':16}{'passes/16':>10}{'better':>8}{'worse':>7}{'W':>7}{'p (2-sided)':>13}")
 raw = {}
 for name in ['generic', 'process', 'cost-envelope']:
     arm = passes(ARMS[name])

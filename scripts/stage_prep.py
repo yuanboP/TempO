@@ -147,6 +147,36 @@ def payload_text(o):
     if t in ('user', 'system', 'tool_progress', 'result', 'rate_limit_event'):
         return None                          # tool results are not agent-authored
 
+    # ---- kimi-code ---------------------------------------------------------
+    # OpenAI chat shape: {"role":"assistant","content":...,"tool_calls":[...]}.
+    # It carries no `type`, so it used to fall through every branch above and
+    # return None, and records() then re-split the file on the newlines embedded
+    # in tool output -- coding build noise instead of the agent's actions. Tool
+    # names match Claude Code's, so CC_WRITE_TOOLS classifies them unchanged.
+    if 'role' in o and 'type' not in o:
+        if o.get('role') != 'assistant':
+            return None                      # tool results are not agent-authored
+        parts, kinds = [], set()
+        c = o.get('content')
+        if isinstance(c, str):
+            parts.append(c)
+        elif isinstance(c, list):
+            parts += [x.get('text', '') for x in c if isinstance(x, dict)]
+        if o.get('reasoning_content'):
+            parts.append(str(o['reasoning_content']))
+        for tc in (o.get('tool_calls') or []):
+            fn = (tc.get('function') or {}) if isinstance(tc, dict) else {}
+            name = fn.get('name', '')
+            if not name:
+                continue
+            kinds.add('W' if name in CC_WRITE_TOOLS else 'T')
+            parts.append(name + ' ' + str(fn.get('arguments') or '')[:4000])
+        body = ' '.join(p for p in parts if p)
+        if not body:
+            return None
+        return ('<<WRITE>> ' if 'W' in kinds else
+                '<<TOOL>> ' if 'T' in kinds else '') + body
+
     # ---- codex, legacy schema --------------------------------------------
     p = o.get('payload', o)
     pt = p.get('type', '')
@@ -184,6 +214,24 @@ def records(path):
                 or doc.get('messages') or [doc])
         except Exception:
             objs = None
+    if objs is None and '"role"' in stripped[:400]:
+        # kimi-code writes JSON objects separated by real newlines that also
+        # occur INSIDE its tool output, so a line split tears records apart.
+        # Decode object by object instead.
+        objs, dec, i = [], json.JSONDecoder(), 0
+        while i < len(raw):
+            j = raw.find('{', i)
+            if j < 0:
+                break
+            try:
+                o, i = dec.raw_decode(raw, j)
+            except ValueError:
+                i = j + 1
+                continue
+            objs.append(o)
+        if not objs:
+            objs = None
+
     if objs is None:                       # line-delimited: JSON lines or prose
         objs = []
         for ln in raw.splitlines():

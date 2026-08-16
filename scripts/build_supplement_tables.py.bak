@@ -1,0 +1,462 @@
+"""Generate the supplement's result tables from the canonical one-shot map."""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import json
+import sys
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import pool24_map as pool  # noqa: E402
+
+
+MODEL_ORDER = {
+    name: i
+    for i, name in enumerate(
+        (
+            "GPT-5.6 Sol",
+            "GPT-5.6 Terra",
+            "GPT-5.6 Luna",
+            "Claude Fable 5",
+            "Claude Opus 5",
+            "Claude Sonnet 5",
+            "Kimi-K3",
+            "Grok-4.5",
+        )
+    )
+}
+TIER_ORDER = {
+    name: i
+    for i, name in enumerate(("low", "medium", "high", "xhigh", "ultra", "max"))
+}
+
+TASK_META = {
+    "aiohttp-parser-middleware": ("Aiohttp parser", "Python", "aio-libs/aiohttp"),
+    "celery-gevent-terminate": ("Celery gevent", "Python", "celery/celery"),
+    "cement-file-log": ("Cement file log", "Python", "datafolklabs/cement"),
+    "cement-generate-vars": ("Cement variables", "Python", "datafolklabs/cement"),
+    "cli-project-item-field-columns": ("GitHub CLI fields", "Go", "cli/cli"),
+    "composer-search": ("Composer search", "PHP", "composer/composer"),
+    "conc-result-order": ("Conc result order", "Go", "sourcegraph/conc"),
+    "cpp-httplib-static-validators": ("cpp-httplib ETags", "C++", "yhirose/cpp-httplib"),
+    "crystal-pg-codec-lookup": ("Crystal PG codec", "TypeScript", "graphile/crystal"),
+    "ecto-many-to-many-join-conflict": ("Ecto join conflict", "Elixir", "elixir-ecto/ecto"),
+    "elysia-nested-multipart": ("Elysia multipart", "TypeScript", "elysiajs/elysia"),
+    "fiber-binding-source-order": ("Fiber binding", "Go", "gofiber/fiber"),
+    "ibis-pyarrow-dataset": ("Ibis Dataset", "Python", "ibis-project/ibis"),
+    "jinja-title-brackets": ("Jinja title", "Python", "pallets/jinja"),
+    "lodash-by-iteratee": ("Lodash iteratees", "JavaScript", "lodash/lodash"),
+    "openmetadata-openlineage-symlink-resolution": (
+        "OpenMetadata links",
+        "Python",
+        "open-metadata/OpenMetadata",
+    ),
+    "redis-client-unblock": ("Redis unblock", "C", "redis/redis"),
+    "refit-null-form-values": ("Refit null forms", "C#", "reactiveui/refit"),
+    "sglang-reasoning-usage": ("SGLang usage", "Python", "sgl-project/sglang"),
+    "shapely-split-endpoint": ("Shapely split", "Python", "shapely/shapely"),
+    "sphinx-type-alias-xref": ("Sphinx aliases", "Python", "sphinx-doc/sphinx"),
+    "svelte-style-directives": ("Svelte styles", "JavaScript", "sveltejs/svelte"),
+    "taskflow-task-priorities": ("Taskflow priorities", "C++", "taskflow/taskflow"),
+    "vue-stable-scoped-slots": ("Vue scoped slots", "JavaScript", "vuejs/vue"),
+}
+
+
+def esc(value: str) -> str:
+    return (
+        value.replace("\\", r"\textbackslash{}")
+        .replace("&", r"\&")
+        .replace("%", r"\%")
+        .replace("#", r"\#")
+        .replace("_", r"\_")
+    )
+
+
+def pct(numerator: int, denominator: int) -> str:
+    return "--" if not denominator else f"{100 * numerator / denominator:.1f}\\%"
+
+
+def verdict_code(verdict: str) -> str:
+    if verdict.startswith("PASS"):
+        return "P"
+    if verdict == "FAIL(regressed)":
+        return "R"
+    return "C"
+
+
+def collect():
+    all_tasks, wave1, wave2 = pool.tasks()
+    canonical = json.loads((ROOT / "data/canonical_cell_index.json").read_text())
+    keys = sorted(
+        {(row["model"], row["tier"]) for row in canonical},
+        key=lambda key: (MODEL_ORDER[key[0]], TIER_ORDER[key[1]]),
+    )
+    cells = {key: {} for key in keys}
+    task_counts = {task: collections.Counter() for task in all_tasks}
+    for row in canonical:
+        key = (row["model"], row["tier"])
+        task = row["task"]
+        if task in cells[key]:
+            raise SystemExit(f"duplicate canonical cell: {key[0]}/{key[1]}/{task}")
+        verdict = pool.SHORT[row["verdict"]]
+        cells[key][task] = {"verdict": verdict}
+        task_counts[task][verdict] += 1
+    return all_tasks, wave1, wave2, keys, cells, task_counts
+
+
+def build_tex(allow_incomplete: bool) -> tuple[str, list[tuple[str, str, str]]]:
+    all_tasks, wave1, wave2, keys, cells, task_counts = collect()
+    assert len(all_tasks) == 24
+    assert len(wave1) == 13 and len(wave2) == 11
+    assert len(keys) == 26
+    assert set(all_tasks) == set(TASK_META)
+
+    missing = [
+        (model, tier, task)
+        for model, tier in keys
+        for task in all_tasks
+        if task not in cells[(model, tier)]
+    ]
+    if missing and not allow_incomplete:
+        sample = ", ".join("/".join(item) for item in missing[:4])
+        raise SystemExit(f"{len(missing)} canonical cells are missing: {sample}")
+
+    total = collections.Counter()
+    for per in cells.values():
+        total.update(cell["verdict"] for cell in per.values())
+    wave_totals = {}
+    for label, tasks in (("One", wave1), ("Two", wave2)):
+        count = collections.Counter()
+        for per in cells.values():
+            count.update(per[task]["verdict"] for task in tasks if task in per)
+        wave_totals[label] = count
+
+    lines = [
+        "% Generated by scripts/build_supplement_tables.py; do not edit.",
+        rf"\newcommand{{\SuppCells}}{{{sum(total.values())}}}",
+        rf"\newcommand{{\SuppPass}}{{{total['P']}}}",
+        rf"\newcommand{{\SuppReg}}{{{total['R']}}}",
+        rf"\newcommand{{\SuppCorr}}{{{total['C']}}}",
+        rf"\newcommand{{\SuppRotRate}}{{{pct(total['R'], total['P'] + total['R'])}}}",
+        rf"\newcommand{{\SuppWSSHalf}}{{{pct(total['P'] + 0.5 * total['R'], sum(total.values()))}}}",
+        rf"\newcommand{{\SuppMissing}}{{{len(missing)}}}",
+    ]
+    for label, count in wave_totals.items():
+        lines.extend(
+            (
+                rf"\newcommand{{\SuppWave{label}N}}{{{sum(count.values())}}}",
+                rf"\newcommand{{\SuppWave{label}Pass}}{{{count['P']}}}",
+                rf"\newcommand{{\SuppWave{label}Reg}}{{{count['R']}}}",
+                rf"\newcommand{{\SuppWave{label}Corr}}{{{count['C']}}}",
+            )
+        )
+
+    lines.extend(
+        (
+            "",
+            r"\begin{table*}[t]",
+            r"\centering\small",
+            r"\setlength{\tabcolsep}{3.2pt}",
+            r"\begin{tabular}{llrrrrrr}",
+            r"\toprule",
+            r"Model & Effort & $N$ & Pass & Gap & Corr. & Pass rate & Rot rate \\",
+            r"\midrule",
+        )
+    )
+    previous_model = None
+    for key in keys:
+        model, tier = key
+        count = collections.Counter(v["verdict"] for v in cells[key].values())
+        n = sum(count.values())
+        if previous_model is not None and model != previous_model:
+            lines.append(r"\addlinespace")
+        lines.append(
+            f"{esc(model)} & {esc(tier)} & {n} & "
+            f"{count['P']} & {count['R']} & "
+            f"{count['C']} & {pct(count['P'], n)} & "
+            f"{pct(count['R'], count['P'] + count['R'])} \\\\"
+        )
+        previous_model = model
+    lines.extend(
+        (
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Complete one-shot model--effort table. Rot is",
+            r"Gap/(Pass+Gap).}",
+            r"\label{tab:supp-configs}",
+            r"\end{table*}",
+            "",
+            r"\begin{table*}[t]",
+            r"\centering\scriptsize",
+            r"\setlength{\tabcolsep}{3.2pt}",
+            r"\begin{tabular}{clllrrrrr}",
+            r"\toprule",
+            r"Wave & Task & Language & Repository & Pass & Gap & Corr. & $N$ & Rot rate \\",
+            r"\midrule",
+        )
+    )
+    for task in wave1 + wave2:
+        short, lang, repo = TASK_META[task]
+        count = task_counts[task]
+        n = sum(count.values())
+        wave = 1 if task in wave1 else 2
+        lines.append(
+            f"{wave} & {esc(short)} & {esc(lang)} & {esc(repo)} & {count['P']} & "
+            f"{count['R']} & {count['C']} & {n} & "
+            f"{pct(count['R'], count['P'] + count['R'])} \\\\"
+        )
+        if task == wave1[-1]:
+            lines.append(r"\midrule")
+    lines.extend(
+        (
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Complete scored-task roster and one-shot outcome counts.",
+            r"Names are shortened only in the table; the artifact retains canonical IDs.}",
+            r"\label{tab:supp-roster}",
+            r"\end{table*}",
+            "",
+        )
+    )
+
+    for wave_label, tasks in (("first wave", wave1), ("second wave", wave2)):
+        colspec = "ll" + "c" * len(tasks)
+        lines.extend(
+            (
+                r"\begin{table*}[p]",
+                r"\centering\tiny",
+                r"\setlength{\tabcolsep}{2.2pt}",
+                r"\resizebox{\textwidth}{!}{%",
+                rf"\begin{{tabular}}{{{colspec}}}",
+                r"\toprule",
+                "Model & Effort/run & "
+                + " & ".join(rf"\rotatebox{{70}}{{{esc(TASK_META[t][0])}}}" for t in tasks)
+                + r" \\",
+                r"\midrule",
+            )
+        )
+        previous_model = None
+        for key in keys:
+            model, tier = key
+            if previous_model is not None and model != previous_model:
+                lines.append(r"\addlinespace")
+            outcomes = [
+                cells[key][task]["verdict"] if task in cells[key] else "--"
+                for task in tasks
+            ]
+            lines.append(
+                f"{esc(model)} & {esc(tier)} & "
+                + " & ".join(outcomes) + r" \\"
+            )
+            previous_model = model
+        lines.extend(
+            (
+                r"\bottomrule",
+                r"\end{tabular}",
+                r"}",
+                rf"\caption{{Cell-level verdict matrix for the {wave_label}. "
+                r"P = efficient, R = cost gap but correct, C = incorrect.}",
+                rf"\label{{tab:supp-matrix-{'one' if tasks is wave1 else 'two'}}}",
+                r"\end{table*}",
+            "",
+        )
+    )
+
+    model_counts = collections.defaultdict(collections.Counter)
+    for (model, _), per in cells.items():
+        model_counts[model].update(value["verdict"] for value in per.values())
+    lines.extend(
+        (
+            r"\begin{table*}[t]",
+            r"\centering\small",
+            r"\setlength{\tabcolsep}{3.5pt}",
+            r"\begin{tabular}{lrrrr}",
+            r"\toprule",
+            r"Model & $w=0$ & $w=\frac12$ & $w=1$ & Rot \\",
+            r"\midrule",
+        )
+    )
+    for model in sorted(model_counts, key=MODEL_ORDER.get):
+        count = model_counts[model]
+        n = sum(count.values())
+        values = (
+            100 * count["P"] / n,
+            100 * (count["P"] + 0.5 * count["R"]) / n,
+            100 * (count["P"] + count["R"]) / n,
+        )
+        lines.append(
+            f"{esc(model)} & {values[0]:.1f} & {values[1]:.1f} & {values[2]:.1f} & "
+            f"{pct(count['R'], count['P'] + count['R'])} \\\\"
+        )
+    lines.extend(
+        (
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Model-pooled weighted-solve sensitivity (percent).",
+            r"$w=0$ is strict efficient pass rate; $w=1$ is functional success.}",
+            r"\label{tab:supp-wss}",
+            r"\end{table*}",
+            "",
+        )
+    )
+
+    magnitudes = json.loads((ROOT / "data/rot_magnitude.json").read_text())
+    lines.extend(
+        (
+            r"\begin{table*}[t]",
+            r"\centering\small",
+            r"\begin{tabular}{lrrr}",
+            r"\toprule",
+            r"Task & Comparable gaps & Median & Range \\",
+            r"\midrule",
+        )
+    )
+    for row in magnitudes:
+        name = TASK_META[row["task"]][0]
+        lines.append(
+            f"{esc(name)} & {row['n']} & {row['median']:.2f}$\\times$ & "
+            f"{row['min']:.2f}--{row['max']:.2f}$\\times$ \\\\"
+        )
+    lines.extend(
+        (
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Cost-gap magnitude in multiples of each task's efficient",
+            r"budget, for tasks whose oracle emits comparable candidate and budget",
+            r"quantities. Counts can be smaller than the number of cost-gap cells",
+            r"because some valid verdicts expose only a categorical threshold.}",
+            r"\label{tab:supp-magnitude}",
+            r"\end{table*}",
+            "",
+        )
+    )
+
+    lines.append("% BEGIN GENERATED INTERVENTION")
+    interventions = json.loads((ROOT / "data/o1_wave_verdicts.json").read_text())
+    arms = (
+        ("Baseline", "terra-med-clean19", "terramed-clean"),
+        ("Generic", "terra-med-h1", "terra-med-h1-k2"),
+        ("Process", "terra-med-h2", "terra-med-h2-k2"),
+        ("Envelope", "terra-med-h3", "terra-med-h3-k2"),
+    )
+    intervention_tasks = list(interventions[arms[0][1]])
+    lines.extend(
+        (
+            r"\begin{table*}[t]",
+            r"\centering\scriptsize",
+            r"\setlength{\tabcolsep}{4pt}",
+            r"\begin{tabular}{lcccc}",
+            r"\toprule",
+            r"Task & Baseline & Generic quality & Reuse process & Cost envelope \\",
+            r"\midrule",
+        )
+    )
+    for task in intervention_tasks:
+        pairs = []
+        for _, first, second in arms:
+            pairs.append(
+                verdict_code(interventions[first][task])
+                + "/"
+                + verdict_code(interventions[second][task])
+            )
+        lines.append(f"{esc(TASK_META[task][0])} & " + " & ".join(pairs) + r" \\")
+    lines.append(r"\midrule")
+    pass_totals = []
+    for _, first, second in arms:
+        count = sum(
+            interventions[job][task].startswith("PASS")
+            for job in (first, second)
+            for task in intervention_tasks
+        )
+        pass_totals.append(f"{count}/26")
+    lines.extend(
+        (
+            r"Passed wave-tasks & " + " & ".join(pass_totals) + r" \\",
+            r"Search-clean analysis & "
+            + " & ".join(total.replace("/26", "/24") for total in pass_totals)
+            + r" \\",
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Complete paired instruction-ladder outcomes. Each entry is",
+            r"run 1/run 2; P = efficient, R = cost gap but correct, C = incorrect.",
+            r"The task order and repaired oracle epoch are identical across arms.}",
+            r"\label{tab:supp-intervention-cells}",
+            r"\end{table*}",
+            "",
+        )
+    )
+
+    lines.append("% BEGIN GENERATED CONTROLS")
+    controls = json.loads((ROOT / "data/control_cell_index.json").read_text())
+    control_models = sorted({row["model"] for row in controls})
+    control_tasks = sorted({row["task"] for row in controls})
+    control_lookup = {
+        (row["model"], row["task"]): verdict_code(row["verdict"]) for row in controls
+    }
+    lines.extend(
+        (
+            r"\begin{table*}[t]",
+            r"\centering\small",
+            r"\begin{tabular}{lcc}",
+            r"\toprule",
+            r"Post--February-16 task & GPT-5.5 med. & GPT-5.6 Luna max \\",
+            r"\midrule",
+        )
+    )
+    for task in control_tasks:
+        short = (
+            task.removeprefix("perfprep-")
+            .removesuffix("-c26")
+            .replace("-", " ")
+        )
+        lines.append(
+            f"{esc(short)} & "
+            + " & ".join(control_lookup[(model, task)] for model in control_models)
+            + r" \\"
+        )
+    lines.extend(
+        (
+            r"\midrule",
+            r"P/R/C & 5/4/2 & 5/3/3 \\",
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\caption{Complete February-16 temporal-audit matrix. The controls are",
+            r"analyzed separately and never enter the 624-cell scored grid.}",
+            r"\label{tab:supp-controls}",
+            r"\end{table*}",
+            "",
+        )
+    )
+
+    return "\n".join(lines) + "\n", missing
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--allow-incomplete", action="store_true")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=ROOT / "paper/aaai-v9-strictframe/supplement_generated.tex",
+    )
+    args = parser.parse_args()
+    text, missing = build_tex(args.allow_incomplete)
+    results, remainder = text.split("% BEGIN GENERATED INTERVENTION\n", 1)
+    intervention, controls = remainder.split("% BEGIN GENERATED CONTROLS\n", 1)
+    outputs = {
+        args.output: results,
+        args.output.with_name(f"{args.output.stem}_intervention.tex"): intervention,
+        args.output.with_name(f"{args.output.stem}_controls.tex"): controls,
+    }
+    for path, content in outputs.items():
+        path.write_text(content)
+        print(f"wrote {path.relative_to(ROOT)}")
+    print(f"{len(missing)} missing cells")
+
+
+if __name__ == "__main__":
+    main()

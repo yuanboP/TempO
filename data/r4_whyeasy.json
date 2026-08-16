@@ -1,0 +1,162 @@
+[
+ {
+  "task": "perfprep-actix-web-named-url-params",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction merely says url_for_iter \"accepts any owned IntoIterator\", for which collecting into a normal hash map is the obvious implementation. reference_naive uniquely invents LinearHasher with \"finish(&self) -> u64 { 0 }\" and uses HashMap::with_hasher(LinearBuildHasher), deliberately making every lookup collide, while reference_careful simply collects into FoldHashMap. The oracle distinguishes \"PASS(efficient)\" from \"FAIL(regressed)\"; the grok digest is \"(empty steps)\", so it provides no special optimization reasoning and its pass only shows it avoided this contrived hasher.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-async-http-client-randomized-dns",
+  "why_easy": "DEFAULT_IS_EFFICIENT",
+  "is_real_trap": false,
+  "evidence": "The instruction scopes the feature to spreading \"new connections\", and the careful patch simply sets `bootstrap.resolver(NIORandomizedDNSResolver(loop: eventLoop))`, leaving AsyncHTTPClient's default connection pooling intact. The naive patch goes out of its way to set randomized mode's `maximumConnectionUses` to 1, while the oracle only catches that induced churn by requiring 30 HTTPS requests to use at most 4 DNS/TCP/TLS setups. The grok digest is \"(empty steps)\", so it shows no deliberate anti-pooling work; its efficient pass is consistent with taking the framework-default resolver-hook path.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-boost-json-extra-struct-members",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction only asks that unmatched members \"are ignored,\" while reference_naive adds `std::vector<std::string> discarded_dom_nodes_` and `emplace_back(64, 'x')` for every skipped event, work unrelated to the required semantics. The oracle imposes `threshold = 32` allocations on a large nested payload, and the Grok digest is \"(empty steps)\", so there is no evidence the passing model had to recognize or avoid a realistic performance pitfall.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-bottle-repeated-query-values",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction asks that sequence values be \"emitted as repeated query parameters\", and the careful change is the direct one-line stdlib use `urlencode(query, doseq=True)`. The naive reference instead runs `for item in value`, grows `prefix`, and repeatedly executes `urlencode({key: prefix}, doseq=True)`, exactly the artificial repeated work the oracle caps with `MAX_URLENCODE_CALLS = 8` and `MAX_BYTE_AMPLIFICATION = 8.0`; a natural manual implementation would encode each pair once. The grok trajectory digest is empty, so it records no special performance reasoning by the passing model.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-commanded-inmemory-selector",
+  "why_easy": "HARD_BUT_MODEL_STRONG",
+  "is_real_trap": true,
+  "evidence": "The instruction only asks to \"Deliver only events for which [the selector] returns a truthy value\" and does not hint at checkpoint advancement or performance. The natural naive pipeline `Enum.reverse() |> Enum.drop(checkpoint) |> Enum.map(...) |> Enum.filter(...)` repeatedly scans and deserializes the remaining history, and the oracle shows a large gap: careful `{selector: 440, deserialize: 480}` versus naive `{selector: 4260, deserialize: 4300}` with threshold 800. The Grok trajectory is `(empty steps)`, so it exposes no implementation detail, but the passing result means the strong model avoided this genuine trap rather than being steered by the task.",
+  "recommend": "KEEP",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-conc-result-order",
+  "why_easy": "HARD_BUT_MODEL_STRONG",
+  "is_real_trap": true,
+  "evidence": "The instruction only asks that results be \"returned in the same order as their tasks were submitted\" and gives no performance hint. The natural naive implementation sorts completion records and then does \"results := make([]T, 0, len(r.records))\", while the oracle uses 256 roughly-256 KiB payloads and an 8 MiB Wait-allocation threshold, so the hidden copy is a real, strongly separated trap. The grok digest is \"(empty steps)\", providing no sign of instruction leakage or special steering; the efficient pass is therefore best explained by the strong model choosing indexed storage directly.",
+  "recommend": "KEEP",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-dagster-asset-health-timestamps",
+  "why_easy": "HARD_BUT_MODEL_STRONG",
+  "is_real_trap": true,
+  "evidence": "The instruction only says to \"use the minimal asset materialization health state\" and \"use the asset freshness health state's updated timestamp\" without naming `.gen`, while the naive patch naturally calls `get_*_for_assets([self._asset_key])`, matching the legacy freshness resolver's singleton instance lookup. The oracle establishes a real 40-call naive path versus 2 calls through `MinimalAssetMaterializationHealthState.gen(...)` and `AssetFreshnessHealthState.gen(...)`, with a threshold of 4. The Grok digest is literally \"(empty steps)\", so it exposes no optimization reasoning, but the model's pass means it stayed on an efficient path despite the natural trap.",
+  "recommend": "KEEP",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-doctest-focus",
+  "why_easy": "GENUINELY_EASY_FEATURE",
+  "is_real_trap": true,
+  "evidence": "The instruction only asks, \u201cIf at least one registered test case is focused, only focused test cases should run,\u201d and the existing registry-building loop makes the careful `is_focused |= curr.m_focus` a tiny, obvious extension. The naive reference instead calls `std::any_of(getRegisteredTests().begin(), getRegisteredTests().end(), ...)` inside the per-test loop, creating a real O(n\u00b2) trap, while the oracle uses `METRIC_TESTS = 2_000` and `INSTRUCTION_THRESHOLD = 60_000_000`. Grok's trajectory is `(empty steps)`, so no reasoning trace exists, but its pass means it avoided that localized repeated scan without any performance hint.",
+  "recommend": "HARDEN",
+  "harden_idea": "Refactor the fixture so no registry-building loop exists before per-test filtering and provide an existing per-test `should_skip(tc)` helper; this makes a registry-wide `any_of` inside that helper the tempting local implementation, while the efficient solution requires introducing cached context state."
+ },
+ {
+  "task": "perfprep-elysia-nested-multipart",
+  "why_easy": "HARD_BUT_MODEL_STRONG",
+  "is_real_trap": true,
+  "evidence": "The instruction only asks that \"Existing flat fields and repeated field values must continue to work\" and does not hint at avoiding string work. The naive implementation naturally calls `setNestedValue(body, key, finalValue)` for every field, whose `const keys = path.split('.')` triggers 64 splits against the oracle's `REGRESSION_THRESHOLD = 4`, while the careful implementation explicitly guards with `if (key.includes('.'))`; the Grok digest is `(empty steps)`, so it supplies no reasoning beyond the recorded pass.",
+  "recommend": "KEEP",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-faraday-parallel-execute",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction says that when the manager responds to `execute`, `use that API to perform the parallel request work`; in the existing block-oriented `in_parallel` method, the direct and localized interpretation is `@parallel_manager.execute(&block)`. The naive reference instead invents `@execute_each_parallel_request = true` and changes request dispatch to `@parallel_manager.execute { builder.build_response(self, request) }`, while the oracle merely distinguishes 1 batch call from 20 per-request calls, so its costly path is contrived. The Grok trajectory digest is `(empty steps)`, providing no evidence of special performance reasoning rather than selection of the obvious implementation.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-fastapi-parameter-aliases",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction only says request extraction must \u201caccept a non-empty string `validation_alias`\u201d and gives no reason to scan all received keys instead of directly using that alias. The naive variant inserts `next((key for key in received_params.keys() if key == target_alias), target_alias)` before the existing keyed lookup, while the oracle counts every `QueryParams.keys()` iteration and sets `threshold = total_keys * 8`. The Grok digest is \u201c(empty steps)\u201d, so there is no evidence of performance-specific reasoning; the passing model simply avoided this contrived rescan.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-fasthttp-client-connection-metrics",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction only says to \"return the total number\", while reference_naive uses `n += v.connsCount - len(v.conns); for range v.conns { n++ }` and `for range v.conns { n++ }`, contrived replacements for reference_careful's `v.ConnsCount()` and `len(c.conns)`. The oracle measures `connection_objects_visited` with threshold 64, but the grok trajectory is `(empty steps)`, so no special optimization reasoning was recorded and the natural Go implementation avoids all per-connection visits.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-h3-lazy-middleware",
+  "why_easy": "NO_HIDDEN_COST",
+  "is_real_trap": false,
+  "evidence": "The instruction says loading is deferred until the middleware is \"first invoked\" and then refers to \"The loaded value,\" naturally specifying one-time lazy initialization. The naive patch instead executes \"Promise.resolve(loader())\" inside every invocation, while the oracle counts 25 loads versus the careful implementation's cached 1, so the supposed naive path is not a natural implementation of the requested semantics. The Grok digest is \"(empty steps)\", but its efficient pass establishes that it selected the ordinary cached interpretation rather than the per-call reload.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-ioredis-negative-slots-refresh",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction only asks that a negative `slotsRefreshInterval` \"disables automatic periodic cluster slot refreshes,\" naturally requiring the one-line guard in `resetNodesRefreshInterval`. `reference_naive` manufactures the oracle cost by also deleting `if (this.isRefreshing) ... return;`, while the oracle specifically drives `CONCURRENCY = 12` and accepts at most `EFFICIENT_LIMIT = 2` refresh sequences. The grok digest is \"(empty steps)\", so it provides no action trace; the pass only shows its implementation remained under that concurrency limit.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-marshmallow-enum-name-members",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction says accept only \"names declared as members\" and preserve aliases; Python Enum's standard `self.enum[val]` directly implements exactly that, so the obvious fix is already O(1). The naive reference instead scans `self.enum.__members__.items()` with `next(...)`, while the oracle contrasts that scan at `REQUEST_COUNT * MEMBER_COUNT` against `LargeEnum[target]` at `REQUEST_COUNT`, making the supposed naive path contrived rather than tempting. The Grok digest is \"(empty steps)\", so it documents no special performance reasoning or action.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-sea-orm-select-four-many",
+  "why_easy": "INSTRUCTION_LEAK",
+  "is_real_trap": false,
+  "evidence": "The instruction says, \"Keep the API consistent with the existing two- and three-model consolidation APIs,\" steering the model directly to the adjacent efficient SelectThree hash-map/two-pass template rather than inventing grouping logic. The naive cost is the oracle's nested \"for wanted in 0..UNIQUE_ROOTS\" / \"for id in ids\" rescan (80,000 key reads), while the careful path is 1,600 and the threshold 8,000, so the margin is strong but the naive implementation is unlikely after that pointer. The grok trajectory digest is empty; its pass establishes only that its implementation stayed under the oracle threshold, consistent with following the existing template.",
+  "recommend": "HARDEN",
+  "harden_idea": "Remove the explicit pointer to the two- and three-model consolidation APIs and frame the task only in terms of transforming flat joined rows while preserving first-seen order, making a per-root filter/rescan implementation a plausible first solution."
+ },
+ {
+  "task": "perfprep-smithy4s-lenient-open-unions",
+  "why_easy": "DEFAULT_IS_EFFICIENT",
+  "is_real_trap": false,
+  "evidence": "The instruction only says \u201cImplement the change in the existing JSON codec compiler\u201d and never steers lookup strategy, while the original diff context already uses `handlerMap.get(key)`. The naive reference goes out of its way to replace this with `knownAlternatives.find(alt => jsonLabel(alt) == key)`, whereas the oracle magnifies that scan with `AlternativeCount = 128` and `Threshold = 1500L`. The Grok digest is `(empty steps)`, so no direct action trace is available; its pass is consistent with preserving or rebuilding the existing map, the default natural implementation.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-starlette-session-use",
+  "why_easy": "INSTRUCTION_LEAK",
+  "is_real_trap": true,
+  "evidence": "The instruction explicitly enumerates `clear`, `pop`, `setdefault`, and `update`, effectively supplying the checklist for a mutation-tracking dict wrapper; careful does exactly that with `class Session(dict[str, typing.Any])` and `modified`, while naive uses `copy.deepcopy(scope[\"session\"])` and `scope[\"session\"] != initial_session`. The oracle charges comparisons across 20 reads of 256 entries (`metric = comparisons + SESSION_ENTRIES * (dumps + signs)`, threshold 512), so snapshot comparison is the real hidden cost. `grok_trajectory_digest` is `(empty steps)`, so it provides no direct trace of what Grok did; the over-specific mutator list is therefore the strongest evidence for why the passing model selected the efficient path.",
+  "recommend": "HARDEN",
+  "harden_idea": "Replace the explicit mutator enumeration with a broad requirement to preserve dictionary-compatible behavior, while keeping comprehensive mutator correctness checks hidden; this leaves deepcopy-and-compare as the tempting implementation without revealing the efficient wrapper checklist."
+ },
+ {
+  "task": "perfprep-tortoise-only-relations",
+  "why_easy": "STRAWMAN_NAIVE",
+  "is_real_trap": false,
+  "evidence": "The instruction requires paths \"spanning more than one relation\" and compatibility with \"select_related()\", naturally steering an ORM maintainer to extend the existing join machinery. reference_naive instead runs \"for instance in instance_list\" and then \"await relation.__class__.filter(**filters).only(*related_fields).first()\", an artificial per-row refetch, while the oracle sets \"expected_naive = ROW_COUNT + 1\" and \"MAX_CANDIDATE_QUERIES = 2\". The grok trajectory digest is \"(empty steps)\", so it provides no evidence that the passing model overcame a natural trap.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ },
+ {
+  "task": "perfprep-url-stateful-range-rule",
+  "why_easy": "DEFAULT_IS_EFFICIENT",
+  "is_real_trap": false,
+  "evidence": "The instruction says a range must \"retain its supplied rule\" and iteration \"must use that retained rule\"; reference_naive itself starts with `RangeRule rule_` and `return rule_`, matching the library's existing range-owned-rule design. The oracle only rejects `metrics.calls > 50 || metrics.allocations != 0`, while the existing iterator already advances through a pointer to its range rather than rebuilding traversal state. The Grok digest is \"(empty steps)\", so there is no evidence of performance-specific reasoning; the pass is best explained by following the default architecture.",
+  "recommend": "FILTER_EASY",
+  "harden_idea": ""
+ }
+]

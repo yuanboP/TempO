@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+import base64
+import pathlib
+import subprocess
+import sys
+import zlib
+
+repo = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/workspace/actix-web")
+patch = zlib.decompress(base64.b85decode("c-pmBZExE+4E~;9LEwPSMjR(=leSZPS+}mY6??&<-MSCM;3>A;7<KGSme=*V{P!az*>PT$wdiJ`t}Id%rH6dTL`fV&r*oMo;9VZ7<a_5@jJkykyHb2DMWK9I!04x<R+2^HJMjJ!J{XK5-|z9Ay`Am-5FYn>yZwHv)9Gxm+-kSmo2(xlLFciz3+>0=6F53*L0JeWRK(bA3+M?&n&QWqh&{m9F@Ea7+fvQER)<vLiSi&5%4@atiabpP?w4l;W3PBIe#@s;M4Dza#(6aRyiC%FbcFPP{?Dvjo6`=+kg>DSeiTaLXm+6e-tKRc=iB{(x6?=GA(>25c%{_z%p4Hx8T3k##=aCqUdm7e6FzlZzm#bZ=h7h=o`6q;2O<>{k*UHpOJ^-G4t2X-cquX=xe^6%_;B_Ha4n8#T?CbByuc*8gy;sRlMue~6g`0}af3Re8<=v5>Pkqx%r~~D<p|;otUKh~;cE{rJUAaZMuVO$?dJTO3^1IfE2$?d_fcT4zBXmGT<8oDz@kjmA@0c72Z@N{%bpH#JCQP%L!*9;(1^MH*UUu6C`X-Z#-8i{hv>u*+Hmp}U$k$-qYDPl3Je&n)0jVJ&_v$|Zs+n1fa$OGptTKX?R$b2%X~s0bu?ZLl%_n9#d??$l-tWaeE?3UzXg|5G?c0QRFP^f4{<Pozri8@+~&3a9suu%6J61-fP!V9YLpf+sukxe-j9<45T|h-0gj4flB8UM%Hd0c1sJRH-2DQhQUOwN$TJvGu8OD?ZD43T&RTjl^Ol=O{r+Hge~<fq+!On}#|Im^*{)qn%vNStd2cN%Ys#(AJI=2yBGt^T0n`H&&AcXuSM0rsrNOc^V;?1g2fTpb7mRJ*Le3g|eT#$*9|gaf8MX#<q8(jm2Hy4_u{E73B*0N$P-N?nUy61QWQAe_Qf(5CkRiuEyLcJ=`|SOz;LXW9M(q2az`)<`lS=!qPmz$xH{l$od4}=#Lc|;s%>CSIV>Fkcf;UMfxNMy2fXHJ(*qGN9rlG9kbj3uK9_nT)?CqdSE5`I)V;s`LV65jIO&*#G&T(LnnH!|1X{OGiS?%14UyBxSzc|T~V%*rN-0e3v=q-^bF1e;)aJD9xJSLli(G4;xvf8I||Fa9X)&*F-?@@V)x2?I;Uh0`mXbiZjKu@_srpQ<=L!3MlGyR?pn%y05uwU2sH72TO<}QBw`Bi|azZzMLz01`}mY0{~lZus|9#rMNW;V?oSRDfNaqM6)dgSeRQ>FO{f!WRgQylWRZV(D_NqgHy!LO~&%^r_Mcm<!<QX28?m(O~$NGP79xL=at=R_a$LHz}umAZ)euD`eUxNqC>=Q@p4D2*xRC|$u^pyNk_xHNYultc6G()`b3t%_KTxqtF9i`=J6OJ$y`fcQU%Gv{1M3>C(%6EzM(KILJeZk#65xgPwWbmSp2ZI(ykNApBAOepYea;-|uzE$O>8!(YhHGHc!zErYT45+clf+C*?2i2F9W_Q1!waM82)5(Z!Kw?`aO3G#jIPd%Jo{ePd-syPPKJo$ic>2)%yH9)h;Es~=vGN@^sfK=n9+;NW^=<pY*x`i;4};;*aSs+PPynZSepOD<hUFuhQMT5u)a?ZmdZ{nIE0IM`odgH#BGUdM(eY^d+%2=*T`i@HA#5;S1Fep028Iak0$Z~V((#=UFN94G1`c+EhmQg*+(Z0x@kWwZ%ltxdsfvK^#d*|y<Sy4!40+w4KwPG&NhbQOguPd0+D9GW^ot3>;#niZ$o!%$@{1PY_IP4{ZX+NYgy8>;x(sa"))
+subprocess.run(["patch", "-p1", "--forward", "--batch"], cwd=repo, input=patch, check=True)

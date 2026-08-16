@@ -1,0 +1,616 @@
+diff --git a/entc/gen/template/builder/query.tmpl b/entc/gen/template/builder/query.tmpl
+index 780422f3..a262b091 100644
+--- a/entc/gen/template/builder/query.tmpl
++++ b/entc/gen/template/builder/query.tmpl
+@@ -221,9 +221,20 @@ func ({{ $receiver }} *{{ $builder }}) AllX(ctx context.Context) []*{{ $.Name }}
+ 			{{ $receiver }}.Unique(true)
+ 		}
+ 		ctx = setContextOp(ctx, {{ $receiver }}.ctx, ent.OpQueryIDs)
+-		if err = {{ $receiver }}.Select({{ $.Package }}.FieldID).Scan(ctx, &ids); err != nil {
+-			return nil, err
+-		}
++		{{- if and $.ID.HasValueScanner (eq $.Storage.Name "sql") }}
++			var nodes []*{{ $.Name }}
++			if nodes, err = {{ $receiver }}.Select({{ $.Package }}.FieldID).All(ctx); err != nil {
++				return nil, err
++			}
++			ids = make([]{{ $.ID.Type }}, len(nodes))
++			for i := range nodes {
++				ids[i] = nodes[i].ID
++			}
++		{{- else }}
++			if err = {{ $receiver }}.Select({{ $.Package }}.FieldID).Scan(ctx, &ids); err != nil {
++				return nil, err
++			}
++		{{- end }}
+ 		return ids, nil
+ 	}
+ 
+diff --git a/entc/gen/template/dialect/sql/create.tmpl b/entc/gen/template/dialect/sql/create.tmpl
+index 3f871e44..32b03799 100644
+--- a/entc/gen/template/dialect/sql/create.tmpl
++++ b/entc/gen/template/dialect/sql/create.tmpl
+@@ -28,24 +28,39 @@ func ({{ $receiver }} *{{ $builder }}) sqlSave(ctx context.Context) (*{{ $.Name
+ 		return nil, err
+ 	}
+ 	{{- if $.HasCompositeID }}
+-	{{- else if or $.ID.Type.ValueScanner (not $.ID.Type.Numeric) }}
++	{{- else if or $.ID.HasValueScanner $.ID.Type.ValueScanner (not $.ID.Type.Numeric) }}
+ 		if _spec.ID.Value != nil {
+-			{{- /* If the ID type is not a pointer, but implements the ValueScanner interface (e.g. UUID fields). */}}
+-			{{- if and $.ID.Type.ValueScanner (not $.ID.Type.RType.IsPtr) }}
+-				if id, ok := _spec.ID.Value.(*{{ $.ID.Type }}); ok {
+-					_node.ID = *id
+-			{{- else }}
+-				if id, ok := _spec.ID.Value.({{ $.ID.Type }}); ok {
+-					_node.ID = id
+-			{{- end }}
+-			{{- if $.ID.Type.ValueScanner }}
+-				} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
++			{{- if $.ID.HasValueScanner }}
++				sv, ok := _spec.ID.Value.(field.ValueScanner)
++				if !ok {
++					sv = {{ $.ID.ScanValueFunc }}()
++					if err := sv.Scan(_spec.ID.Value); err != nil {
++						return nil, err
++					}
++				}
++				if value, err := {{ $.ID.FromValueFunc }}(sv); err != nil {
+ 					return nil, err
+-			{{- else  }}
+ 				} else {
+-					return nil, fmt.Errorf("unexpected {{ $.Name }}.ID type: %T", _spec.ID.Value)
+-			{{- end }}
++					_node.ID = value
++				}
++			{{- else }}
++				{{- /* If the ID type is not a pointer, but implements the ValueScanner interface (e.g. UUID fields). */}}
++				{{- if and $.ID.Type.ValueScanner (not $.ID.Type.RType.IsPtr) }}
++					if id, ok := _spec.ID.Value.(*{{ $.ID.Type }}); ok {
++						_node.ID = *id
++				{{- else }}
++					if id, ok := _spec.ID.Value.({{ $.ID.Type }}); ok {
++						_node.ID = id
++				{{- end }}
++				{{- if $.ID.Type.ValueScanner }}
++					} else if err := _node.ID.Scan(_spec.ID.Value); err != nil {
++						return nil, err
++				{{- else  }}
++					} else {
++						return nil, fmt.Errorf("unexpected {{ $.Name }}.ID type: %T", _spec.ID.Value)
++				{{- end }}
+ 				}
++			{{- end }}
+ 		}
+ 	{{- else }}
+ 		{{- if $.ID.UserDefined }}
+@@ -78,7 +93,15 @@ func ({{ $receiver }} *{{ $builder }}) createSpec() (*{{ $.Name }}, *sqlgraph.Cr
+ 	{{- if and (not $.HasCompositeID) $.ID.UserDefined }}
+ 		if id, ok := {{ $mutation }}.{{ $.ID.MutationGet }}(); ok {
+ 			_node.ID = id
+-			_spec.ID.Value = {{ if and $.ID.Type.ValueScanner (not $.ID.Type.RType.IsPtr) }}&{{ end }}id
++			{{- if $.ID.HasValueScanner }}
++				vv, err := {{ $.ID.ValueFunc }}(id)
++				if err != nil {
++					return nil, nil, err
++				}
++				_spec.ID.Value = vv
++			{{- else }}
++				_spec.ID.Value = {{ if and $.ID.Type.ValueScanner (not $.ID.Type.RType.IsPtr) }}&{{ end }}id
++			{{- end }}
+ 		}
+ 	{{- end }}
+ 	{{- range $f := $.MutationFields }}
+@@ -194,8 +217,23 @@ func ({{ $receiver }} *{{ $builder }}) Save(ctx context.Context) ([]*{{ $.Name }
+ 				}
+ 				{{- if $.HasOneFieldID }}
+ 					mutation.{{ $.ID.BuilderField }} = &nodes[i].{{ $.ID.StructField }}
+-					{{- if or $.ID.IsString $.ID.IsUUID $.ID.IsBytes $.ID.IsOther }}
++					{{- if and (or $.ID.IsString $.ID.IsUUID $.ID.IsBytes $.ID.IsOther) (not $.ID.HasValueScanner) }}
+ 						{{- /* Do nothing, because these 4 types must be supplied by the user. */ -}}
++					{{- else if $.ID.HasValueScanner }}
++						if specs[i].ID.Value != nil {
++							sv, ok := specs[i].ID.Value.(field.ValueScanner)
++							if !ok {
++								sv = {{ $.ID.ScanValueFunc }}()
++								if err := sv.Scan(specs[i].ID.Value); err != nil {
++									return nil, err
++								}
++							}
++							if id, err := {{ $.ID.FromValueFunc }}(sv); err != nil {
++								return nil, err
++							} else {
++								nodes[i].ID = id
++							}
++						}
+ 					{{- else if or $.ID.Type.ValueScanner }}
+ 						if specs[i].ID.Value != nil {
+ 							if err := nodes[i].ID.Scan(specs[i].ID.Value); err != nil {
+diff --git a/entc/gen/template/dialect/sql/decode.tmpl b/entc/gen/template/dialect/sql/decode.tmpl
+index 27690c4c..f64e9054 100644
+--- a/entc/gen/template/dialect/sql/decode.tmpl
++++ b/entc/gen/template/dialect/sql/decode.tmpl
+@@ -11,8 +11,10 @@ in the LICENSE file in the root directory of this source tree.
+ 
+ {{ $ctypes := dict }}
+ {{ if $.HasOneFieldID }}
+-	{{ $idscantype := $.ID.NewScanType }}
+-	{{ $ctypes = set $ctypes $idscantype (list $.ID.Constant) }}
++	{{- if not $.ID.HasValueScanner }}
++		{{ $idscantype := $.ID.NewScanType }}
++		{{ $ctypes = set $ctypes $idscantype (list $.ID.Constant) }}
++	{{- end }}
+ {{ end }}
+ {{ range $f := $.Fields }}
+ 	{{- if $f.HasValueScanner }}
+@@ -31,6 +33,10 @@ func (*{{ $.Name }}) scanValues(columns []string) ([]any, error) {
+ 	values := make([]any, len(columns))
+ 	for i := range columns {
+ 		switch columns[i] {
++			{{- if and $.HasOneFieldID $.ID.HasValueScanner }}
++				case {{ $.Package }}.{{ $.ID.Constant }}:
++					values[i] = {{ $.ID.ScanValueFunc }}()
++			{{- end }}
+ 			{{- range $type, $columns := $ctypes }}
+ 				case {{ range $i, $c := $columns }}{{ if ne $i 0 }},{{ end }}{{ $.Package }}.{{ $c }}{{ end }}:
+ 					values[i] = {{ $type }}
+@@ -64,7 +70,7 @@ func ({{ $receiver }} *{{ $.Name }}) assignValues(columns []string, values []any
+ 		switch columns[i] {
+ 		{{- if $.HasOneFieldID }}
+ 			case {{ $.Package }}.{{ $.ID.Constant }}:
+-				{{- if or $.ID.IsString $.ID.IsBytes $.ID.HasGoType }}
++				{{- if or $.ID.IsString $.ID.IsBytes $.ID.HasGoType $.ID.HasValueScanner }}
+ 					{{- with extend $ "Idx" "i" "Field" $.ID "Rec" $receiver }}
+ 						{{ template "dialect/sql/decode/field" . }}
+ 					{{- end }}
+diff --git a/entc/gen/template/dialect/sql/predicate.tmpl b/entc/gen/template/dialect/sql/predicate.tmpl
+index 820be16b..66d950d2 100644
+--- a/entc/gen/template/dialect/sql/predicate.tmpl
++++ b/entc/gen/template/dialect/sql/predicate.tmpl
+@@ -7,13 +7,22 @@ in the LICENSE file in the root directory of this source tree.
+ {{/* gotype: entgo.io/ent/entc/gen.typeScope */}}
+ 
+ {{ define "dialect/sql/predicate/id" -}}
+-	sql.FieldEQ({{ $.ID.Constant }}, id)
++	{{- $arg := "id" }}
++	{{- with $.Scope.Arg }}
++		{{- $arg = . }}
++	{{- end -}}
++	sql.FieldEQ({{ $.ID.Constant }}, {{ $arg }})
+ {{- end }}
+ 
+ {{ define "dialect/sql/predicate/id/ops" -}}
+ 	{{- $op := $.Scope.Op -}}
+ 	{{- $storage := $.Scope.Storage -}}
+-	sql.Field{{ call $storage.OpCode $op }}({{ $.ID.Constant }}{{ if not $op.Niladic }},{{ if $op.Variadic }}ids...{{ else }}id{{ end }}{{ end }})
++	{{- $arg := "id" -}}
++	{{- if $op.Variadic }}{{ $arg = "ids" }}{{ end -}}
++	{{- with $.Scope.Arg -}}
++		{{- $arg = . -}}
++	{{- end -}}
++	sql.Field{{ call $storage.OpCode $op }}({{ $.ID.Constant }}{{ if not $op.Niladic }}, {{ $arg }}{{ if $op.Variadic }}...{{ end }}{{ end }})
+ {{- end }}
+ 
+ {{ define "dialect/sql/predicate/field" -}}
+diff --git a/entc/gen/template/dialect/sql/query.tmpl b/entc/gen/template/dialect/sql/query.tmpl
+index 70f01e4b..357f78f5 100644
+--- a/entc/gen/template/dialect/sql/query.tmpl
++++ b/entc/gen/template/dialect/sql/query.tmpl
+@@ -116,7 +116,15 @@ func ({{ $receiver }} *{{ $builder }}) sqlAll(ctx context.Context, hooks ...quer
+ 			byID := make(map[{{ $.ID.Type }}]*{{ $.Name }})
+ 			nids := make(map[{{ $e.Type.ID.Type }}]map[*{{ $.Name }}]struct{})
+ 			for i, node := range nodes {
+-				edgeIDs[i] = node.ID
++				{{- if $.ID.HasValueScanner }}
++					vv, err := {{ $.ID.ValueFunc }}(node.ID)
++					if err != nil {
++						return err
++					}
++					edgeIDs[i] = vv
++				{{- else }}
++					edgeIDs[i] = node.ID
++				{{- end }}
+ 				byID[node.ID] = node
+ 				if init != nil {
+ 					init(node)
+@@ -154,11 +162,29 @@ func ({{ $receiver }} *{{ $builder }}) sqlAll(ctx context.Context, hooks ...quer
+ 						if err != nil {
+ 							return nil, err
+ 						}
+-						return append([]any{new({{ $out }})}, values...), nil
++						{{- if $.ID.HasValueScanner }}
++							return append([]any{ {{ $.ID.ScanValueFunc }}() }, values...), nil
++						{{- else }}
++							return append([]any{new({{ $out }})}, values...), nil
++						{{- end }}
+ 					}
+ 					spec.Assign = func(columns []string, values []any) error {
+-						outValue := {{ with extend $ "Arg" "values[0]" "Field" $.ID "ScanType" $out }}{{ template "dialect/sql/query/eagerloading/m2massign" . }}{{ end }}
+-						inValue := {{ with extend $ "Arg" "values[1]" "Field" $e.Type.ID "ScanType" $in }}{{ template "dialect/sql/query/eagerloading/m2massign" . }}{{ end }}
++						{{- if $.ID.HasValueScanner }}
++							var outValue {{ $.ID.Type }}
++							{{- with extend $ "Arg" "values[0]" "Field" $.ID "ScanType" $out "Ident" "outValue" }}
++								{{ template "dialect/sql/query/eagerloading/m2massign" . }}
++							{{- end }}
++						{{- else }}
++							outValue := {{- with extend $ "Arg" "values[0]" "Field" $.ID "ScanType" $out }}{{ template "dialect/sql/query/eagerloading/m2massignexpr" . }}{{- end }}
++						{{- end }}
++						{{- if $e.Type.ID.HasValueScanner }}
++							var inValue {{ $e.Type.ID.Type }}
++							{{- with extend $ "Arg" "values[1]" "Field" $e.Type.ID "ScanType" $in "Ident" "inValue" }}
++								{{ template "dialect/sql/query/eagerloading/m2massign" . }}
++							{{- end }}
++						{{- else }}
++							inValue := {{- with extend $ "Arg" "values[1]" "Field" $e.Type.ID "ScanType" $in }}{{ template "dialect/sql/query/eagerloading/m2massignexpr" . }}{{- end }}
++						{{- end }}
+ 						if nids[inValue] == nil {
+ 							nids[inValue] = map[*{{ $.Name }}]struct{}{byID[outValue]: {}}
+ 							return assign(columns[1:], values[1:])
+@@ -215,47 +241,82 @@ func ({{ $receiver }} *{{ $builder }}) sqlAll(ctx context.Context, hooks ...quer
+ 				}
+ 			}
+ 		{{- else }}
+-			fks := make([]driver.Value, 0, len(nodes))
+-			nodeids := make(map[{{ $.ID.Type }}]*{{ $.Name }})
+-			for i := range nodes {
+-				fks = append(fks, nodes[i].ID)
+-				nodeids[nodes[i].ID] = nodes[i]
+-				{{- if $e.O2M }}
+-					if init != nil {
+-						init(nodes[i])
++			{{- if $.ID.HasValueScanner }}
++				{{- with $e.Type.UnexportedForeignKeys }}
++					query.withFKs = true
++				{{- end }}
++				{{- if and $e.Ref $e.Ref.Field }}
++					if len(query.ctx.Fields) > 0 {
++						query.ctx.AppendFieldOnce({{ $e.Type.Package }}.{{ $e.Ref.Field.Constant }})
+ 					}
+ 				{{- end }}
+-			}
+-			{{- with $e.Type.UnexportedForeignKeys }}
+-				query.withFKs = true
+-			{{- end }}
+-			{{- /* In case of custom field selection, ensure edge-fields used for binding below were selected. */}}
+-			{{- if and $e.Ref $e.Ref.Field }}
+-				if len(query.ctx.Fields) > 0 {
+-					query.ctx.AppendFieldOnce({{ $e.Type.Package }}.{{ $e.Ref.Field.Constant }})
++				for i := range nodes {
++					vv, err := {{ $.ID.ValueFunc }}(nodes[i].ID)
++					if err != nil {
++						return err
++					}
++					{{- if $e.O2M }}
++						if init != nil {
++							init(nodes[i])
++						}
++					{{- end }}
++					q := query.Clone()
++					{{- with $e.Type.UnexportedForeignKeys }}
++						q.withFKs = true
++					{{- end }}
++					q.Where(predicate.{{ $e.Type.Name }}(func(s *sql.Selector) {
++						s.Where(sql.EQ(s.C({{ $.Package }}.{{ $e.ColumnConstant }}), vv))
++					}))
++					neighbors, err := q.All(ctx)
++					if err != nil {
++						return err
++					}
++					for _, n := range neighbors {
++						assign(nodes[i], n)
++					}
+ 				}
+-			{{- end }}
+-			query.Where(predicate.{{ $e.Type.Name }}(func(s *sql.Selector) {
+-				s.Where(sql.InValues(s.C({{ $.Package }}.{{ $e.ColumnConstant }}), fks...))
+-			}))
+-			neighbors, err := query.All(ctx)
+-			if err != nil {
+-				return err
+-			}
+-			for _, n := range neighbors {
+-				{{- $fk := $e.ForeignKey }}
+-				fk := n.{{ $fk.StructField }}
+-				{{- if $fk.Field.Nillable }}
+-					if fk == nil {
+-						return fmt.Errorf(`foreign-key "{{ $fk.Field.Name }}" is nil for node %v`, n.ID)
++			{{- else }}
++				fks := make([]driver.Value, 0, len(nodes))
++				nodeids := make(map[{{ $.ID.Type }}]*{{ $.Name }})
++				for i := range nodes {
++					fks = append(fks, nodes[i].ID)
++					nodeids[nodes[i].ID] = nodes[i]
++					{{- if $e.O2M }}
++						if init != nil {
++							init(nodes[i])
++						}
++					{{- end }}
++				}
++				{{- with $e.Type.UnexportedForeignKeys }}
++					query.withFKs = true
++				{{- end }}
++				{{- if and $e.Ref $e.Ref.Field }}
++					if len(query.ctx.Fields) > 0 {
++						query.ctx.AppendFieldOnce({{ $e.Type.Package }}.{{ $e.Ref.Field.Constant }})
+ 					}
+ 				{{- end }}
+-				node, ok := nodeids[{{ if $fk.Field.Nillable }}*{{ end }}fk]
+-				if !ok {
+-					return fmt.Errorf(`unexpected referenced foreign-key "{{ $fk.Field.Name }}" returned %v for node %v`, {{ if $fk.Field.Nillable }}*{{ end }}fk, n{{ if $e.Type.HasOneFieldID }}.ID{{ end }})
++				query.Where(predicate.{{ $e.Type.Name }}(func(s *sql.Selector) {
++					s.Where(sql.InValues(s.C({{ $.Package }}.{{ $e.ColumnConstant }}), fks...))
++				}))
++				neighbors, err := query.All(ctx)
++				if err != nil {
++					return err
+ 				}
+-				assign(node, n)
+-			}
++				for _, n := range neighbors {
++					{{- $fk := $e.ForeignKey }}
++					fk := n.{{ $fk.StructField }}
++					{{- if $fk.Field.Nillable }}
++						if fk == nil {
++							return fmt.Errorf(`foreign-key "{{ $fk.Field.Name }}" is nil for node %v`, n.ID)
++						}
++					{{- end }}
++					node, ok := nodeids[{{ if $fk.Field.Nillable }}*{{ end }}fk]
++					if !ok {
++						return fmt.Errorf(`unexpected referenced foreign-key "{{ $fk.Field.Name }}" returned %v for node %v`, {{ if $fk.Field.Nillable }}*{{ end }}fk, n{{ if $e.Type.HasOneFieldID }}.ID{{ end }})
++					}
++					assign(node, n)
++				}
++			{{- end }}
+ 		{{- end }}
+ 		return nil
+ 	}
+@@ -431,7 +492,16 @@ func ({{ $receiver }} *{{ $builder }}) sqlQuery(ctx context.Context) *sql.Select
+ 	{{- $e := $.Scope.Edge }} {{/* the edge we need to genegrate the path to. */}}
+ 	{{- $ident := $.Scope.Ident -}}
+ 	{{- $receiver := $.Scope.Receiver -}}
+-	id := {{ $receiver }}.ID
++	{{- if $n.ID.HasValueScanner -}}
++		id := any({{ $receiver }}.ID)
++		vv, err := {{ $n.ID.ValueFunc }}({{ $receiver }}.ID)
++		if err != nil {
++			return nil, err
++		}
++		id = vv
++	{{- else -}}
++		id := {{ $receiver }}.ID
++	{{- end }}
+ 	step := sqlgraph.NewStep(
+ 		sqlgraph.From({{ $n.Package }}.Table, {{ $n.Package }}.{{ $n.ID.Constant }}, id),
+ 		sqlgraph.To({{ $e.Type.Package }}.Table, {{ $e.Type.Package }}.{{ if $e.Type.HasCompositeID }}{{ $e.Ref.ColumnConstant }}{{ else }}{{ $e.Type.ID.Constant }}{{ end }}),
+@@ -452,10 +522,28 @@ func ({{ $receiver }} *{{ $builder }}) sqlQuery(ctx context.Context) *sql.Select
+ 	{{ $ident }} = sqlgraph.Neighbors({{ $receiver }}.driver.Dialect(), step)
+ {{ end }}
+ 
+-{{ define "dialect/sql/query/eagerloading/m2massign" }}
+-	{{- $arg := $.Scope.Arg }}
+-	{{- $field := $.Scope.Field }}
+-	{{- $scantype := $.Scope.ScanType }}
++{{ define "dialect/sql/query/eagerloading/m2massign" -}}
++	{{- $arg := $.Scope.Arg -}}
++	{{- $field := $.Scope.Field -}}
++	{{- $scantype := $.Scope.ScanType -}}
++	{{- $ident := $.Scope.Ident -}}
++	{{- if $field.HasValueScanner }}
++		if value, err := {{ $field.FromValueFunc }}({{ $arg }}); err != nil {
++			return err
++		} else {
++			{{ $ident }} = value
++		}
++	{{- else if hasPrefix $scantype "sql" -}}
++		{{ $ident }} = {{ printf "%s.(*%s)" $arg $scantype | $field.ScanTypeField }}
++	{{- else -}}
++		{{ $ident }} = {{ if not $field.Nillable }}*{{ end }}{{ printf "%s.(*%s)" $arg $scantype }}
++	{{- end }}
++{{- end }}
++
++{{ define "dialect/sql/query/eagerloading/m2massignexpr" -}}
++	{{- $arg := $.Scope.Arg -}}
++	{{- $field := $.Scope.Field -}}
++	{{- $scantype := $.Scope.ScanType -}}
+ 	{{- if hasPrefix $scantype "sql" -}}
+ 		{{ printf "%s.(*%s)" $arg $scantype | $field.ScanTypeField -}}
+ 	{{- else -}}
+diff --git a/entc/gen/template/dialect/sql/update.tmpl b/entc/gen/template/dialect/sql/update.tmpl
+index 55bbdd9f..93f034ea 100644
+--- a/entc/gen/template/dialect/sql/update.tmpl
++++ b/entc/gen/template/dialect/sql/update.tmpl
+@@ -50,7 +50,15 @@ func ({{ $receiver }} *{{ $builder }}) sqlSave(ctx context.Context) (_node {{ if
+ 			if !ok {
+ 				return {{ $zero }}, &ValidationError{Name: "{{ $.ID.Name }}", err: errors.New(`{{ $pkg }}: missing "{{ $.Name }}.{{ $.ID.Name }}" for update`)}
+ 			}
+-			_spec.Node.ID.Value = id
++			{{- if $.ID.HasValueScanner }}
++				vv, err := {{ $.ID.ValueFunc }}(id)
++				if err != nil {
++					return {{ $zero }}, err
++				}
++				_spec.Node.ID.Value = vv
++			{{- else }}
++				_spec.Node.ID.Value = id
++			{{- end }}
+ 			if fields := {{ $receiver }}.fields; len(fields) > 0 {
+ 				_spec.Node.Columns = make([]string, 0, len(fields))
+ 				_spec.Node.Columns = append(_spec.Node.Columns, {{ $.Package }}.{{ $.ID.Constant }})
+diff --git a/entc/gen/template/meta.tmpl b/entc/gen/template/meta.tmpl
+index 8a6d8f2d..aa8fef88 100644
+--- a/entc/gen/template/meta.tmpl
++++ b/entc/gen/template/meta.tmpl
+@@ -98,8 +98,10 @@ const (
+ 		{{- if $.HasValueScanner }}
+ 		// ValueScanner of all {{ $.Name }} fields.
+ 		ValueScanner struct {
+-			{{- range $f := $.Fields }}
+-				{{- if $f.HasValueScanner }}
++			{{- $fields := $.Fields }}{{ if $.HasOneFieldID }}{{ if $.ID.UserDefined }}{{ $fields = append $fields $.ID }}{{ end }}{{ end }}
++			{{- range $f := $fields }}
++				{{- $idscan := and $.HasOneFieldID (eq $f.Name $.ID.Name) }}
++				{{- if and $f.HasValueScanner (or (not $idscan) (eq $.Storage.Name "sql")) }}
+ 					{{ $f.StructField }} field.TypeValueScanner[{{ $f.Type }}]
+ 				{{- end }}
+ 			{{- end }}
+diff --git a/entc/gen/template/runtime.tmpl b/entc/gen/template/runtime.tmpl
+index 415cb6dd..da84b3ac 100644
+--- a/entc/gen/template/runtime.tmpl
++++ b/entc/gen/template/runtime.tmpl
+@@ -165,8 +165,9 @@ func init() {
+ 		{{- end }}
+ 		{{- range $i, $f := $fields }}
+ 			{{- $desc := print $pkg "Desc" $f.StructField }}
++			{{- $idscan := and $n.HasOneFieldID (eq $f.Name $n.ID.Name) }}
+ 			{{- /* enum default values handled near their declarations (in type package). */}}
+-			{{- if or (and $f.Default (not $f.IsEnum)) $f.UpdateDefault $f.Validators $f.HasValueScanner }}
++			{{- if or (and $f.Default (not $f.IsEnum)) $f.UpdateDefault $f.Validators (and $f.HasValueScanner (or (not $idscan) (eq $n.Storage.Name "sql"))) }}
+ 				// {{ $desc }} is the schema descriptor for {{ $f.Name }} field.
+ 				{{- if $f.Position.MixedIn }}
+ 					{{ $desc }} := {{ print $pkg "MixinFields" $f.Position.MixinIndex }}[{{ $f.Position.Index }}].Descriptor()
+@@ -193,7 +194,7 @@ func init() {
+ 				// {{ $default }} holds the default value on update for the {{ $f.Name }} field.
+ 				{{ $default }} = {{ $desc }}.UpdateDefault.(func() {{ $f.Type }})
+ 			{{- end }}
+-			{{- with $f.HasValueScanner }}
++			{{- if and $f.HasValueScanner (or (not $idscan) (eq $n.Storage.Name "sql")) }}
+ 				{{- $valuescan := print $pkg ".ValueScanner." $f.StructField }}
+ 				{{ $valuescan }} = {{ $desc }}.ValueScanner.(field.TypeValueScanner[{{ $f.Type }}])
+ 			{{- end }}
+diff --git a/entc/gen/template/where.tmpl b/entc/gen/template/where.tmpl
+index 57280a8e..866b6030 100644
+--- a/entc/gen/template/where.tmpl
++++ b/entc/gen/template/where.tmpl
+@@ -17,23 +17,65 @@ in the LICENSE file in the root directory of this source tree.
+ {{ if .HasOneFieldID }}
+ 	// ID filters vertices based on their ID field.
+ 	func ID(id {{ $.ID.Type }}) predicate.{{ $.Name }} {
+-		return predicate.{{ $.Name }}(
+-			{{- $tmpl := printf "dialect/%s/predicate/id" $.Storage }}
+-			{{- xtemplate $tmpl $ -}}
+-		)
++		{{- if and $.ID.HasValueScanner (eq $.Storage.Name "sql") }}
++			vc, err := ValueScanner.{{ $.ID.StructField }}.Value(id)
++			return predicate.{{ $.Name }}OrErr(
++				{{- with extend $ "Arg" "vc" -}}
++					{{- $tmpl := printf "dialect/%s/predicate/id" $.Storage }}
++					{{- xtemplate $tmpl . -}}
++				{{- end -}}, err)
++		{{- else }}
++			return predicate.{{ $.Name }}(
++				{{- with extend $ "Arg" "id" -}}
++					{{- $tmpl := printf "dialect/%s/predicate/id" $.Storage }}
++					{{- xtemplate $tmpl . -}}
++				{{- end -}}
++			)
++		{{- end }}
+ 	}
+ 
+ 	{{ range $op := $.ID.Ops }}
+ 		{{ $arg := "id" }}{{ if $op.Variadic }}{{ $arg = "ids" }}{{ end }}
++		{{ $stringOp := eq $op.Name "EqualFold" "Contains" "ContainsFold" "HasPrefix" "HasSuffix" }}
+ 		{{ $func := printf "ID%s" $op.Name }}
+ 		// {{ $func }} applies the {{ $op.Name }} predicate on the ID field.
+ 		func {{ $func }}({{ $arg }} {{ if $op.Variadic }}...{{ end }}{{ $.ID.Type }}) predicate.{{ $.Name }} {
+-			return predicate.{{ $.Name }}(
+-				{{- with extend $ "Arg" $arg "Op" $op "Storage" $.Storage -}}
+-					{{ $tmpl := printf "dialect/%s/predicate/id/ops" $.Storage }}
+-					{{- xtemplate $tmpl . }}
+-				{{- end -}}
+-			)
++			{{- if and (eq $.Storage.Name "sql") $.ID.HasValueScanner (or $op.Variadic (not $op.Niladic)) }}
++				{{- if $op.Variadic }}
++					var (
++						err error
++						vcs = make([]any, len({{ $arg }}))
++					)
++					for i := range vcs {
++						if vcs[i], err = ValueScanner.{{ $.ID.StructField }}.Value({{ print $arg "[i]" }}); err != nil {
++							break
++						}
++					}
++					{{- $arg = "vcs" }}
++				{{- else }}
++					vc, err := ValueScanner.{{ $.ID.StructField }}.Value({{ $arg }})
++					{{- $arg = "vc" }}
++					{{- if $stringOp }}
++						{{- $arg = "vcs" }}
++						vcs, ok := vc.(string)
++						if err == nil && !ok {
++							err = fmt.Errorf("{{ $.ID.Name }} value is not a string: %T", vc)
++						}
++					{{- end }}
++				{{- end }}
++				return predicate.{{ $.Name }}OrErr(
++					{{- with extend $ "Arg" $arg "Op" $op "Storage" $.Storage -}}
++						{{ $tmpl := printf "dialect/%s/predicate/id/ops" $.Storage }}
++						{{- xtemplate $tmpl . }}
++					{{- end }}, err)
++			{{- else }}
++				return predicate.{{ $.Name }}(
++					{{- with extend $ "Arg" $arg "Op" $op "Storage" $.Storage -}}
++						{{ $tmpl := printf "dialect/%s/predicate/id/ops" $.Storage }}
++						{{- xtemplate $tmpl . }}
++					{{- end -}}
++				)
++			{{- end }}
+ 		}
+ 	{{ end }}
+ {{ end }}
+@@ -84,7 +126,7 @@ in the LICENSE file in the root directory of this source tree.
+ 				{{- if $op.Variadic }}
+ 					var (
+ 						err error
+-						v = make([]any, len({{ $arg }}))
++						v   = make([]any, len({{ $arg }}))
+ 					)
+ 					for i := range v {
+ 						if v[i], err = ValueScanner.{{ $f.StructField }}.Value({{ print $arg "[i]" }}); err != nil {
+diff --git a/entc/gen/type.go b/entc/gen/type.go
+index 252f0a62..62d8c877 100644
+--- a/entc/gen/type.go
++++ b/entc/gen/type.go
+@@ -260,11 +260,8 @@ func NewType(c *Config, schema *load.Schema) (*Type, error) {
+ 		}
+ 		// User defined id field.
+ 		if typ.ID != nil && tf.Name == typ.ID.Name {
+-			switch {
+-			case tf.Optional:
++			if tf.Optional {
+ 				return nil, errors.New("id field cannot be optional")
+-			case f.ValueScanner:
+-				return nil, errors.New("id field cannot have an external ValueScanner")
+ 			}
+ 			typ.ID = tf
+ 		} else {
+@@ -1427,6 +1424,10 @@ func (f Field) ScanType() string {
+ 
+ // HasValueScanner reports if any of the fields has (an external) ValueScanner.
+ func (t Type) HasValueScanner() bool {
++	sqlStorage := t.Config == nil || t.Storage == nil || t.Storage.Name == "sql"
++	if sqlStorage && t.ID != nil && t.ID.HasValueScanner() {
++		return true
++	}
+ 	for _, f := range t.Fields {
+ 		if f.HasValueScanner() {
+ 			return true
+diff --git a/entc/gen/type_test.go b/entc/gen/type_test.go
+index 64f716e2..86aad6b7 100644
+--- a/entc/gen/type_test.go
++++ b/entc/gen/type_test.go
+@@ -90,6 +90,15 @@ func TestType(t *testing.T) {
+ 	})
+ 	require.EqualError(err, "id field cannot be optional", "id field cannot be optional")
+ 
++	typ, err = NewType(&Config{Package: "entc/gen"}, &load.Schema{
++		Name: "T",
++		Fields: []*load.Field{
++			{Name: "id", Info: &field.TypeInfo{Type: field.TypeString}, ValueScanner: true},
++		},
++	})
++	require.NoError(err)
++	require.True(typ.HasValueScanner())
++
+ 	_, err = NewType(&Config{Package: "entc/gen"}, &load.Schema{Name: "Type"})
+ 	require.EqualError(err, "schema lowercase name conflicts with Go keyword \"type\"")
+ 	_, err = NewType(&Config{Package: "entc/gen"}, &load.Schema{Name: "Int"})

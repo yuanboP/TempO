@@ -1,0 +1,87 @@
+diff --git a/Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Factory.swift b/Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Factory.swift
+index a9679a3..4026519 100644
+--- a/Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Factory.swift
++++ b/Sources/AsyncHTTPClient/ConnectionPool/HTTPConnectionPool+Factory.swift
+@@ -486,6 +486,12 @@ extension HTTPConnectionPool.ConnectionFactory {
+                 nioBootstrap
+                 .connectTimeout(deadline - NIODeadline.now())
+                 .enableMPTCP(clientConfiguration.enableMultipath)
++            switch clientConfiguration.dnsResolver.backing {
++            case .system:
++                break
++            case .randomized:
++                bootstrap = bootstrap.resolver(NIORandomizedDNSResolver(loop: eventLoop))
++            }
+             if let localAddress = self.key.localAddress {
+                 do {
+                     let socketAddress = try SocketAddress(ipAddress: localAddress, port: 0)
+@@ -638,6 +644,12 @@ extension HTTPConnectionPool.ConnectionFactory {
+             var bootstrap = ClientBootstrap(group: eventLoop)
+                 .connectTimeout(deadline - NIODeadline.now())
+                 .enableMPTCP(clientConfiguration.enableMultipath)
++            switch clientConfiguration.dnsResolver.backing {
++            case .system:
++                break
++            case .randomized:
++                bootstrap = bootstrap.resolver(NIORandomizedDNSResolver(loop: eventLoop))
++            }
+             if let localAddress = key.localAddress {
+                 do {
+                     let socketAddress = try SocketAddress(ipAddress: localAddress, port: 0)
+diff --git a/Sources/AsyncHTTPClient/HTTPClient.swift b/Sources/AsyncHTTPClient/HTTPClient.swift
+index dbc4098..75af868 100644
+--- a/Sources/AsyncHTTPClient/HTTPClient.swift
++++ b/Sources/AsyncHTTPClient/HTTPClient.swift
+@@ -847,6 +847,21 @@ public final class HTTPClient: Sendable {
+         /// ``HTTPClient`` will still request certificates from the server for `example.com` and validate them as if we would connect to `example.com`.
+         public var dnsOverride: [String: String] = [:]
+ 
++        /// Controls which DNS resolver is used for hostname resolution.
++        ///
++        /// By default, the system resolver (`getaddrinfo`) is used, which returns addresses
++        /// in the order produced by the platform's `getaddrinfo` (typically following
++        /// RFC 6724 destination-address selection). Set to ``DNSResolver/randomized`` to
++        /// shuffle addresses for DNS-based load balancing with services that have multiple
++        /// A/AAAA records (e.g. Kubernetes headless services).
++        ///
++        /// - Note: This setting has no effect when connections run on an `NIOTSEventLoopGroup`,
++        ///   which is the default on Apple platforms (macOS 10.14+, iOS/tvOS 12+, watchOS 6+).
++        ///   Network.framework performs its own DNS resolution and does not expose a resolver hook.
++        ///   To use the randomized resolver there, pass a `MultiThreadedEventLoopGroup` via
++        ///   ``HTTPClient/EventLoopGroupProvider/shared(_:)``.
++        public var dnsResolver: DNSResolver = .system
++
+         /// Enables following 3xx redirects automatically.
+         ///
+         /// Following redirects are supported:
+@@ -1418,6 +1433,30 @@ extension HTTPClient.Configuration {
+         }
+     }
+ 
++    /// Controls which DNS resolver is used for hostname resolution.
++    public struct DNSResolver: Sendable, Hashable {
++        enum Backing: Sendable, Hashable {
++            case system
++            case randomized
++        }
++
++        let backing: Backing
++
++        private init(backing: Backing) {
++            self.backing = backing
++        }
++
++        /// Use the system's default DNS resolver (`getaddrinfo`).
++        /// Addresses are returned in the order produced by the platform's `getaddrinfo`,
++        /// typically following RFC 6724 destination-address selection.
++        public static let system: Self = .init(backing: .system)
++
++        /// Use a randomized DNS resolver that shuffles the addresses
++        /// returned by `getaddrinfo`. This enables DNS-based load balancing
++        /// for services with multiple A/AAAA records (e.g. Kubernetes headless services).
++        public static let randomized: Self = .init(backing: .randomized)
++    }
++
+     public struct HTTPVersion: Sendable, Hashable {
+         enum Configuration: String {
+             case http1Only

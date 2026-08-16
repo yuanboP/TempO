@@ -2,6 +2,8 @@
 per_task_headline.py: the re-adjudicated verdict when the trial was regraded,
 otherwise the trial's own verdict but only if it was graded after the oracle
 repair boundary. Trials that satisfy neither are left out rather than guessed.
+Trials exposed to scaffold-provided server search are also left out, matching
+the paper's eligibility rule.
 
 Output: data/trial_verdicts.json  {trial_id: "P"|"R"|"C"}
 """
@@ -12,6 +14,10 @@ UNMODIFIED = {'vue-stable-scoped-slots'}
 PAT = re.compile(r'"verdict":\s*"(PASS[^"]*|FAIL[^"]*)"'
                  r'|VERDICT:?\s+(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))'
                  r'|^(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))', re.M)
+SEARCH_EXPOSED = {
+    os.path.basename(row["trial"])
+    for row in json.load(open("data/excluded_runs.json"))["search_tool_trials"]
+}
 
 def rv(td):
     p = td + '/verifier/test-stdout.txt'
@@ -60,8 +66,11 @@ def trial_dir(log):
             return os.sep.join(parts[:i + 3])
     return os.path.dirname(os.path.dirname(log))
 
-out, missing = {}, 0
+out, missing, excluded = {}, 0, 0
 for r in json.load(open('data/stage_coding_targets.json')):
+    if r["trial"] in SEARCH_EXPOSED:
+        excluded += 1
+        continue
     td = trial_dir(r['log'])
     v = repaired.get(td)
     if v is None:
@@ -79,4 +88,5 @@ json.dump(out, open('data/trial_verdicts.json', 'w'), indent=1)
 import collections
 c = collections.Counter(out.values())
 print(f'resolved {len(out)} trials  P={c["P"]} R={c["R"]} C={c["C"]}  '
-      f'| {missing} left unresolved (pre-boundary, never regraded)')
+      f'| {excluded} search-exposed excluded | '
+      f'{missing} left unresolved (pre-boundary, never regraded)')

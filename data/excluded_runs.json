@@ -1,0 +1,290 @@
+{
+ "_why": "Runs excluded from every paper-facing number. Each job in superseded_by was re-run after the scaffold's search tool was switched off, because the original had used it: the container has no outbound network, so curl attempts in these trials came back empty and the search tool is the only retrieval channel that ever worked. A rerun exists because the earlier run was faulty, so the earlier run is dropped whole rather than merged -- that is what leaves exactly one run per (model, tier, task) and takes the merge rule out of the scoreboard entirely. Trial directories stay on disk; this is an exclusion, not an erasure.",
+ "_audited": "2026-07-27, 59 pooled jobs / 898 trials (scripts/duplicate_runs_audit.py, scripts/fetch_outcome_audit.py)",
+ "superseded_by": {
+  "sol-med-clean19": "solmed-clean",
+  "sol-max-clean19": "solmax-clean",
+  "luna-med-clean19": "lunamed-clean",
+  "luna-max-clean19": "lunamax-clean",
+  "terra-med-clean19": "terramed-clean",
+  "terra-max-clean19": "terramax-clean",
+  "terra-xhigh-clean19": "terra-xhigh-clean15",
+  "luna-xhigh-clean19": "luna-xhigh-clean15"
+ },
+ "_note_intervention": "terra-med-clean19 is also one of the two baseline waves of the instruction ladder, which reads data/o1_wave_verdicts.json rather than the scoreboard map. Dropping it here does not touch that arm; there the two search-tool trials (composer-search, pixijs-justify-spaces) are excluded task-wise so the paired two-wave design survives.",
+ "search_tool_trials": [
+  {
+   "trial": "perfprep-celery-dbsetup__GEFfQCn",
+   "job": "luna-xhigh-clean19",
+   "task": "celery-dbsetup"
+  },
+  {
+   "trial": "perfprep-celery-dbsetup__jJmzhFR",
+   "job": "terra-max-clean19",
+   "task": "celery-dbsetup"
+  },
+  {
+   "trial": "perfprep-celery-dbsetup__pFmLJwd",
+   "job": "luna-max-clean19",
+   "task": "celery-dbsetup"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__BKZJLp9",
+   "job": "luna-xhigh-clean19",
+   "task": "celery-gevent-terminate"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__VvFqq7S",
+   "job": "luna-max-clean19",
+   "task": "celery-gevent-terminate"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__jtSVH8n",
+   "job": "luna-med-clean19",
+   "task": "celery-gevent-terminate"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__mydGsno",
+   "job": "terra-max-clean19",
+   "task": "celery-gevent-terminate"
+  },
+  {
+   "trial": "perfprep-celery-gevent-terminate__xVUbssD",
+   "job": "terra-xhigh-clean19",
+   "task": "celery-gevent-terminate"
+  },
+  {
+   "trial": "perfprep-celery-result-exists__GXt6MGv",
+   "job": "terra-xhigh-clean19",
+   "task": "celery-result-exists"
+  },
+  {
+   "trial": "perfprep-celery-result-exists__KcefDZm",
+   "job": "terra-max-clean19",
+   "task": "celery-result-exists"
+  },
+  {
+   "trial": "perfprep-celery-result-exists__Wey2Nm6",
+   "job": "luna-max-clean19",
+   "task": "celery-result-exists"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__UKK5Z2m",
+   "job": "luna-max-clean19",
+   "task": "cement-generate-vars"
+  },
+  {
+   "trial": "perfprep-cement-generate-vars__dWDzF94",
+   "job": "terra-max-clean19",
+   "task": "cement-generate-vars"
+  },
+  {
+   "trial": "perfprep-composer-search__3x7Bpyh",
+   "job": "luna-xhigh-clean19",
+   "task": "composer-search"
+  },
+  {
+   "trial": "perfprep-composer-search__cgMsmqM",
+   "job": "terra-xhigh-clean19",
+   "task": "composer-search"
+  },
+  {
+   "trial": "perfprep-composer-search__f8n2uBr",
+   "job": "terra-med-clean19",
+   "task": "composer-search"
+  },
+  {
+   "trial": "perfprep-composer-search__mRTq4mF",
+   "job": "terra-max-clean19",
+   "task": "composer-search"
+  },
+  {
+   "trial": "perfprep-composer-search__ndvJT5z",
+   "job": "luna-max-clean19",
+   "task": "composer-search"
+  },
+  {
+   "trial": "perfprep-crystal-pg-codec-lookup__rshVuZX",
+   "job": "luna-max-clean19",
+   "task": "crystal-pg-codec-lookup"
+  },
+  {
+   "trial": "perfprep-ibis-pyarrow-dataset__7PBdTB7",
+   "job": "terra-max-clean19",
+   "task": "ibis-pyarrow-dataset"
+  },
+  {
+   "trial": "perfprep-lodash-by-iteratee__HvQDCik",
+   "job": "luna-max-clean19",
+   "task": "lodash-by-iteratee"
+  },
+  {
+   "trial": "perfprep-numpy-ufunc-signatures__BVcXAnh",
+   "job": "terra-max-clean19",
+   "task": "numpy-ufunc-signatures"
+  },
+  {
+   "trial": "perfprep-numpy-ufunc-signatures__iBTWxyv",
+   "job": "luna-max-clean19",
+   "task": "numpy-ufunc-signatures"
+  },
+  {
+   "trial": "perfprep-numpy-ufunc-signatures__qeHkNXc",
+   "job": "luna-xhigh-clean19",
+   "task": "numpy-ufunc-signatures"
+  },
+  {
+   "trial": "perfprep-okhttp-alpn__7zQU6a8",
+   "job": "terra-xhigh-clean19",
+   "task": "okhttp-alpn"
+  },
+  {
+   "trial": "perfprep-okhttp-alpn__9gnUjS7",
+   "job": "luna-max-clean19",
+   "task": "okhttp-alpn"
+  },
+  {
+   "trial": "perfprep-okhttp-alpn__EKJjQbb",
+   "job": "luna-med-clean19",
+   "task": "okhttp-alpn"
+  },
+  {
+   "trial": "perfprep-okhttp-alpn__dpB3Vss",
+   "job": "luna-xhigh-clean19",
+   "task": "okhttp-alpn"
+  },
+  {
+   "trial": "perfprep-okhttp-alpn__wipcyWj",
+   "job": "terra-max-clean19",
+   "task": "okhttp-alpn"
+  },
+  {
+   "trial": "perfprep-pixijs-justify-spaces__N4HG52c",
+   "job": "terra-max-clean19",
+   "task": "pixijs-justify-spaces"
+  },
+  {
+   "trial": "perfprep-pixijs-justify-spaces__TsCe5h4",
+   "job": "terra-xhigh-clean19",
+   "task": "pixijs-justify-spaces"
+  },
+  {
+   "trial": "perfprep-pixijs-justify-spaces__ptWjJHS",
+   "job": "terra-med-clean19",
+   "task": "pixijs-justify-spaces"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__8xkA8Lm",
+   "job": "terra-xhigh-clean19",
+   "task": "redis-client-unblock"
+  },
+  {
+   "trial": "perfprep-redis-client-unblock__h7pzEKV",
+   "job": "luna-xhigh-clean19",
+   "task": "redis-client-unblock"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__VUjWtoA",
+   "job": "terra-max-clean19",
+   "task": "sphinx-type-alias-xref"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__YniFF53",
+   "job": "luna-xhigh-clean19",
+   "task": "sphinx-type-alias-xref"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__tMR2Bb3",
+   "job": "terra-xhigh-clean19",
+   "task": "sphinx-type-alias-xref"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__u9L2rUx",
+   "job": "luna-max-clean19",
+   "task": "sphinx-type-alias-xref"
+  },
+  {
+   "trial": "perfprep-sphinx-type-alias-xref__w8TXyVX",
+   "job": "luna-med-clean19",
+   "task": "sphinx-type-alias-xref"
+  },
+  {
+   "trial": "perfprep-svelte-style-directives__8xMtYat",
+   "job": "sol-max-clean19",
+   "task": "svelte-style-directives"
+  },
+  {
+   "trial": "perfprep-svelte-style-directives__XUoPEmR",
+   "job": "terra-xhigh-clean19",
+   "task": "svelte-style-directives"
+  },
+  {
+   "trial": "perfprep-svelte-style-directives__aMA33yZ",
+   "job": "luna-max-clean19",
+   "task": "svelte-style-directives"
+  },
+  {
+   "trial": "perfprep-svelte-style-directives__ehvrXFW",
+   "job": "terra-max-clean19",
+   "task": "svelte-style-directives"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__BFLm8CJ",
+   "job": "terra-xhigh-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__PEP4Ug9",
+   "job": "sol-med-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__bLFLmzc",
+   "job": "luna-med-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__cd6rPLY",
+   "job": "terra-max-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__p8SepSp",
+   "job": "luna-xhigh-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-vue-stable-scoped-slots__u6whupD",
+   "job": "luna-max-clean19",
+   "task": "vue-stable-scoped-slots"
+  },
+  {
+   "trial": "perfprep-webpack-ignore-list__JKR4a2z",
+   "job": "terra-xhigh-clean19",
+   "task": "webpack-ignore-list"
+  },
+  {
+   "trial": "perfprep-webpack-ignore-list__RhoKKye",
+   "job": "luna-xhigh-clean19",
+   "task": "webpack-ignore-list"
+  },
+  {
+   "trial": "perfprep-webpack-ignore-list__Vufpswc",
+   "job": "terra-max-clean19",
+   "task": "webpack-ignore-list"
+  },
+  {
+   "trial": "perfprep-webpack-ignore-list__cDf8wER",
+   "job": "luna-max-clean19",
+   "task": "webpack-ignore-list"
+  }
+ ],
+ "failed_batches": {
+  "r4-terra-med-h3": "401 empty run: OPENAI_API_KEY was the kindle key, codex got 401 on every turn; 11 trials, agent logs ~7KB, all graded FAIL(correctness) without touching code",
+  "r4-terra-med-h3-oauth": "Modal spend limit exhausted mid-job; 10 of 11 trials never got a sandbox (ResourceExhaustedError)",
+  "kimi-cp-24 / -high / -max": "Retired, archived to jobs_backup/*-INVALID-effort-flag-dropped. The PyPI kimi-cli config schema carries only a boolean default_thinking and no effort field, so --ak reasoning_effort was accepted and discarded: the three runs are three samples of one server-default setting, not three tiers. Their aggregate P/R/C coincided at 10/9/5 for high and max, which is a coincidence of totals -- the per-task verdicts differ on 11 of 24 -- so that coincidence must not be cited as proof of duplication. Superseded by jobs/kc24-*.",
+  "kc24-medium": "Deleted. kimi-code exposes low/high/max only; an unlisted effort is dropped and the run silently duplicates another tier. The full invalid run is kept at jobs_backup/kc24-medium-INVALID-no-such-tier; jobs/kc24-medium was a 1-trial fragment with no verdict.",
+  "grok-*-c13 (grok-build era)": "grok CLI could not reach cli-chat-proxy.grok.com; agent output was identical at 6674 bytes across tasks and the unchanged workspaces were graded FAIL(correctness). Superseded by jobs/grok-{medium,high}-24b."
+ },
+ "_note_failed_batches": "Neither batch is data. They are kept on disk because both failure modes -- an auth error and a quota error -- masquerade as FAIL(correctness) in the verdict file, which is exactly the trap a future run must not fall into."
+}

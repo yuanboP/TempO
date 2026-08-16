@@ -1,0 +1,9 @@
+[
+ {
+  "task": "perfprep-simdjson-compiled-accessors",
+  "trust": "MISCLASS",
+  "recommend": "REGRADE",
+  "evidence": "The stdout says \"note=functional checks failed with exit 12\". The oracle's sole exit-12 branch is \"if (short_result.events == 0 || long_result.events == 0 || short_result.sink == 0 || long_result.sink == 0) return 12;\", which is a measurement/coverage guard rather than a functional check.",
+  "verifier_stdout": "note=functional checks failed with exit 12\nFAIL(correctness)\n"
+ }
+]

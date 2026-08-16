@@ -1,0 +1,294 @@
+{
+ "promises-delivered": {
+  "lane": "promises-delivered",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The purported verbatim failure-coder prompt omits the four-code taxonomy and leaves its template placeholder in place.",
+    "evidence": "{taxonomy}",
+    "why": "The locked main paper promises the full four-code implementation and coding protocol in the supplement, but this omission prevents reviewers from inspecting or reproducing the actual classification prompt.",
+    "fix": "Replace the placeholder with the exact taxonomy text supplied to the coder, preserving the actual prompt verbatim."
+   }
+  ],
+  "searched": "Checked every main-paper hit for supplement, deferred, reported in, gives the, and enumerated in against the oracle roster, discovery coverage, E1--E6 criteria, failure coding protocol and citations, and success codebook and quote audit in the supplied supplement source."
+ },
+ "duplication": {
+  "lane": "duplication",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The supplement re-summarizes all six oracle-validation criteria that the main paper already states rather than limiting itself to the deferred enumeration.",
+    "evidence": "SUPPLEMENT: \"Every final oracle is checked against the six recurrent instrument failure modes the paper defers here: E1 verdict conflation. Exception and abstention paths map to \\Ccode{} or \\Vcode{}. E2 over-pinning. The cost event is observed through a public or black-box boundary rather than an incidental API or patch shape. E3 thin margins. The deciding signal uses discrete counts or a wide calibrated separation between careful and naive controls. E4 silent abstention. A verdict requires one parseable metric and a positive instrument self-check. E5 environment fragility. Dependencies are pinned, outbound access is disabled, timeouts are explicit, and temporary state is isolated. E6 uncalibrated instruments. Known-careful and known-naive controls pass through the same measurement hook.\" MAIN: \"Every final oracle is checked against six recurrent instrument failure modes, enumerated in the supplement. The final protocol maps exceptions and indeterminate measurements away from cost-gap verdicts, and observes costs through public or black-box boundaries. It requires a parseable metric and a positive self-check, pins dependencies, and disables outbound access. Careful and naive controls run through the same measurement hook.\"",
+    "why": "E1, E2, E4, E5, and E6 repeat the main-paper descriptions almost clause for clause, and E3 repeats its counts-or-wide-separation description, contrary to the supplement-only scope rule.",
+    "fix": "Keep only the criterion names and details not already stated in the main paper, or remove the corresponding summary clauses from the supplement."
+   },
+   {
+    "severity": "concern",
+    "what": "The timing-oracle paragraph repeats the main paper's aggregate claims about two timing tasks, their separation, and Redis's growth guard band.",
+    "evidence": "SUPPLEMENT: \"Redis is the only scored oracle whose deciding signal is latency \\emph{growth}. It takes the median of five trials at 100 clients, at 10,000 clients, and again at 100 for stability; \\Pcode{} is at most $3\\times$, \\Rcode{} at least $15\\times$, and the entire range between them returns \\Ccode{} rather than a verdict. Fiber reports nanoseconds per operation against fixed controls separated by about $43\\times$, with a threshold seven times the careful control. Every other scored task decides from counts, bytes, allocations, or emitted work.\" MAIN: \"Two tasks measure physical time instead; both separate their controls by over $40\\times$ and clear their budgets by over $5\\times$, and one gates on latency \\emph{growth} inside a wide indeterminate band.\"",
+    "why": "The supplement adds exact workloads, but it also repeats every timing-oracle headline already present in the main paper.",
+    "fix": "Retain only the exact Redis workload and thresholds and the exact Fiber threshold, deleting the repeated aggregate characterization."
+   },
+   {
+    "severity": "nit",
+    "what": "The 651-candidate discovery count is printed in both documents.",
+    "evidence": "SUPPLEMENT: \"a broader deduplicated index contains 651 project--episode keys\" MAIN: \"Candidate discovery produced 651 deduplicated project leads.\"",
+    "why": "The main paper says the supplement reports discovery counts but already consumes the headline count, so repeating 651 adds no deferred information.",
+    "fix": "Delete 651 from the supplement and report only the additional lane, URL, and repository counts."
+   },
+   {
+    "severity": "concern",
+    "what": "The supplement redefines Pass, Rot, and the half-credit weighted solve score even though all three definitions already appear in the main paper.",
+    "evidence": "SUPPLEMENT: \"With $E$, $G$, and $C$ denoting efficient, cost-gap, and incorrect cells, respectively, the tables use the paper's definitions: $\\mathrm{Pass}=(E+G)/N$, $\\mathrm{Rot}=G/(E+G)$, $\\mathrm{WSS}_{1/2}=(E+\\tfrac12G)/N$.\" MAIN: \"\\emph{Pass} is functional correctness; \\emph{rot} is the fraction of correct solutions graded \\verdict{Fail}{cost-gap}, $|V_{\\textsc{Gap}}|/(|V_{\\textsc{Pass}}|+|V_{\\textsc{Gap}}|)$.\" MAIN: \"The weighted solve score gives a cost-gap solution half credit: $\\mathrm{WSS}_{1/2}=(|V_{\\textsc{Pass}}|+ \\tfrac12|V_{\\textsc{Gap}}|)/|V|$.\"",
+    "why": "These are definitions, not deferred cell-level results, and the supplement explicitly acknowledges that they are the paper's definitions.",
+    "fix": "Replace the displayed equations with a one-line pointer to the main paper's metric definitions."
+   },
+   {
+    "severity": "concern",
+    "what": "The effort-pair subsection repeats the main paper's primary 14-of-16 result, mean reduction, p-value, tie handling, and within-model construction.",
+    "evidence": "SUPPLEMENT: \"The paired comparison anchors on the verified \\emph{medium} tier and compares it with every higher tier within the same model and scaffold.\" SUPPLEMENT: \"14 of the 16 eligible pairs lower rot (mean reduction 10.7 percentage points; sign test $p=0.0042$; one tie).\" SUPPLEMENT: \"Ties remain in the denominator and do not count as an improvement.\" MAIN: \"Each system with a verified medium tier is compared against itself: medium against each higher tier, full-coverage cells only.\" MAIN: \"Among the \\NtierPairs{} resulting pairs, \\NtierBetter{} lower rot, by \\TierDelta{} on average (sign test $p{=}0.0042$, ties counted against the effect)\".",
+    "why": "Only the Kimi exclusion and lowest-available-tier sensitivity are new; the primary analysis is restated.",
+    "fix": "Start with the Kimi exception and sensitivity analysis, omitting the repeated primary-result sentence and construction."
+   },
+   {
+    "severity": "nit",
+    "what": "The supplement repeats that reported Codex trials had server-side search disabled.",
+    "evidence": "SUPPLEMENT: \"Scored Codex configurations set server-side web search to disabled.\" MAIN: \"every reported replacement was rerun with server-side search disabled.\"",
+    "why": "The setting is already established in the main experimental protocol; the supplement's useful new material begins with the system-specific exposure evidence.",
+    "fix": "Delete the first sentence of the Network Exposure Audit."
+   },
+   {
+    "severity": "concern",
+    "what": "The supplement repeats the main paper's failure-gate definitions and the conclusion that retrieval usually occurred without an explicit cost connection.",
+    "evidence": "SUPPLEMENT: \"F1: the trace does not retrieve the relevant evidence. F2: it retrieves the evidence but records no explicit connection to cost. F3: it explicitly recognizes and accepts the cost tradeoff.\" SUPPLEMENT: \"The \\NFcode{} cost-gap trajectories are overwhelmingly F2: the relevant mechanism is reached but not explicitly connected to cost.\" MAIN: \"Gate 1 Relevant mechanism reached?\" MAIN: \"Gate 2 Explicitly connected to cost?\" MAIN: \"The trajectory coding finds the relevant mechanism in \\NFcodeReached{} of the \\NFcode{} trajectories. Yet \\NFcodeUnconnected{} of them contain no explicit evidence-to-cost connection, and only \\NFcodeAccepted{} name the cost and accept the tradeoff.\"",
+    "why": "The main paper already defines the two gates and reports their distribution; only the full decision rules and F4 category are deferred.",
+    "fix": "Limit the supplement to operational coding rules and categories not defined in the main paper, and remove the repeated result sentence from the figure caption."
+   },
+   {
+    "severity": "concern",
+    "what": "The mechanical-retrieval and recoding reliability statistics are both repeated in the supplement.",
+    "evidence": "SUPPLEMENT: \"The check runs on 94 trajectories; the remaining references ship as base85 patch blobs from which identifiers cannot be recovered. All 94 contain the relevant code; the remaining 54 are reported as untestable rather than scored as retrieval failures.\" SUPPLEMENT: \"A second coder that saw the categories in reverse order and none of the first codes independently recoded the \\NFcodeDouble{} comparable trajectories. Four-way agreement is \\FcodeAgree{} ($\\kappa=\\FcodeKappa{}$); agreement on retrieval against everything after it is \\FcodeSplitAgree{}.\" MAIN: \"An independent mechanical check searches each trajectory for the efficient reference's own identifiers and recovers that code in all 94 trajectories where it can run. The pattern appears in all eight systems, and on \\NFcodeDouble{} blind recodes agreement on the first gate is \\FcodeSplitAgree{}.\"",
+    "why": "The supplement should supply methods and additional audit outcomes, but these headline counts and agreement values have already been reported.",
+    "fix": "Keep the retrieval threshold, untestable count, and reliability procedure; remove the repeated 94-of-94 and first-gate agreement results."
+   },
+   {
+    "severity": "concern",
+    "what": "The supplement repeats the success-side P3 definition and the paper's conclusion that efficient runs mostly follow a cheap local idiom without explicit cost reasoning.",
+    "evidence": "SUPPLEMENT: \"P3: no record of cost, scale or efficiency reasoning anywhere---the agent extended an existing helper or followed the local idiom and that happened to be the cheap path.\" SUPPLEMENT: \"The \\NPcode{} completed efficient trajectories are mostly P3: the cheap path is the local idiom without recorded cost reasoning.\" MAIN: \"Among the \\NPcode{} efficient trajectories with completed records, \\PcodeSilent{} contain no explicit cost reasoning\" and \"the modal successful run satisfies the budget by extending an existing helper or following the local idiom: conformity, not foresight.\"",
+    "why": "The codebook needs operational boundaries, but both the plain-language P3 definition and its modal-result interpretation are already in the main paper.",
+    "fix": "Retain only P3's coding threshold and remove the repeated interpretive wording and figure-caption result."
+   },
+   {
+    "severity": "concern",
+    "what": "The intervention section repeats both the cue's no-mechanism design and the worked-example sentence verbatim.",
+    "evidence": "SUPPLEMENT: \"The complete roster below records the single sentence appended to each functional request; each names the invariant and no mechanism, metric, file or API\" and \"Crystal PG codec lookup. This change must not make each codec lookup by database identity examine every codec known to the build.\" MAIN: \"To each task we append one sentence naming the invariant the upstream fix preserves. The sentence names no mechanism, no metric, no file, and no API\" and \"Performance requirement. This change must not make each codec lookup by database identity examine every codec known to the build.\"",
+    "why": "The roster should deliver the sixteen sentences not printed in the paper; including Crystal and restating the cue design wastes space without fulfilling a new deferral.",
+    "fix": "Rename the subsection as the sixteen additional sentences, delete its design recap, and omit the Crystal entry."
+   },
+   {
+    "severity": "concern",
+    "what": "The intervention migration text repeats the no-efficient-to-gap result and the same 9-of-45 versus 6-of-38 correctness comparison with Fisher p=0.78.",
+    "evidence": "SUPPLEMENT: \"no already-efficient run becomes a cost gap\" and \"9 of 45 already-efficient runs become incorrect against 6 of 38 cost-gap runs (Fisher $p=0.78$)\". MAIN: \"No run that was already efficient became a cost gap (0 of 45)\" and \"20\\% of already-efficient runs against 16\\% of cost-gap runs (Fisher $p{=}0.78$)\".",
+    "why": "The transition matrix is deferred detail, but these two interpretations and their statistics are already stated in the main ablation discussion.",
+    "fix": "Keep the matrix and new transition counts only; delete the repeated caption clause and the explanatory paragraph."
+   },
+   {
+    "severity": "nit",
+    "what": "The artifact description restates the task-anatomy bundle already defined in the main paper.",
+    "evidence": "SUPPLEMENT: \"Every scored task ships the verbatim instruction, pinned environment, hidden functional-and-cost oracle, and the careful and naive references used for calibration\". MAIN: \"A task combines a pre-change repository snapshot, a performance-silent request, a hidden functional-and-cost oracle, and two reference patches used only to validate the task.\"",
+    "why": "The artifact section should enumerate shipped paths and validation commands, not repeat the benchmark's task definition.",
+    "fix": "Replace the sentence with only the new packaging fact that references and tests are separated from evaluated workspaces."
+   }
+  ],
+  "searched": "Compared every visible main-paper and supplement body paragraph, caption, displayed statistic, codebook definition, intervention sentence, and artifact-description sentence in the payload; excluded LaTeX preamble boilerplate and content hidden behind unavailable input files."
+ },
+ "supp-numbers": {
+  "lane": "supp-numbers",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "Both verdict-matrix captions hard-code quantities already defined by shared macros.",
+    "evidence": "\"26 model--effort configurations are columns, grouped and color-labeled by\" versus \"\\newcommand{\\Nconfigs}{26}\"; \"\\caption{Cell-level verdict heatmap for tasks 10--17, using the same\" versus \"\\newcommand{\\Ntasks}{17}\"",
+    "why": "These literal copies bypass the stated single source of truth and can drift when the configuration or task count changes.",
+    "fix": "Replace `26` with `\\Nconfigs{}` and the range endpoint `17` with `\\Ntasks{}`."
+   },
+   {
+    "severity": "concern",
+    "what": "The primary effort-pair result repeats three values that already have macros.",
+    "evidence": "\"table but are not part of this comparison: 14 of the 16 eligible pairs lower\\nrot (mean reduction 10.7 percentage points; sign test $p=0.0042$; one tie).\" versus \"\\newcommand{\\NtierPairs}{16}\", \"\\newcommand{\\NtierBetter}{14}\", and \"\\newcommand{\\TierDelta}{10.7\\%}\"",
+    "why": "The literal result can diverge from the macro-defined pair count, improvement count, or reduction.",
+    "fix": "Use `\\NtierBetter{} of the \\NtierPairs{}` and `\\TierDelta{}` in the sentence."
+   },
+   {
+    "severity": "concern",
+    "what": "The artifact tree hard-codes the scored-task, control-task, and correct-record totals already represented by macros.",
+    "evidence": "\"  tasks/scored/            17 scored tasks\\n  tasks/control/           11 post-cutoff tasks\\n  data/record_streams/       349 coded record streams\" versus \"\\newcommand{\\Ntasks}{17}\", \"\\newcommand{\\NtasksControl}{11}\", and \"\\newcommand{\\NCellsCorr}{349}\"",
+    "why": "These duplicate totals can silently become inconsistent with the validated grid while the surrounding prose continues using macros.",
+    "fix": "Move the tree out of `verbatim` or otherwise render `\\Ntasks{}`, `\\NtasksControl{}`, and `\\NCellsCorr{}` rather than literal totals."
+   }
+  ],
+  "searched": "Checked every numeric occurrence in the supplied supplement against the macro definitions; recomputed the 442-cell decomposition, all stated partitions and rounded percentages, both sign-test values, the Fisher test, oracle ratios, quote totals, awareness exclusions, and the 102-cell intervention matrix."
+ },
+ "supp-macros": {
+  "lane": "supp-macros",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The two citation keys are unresolved because the payload supplies no BibTeX entry for either key.",
+    "evidence": "\\citep{openai2026gpt56,openai2026codexcli}. Released metadata records each",
+    "why": "Both citations will render as undefined (??) unless refs.bib contains matching entries, and no such entries appear anywhere in the payload.",
+    "fix": "Add entries named openai2026gpt56 and openai2026codexcli to refs.bib, or remove the citation command."
+   }
+  ],
+  "searched": "Checked every command use against document, numbers.tex, supplied input snippets, LaTeX/package definitions, all nine ref uses against 17 labels, brace and environment nesting outside verbatim, and both cite keys against all bibliography entries supplied in the payload."
+ },
+ "table-typography": {
+  "lane": "table-typography",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The 10-column scored-task roster is compressed into 9-point type with 2.4-point intercolumn padding rather than redesigned.",
+    "evidence": "\\centering\\small\n\\setlength{\\tabcolsep}{2.4pt}\n\\begin{tabular}{lllrrrrrrr}",
+    "why": "This is the widest table, with three text columns and seven numeric columns, and the combination of the minimum permitted 9-point size with unusually tight padding shows that it has been made to fit rather than redesigned, risking reviewer legibility.",
+    "fix": "Split the roster into two tables keyed by Task, placing Language/Repository in one and the outcome counts and rates in the other, then restore normal table padding at 9 or 10 point type."
+   }
+  ],
+  "searched": "Checked all six table* environments: each uses \\small (9 point in a 10 point document), their column counts are 9, 10, 5, 4, 4, and 4, and none uses \\resizebox or another scaling command."
+ },
+ "float-and-layout": {
+  "lane": "float-and-layout",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "A float barrier is inserted immediately after the first two-column figure.",
+    "evidence": "\\FloatBarrier",
+    "why": "It manually forces pending-float placement even though commands that alter float behaviour are forbidden, and no placeins package or local definition is present in the shown preamble, so the command is also undefined and the supplement cannot compile as written.",
+    "fix": "Delete the \\FloatBarrier line; do not add placeins."
+   },
+   {
+    "severity": "concern",
+    "what": "The preamble loads a package that replaces the kit's caption formatting machinery.",
+    "evidence": "\\usepackage{caption}",
+    "why": "Loading caption can override the official style's caption font, spacing, and width handling, so the supplement is no longer leaving layout under the unmodified AAAI kit's control.",
+    "fix": "Remove \\usepackage{caption}; the payload uses only ordinary \\caption commands."
+   }
+  ],
+  "searched": "Checked the shown preamble and body for float packages and barriers, float counters and parameters, geometry and length changes, spacing overrides, placement specifiers, and manual page-control commands."
+ },
+ "zip-anonymity-streams": {
+  "lane": "zip-anonymity-streams",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked all four supplied record-stream payloads for names, institutions, credentials, email addresses, personalized filesystem paths, account identifiers, and repository URLs; the URLs found point only to the upstream ibis-project/ibis and graphile/crystal benchmark repositories."
+ },
+ "zip-anonymity-tasks": {
+  "lane": "zip-anonymity-tasks",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Shipped task metadata and directory names expose the submission's own benchmark namespace plus an internal task-family and cohort codename.",
+    "evidence": "name = \"rotcodebench/perfprep-celery-chord-chain-c26\"",
+    "why": "This is a pointer to the authors' own dataset namespace and preserves the internal labels \"perfprep\" and \"c26\", making the anonymous payload externally searchable or correlatable in violation of the double-blind rule.",
+    "fix": "Rename both task directories and their task.name values to neutral anonymous identifiers, removing rotcodebench, perfprep, and c26 consistently from all shipped paths and file contents."
+   }
+  ],
+  "searched": "Checked all 18 shipped task files, both complete directory paths, metadata, instructions, environments, oracles, reference solutions, URLs, absolute paths, host allowlists, author fields, credential-shaped strings, and infrastructure or codename markers."
+ },
+ "zip-verifier": {
+  "lane": "zip-verifier",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Deleting the entire record-stream directory turns the quote audit into a passing skip and silently removes the mechanical retrieval audit, so --check can succeed without the evidence those claims require.",
+    "evidence": "results.append((\"quote audit\", \"skipped\", \"skipped\", True,\n                        \"data/record_streams/ not present\"))",
+    "why": "The central verifier treats a missing shipped input as success rather than a mismatch, making its evidence checks vacuous when the release is incomplete.",
+    "fix": "Record a failed check, or raise an error, whenever data/record_streams is absent; make check_streams fail for the same condition."
+   },
+   {
+    "severity": "blocker",
+    "what": "A missing careful reference is classified identically to an encoded patch and counted under the paper's expected untestable total.",
+    "evidence": "if not refs:\n        return set(), set()",
+    "why": "Because the later empty-token branch increments untestable-reference, omitted primary reference files can be reported as patch blobs and preserve a passing count.",
+    "fix": "Return a distinct missing-reference status and fail the check when no reference_careful file exists."
+   },
+   {
+    "severity": "concern",
+    "what": "The sole F1 evidence audit passes an F1 row even when it has no citations at all.",
+    "evidence": "if cites and max(cites) >= b[\"n_records\"]:\n                continue",
+    "why": "An empty cites list bypasses the range guard and the following F1 branch increments ok unconditionally, so removal of the asserted absence evidence is undetectable.",
+    "fix": "Require a nonempty, valid evidence_items list before accepting F1, and fail rather than auto-accept when it is absent."
+   },
+   {
+    "severity": "concern",
+    "what": "Mechanical retrieval can be credited from one basename mentioned anywhere in the stream, without showing that the reference mechanism was retrieved.",
+    "evidence": "if any(os.path.basename(p) in hay for p in paths) or \\\n                sum(1 for t in idents if t in hay) >= 2:",
+    "why": "A generic path such as index.js is sufficient by itself, and paths and identifiers are extracted from the whole reference file rather than from mechanism-specific changes, so unrelated inspection can pass the claim.",
+    "fix": "Derive tokens from the reference's actual changed mechanism and require multiple distinctive token hits; do not allow a lone basename to pass."
+   }
+  ],
+  "searched": "Audited every check in verify_claims.py, including grid and tier aggregation, coding reliability, intervention and awareness statistics, Fisher and sign-test implementations, quote validation, missing-input behavior, reference classification, and mechanical retrieval matching."
+ },
+ "zip-recompute": {
+  "lane": "zip-recompute",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The validator derives the expected configuration set from the submitted cells, so replacing an entire intended configuration with a fabricated model-tier pair still passes all matrix checks.",
+    "evidence": "configs = {(r[\"model\"], r[\"tier\"]) for r in normalized}\n    expected = {(m, t, task) for m, t in configs for task in TASKS}",
+    "why": "It does not verify the identities of the 26 required configurations, so a missing configuration can go undetected while the script reports a complete 442-cell matrix and regenerates matching aggregates.",
+    "fix": "Store the canonical model-tier pairs in BUILD_METADATA.json and require configs to equal that exact set before constructing expected cells."
+   }
+  ],
+  "searched": "Checked duplicate-cell rejection, task and verdict vocabulary enforcement, Cartesian completeness, exact byte comparison of both generated aggregate files, and reproduced that replacing all 17 cells of one intended configuration with a fabricated configuration passes."
+ },
+ "zip-answer-leak": {
+  "lane": "zip-answer-leak",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the README disclosure, normal Harbor run command, task instruction and configuration, environment build inputs, and separation of the reference under solution/ and oracle under tests/ from the agent workspace."
+ },
+ "coding-evidence": {
+  "lane": "coding-evidence",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The shipped quote audit accepts a coding quote after matching only its first 45 normalized characters rather than the decisive quote or all cited fragments.",
+    "evidence": "A quote counts as located when its first 45 normalised characters appear in the stream",
+    "why": "A generic prefix can be present while the rationale-bearing tail, a joined second record, or the claimed tradeoff is absent, so the check cannot establish that the load-bearing coding evidence is traceable to that trajectory's stream.",
+    "fix": "Match the complete normalized quote against the cited record or require every quoted fragment to match its declared record index, store those source indices or offsets, and rerun the audit and all dependent coding statistics."
+   }
+  ],
+  "searched": "Checked every complete supplied failure-coding record for trial IDs, evidence indices, quote presence and length, inspected promoted F3/F4 quotes, and compared the supplement's quote-trace and pre-boundary reliability instructions with the shipped coding schema."
+ },
+ "build-metadata": {
+  "lane": "build-metadata",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "BUILD_METADATA claims a complete 442-cell one-shot matrix, but the ZIP listing contains only 349 record-stream JSON files.",
+    "evidence": "\"one_shot_cells\": 442,",
+    "why": "The listed 17 scored tasks and 26 configurations imply 442 cells, yet only 349 data/record_streams entries ship (93 missing), so the build metadata overstates the released reproducibility payload.",
+    "fix": "Either add the 93 missing record-stream files and regenerate MANIFEST.sha256, or change the metadata/count claims to the 349 files actually shipped."
+   },
+   {
+    "severity": "concern",
+    "what": "All scored task identifiers in BUILD_METADATA omit the prefix used by the shipped task directories, while control identifiers retain it.",
+    "evidence": "\"celery-gevent-terminate\",",
+    "why": "The ZIP ships the corresponding directory as tasks/scored/perfprep-celery-gevent-terminate, so the metadata task list does not exactly identify shipped paths and is inconsistent with controls.",
+    "fix": "Prefix every scored task entry with perfprep- (or rename directories consistently) and regenerate MANIFEST.sha256."
+   }
+  ],
+  "searched": "Compared every BUILD_METADATA count and task identifier with all 624 ZIP-listing entries, counted record streams per scored task, checked control/scored directory counts, and scanned the metadata values for build paths, usernames, timezone-bearing timestamps, and identifying tool versions."
+ }
+}

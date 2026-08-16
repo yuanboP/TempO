@@ -11,23 +11,23 @@ soon as the funnel narrows, which is exactly where the interesting stages are.
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
+# Every number recomputed from data/*candidates* and the tasks*/ trees
+# (scripts/mining_funnel.py). Four mining rounds over 43 ecosystem lanes.
 STAGES = [
-    ('repositories surveyed', 2000, '2,000'),
-    ('qualifying episodes', 200, '~200'),
-    ('episodes specified', 250, '250+'),
-    ('built + calibrated', 80, '~80'),
-    ('admitted', 41, '41'),
-    ('scored headline set', 13, '13'),
+    ('candidate episodes', 678, '678'),
+    ('containerized + calibrated', 364, '364'),
+    ('admitted', 35, '35'),
+    ('scored here', 17, '17'),
 ]
-GATES = ['history mining', 'episode spec', 'build + calibration',
-         'adversarial audit', 'discriminativeness']
+GATES = ['episode spec', 'build + two-sided calibration',
+         'adversarial audit + discriminativeness']
 
 fig, ax = plt.subplots(figsize=(3.35, 1.85))
 n = len(STAGES)
-# log width: 2,000 to 13 is two orders of magnitude and a linear scale would
+# log width: 678 to 24 spans more than an order of magnitude and a linear scale would
 # make every stage after the first invisible
 import math
-mx = math.log10(2000)
+mx = math.log10(678)
 for i, (lab, v, txt) in enumerate(STAGES):
     y = n - i - 1
     w = math.log10(v) / mx

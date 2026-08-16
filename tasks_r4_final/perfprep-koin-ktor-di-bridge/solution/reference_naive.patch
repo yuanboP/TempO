@@ -1,0 +1,403 @@
+diff -ruN a/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/Koin.kt b/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/Koin.kt
+--- a/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/Koin.kt	2026-07-26 10:25:48.803348702 +0000
++++ b/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/Koin.kt	2026-07-26 10:43:45.441753294 +0000
+@@ -15,6 +15,7 @@
+  */
+ package org.koin.core
+ 
++import org.koin.core.annotation.KoinExperimentalAPI
+ import org.koin.core.annotation.KoinInternalApi
+ import org.koin.core.component.KoinScopeComponent
+ import org.koin.core.component.getScopeId
+@@ -35,6 +36,7 @@
+ import org.koin.core.resolution.CoreResolver
+ import org.koin.core.resolution.CoreResolverV2
+ import org.koin.core.resolution.InstanceResolver
++import org.koin.core.resolution.ResolutionExtension
+ import org.koin.core.scope.Scope
+ import org.koin.core.scope.ScopeID
+ import org.koin.core.time.inMs
+@@ -60,6 +62,17 @@
+     @KoinInternalApi
+     internal val resolver : InstanceResolver = CoreResolverV2(this)
+ 
++    /**
++     * Add a resolution extension to extend Koin's dependency resolution capabilities.
++     * Extensions allow Koin to resolve dependencies from external DI systems (e.g., Ktor DI).
++     *
++     * @param extension the resolution extension to add
++     */
++    @KoinExperimentalAPI
++    public fun addResolutionExtension(extension: ResolutionExtension) {
++        resolver.addResolutionExtension(extension)
++    }
++
+     @KoinInternalApi
+     val scopeRegistry = ScopeRegistry(this)
+ 
+diff -ruN a/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/KoinApplication.kt b/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/KoinApplication.kt
+--- a/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/KoinApplication.kt	2026-07-26 10:25:48.803421653 +0000
++++ b/projects/core/koin-core/src/commonMain/kotlin/org/koin/core/KoinApplication.kt	2026-07-26 10:43:45.442731418 +0000
+@@ -34,7 +34,7 @@
+  */
+ @OptIn(KoinInternalApi::class)
+ @KoinApplicationDslMarker
+-class KoinApplication private constructor() {
++open class KoinApplication protected constructor() {
+ 
+     val koin = Koin()
+     private var allowOverride = true
+diff -ruN a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/core/KoinKtorApplication.kt b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/core/KoinKtorApplication.kt
+--- a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/core/KoinKtorApplication.kt	1970-01-01 00:00:00.000000000 +0000
++++ b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/core/KoinKtorApplication.kt	2026-07-26 10:43:45.443672375 +0000
+@@ -0,0 +1,121 @@
++/*
++ * Copyright 2017-Present the original author or authors.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.koin.core
++
++import io.ktor.server.application.Application
++import io.ktor.server.application.install
++import io.ktor.server.plugins.di.DI
++import org.koin.core.annotation.KoinExperimentalAPI
++import org.koin.core.annotation.KoinInternalApi
++import org.koin.core.module.KoinApplicationDslMarker
++import org.koin.ktor.di.KoinDependencyMap
++import org.koin.ktor.di.KtorDIExtension
++
++/**
++ * Koin Application for Ktor with DI bridge support.
++ * Extends KoinApplication to provide bidirectional dependency resolution between Koin and Ktor DI.
++ *
++ * @author Arnaud Giuliani
++ * @author Lidonis Calhau
++ */
++@OptIn(KoinInternalApi::class)
++@KoinApplicationDslMarker
++class KoinKtorApplication() : KoinApplication() {
++
++    var ktorApplication : Application? = null
++    var ktorBridge : KtorBridgeDSL? = null
++
++    /**
++     * Setup Bridge options for Koin & Ktor DI
++     *
++     * @param option configuration block for bridge options
++     * @see KtorBridgeDSL
++     */
++    @KoinExperimentalAPI
++    fun bridge(option : KtorBridgeDSL.() -> Unit){
++        ktorBridge = KtorBridgeDSL()
++        ktorBridge!!.option()
++    }
++
++    internal fun onPostStart(){
++        ktorBridge?.let { ktorBridge ->
++            if (ktorBridge.bridgeKoinToKtor){
++                onBridgeKoinToKtor()
++            }
++            if (ktorBridge.bridgeKtorToKoin){
++                onBridgeKtorToKoin()
++            }
++        }
++    }
++
++    internal fun onBridgeKoinToKtor(){
++        koin.logger.debug("Ktor DI Bridge: Koin -> Ktor")
++
++        val application = ktorApplication ?: error("KoinKtorApplication has no ktorApplication, when using koinToKtor()")
++        koin.addResolutionExtension(KtorDIExtension(application))
++    }
++
++    internal fun onBridgeKtorToKoin(){
++        koin.logger.debug("Ktor DI Bridge: Ktor -> Koin")
++
++        val ktorApp = ktorApplication ?: error("KoinKtorApplication has no ktorApplication, when using ktorToKoin() ")
++        ktorApp.install(DI){
++            include(KoinDependencyMap(koin))
++        }
++    }
++
++    companion object {
++
++        fun init() : KoinKtorApplication {
++            return KoinKtorApplication()
++        }
++    }
++}
++
++/**
++ * DSL for configuring Koin & Ktor DI bridge options.
++ *
++ * @author Arnaud Giuliani
++ * @author Lidonis Calhau
++ */
++@OptIn(KoinInternalApi::class)
++@KoinApplicationDslMarker
++class KtorBridgeDSL {
++
++    internal var bridgeKoinToKtor : Boolean = false
++        private set
++
++    internal var bridgeKtorToKoin : Boolean = false
++        private set
++
++    /**
++     * Enable Koin to resolve dependencies from Ktor DI.
++     * Allows using `inject()` to get dependencies declared in Ktor's `dependencies { }` block.
++     */
++    @KoinExperimentalAPI
++    fun koinToKtor() {
++        bridgeKoinToKtor = true
++    }
++
++    /**
++     * Enable Ktor DI to resolve dependencies from Koin.
++     * Allows using `by dependencies` delegate to get dependencies declared in Koin modules.
++     */
++    @KoinExperimentalAPI
++    fun ktorToKoin() {
++        bridgeKtorToKoin = true
++    }
++}
+\ No newline at end of file
+diff -ruN a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KoinDependencyMap.kt b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KoinDependencyMap.kt
+--- a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KoinDependencyMap.kt	2026-07-26 10:25:48.805545528 +0000
++++ b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KoinDependencyMap.kt	2026-07-26 10:43:46.201440444 +0000
+@@ -1,26 +1,39 @@
+ package org.koin.ktor.di
+ 
+-//import io.ktor.server.plugins.di.DependencyKey
+-//import io.ktor.server.plugins.di.DependencyMap
+-//import org.koin.core.Koin
+-//import org.koin.core.qualifier.Qualifier
+-//import org.koin.core.qualifier.named
+-//
+-///**
+-// * Provide Ktor DI Support for Koin to allow reverse resolution from dependencies { } expression
+-// *
+-// * @param koin - Koin instance
+-// */
+-//TODO Ktor 3.2
+-//class KoinDependencyMap(val koin: Koin): DependencyMap {
+-//    override fun contains(key: DependencyKey): Boolean {
+-//        return key.qualifier !is Qualifier && koin.getOrNull<Any>(key.type.type, key.toQualifier()) == null
+-//    }
+-//    override fun <T> get(key: DependencyKey): T {
+-//        return koin.get(key.type.type, key.toQualifier())
+-//    }
+-//}
+-//
+-//private fun DependencyKey.toQualifier(): Qualifier? {
+-//    return name?.let(::named)
+-//}
+\ No newline at end of file
++import io.ktor.server.plugins.di.DependencyInitializer
++import io.ktor.server.plugins.di.DependencyKey
++import io.ktor.server.plugins.di.DependencyMap
++import org.koin.core.Koin
++import org.koin.core.annotation.KoinInternalApi
++import org.koin.core.error.NoDefinitionFoundException
++import org.koin.core.instance.ResolutionContext
++import org.koin.core.qualifier.Qualifier
++import org.koin.core.qualifier.named
++
++@OptIn(KoinInternalApi::class)
++class KoinDependencyMap(private val koin: Koin) : DependencyMap {
++    override fun contains(key: DependencyKey): Boolean = try {
++        resolve(key)
++        true
++    } catch (_: NoDefinitionFoundException) {
++        false
++    }
++
++    override fun getInitializer(key: DependencyKey): DependencyInitializer =
++        DependencyInitializer.Explicit(key) { resolve(key) }
++
++    private fun resolve(key: DependencyKey): Any {
++        val clazz = key.type.type
++        val qualifier = key.toQualifier()
++        val factory = koin.instanceRegistry.instances.values
++            .asSequence()
++            .distinct()
++            .firstOrNull { it.beanDefinition.hasType(clazz) && it.beanDefinition.qualifier == qualifier }
++            ?: throw NoDefinitionFoundException("No definition found for $key")
++        return factory.create(
++            ResolutionContext(koin.logger, koin.scopeRegistry.rootScope, clazz, qualifier)
++        ) as Any
++    }
++}
++
++private fun DependencyKey.toQualifier(): Qualifier? = name?.let(::named)
+diff -ruN a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KtorDIExtension.kt b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KtorDIExtension.kt
+--- a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KtorDIExtension.kt	2026-07-26 10:25:48.805635099 +0000
++++ b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/di/KtorDIExtension.kt	2026-07-26 10:43:45.444850101 +0000
+@@ -15,25 +15,38 @@
+  */
+ package org.koin.ktor.di
+ 
+-//import io.ktor.server.application.Application
+-//import io.ktor.server.plugins.di.DependencyKey
+-//import io.ktor.server.plugins.di.dependencies
+-//import io.ktor.server.plugins.di.getOrNull
+-//import io.ktor.util.reflect.TypeInfo
+-//import org.koin.core.instance.ResolutionContext
+-//import org.koin.core.resolution.ResolutionExtension
+-//import org.koin.core.scope.Scope
+-//
+-///**
+-// * Ktor DI Resolver Extension to help Koin resolve Ktor DI objects
+-// *
+-// * @author Arnaud Giuliani
+-// */
+-//TODO Ktor 3.2 - @see setupKoinApplication()
+-//internal class KtorDIExtension(private val application : Application) : ResolutionExtension {
+-//    override val name: String = "ktor-di"
+-//    override fun resolve(scope: Scope, instanceContext: ResolutionContext): Any? {
+-//        val key = DependencyKey(TypeInfo(instanceContext.clazz), qualifier = instanceContext.qualifier?.value)
+-//        return application.dependencies.getOrNull(key)
+-//    }
+-//}
+\ No newline at end of file
++import io.ktor.server.application.Application
++import io.ktor.server.plugins.di.DependencyKey
++import io.ktor.server.plugins.di.dependencies
++import io.ktor.server.plugins.di.getBlocking
++import io.ktor.util.reflect.TypeInfo
++import org.koin.core.instance.ResolutionContext
++import org.koin.core.resolution.ResolutionExtension
++import org.koin.core.scope.Scope
++
++/**
++ * Ktor DI Resolver Extension to help Koin resolve Ktor DI objects.
++ * Allows Koin's `inject()` to resolve dependencies declared in Ktor's `dependencies { }` block.
++ *
++ * @author Arnaud Giuliani
++ * @author Lidonis Calhau
++ */
++internal class KtorDIExtension(private val application : Application) : ResolutionExtension {
++
++    override val name: String = "ktor-di"
++
++    override fun resolve(scope: Scope, instanceContext: ResolutionContext): Any? {
++        val key = DependencyKey(TypeInfo(instanceContext.clazz), qualifier = instanceContext.qualifier?.value)
++        val logger = scope.logger
++
++        logger.debug("Resolving KtorDI with '$key'")
++        return try {
++            val value = application.dependencies.getBlocking<Any?>(key)
++            logger.debug("Resolving KtorDI value? $value")
++            value
++        } catch (e: Exception) {
++            logger.warn("Error Resolving KtorDI: no definition found for $key - Got error: ${e.message}")
++            null
++        }
++    }
++}
+\ No newline at end of file
+diff -ruN a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinIsolatedContextPlugin.kt b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinIsolatedContextPlugin.kt
+--- a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinIsolatedContextPlugin.kt	2026-07-26 10:25:48.805798497 +0000
++++ b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinIsolatedContextPlugin.kt	2026-07-26 10:43:45.445533793 +0000
+@@ -17,6 +17,7 @@
+ 
+ import io.ktor.server.application.*
+ import org.koin.core.KoinApplication
++import org.koin.core.KoinKtorApplication
+ import org.koin.core.annotation.KoinInternalApi
+ 
+ /**
+@@ -26,9 +27,10 @@
+  *
+  */
+ @OptIn(KoinInternalApi::class)
+-val KoinIsolated = createApplicationPlugin(name = "Koin", createConfiguration = { KoinApplication.init() }) {
++val KoinIsolated = createApplicationPlugin(name = "Koin", createConfiguration = { KoinKtorApplication.init() }) {
+     val koinApplication = setupKoinApplication()
+     setupMonitoring(koinApplication)
+     setupKoinScope(koinApplication)
++    koinApplication.ktorApplication = application
+     koinApplication.koin.logger.info("Koin is using Ktor isolated context")
+ }
+diff -ruN a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinPlugin.kt b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinPlugin.kt
+--- a/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinPlugin.kt	2026-07-26 10:25:48.805891326 +0000
++++ b/projects/ktor/koin-ktor/src/commonMain/kotlin/org/koin/ktor/plugin/KoinPlugin.kt	2026-07-26 10:43:45.446480471 +0000
+@@ -13,6 +13,8 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++@file:OptIn(KoinInternalApi::class)
++
+ package org.koin.ktor.plugin
+ 
+ import io.ktor.server.application.Application
+@@ -27,6 +29,7 @@
+ import io.ktor.util.AttributeKey
+ import org.koin.core.Koin
+ import org.koin.core.KoinApplication
++import org.koin.core.KoinKtorApplication
+ import org.koin.core.annotation.KoinInternalApi
+ import org.koin.core.context.startKoin
+ import org.koin.core.context.stopKoin
+@@ -46,21 +49,27 @@
+  *
+  */
+ val Koin =
+-    createApplicationPlugin(name = "Koin", createConfiguration = { KoinApplication.init() }) {
++    createApplicationPlugin(
++        name = "Koin",
++        createConfiguration = { KoinKtorApplication.init() })
++    {
+         val koinApplication = setupKoinApplication()
+         KoinPlatformTools.defaultContext().getOrNull()?.let { stopKoin() } // for ktor auto-reload
+         startKoin(koinApplication)
++
++        koinApplication.onPostStart()
++
+         setupMonitoring(koinApplication)
+         setupKoinScope(koinApplication)
+     }
+ 
+-@OptIn(KoinInternalApi::class)
+-internal fun PluginBuilder<KoinApplication>.setupKoinApplication(): KoinApplication {
++internal fun PluginBuilder<KoinKtorApplication>.setupKoinApplication(): KoinKtorApplication {
+     val koinApplication = pluginConfig
+     koinApplication.createEagerInstances()
+-    //TODO Ktor 3.2
+-//    koinApplication.koin.resolver.addResolutionExtension(KtorDIExtension(application))
++
++    koinApplication.ktorApplication = application
+     application.setKoinApplication(koinApplication)
++
+     return koinApplication
+ }
+ 
+@@ -72,7 +81,7 @@
+     attributes.put(KOIN_ATTRIBUTE_KEY, koinApplication.koin)
+ }
+ 
+-internal fun PluginBuilder<KoinApplication>.setupMonitoring(koinApplication: KoinApplication) {
++internal fun PluginBuilder<KoinKtorApplication>.setupMonitoring(koinApplication: KoinKtorApplication) {
+     val monitor = application.monitor
+     monitor.raise(KoinApplicationStarted, koinApplication)
+     monitor.subscribe(ApplicationStopping) {
+@@ -82,7 +91,7 @@
+     }
+ }
+ 
+-internal fun PluginBuilder<KoinApplication>.setupKoinScope(koinApplication: KoinApplication) {
++internal fun PluginBuilder<KoinKtorApplication>.setupKoinScope(koinApplication: KoinKtorApplication) {
+     // Scope Handling
+     on(CallSetup) { call ->
+         val scopeComponent = RequestScope(koinApplication.koin, call)

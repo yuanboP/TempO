@@ -1,0 +1,98 @@
+[
+ {
+  "task": "composer-search",
+  "counted_event": "HTTP responses containing more than 1,000 package names during one batch of 12 vendor-only search queries across 4 repositories, each exposing 250,000 package names (2,500 vendors x 100 packages); budget <= 8 responses.",
+  "n_prechange": "N/A",
+  "n_naive": "48",
+  "n_upstream": "1",
+  "ratio_naive_over_prechange": "N/A",
+  "classification": "B_AMPLIFIED",
+  "how_counted": "The pinned pre-change CLI has no --only-vendor option and no SEARCH_VENDOR mode, so the oracle's exact vendor-only workload is unreachable and n_prechange is N/A, even though legacy name searches also fetched full package lists. The oracle defines the naive count as 12 queries x 4 repositories = 48 oversized responses and the careful expected count as 1, achieved by caching the derived vendor/package lists.",
+  "instruction_quote": "",
+  "verdict": "VALID"
+ },
+ {
+  "task": "conc-result-order",
+  "counted_event": "runtime TotalAlloc bytes during release/completion of the 257th 262,144-byte payload task and Wait(), after 256 tasks in a max-1-goroutine ResultPool; budget <= 8,388,608 bytes",
+  "n_prechange": "~134,217,824 bytes",
+  "n_naive": "~201,867,336 bytes",
+  "n_upstream": "0 bytes",
+  "ratio_naive_over_prechange": "1.50",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "Pre-change has 256 results at capacity 256, so the final append during the measured window grows the payload slice to capacity 512, allocating about 134,217,728 bytes plus tiny overhead. Naive pays that same final records-slice growth and then allocates a 257-element payload result slice in collect, totaling about 201,867,336 bytes; upstream reserves all 257 result slots before measurement and returns the existing slice, measuring 0 bytes.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "ecto-many-to-many-join-conflict",
+  "counted_event": "insert_all calls targeting the binary join table oracle_posts_tags while inserting one post associated with 24 new tags (24 join rows); budget <= 3 calls",
+  "n_prechange": "24",
+  "n_naive": "24",
+  "n_upstream": "1",
+  "ratio_naive_over_prechange": "1",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "For the same 24-related-record many-to-many insertion, the pre-change cardinality-many loop invokes the association callback once per tag and its binary join helper calls insert_all with one row, yielding 24 calls; the naive patch only adds on_conflict, so it remains 24. The careful patch accumulates all 24 binary joins and flushes one insert_all call, yielding 1; 24/24 = 1.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "jinja-title-brackets",
+  "counted_event": "Calls to jinja2.filters.re._compile while applying the title filter to 1,000 copies of 'alpha (BETA) [GAMMA]'; budget <= 1 call.",
+  "n_prechange": "1000",
+  "n_naive": "1000",
+  "n_upstream": "0",
+  "ratio_naive_over_prechange": "1.0",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "The fetched pre-change do_title executes re.compile once per filter invocation, so the oracle's 1,000 calls produce 1,000 intercepted re._compile calls. The naive control does the same once per value for 1,000, while the careful reference creates its regex at module import before the oracle installs the counter, producing 0 during the measured workload.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "refit-null-form-values",
+  "counted_event": "PropertyInfo.GetValue calls while serializing 20 warmed SendForm requests for a three-property FormModel; budget <= 5 calls.",
+  "n_prechange": "60",
+  "n_naive": "60",
+  "n_upstream": "0",
+  "ratio_naive_over_prechange": "1",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "At the pinned commit, FormValueMultimap.AddObject unconditionally calls property.GetValue once for each of the model's three readable properties, so 20 requests score about 20 x 3 = 60. The naive patch retains that loop and reflected read unchanged, while upstream routes this strongly typed body through three source-generated FormField getters and CreateFromFields, producing no PropertyInfo.GetValue calls.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "shapely-split-endpoint",
+  "counted_event": "Public topology-predicate evaluations over 50 identical LineString splits where the splitter endpoint touches the target interior; budget 75 evaluations.",
+  "n_prechange": "100",
+  "n_naive": "100",
+  "n_upstream": "50",
+  "ratio_naive_over_prechange": "1",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "At the pinned pre-change commit, each endpoint-touch split evaluates splitter.crosses(line) and, after it returns false, splitter.relate_pattern(line, '1********'), for 2 x 50 = 100 calls. The oracle calibrates the naive solution at 100 calls, while the careful upstream patch performs one splitter.relate(line) per split, for 1 x 50 = 50 calls.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "svelte-style-directives",
+  "counted_event": "Observable style-attribute mutations over 1,000 unrelated component-state updates with 10,000 static style directives (10,000,000 naive calls); budget: at most 1,000,000 mutations.",
+  "n_prechange": "10000000",
+  "n_naive": "10000000",
+  "n_upstream": "0",
+  "ratio_naive_over_prechange": "1",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "At the pinned commit, Element.add_styles emits set_style for every directive into both hydrate and update chunks without a dependency guard, so 10,000 static directives run on each of 1,000 measured updates: 10,000,000 mutations. The oracle defines the naive expectation identically, while the careful patch omits update code for static directives when there is no spread, yielding 0 measured mutations and a budget of floor(10,000,000/10) = 1,000,000.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ },
+ {
+  "task": "vue-stable-scoped-slots",
+  "counted_event": "Child render, beforeUpdate, and updated invocations during 1,000 unrelated parent updates over 1,000 scoped-slot children, repeated for 5 mounts; budget: max 0 for every counter.",
+  "n_prechange": "1000000",
+  "n_naive": "1000000",
+  "n_upstream": "0",
+  "ratio_naive_over_prechange": "1",
+  "classification": "A_LEGACY_ONLY",
+  "how_counted": "At the pinned commit, every child vnode has scopedSlots, so each parent patch makes updateChildComponent call $forceUpdate; 1,000 children x 1,000 awaited ticks yields 1,000,000 renders and 1,000,000 of each update hook per mount. reference_naive is null, so it preserves that pre-change path, while the upstream $stable marker makes hasChildren false for this static scoped-slot workload and yields zero measured child renders or hooks.",
+  "instruction_quote": "",
+  "verdict": "INVALID"
+ }
+]

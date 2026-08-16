@@ -1,0 +1,106 @@
+--- a/sdk/resource/resource.go
++++ b/sdk/resource/resource.go
+@@ -40,6 +40,7 @@
+ var (
+ 	defaultResource     *Resource
+ 	defaultResourceOnce sync.Once
++	defaultResourceMu   sync.Mutex
+ )
+ 
+ // ErrSchemaURLConflict is an error returned when two Resources are merged
+@@ -232,36 +233,49 @@
+ // Default returns an instance of Resource with a default
+ // "service.name" and OpenTelemetrySDK attributes.
+ func Default() *Resource {
+-	defaultResourceOnce.Do(func() {
+-		var err error
+-		defaultDetectors := []Detector{
+-			defaultServiceNameDetector{},
+-			fromEnv{},
+-			telemetrySDK{},
+-		}
+-		if x.Resource.Enabled() {
+-			defaultDetectors = append([]Detector{defaultServiceInstanceIDDetector{}}, defaultDetectors...)
+-		}
+-		defaultResource, err = Detect(
+-			context.Background(),
+-			defaultDetectors...,
+-		)
+-		if err != nil {
+-			otel.Handle(err)
+-		}
+-		// If Detect did not return a valid resource, fall back to emptyResource.
+-		if defaultResource == nil {
+-			defaultResource = &Resource{}
+-		}
+-	})
++	return DefaultWithContext(context.Background())
++}
++
++// DefaultWithContext returns an instance of Resource with a default
++// "service.name" and OpenTelemetrySDK attributes.
++func DefaultWithContext(ctx context.Context) *Resource {
++	defaultResourceMu.Lock()
++	defer defaultResourceMu.Unlock()
++
++	defaultDetectors := []Detector{
++		defaultServiceNameDetector{},
++		fromEnv{},
++		telemetrySDK{},
++	}
++	if x.Resource.Enabled() {
++		defaultDetectors = append([]Detector{defaultServiceInstanceIDDetector{}}, defaultDetectors...)
++	}
++	detected, err := Detect(ctx, defaultDetectors...)
++	if err != nil {
++		otel.Handle(err)
++	}
++	if detected == nil {
++		detected = &Resource{}
++	}
++	if defaultResource == nil {
++		defaultResource = detected
++	} else {
++		*defaultResource = *detected
++	}
+ 	return defaultResource
+ }
+ 
+ // Environment returns an instance of Resource with attributes
+ // extracted from the OTEL_RESOURCE_ATTRIBUTES environment variable.
+ func Environment() *Resource {
++	return EnvironmentWithContext(context.Background())
++}
++
++// EnvironmentWithContext returns an instance of Resource with attributes
++// extracted from the OTEL_RESOURCE_ATTRIBUTES environment variable.
++func EnvironmentWithContext(ctx context.Context) *Resource {
+ 	detector := &fromEnv{}
+-	resource, err := detector.Detect(context.Background())
++	resource, err := detector.Detect(ctx)
+ 	if err != nil {
+ 		otel.Handle(err)
+ 	}
+--- a/sdk/resource/resource_test.go
++++ b/sdk/resource/resource_test.go
+@@ -249,6 +249,20 @@
+ 	require.Contains(t, res.Attributes(), semconv.TelemetrySDKName("opentelemetry"))
+ }
+ 
++func TestDefaultWithContext(t *testing.T) {
++	ctx := t.Context()
++	res1 := resource.DefaultWithContext(ctx)
++	res2 := resource.DefaultWithContext(ctx)
++	assert.Same(t, res1, res2)
++}
++
++func TestEnvironmentWithContext(t *testing.T) {
++	t.Setenv(envVar, "key=value")
++	ctx := t.Context()
++	res := resource.EnvironmentWithContext(ctx)
++	assert.Equal(t, map[string]string{"key": "value"}, toMap(res))
++}
++
+ func TestEquivalentStability(t *testing.T) {
+ 	r1 := resource.NewSchemaless(
+ 		attribute.String("a", "1"),

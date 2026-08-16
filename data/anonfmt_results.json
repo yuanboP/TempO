@@ -1,0 +1,299 @@
+{
+ "anon-supp-text": {
+  "lane": "anon-supp-text",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The supplement exposes a distinctive benchmark/artifact name that can identify an author-controlled dataset.",
+    "evidence": "rotcodebench-code-data/",
+    "why": "The anonymity rules prohibit pointers to a repository or dataset controlled by the authors; unlike the upstream repository names, this is the submission's own named Code/Data artifact and is not covered by the third-party provenance exception.",
+    "fix": "Rename the ZIP root to a generic anonymous label such as code-data/ and update internal references consistently."
+   }
+  ],
+  "searched": "I checked the complete supplement text for names or initials, affiliations, institutions, funding, grants, acknowledgements, first-person prior-work claims, credentials, keys, account identifiers, private hosts, external and internal repository or dataset pointers, and path-based identity signals, while excluding the explicitly permitted upstream open-source provenance and generic evaluation-container paths."
+ },
+ "anon-checklist": {
+  "lane": "anon-checklist",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the complete checklist responses and cross-referenced the paper for author names or initials, affiliations, funding or acknowledgements, credentials or private identifiers, first-person prior-work claims, author-controlled repository or dataset pointers, and supported evidence of forbidden formatting commands."
+ },
+ "anon-refs": {
+  "lane": "anon-refs",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "A recent self-citation candidate exposes a named researcher through a distinctive title, venue, and uniquely resolvable arXiv identifier.",
+    "evidence": "@inproceedings{llm-perceive-time,\n  title={Can {LLMs} Perceive Time? An Empirical Investigation},\n  author={Garikaparthi, Aniketh and others},\n  booktitle={ICLR Workshop: I Can't Believe It's Not Better},\n  year={2026},\n  note={arXiv:2604.00010}\n}",
+    "why": "This breaks the double-blind rule against identifying authors through their own prior work; the named author and unique record make the identity directly discoverable.",
+    "fix": "Replace the entry with an anonymous self-reference and omit the distinctive title and arXiv identifier until review is complete."
+   }
+  ],
+  "searched": "Checked the complete refs.bib for named or first-person self-citations, under-review and recent preprint identities, author-controlled repository or dataset URLs, account identifiers, credentials, and private hostnames."
+ },
+ "anon-streams": {
+  "lane": "anon-streams",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "A private-hostname-shaped .local string remains in three agent streams.",
+    "evidence": "CLAUDE.local",
+    "why": "The anonymity rules explicitly prohibit private hostnames.",
+    "fix": "Redact or replace every occurrence of CLAUDE.local in the shipped streams."
+   },
+   {
+    "severity": "concern",
+    "what": "The extraction filter cannot detect plain-text identity disclosures or non-URL author-controlled repository and dataset pointers.",
+    "evidence": "any URL, any email address, any /Users//home//root path, any Windows user path, any hostname ending in a cloud or internal TLD, any FOO_API_KEY-style assignment, any api_key/secret/token/password assignment, and the sk-/ndk-/ghp- key shapes.",
+    "why": "Author names, initials, institutions, funders, grants, acknowledgements, first-person prior-work statements, bare account handles, and repository or dataset names without URLs can violate the anonymity rules without matching this filter.",
+    "fix": "Rescan all 349 full streams for identity and affiliation language, first-person prior-work claims, bare account handles, and non-URL repository or dataset references before upload."
+   }
+  ],
+  "searched": "Checked the complete 349-stream extraction for private hostnames, emails, credentials, account identifiers, container and user paths, author-controlled pointers, and whether the stated extraction filter covers every anonymity category."
+ },
+ "anon-tasks-scored": {
+  "lane": "anon-tasks-scored",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The scored-task files expose the internal evaluation-harness codename and version.",
+    "evidence": "# Evidence-mode wrapper. Harbor 2.0: ALWAYS (re)write /logs/verifier/reward.txt.",
+    "why": "This leaks an internal codename from the authors' evaluation infrastructure, creating an avoidable linkage that weakens double-blind anonymity.",
+    "fix": "Replace every Harbor-specific comment, path, and user-agent label with generic harness wording before creating the anonymous ZIP."
+   }
+  ],
+  "searched": "Checked the complete text of all 17 scored tasks' instructions, manifests, setup scripts, Dockerfiles, and test entry points for names, affiliations, author-controlled pointers, credentials, private hosts, account identifiers, and internal codenames."
+ },
+ "anon-analysis": {
+  "lane": "anon-analysis",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The patch-pair metadata exposes opaque per-run trial handles whose unique suffixes can serve as traceable identifiers, and the same leak occurs in all six trial fields.",
+    "evidence": "\"trial\": \"perfprep-crystal-pg-codec-lookup__eMmFYdJ\"",
+    "why": "This breaks the prohibition on account identifiers and pointers into author-controlled records because a unique trial handle can be correlated with the private run system that issued it.",
+    "fix": "Delete all six trial fields; the adjacent task, model, tier, metric, and verdict fields already identify each comparison without retaining traceable run IDs."
+   }
+  ],
+  "searched": "I checked the complete contents of all six supplied analysis files for names, initials, institutions, funding and acknowledgements, first-person prior work, credentials, account or trial identifiers, private hosts, paths, repository pointers, quoted-code attribution, and identifying metadata."
+ },
+ "anon-pdf-metadata": {
+  "lane": "anon-pdf-metadata",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The main PDF embeds an eight-point font in an imported illustration.",
+    "evidence": "TQTHRL+LMMono8-Regular-Identity-H    CID Type 0C       Identity-H       yes yes yes    137  0",
+    "why": "It breaks the AAAI-27 rule that text inside an illustration must be at least nine point.",
+    "fix": "Regenerate the affected illustration with all text at least nine point and replace it in the PDF."
+   }
+  ],
+  "searched": "I checked every reported pdfinfo metadata field, embedded font entry, and XMP block across all three PDFs."
+ },
+ "anon-readme": {
+  "lane": "anon-readme",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the complete README and BUILD_METADATA for names, initials, affiliations, funders, grants, acknowledgements, first-person prior work, credentials, account identifiers, private hosts, author-controlled repository or dataset pointers, personal paths, and prohibited format commands."
+ },
+ "fmt-fonts": {
+  "lane": "fmt-fonts",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font BMWZRJ+DejaVuSans.",
+    "evidence": "BMWZRJ+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    116  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font MTBWKR+DejaVuSans.",
+    "evidence": "MTBWKR+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    117  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font BVHPEQ+DejaVuSans-Bold.",
+    "evidence": "BVHPEQ+DejaVuSans-Bold               CID TrueType      Identity-H       yes yes yes    115  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font IHAIZV+Arial-BoldMT.",
+    "evidence": "IHAIZV+Arial-BoldMT                  CID TrueType      Identity-H       yes yes yes    130  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font BZIVMZ+ArialMT.",
+    "evidence": "BZIVMZ+ArialMT                       CID TrueType      Identity-H       yes yes yes    131  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font IXFAWU+LMMonoLt10-Bold-Identity-H.",
+    "evidence": "IXFAWU+LMMonoLt10-Bold-Identity-H    CID Type 0C       Identity-H       yes yes yes    136  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font TQTHRL+LMMono8-Regular-Identity-H.",
+    "evidence": "TQTHRL+LMMono8-Regular-Identity-H    CID Type 0C       Identity-H       yes yes yes    137  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font ENUNHP+DejaVuSans.",
+    "evidence": "ENUNHP+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    153  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font DEOWHK+DejaVuSans.",
+    "evidence": "DEOWHK+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    154  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font GEAVHF+DejaVuSans.",
+    "evidence": "GEAVHF+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    164  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font EEZAWI+DejaVuSans.",
+    "evidence": "EEZAWI+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    165  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font ELYGJW+DejaVuSans.",
+    "evidence": "ELYGJW+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    176  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font EHEDXM+DejaVuSans-Bold.",
+    "evidence": "EHEDXM+DejaVuSans-Bold               CID TrueType      Identity-H       yes yes yes    174  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font FIMEMR+DejaVuSans-Oblique.",
+    "evidence": "FIMEMR+DejaVuSans-Oblique            CID TrueType      Identity-H       yes yes yes    175  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   },
+   {
+    "severity": "concern",
+    "what": "main-submitted.pdf contains the CID/Identity-H font DSWGTF+DejaVuSans.",
+    "evidence": "DSWGTF+DejaVuSans                    CID TrueType      Identity-H       yes yes yes    177  0",
+    "why": "The lane explicitly requires every CID/Identity-H font entry to be flagged.",
+    "fix": "Re-export the affected asset with an embedded, subset, non-CID font using a non-Identity-H encoding."
+   }
+  ],
+  "searched": "I checked all 51 font entries and the supplied PDF/XMP metadata for technical-supplement.pdf, reproducibility-checklist.pdf, and main-submitted.pdf for font type, embedding, subsetting, and CID/Identity-H encoding."
+ },
+ "fmt-tables": {
+  "lane": "fmt-tables",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The source uses \\FloatBarrier twice to force pending floats to be placed before later content.",
+    "evidence": "\\FloatBarrier",
+    "why": "The official format rules forbid commands that alter float behaviour.",
+    "fix": "Delete both \\FloatBarrier lines."
+   }
+  ],
+  "searched": "I checked all 9 table/table* floats and all 11 tabulars: every tabular is under \\small (9 point), carries 2 to 10 columns, uses no whole-table scaling, and every \\setlength targets the permitted \\tabcolsep; I also searched the complete source for float-control commands."
+ },
+ "fmt-floats": {
+  "lane": "fmt-floats",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Two explicit float barriers force all preceding floats to be placed before the following text.",
+    "evidence": "\\FloatBarrier",
+    "why": "It alters float behavior and therefore overrides the official kit's layout, which the format rules forbid.",
+    "fix": "Delete both \\FloatBarrier commands."
+   }
+  ],
+  "searched": "Checked every figure and table placement specifier, both FloatBarrier uses, all float-parameter and float-counter commands, and all manual page or column controls in the complete supplement source."
+ },
+ "fmt-verbatim": {
+  "lane": "fmt-verbatim",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Both verbatim blocks reduce body text to seven-point type.",
+    "evidence": "{\\scriptsize",
+    "why": "In aaai2027.sty, \\scriptsize is 7 point, violating the author-kit rule that main-body font size may not be reduced; although the longest coder-prompt line (57 characters) and file-listing line (53 characters) fit the 239.5-point column at 7 point, that fit relies on the forbidden reduction.",
+    "fix": "Remove both \\scriptsize wrappers and reflow the verbatim contents into lines short enough to fit at the normal 10-point size."
+   }
+  ],
+  "searched": "I checked both complete verbatim blocks, their enclosing size commands, every line length, and single-column fit: the maxima are 57 and 53 monospaced characters, both fitting at the used 7-point size but overflowing at the required normal size."
+ },
+ "fmt-citation-keys": {
+  "lane": "fmt-citation-keys",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked every citep and cite command in the complete supplement against all 81 BibTeX keys, and checked the bibliography for exact duplicates, case-only collisions, and likely typo collisions."
+ },
+ "fmt-kit-integrity": {
+  "lane": "fmt-kit-integrity",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The supplied style has two extra trailing blank lines after the official end of file.",
+    "evidence": "\\let\\endthebibliography=\\endlist\n\n",
+    "why": "The official AAAI-27 kit requires aaai2027.sty to be used unmodified, and the supplied file is two bytes longer than the official style.",
+    "fix": "Delete the two extra trailing blank lines so the file matches the official aaai2027.sty byte for byte."
+   }
+  ],
+  "searched": "Compared all 432 supplied lines byte for byte against aaai2027.sty from the official AAAI-27 Author Kit and inspected the sole EOF diff."
+ },
+ "fmt-supp-typography": {
+  "lane": "fmt-supp-typography",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "Figure 6 lands after Section F has begun and interrupts its artifact discussion even though the figure belongs to Section E.",
+    "evidence": "README.md\nMANIFEST.sha256\n\n\fFigure 6: Outcome migration for the invariant intervention. Ribbon color denotes the request-alone verdict; widths and printed\nvalues are paired-cell counts. Of 38 baseline cost gaps, 28 become efficient and four remain cost gaps; no already-efficient run\nbecomes a cost gap. The complete transition matrix is reported in Section E.",
+    "why": "The rendered supplement places an intervention figure inside the following Artifact section, breaking the requirement that floats remain near their reference and making the section flow misleading.",
+    "fix": "Move the Figure 6 environment before the Section F heading so it appears with Section E.2."
+   }
+  ],
+  "searched": "Checked the complete rendered sequence of section and subsection headings, all table and figure captions, page breaks, caption placement, numbering, and explicit float references."
+ },
+ "fmt-main-structure": {
+  "lane": "fmt-main-structure",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "I checked all nine rendered pages, located the end of main content and the References heading on page seven, and verified that pages eight and nine contain references only."
+ }
+}

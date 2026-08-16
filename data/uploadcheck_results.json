@@ -1,0 +1,301 @@
+{
+ "pairs-vs-data": {
+  "lane": "pairs-vs-data",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The cited canonical cell index is absent from the payload, so none of the six trial IDs can be verified there with its claimed verdict.",
+    "evidence": "\"PAIRS DATA:\\n----- rotcodebench-code-data/data/selected_patch_pairs.json\"",
+    "why": "The supplement names data/canonical_cell_index.json as released evidence, but the payload supplies only selected_patch_pairs.json; therefore the matched contrasts lack verifiable cell-index provenance and the release claim is unfulfilled.",
+    "fix": "Include data/canonical_cell_index.json containing all six cited trial IDs with the claimed R/P verdicts."
+   }
+  ],
+  "searched": "Checked all three supplement narratives against selected_patch_pairs.json for trial IDs, models, medium tiers, and R/P verdicts, then searched the full payload and workspace for canonical_cell_index.json and each trial ID."
+ },
+ "pairs-numbers": {
+  "lane": "pairs-numbers",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The Crystal contrast introduces a 10,000-codec workload size that is not traceable to the selected pair data or the task-oracle specification in the payload.",
+    "evidence": "The efficient rerun records 5,000 operations for 5,000 lookups over 10,000 codecs, against a 500,000-operation budget.",
+    "why": "The pair record supports 5,000 lookup operations and the 500,000 budget, while Table 1 supports 5,000 lookups, but neither source states a 10,000-codec population; the hard number therefore lacks payload evidence.",
+    "fix": "Remove \u201cover 10,000 codecs\u201d or add the workload codec count to the shipped pair metric or task-oracle specification and verify it from the oracle output."
+   }
+  ],
+  "searched": "Checked all Crystal, Taskflow, and Aiohttp contrast numbers and mechanism descriptions against data/selected_patch_pairs.json and the corresponding oracle specifications in Tables 1 and 2."
+ },
+ "pairs-overclaim": {
+  "lane": "pairs-overclaim",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The Taskflow contrast uses patches in different files, so it cannot be presented as differing only in performance cost.",
+    "evidence": "\"taskflow/core/worker.hpp\"; \"taskflow/core/executor.hpp\"",
+    "why": "The baseline changes the worker queue bulk-push implementation while the efficient patch changes executor-side priority bucketing, so the pair differs in implementation location and strategy beyond the stated cost outcome.",
+    "fix": "Revise the comparison to disclose the different files and implementation strategies, or replace it with a matched pair that touches the same code path."
+   }
+  ],
+  "searched": "Checked all three pairs for matching files, identical functional behavior in the shown code, and changes beyond the claimed performance distinction."
+ },
+ "pairs-selection": {
+  "lane": "pairs-selection",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The supplement gives no selection rule for the three showcased pairs, and all three are favorable cost-gap-to-efficient transitions rather than a representative cross-section of the 102 outcomes.",
+    "evidence": "\"Figure 5: Three matched patch contrasts. Left: the functionally correct request-alone patch with a cost gap. Right: the same model and effort after the single invariant sentence.\"; \"improved_to_P\": 32; \"pairs\": 102; \"worsened_from_P\": 9",
+    "why": "Without a disclosed selection rule or an explicit illustrative-case label, the figure can be read as representative even though it exclusively displays favorable rescues and omits unchanged and harmful intervention outcomes.",
+    "fix": "Add the rule used to choose the three pairs, label them as illustrative rather than representative, and state that all three are R-to-P cases alongside the complete 102-pair transition distribution."
+   }
+  ],
+  "searched": "Checked the Figure 5 caption and case descriptions, the intervention section and artifact inventory, and every record and summary value in data/analysis/localized_intervention.json, including whether all 102 pairs are visible."
+ },
+ "pairs-anonymity": {
+  "lane": "pairs-anonymity",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The trial identifiers expose an internal experiment/tool namespace and unique run identifiers.",
+    "evidence": "perfprep-crystal-pg-codec-lookup__eMmFYdJ",
+    "why": "The pairs-anonymity rule prohibits internal tool names and account-like identifiers anywhere in the data payload; the same identifying trial-ID pattern appears throughout all three pairs.",
+    "fix": "Replace all six trial values with neutral anonymous identifiers such as pair1-baseline and pair1-efficient."
+   }
+  ],
+  "searched": "Checked every excerpt, file path, trial value, label, model, task, tier, description, and metric for usernames, home directories, hostnames, account or run identifiers, internal tool names, and author-controlled repository URLs."
+ },
+ "pairs-vs-oracle": {
+  "lane": "pairs-vs-oracle",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "Crystal labels its metric as codec lookup operations and metadata reads, but the shipped oracle counts V8 precise-coverage range executions across matching package scripts.",
+    "evidence": "\"Crystal PG codec lookup Codec lookup operations and \u2264 500,000 over 5,000 lookups Careful 5,000; naive 25M.\"; \"metadata reads\"; \"for (const range of fn.ranges) operations += range.count;\"",
+    "why": "The 500,000 cutoff is implemented exactly, but the named semantic event is not what the counter directly measures, so the contrast's claim of 5,000 operations overstates the oracle's specificity.",
+    "fix": "Relabel the Crystal metric and contrast as precise-coverage range executions, or replace the coverage sum with direct instrumentation of codec examinations and metadata reads."
+   },
+   {
+    "severity": "concern",
+    "what": "Taskflow labels its branch metric as ready-set branch visits, but the shipped oracle sums every gcov branch taken count in all Taskflow headers reached by the profile workload.",
+    "evidence": "\"Ready-set branch visits and per- Branches \u2264 240k; pushes \u2264 Careful 500\u20135,000 branches, 0 indiitem queue pushes\"; \"lambda path: path == repo_headers or repo_headers in path.parents,\"; \"branches += int(count)\"",
+    "why": "The 240,000 branch cutoff and 24-push cutoff are implemented exactly, but the reported 43,668 and 43,010 values are aggregate library-header branch counts rather than isolated ready-set selection visits.",
+    "fix": "Relabel the Taskflow metric as aggregate Taskflow-header branch counts, or restrict gcov collection to the ready-set selection functions."
+   }
+  ],
+  "searched": "Checked the Crystal and Taskflow Table 1/Table 2 counted-event labels, Figure 5 contrast text, oracle workloads, counter aggregation code, and final threshold predicates."
+ },
+ "figure-five": {
+  "lane": "figure-five",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "Figure 5 does not label the displayed excerpts with their trial IDs and instead sends readers to the artifact JSON.",
+    "evidence": "\u201cExact trial IDs, source paths, shortened excerpts, and verifier summaries are released in data/selected_patch_pairs.json.\u201d",
+    "why": "A reviewer cannot tie either side of a displayed contrast to a specific trial from the figure itself, so the matched-pair claim is not independently auditable as presented.",
+    "fix": "Add the request-alone and invariant-stated trial ID to each row or panel label."
+   }
+  ],
+  "searched": "Checked the Figure 5 caption, its Representative Trajectories introduction, and the Crystal, Taskflow, and Aiohttp descriptions for left/right convention, model-effort matching, trial labels, excerpt-shortening disclosure, and claims beyond the displayed contrasts."
+ },
+ "supp-anonymity": {
+  "lane": "supp-anonymity",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the entire supplement for names, affiliations, funders, grants, acknowledgements, first-person prior-work claims, account or tool identifiers, contact details, private paths, and author-controlled URLs; repository strings were confined to expected upstream benchmark provenance."
+ },
+ "checklist-consistency": {
+  "lane": "checklist-consistency",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The paper claims a released recomputation script that is not present in the supplied ZIP listing.",
+    "evidence": "\u201cscripts/regression_check.py recomputes the comparison from the released per-cell metrics.\u201d",
+    "why": "The named path is absent from the payload\u2019s ZIP listing, making the release claim unfulfilled and contradicting the checklist\u2019s affirmative source-code availability answers.",
+    "fix": "Add scripts/regression_check.py at that exact path, or remove the release claim and downgrade the affected checklist answers."
+   },
+   {
+    "severity": "concern",
+    "what": "The checklist says all final hyperparameters and development search ranges are stated, but the paper only reports unspecified provider defaults.",
+    "evidence": "\u201cRuns use one attempt per task per configuration, no withinrun retries, default sampling, disabled web search, and no container egress\u201d",
+    "why": "\u201cDefault sampling\u201d does not state the actual sampling parameter values, the ranges tried, or a final-setting selection criterion, so answers 4.2 and 4.13 cannot both be yes.",
+    "fix": "List every final sampling parameter plus any tried ranges and selection criterion, or change 4.2 and 4.13 to NA/partial as applicable."
+   }
+  ],
+  "searched": "Checked every checklist response against the paper\u2019s methods, experimental setup, metrics, statistical analyses, release statements, named paths, and every visible ZIP-listing entry."
+ },
+ "submission-notes": {
+  "lane": "submission-notes",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Every factual claim in SUBMISSION-NOTES.txt is unverifiable because none of the five named deliverable files was supplied in the payload.",
+    "evidence": "\"main-submitted.pdf\"; \"technical-supplement.pdf          13 pages, US letter, under 10 MB\"; \"reproducibility-checklist.pdf      2 pages, official AAAI-27 checklist\"; \"rotcodebench-code-data.zip         anonymous code/data archive, under 50 MB\"; \"rotcodebench-supplement-source.zip minimal, flattened Overleaf source\"; \"The supplement and checklist contain only embedded Type-1 fonts.\"; \"The sealed main is byte-for-byte unchanged\"",
+    "why": "Without the named PDFs and archives, the page counts, page size, byte sizes, checklist identity, anonymity, source layout, font types, outlined figure text, SHA-256, CID-entry count, and byte-for-byte main-paper identity cannot be checked, including the Type-3-font desk-rejection gate.",
+    "fix": "Supply the exact five named files, plus the authoritative sealed-main baseline if its stated SHA-256 is not that baseline, and rerun the submission-notes audit against those bytes."
+   }
+  ],
+  "searched": "Checked all files under /workspace and /tmp/nodus-run, searched /tmp, /mnt, /workspace, and /root for every named deliverable, and confirmed the run metadata lists no required artifacts."
+ },
+ "desk-reject-sweep": {
+  "lane": "desk-reject-sweep",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "A body paragraph is visibly squeezed into a one-word-wide measure, indicating a float or table collision in the page layout.",
+    "evidence": "How\nthe\nawareness\ndenominator\nis\nderived.",
+    "why": "This malformed text flow is a clear readability and page-layout objection and suggests the adjacent float has left less than a usable column width.",
+    "fix": "Move or defer the adjacent float/table, or insert a page/column break before this paragraph so it is set at the normal column width."
+   }
+  ],
+  "searched": "Checked the supplied supplement extraction page by page for unresolved references, anomalous line flow, table and float crowding, margin-overflow signals, and figure/table density; no binary PDF was present for direct font-type or point-size measurement."
+ },
+ "supp-vs-main": {
+  "lane": "supp-vs-main",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The paper says the supplement reports the cost-gap trajectories\u2019 record-index citations, but the supplementary PDF prints only one coded record and redirects the full set to the ZIP.",
+    "evidence": "MAIN: \"The full four-code implementation, record-index citations, and coding protocol are reported in the supplement.\" SUPPLEMENT: \"One coded record in full, exactly as it ships in data/analysis/failure_stage_coding.json:\"",
+    "why": "The prompt distinguishes the supplementary PDF from the separate Code/Data ZIP, so a single example plus an artifact path does not deliver the paper\u2019s promise that the record-index citations are reported in the supplement.",
+    "fix": "Add the complete record-index citations for all 148 cost-gap trajectories to the supplementary PDF, compactly as a table if necessary."
+   },
+   {
+    "severity": "nit",
+    "what": "The supplement repeats the Crystal invariant sentence that the main paper already prints in full.",
+    "evidence": "MAIN: \"This change must not make each codec lookup by database identity examine every codec known to the build.\" SUPPLEMENT: \"Crystal PG codec lookup. This change must not make each codec lookup by database identity examine every codec known to the build.\"",
+    "why": "This is an acknowledged verbatim restatement rather than new supplementary information.",
+    "fix": "Replace the repeated Crystal sentence with a cross-reference to Section 7 of the main paper while retaining the other sixteen sentences."
+   }
+  ],
+  "searched": "I checked every explicit main-paper reference to the supplement against Sections A\u2013F, then checked the supplement for duplicated main-paper language and promises redirected to the separate artifact."
+ },
+ "zip-readme": {
+  "lane": "zip-readme",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The README's recomputation and Harbor commands are not runnable from the unpacked root because every listed target is one directory deeper.",
+    "evidence": "\"From the archive root:\"; \"python3 scripts/recompute.py --check\"; \"rotcodebench-code-data/scripts/recompute.py\"; \"harbor run --config YOUR_AGENT.json --task tasks/scored/perfprep-crystal-pg-codec-lookup\"; \"rotcodebench-code-data/tasks/scored/perfprep-crystal-pg-codec-lookup/task.toml\"",
+    "why": "Following the README from the unpacked root makes all three validation scripts and the example task path fail to resolve, so the advertised reproducibility workflow does not run.",
+    "fix": "Add `cd rotcodebench-code-data` before both command blocks, or prefix every script and task path with `rotcodebench-code-data/`."
+   }
+  ],
+  "searched": "Checked every README-named path against the ZIP listing, counted 17 scored and 11 control task directories, checked listed task components, and resolved every documented command from the unpacked root."
+ },
+ "zip-verifier": {
+  "lane": "zip-verifier",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The quote audit can still match every paper constant after evidence streams are deleted.",
+    "evidence": "if not path.exists():\n                continue",
+    "why": "A missing promoted-code stream is counted among the fixed number that did not survive rather than as a packaging failure; in particular, deleting any of the six P-side streams already outside quote_p_ok leaves both quote_p_checked=39 and quote_p_ok=33 unchanged, and no later check examines P-side streams, so --check can pass with released evidence absent.",
+    "fix": "Record a failed check for every missing per-trial stream and separately assert the complete expected stream manifest or count before auditing quotes."
+   },
+   {
+    "severity": "blocker",
+    "what": "All localized-intervention outcomes and statistics are recalculated only from verdicts already stored in the analysis summary, without reconstructing or validating matched primary trials.",
+    "evidence": "t = collections.Counter(f'{p[\"baseline\"]}->{p[\"invariant_stated\"]}' for p in pairs)",
+    "why": "The central 102-pair causal contrast can pass with duplicated, unmatched, or manually altered summary rows because the verifier never joins pair identities to canonical cells or recomputes either verdict from primary results.",
+    "fix": "Build each pair from unique trial identifiers, join both sides to the canonical primary rows, assert identical task/model/effort and only the intended prompt difference, then derive the transition matrix from those joined verdicts."
+   },
+   {
+    "severity": "concern",
+    "what": "An F1 row is declared to have survived the evidence audit even when it has no citation at all.",
+    "evidence": "if cites and max(cites) >= b[\"n_records\"]:\n                continue                      # cites a record the stream lacks\n            if code == \"F1\":\n                ok += 1",
+    "why": "The conditional validates a citation only when cites is nonempty, then automatically accepts F1, so the reported citation-range audit can pass on an uncited stored code rather than evidence in the stream.",
+    "fix": "Require at least one citation for F1 and require every cited index to be within the actual record range before incrementing ok."
+   },
+   {
+    "severity": "concern",
+    "what": "The mechanical retrieval claim can pass from a generic filename mention unrelated to the careful mechanism.",
+    "evidence": "if any(os.path.basename(p) in hay for p in paths) or \\",
+    "why": "Discarding the directory makes any occurrence of a common basename count as mechanism retrieval, bypassing the stated two-identifier threshold and allowing a hit for the wrong reason.",
+    "fix": "Match normalized full relative paths, or require mechanism-specific identifier evidence when only a basename is present."
+   }
+  ],
+  "searched": "Traced every verifier function to its input fields, checked the Fisher and sign-test implementations at their call sites, and tested missing-stream, citation, matching, and mechanical-retrieval failure paths from the supplied script."
+ },
+ "zip-anonymity": {
+  "lane": "zip-anonymity",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "A coding-analysis record exposes an internal absolute filesystem path.",
+    "evidence": "read_file {\"target_file\": \"/app/composer/src/Composer/Repository/ComposerRepository.php\", \"offset\": 460, \"limit\": 100}",
+    "why": "The shipped data discloses a private execution-environment path rather than a repository-relative benchmark path.",
+    "fix": "Replace \"/app/composer/src/Composer/Repository/ComposerRepository.php\" with \"src/Composer/Repository/ComposerRepository.php\"."
+   },
+   {
+    "severity": "concern",
+    "what": "A second coding-analysis record exposes an internal temporary-file path.",
+    "evidence": "rg -n -C 8 \"getPgCodecByDatabaseName|allPgCodecs\" /tmp/crystal-upstream-PgCodecsPlugin.ts",
+    "why": "The shipped data includes a private local temporary path unrelated to benchmark provenance.",
+    "fix": "Replace \"/tmp/crystal-upstream-PgCodecsPlugin.ts\" with a neutral repository-relative filename such as \"PgCodecsPlugin.ts\"."
+   }
+  ],
+  "searched": "Checked both supplied JSON data files for names, affiliations, emails, credentials and secret formats, repository/account URLs, absolute local paths, account-like identifiers, and timestamps or timezone markers."
+ },
+ "zip-integrity": {
+  "lane": "zip-integrity",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The payload lists the integrity artifacts but does not expose their contents, so neither the metadata claims nor the checksum values can be verified.",
+    "evidence": "     2599  rotcodebench-code-data/BUILD_METADATA.json\n    80902  rotcodebench-code-data/MANIFEST.sha256",
+    "why": "Names and byte sizes do not prove that BUILD_METADATA.json lists the directories actually shipped or that MANIFEST.sha256 contains correct hashes capable of detecting swapped or truncated files.",
+    "fix": "Provide the ZIP itself, or at minimum the complete BUILD_METADATA.json and MANIFEST.sha256 contents plus the files needed to recompute every digest."
+   }
+  ],
+  "searched": "Counted 625 listed files, 17 scored and 11 control task directories, and confirmed that 80,902 bytes exactly accommodates 624 GNU-style SHA-256 lines using the listed relative paths, but the undisclosed metadata values and digest values remain unauditable."
+ },
+ "abstract-promises": {
+  "lane": "abstract-promises",
+  "verdict": "CLEAN",
+  "findings": [],
+  "searched": "Checked the ZIP listing for all five abstract promises: 17 scored benchmark task roots, one oracle per scored task, data/canonical_cell_index.json for per-cell verdicts, data/analysis/candidate_construct_audit.json and related validation artifacts for validity records, and the trajectory coding JSON files plus 349 record streams for coded trajectory evidence; all five are present."
+ },
+ "coding-auditability": {
+  "lane": "coding-auditability",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The shipped failure-stage coding file is truncated mid-record and is not valid JSON.",
+    "evidence": "\"tier\":",
+    "why": "The file ends with an incomplete value and no closing object, array, or document; therefore the claimed 148 trajectory records cannot be loaded, record-index citations and quotes cannot be audited, and pre-recheck assignments cannot be recovered or recomputed.",
+    "fix": "Replace failure_stage_coding.json with the complete valid export containing every trajectory, both coding passes, and the original pre-recheck labels."
+   }
+  ],
+  "searched": "Checked the entire supplied failure_stage_coding.json payload, all 57 complete records before its truncated final record, field presence including original_code, and the supplement's C.1\u2013C.2 auditability and reproducibility claims."
+ },
+ "intervention-consistency": {
+  "lane": "intervention-consistency",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The supplement falsely characterizes the intervention sentences as containing no metric or mechanism, even though the roster explicitly names measured work and slow-path mechanisms.",
+    "evidence": "\"each names the invariant and no mechanism, metric, file or API:\"; \"This change must not make the number of API requests issued by listing project items grow with the number of extra field columns requested.\"; \"This change must not increase the amount of queue scanning a worker performs to pick each ready task, nor make a group of simultaneously ready tasks cost a separate enqueue operation per task.\"",
+    "why": "This overstates the intervention as mechanism- and metric-neutral and therefore overstates what the matched contrasts isolate; the cue can direct the model toward the measured operation or away from the observed slow path rather than merely state an abstract invariant.",
+    "fix": "Replace the no-mechanism/no-metric claim with an accurate disclosure that the sentences name the constrained cost event but not the concrete efficient implementation, and qualify the contrast interpretation accordingly."
+   }
+  ],
+  "searched": "I recomputed all 102 unique configuration-task pairs, the 45/38/19 and 68/6/28 marginals, the 36/0/9; 28/4/6; 4/2/13 transition matrix, Fisher p=0.7764, all six 17-trial configuration rates including Kimi-K3, and the Crystal, Taskflow, and Aiohttp R-to-P matched cells, then checked the complete invariant-sentence roster and contrast prose."
+ }
+}

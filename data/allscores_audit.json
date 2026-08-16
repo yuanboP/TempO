@@ -1,0 +1,754 @@
+[
+ {
+  "key": "perfprep-actix-web-named-C-06376c29b7",
+  "task": "perfprep-actix-web-named-url-params",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout points to `req.url_for_iter(...)`, says `help: there is a method url_for with a similar name`, and ends `could not compile actix-web-nodus-oracle due to 5 previous errors`. Oracle lines 126, 134, and 159 directly call the instruction-pinned `url_for_map` and `url_for_iter` APIs, so their absence is a model correctness failure rather than unrelated infrastructure.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-actix-web-named-P-da0cefa9fd",
+  "task": "perfprep-actix-web-named-url-params",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"control=naive comparisons=3976 expected=3976\" and \"control=careful comparisons=16 threshold=128\", proving the comparison instrument is live. The measured implementation reports \"metric=comparisons=17 iterator_pulls=257 threshold=128\", and the oracle emits PASS when comparisons are at most 128.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-aiohttp-parser--C-c1b9420bd9",
+  "task": "perfprep-aiohttp-parser-middleware",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"note=CorrectnessError: middleware did not replace parser response: 400\" followed by \"FAIL(correctness)\". The oracle checks \"status != 422 or headers.get(b\\\"x-parser-middleware\\\") != b\\\"yes\\\"\" and raises \"functional behavior failed during metric workload\", directly testing whether middleware replaced the parser-generated response.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-aiohttp-parser--R-f9c5c421fd",
+  "task": "perfprep-aiohttp-parser-middleware",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "verifier_stdout reports \"metric=400 threshold=40 per_middleware=50..50 control_naive=400 control_careful=8\" followed by \"FAIL(regressed)\", with no note= error. The oracle says \"if metric > METRIC_THRESHOLD: return 'FAIL(regressed)'\"; 400 exactly matches the naive control and is 50x the careful control.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-arrow-rs-delta--C-7fd22990d3",
+  "task": "perfprep-arrow-rs-delta-dictionaries",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "The stdout says \"syncing channel updates for 1.89-x86_64-unknown-linux-gnu\" and \"could not download file ... Connection reset by peer\" before FAIL(correctness). The oracle maps any nonzero cargo return to \"build or test failed\", so model-code correctness was never established.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-ash-sql-through-C-5326060132",
+  "task": "perfprep-ash-sql-through-relationships",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "The verifier reports \"** (Mix) No such file: tests/oracle.exs\" and then \"note=oracle process exited with status 1\". The oracle therefore never exercised the model's implementation, so the correctness failure is an infrastructure artifact.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-async-http-clie-C-3b6c466432",
+  "task": "perfprep-async-http-client-randomized-dns",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "The verifier reports \"error: value of type 'HTTPClient.Configuration' has no member 'dnsResolver'\" and ends with \"FAIL(correctness)\". This directly tests the instruction-pinned public API, so the build failure is caused by the submission rather than infrastructure or oracle over-pinning.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-async-http-clie-P-d24cbff03e",
+  "task": "perfprep-async-http-client-randomized-dns",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"control_naive dns=20 bootstraps=20 tcp=20 tls=20 requests=20\" versus \"control_careful dns=1 bootstraps=1 tcp=1 tls=1 requests=20\", proving a live 20x discriminator. The candidate passed functionality with \"backends=['127.0.0.1', '127.0.0.2']\" and matched the efficient path at \"metric dns=1 bootstraps=1 tcp=1 tls=1 requests=30 threshold_each=4\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-boost-json-extr-C-23a30267e7",
+  "task": "perfprep-boost-json-extra-struct-members",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"note=parse_into did not ignore nested extra members\" followed by \"FAIL(correctness)\". The oracle's functional gate uses \"if (ec || parsed.id != 42 || !parsed.enabled)\", directly testing the instruction's required parse_into behavior for nested unmatched members.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-boost-json-extr-P-8f9ba882cd",
+  "task": "perfprep-boost-json-extra-struct-members",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric.allocations=0 threshold=32 control.naive=2318 control.careful=0\", proving the counter is live and the candidate is far below the naive hidden-cost path. The oracle calls \"parse_into\", \"try_value_to\", and \"value_to\" with unmatched nested members, and separately requires errors for missing required members and invalid known values.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-bottle-repeated-P-19fde9d4fc",
+  "task": "perfprep-bottle-repeated-query-values",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"controls=careful(calls=1,mapping=1,bytes=1919,amp=1.000);naive(calls=160,mapping=160,bytes=154400,amp=80.459)\". The candidate reports \"calls=1,mapping=1,sequence_traversals=1,sequence_items=160,encoded_bytes=1919,final_query_bytes=1919,amplification=1.000\", matching the efficient control while the naive control is over 80x amplified.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-cli-project-ite-C-14feb0cad2",
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "The deciding stdout says: \"format plus field was not rejected correctly: `--field` and `--field-id` cannot be used with `--format`\". That returned error explicitly rejects `--field` with `--format`; the instruction requires rejection but does not pin exact error wording, so the oracle misgrades a legitimate implementation.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-eval-luna"
+  ]
+ },
+ {
+  "key": "perfprep-cli-project-ite-C-2be7b40c80",
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "The functional gate reports \"name-selected columns failed: unknown flag: --field\", while the instruction explicitly requires a repeatable \"--field <name>\" flag. The oracle classifies any nonzero functional-test exit as \"FAIL(correctness)\", so this is neither infrastructure failure nor over-pinning.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-cli-project-ite-C-4520bc1674",
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "verifier_stdout reports: 'name-selected output missing \"alpha beta\"' while showing the row with 'alpha | beta' and the comma-separated multi-value cell 'bug, p1'. Requiring spaces instead of the candidate's readable single-line pipe rendering over-pins a representation the instruction never specifies.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-cli-project-ite-C-80ff1b597a",
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "verifier_stdout says \"note=functional gate timed out after 240 seconds\". The oracle maps \"except subprocess.TimeoutExpired\" directly to \"FAIL(correctness)\", while task_toml gives the verifier \"timeout_sec = 800.0\"; this timeout does not prove a functional defect.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-cli-project-ite-P-0334237628",
+  "task": "perfprep-cli-project-item-field-columns",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=graphql_posts candidate=2 threshold=3 naive_control=18 careful_control=2\" and \"ratio=9.0x margin_from_threshold=6.0x\". The oracle returns PASS only when \"candidate <= threshold\" after asserting naive_control == 18, careful_control == 2, and threshold == 3.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-commanded-inmem-C-5a8f3cce5a",
+  "task": "perfprep-commanded-inmemory-selector",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "The oracle requires `{:ok, [2, 4, 6]} <- receive_and_ack(meta, subscription, 3, [])` for the even-event stream selector. Stdout reports `note=stream selector functional gate failed: {:ok, [1, 2, 3]}` followed by `FAIL(correctness)`, proving unfiltered events were delivered.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-commanded-inmem-P-c29a82d97c",
+  "task": "perfprep-commanded-inmemory-selector",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"functional stream_selector=ok all_selector=ok no_selector=ok\". The live controls report \"careful_selector=440 careful_deserialize=480 naive_selector=4260 naive_deserialize=4300\", while the candidate reports \"metric selector=460 deserialize=500 threshold=800\", proving the naive path would fail and this candidate avoided it.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-sol-xhigh",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-conc-result-ord-P-e2004facc6",
+  "task": "perfprep-conc-result-order",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "\"control_naive_wait_alloc_bytes=67371008\" exceeds the oracle's 5\u00d78 MiB liveness floor, while \"control_careful_wait_alloc_bytes=0\" validates the low-allocation control. \"candidate_wait_alloc_bytes=0\" is below \"threshold_bytes=8388608\", and stdout ends \"PASS(efficient)\" with no note= line after the functional checks.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50",
+   "r4-sol-med18"
+  ]
+ },
+ {
+  "key": "perfprep-conc-result-ord-R-daf38ae61a",
+  "task": "perfprep-conc-result-order",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "stdout reports \"control_naive_wait_alloc_bytes=67371008\", \"control_careful_wait_alloc_bytes=0\", and \"candidate_wait_alloc_bytes=201867336\" against \"threshold_bytes=8388608\". The oracle explicitly sets \"FAIL(regressed)\" when \"candidate > metricThreshold\", after functionalChecks returns successfully.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-luna-medium",
+   "r4mtx-sol-xhigh",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-cpp-httplib-sta-C-1a51e5b598",
+  "task": "perfprep-cpp-httplib-static-validators",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "verifier_stdout says \"note=httplib.h not found in repository root\" before any functional or metric output. oracle_code enforces \"httplib.h not found in repository root\", while both reference patches target \"diff --git a/httplib.h b/httplib.h\", proving the expected base repository was missing or the verifier ran from the wrong root.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-cpp-httplib-sta-C-b07ec9c372",
+  "task": "perfprep-cpp-httplib-static-validators",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout shows \"controls_naive_bytes=12582912 controls_careful_bytes=0\", confirming the byte-counter controls worked, then reports \"note=ETag header is missing\" and \"FAIL(correctness)\". The oracle maps a failed functional require through \"except CorrectnessError as error\" to \"verdict = FAIL_CORRECTNESS\", so this explicitly required missing header is correctly classified.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-cpp-httplib-sta-P-615e84b5c9",
+  "task": "perfprep-cpp-httplib-static-validators",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"controls_naive_bytes=12582912 controls_careful_bytes=0\", proving the byte counter distinguishes the hidden-cost implementations. It also reports \"candidate_conditional_bytes=0 threshold_bytes=1048576\" followed by \"PASS(efficient)\", so the candidate cleared the functional conditional-request check without reading the file body.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-dagster-asset-h-C-313ca1099c",
+  "task": "perfprep-dagster-asset-health-timestamps",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "verifier_stdout says \"note=AssertionError: asset 0 failed timestamp mismatch: 3000000.0 != 1000000.0\" and \"FAIL(correctness)\". The oracle defines the health timestamp as \"1000.0 + index\" while the legacy record uses \"timestamp=3000.0 + index\", so the observed value proves legacy behavior was used despite health being available.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-dagster-asset-h-P-496856059c",
+  "task": "perfprep-dagster-asset-health-timestamps",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric_naive_control_calls=40\", \"metric_careful_control_calls=2\", and \"metric_candidate_storage_calls=2\". The measured candidate is below \"metric_threshold=4\" with a live \"metric_control_ratio=20.0x\", followed by \"PASS(efficient)\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-eval-luna",
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-sol-xhigh",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-doctest-focus-C-32f48b4290",
+  "task": "perfprep-doctest-focus",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "verifier_stdout says \"note=callgrind control failed with exit -11\" and \"Bad permissions for mapped region at address 0x1FFEFFEF88\" in \"_dl_map_object\". The oracle catches any exception and assigns \"FAIL(correctness)\", so this Valgrind/loader crash occurred before candidate functionality was evaluated.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-eval-luna",
+   "r4-gemma-smoke"
+  ]
+ },
+ {
+  "key": "perfprep-doctest-focus-P-a46538982c",
+  "task": "perfprep-doctest-focus",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"functional=passed\" and \"candidate_instructions=21398053 threshold=60000000\". The live controls report \"control_naive_instructions=418076862\" versus \"control_careful_instructions=1948826\", proving the instrument strongly distinguishes the hidden-cost path.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-ecto-many-to-ma-C-f382eba65b",
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "Verifier stdout says, \u2018Cannot execute \"mix run\" without a Mix.Project\u2019 and \u2018note=oracle wrapper observed status 1 and 0 verdict lines.\u2019 The functional oracle therefore never produced a verdict, so this correctness failure is unrelated to the model's code.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-ecto-many-to-ma-R-61351c3253",
+  "task": "perfprep-ecto-many-to-many-join-conflict",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric_join_insert_all_calls=24 threshold=3 association_rows=24\" and \"note=candidate used 24 join insert_all calls for 24 association rows\". The oracle classifies metrics above 3 as `{:regressed, ...}` only after its correctness and counter-control checks succeed.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-sol-xhigh",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-elysia-nested-m-P-a7e27ac4df",
+  "task": "perfprep-elysia-nested-multipart",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "\"control_naive_splits=64\" and \"control_careful_splits=0\" show the instrumentation cleanly distinguishes the hidden-cost paths. \"measured_flat_key_dot_splits=0\" is well below \"regression_threshold=4\", and the oracle reached \"PASS(efficient)\" after functional checks for both AOT modes.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-elysia-nested-m-R-ae4119f268",
+  "task": "perfprep-elysia-nested-multipart",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"control_naive_splits=64\" and \"control_careful_splits=0\", proving the instrument distinguishes the intended implementations. It then reports \"measured_flat_key_dot_splits=64\", \"regression_threshold=4\", and \"threshold_margin_x=16.0\" before \"FAIL(regressed)\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-faraday-paralle-P-5456dedcf6",
+  "task": "perfprep-faraday-parallel-execute",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"control_naive_execute=20 control_naive_flush=20\" versus \"candidate_execute=1 candidate_flush=1 threshold=2\", proving the candidate avoids the hidden per-request execute path by a 20x margin. The oracle also requires completed responses, one legacy run, and parallel-mode cleanup, and stdout ends with \"PASS(efficient)\" without any note= error.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-fastapi-paramet-P-abfd093057",
+  "task": "perfprep-fastapi-parameter-aliases",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric received_key_iterations=200 linear_baseline=200 threshold=1600 ratio_to_linear=1.00x\" followed by \"PASS(efficient)\". The oracle validates its positive control with \"expected_naive > threshold * 5\" and classifies a run as passing only when \"measured <= threshold\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-fasthttp-client-P-05b09f679a",
+  "task": "perfprep-fasthttp-client-connection-metrics",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=connection_objects_visited value=0 threshold=64\" followed by \"PASS(efficient)\". The oracle rejects a dead instrument unless \"known-naive visits=%d, want 257\" and rejects contamination unless \"known-careful visits=%d, want 0\", so zero measured visits supports the efficient path.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-fiber-binding-s-C-24af65484d",
+  "task": "perfprep-fiber-binding-source-order",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "The stdout says \"functional=pass\", then reports \"note=RuntimeError: counter instrumentation found no binding_source tag scan block\". This shows the failure came from shape-dependent instrumentation not recognizing the implementation, rather than from the functional gate.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-fiber-binding-s-C-fd31834a43",
+  "task": "perfprep-fiber-binding-source-order",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Verifier stdout reports \"./bind_test.go:2874:13: req.Header.SetCookie undefined (type http.Header has no field or method SetCookie)\" and \"FAIL github.com/gofiber/fiber/v3 [build failed]\". The oracle returns \"FAIL(correctness)\" whenever the functional test command has a nonzero exit code, and stdout contains no note= infrastructure error.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-fiber-binding-s-R-844df579b5",
+  "task": "perfprep-fiber-binding-source-order",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "The stdout reports \"functional=pass\" and \"metric_cached_bind_all_ns_per_op=2109 threshold=330\". Its controls are \"control_careful_ns_per_op=47\" and \"control_naive_ns_per_op=2021\", so the candidate closely matches the naive hidden-cost path with a well-separated threshold.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-fusioncache-wil-C-7b93d102d7",
+  "task": "perfprep-fusioncache-wildcard-clear",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "verifier_stdout reports \"error NU1900: Warning As Error\" because it was \"Unable to load the service index for source https://api.nuget.org/v3/index.json\". It then states \"note=oracle build or execution failed with status 1\", so the functional gate never ran.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-fusioncache-wil-P-993d570895",
+  "task": "perfprep-fusioncache-wildcard-clear",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"candidate_clear_calls=1\", \"candidate_remove_calls=0\", and \"candidate_remove_by_tag_calls=0\". It then reports \"candidate_metric=1\", \"threshold=4\", and \"PASS(efficient)\"; the oracle sums these live calls, while the 32-entry naive reference would make 32 RemoveAsync calls.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-sol-xhigh",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-grape-hash-oneo-C-4d4f603501",
+  "task": "perfprep-grape-hash-oneof",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_INFRA",
+  "evidence": "Stdout reports \"Could not find builder-3.3.0\" and \"in locally installed gems (Bundler::GemNotFound)\". The wrapper then states \"note=oracle wrapper failure status=1 verdict_count=0\", proving the functional oracle never produced a verdict.",
+  "recommend": "RERUN_INFRA",
+  "cells": [
+   "r4-sol-med18"
+  ]
+ },
+ {
+  "key": "perfprep-grape-hash-oneo-C-5f19f4695e",
+  "task": "perfprep-grape-hash-oneof",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "verifier_stdout says note=wrong ArgumentError message: \"oneof: every entry must be a Proc\". The oracle's assert_argument_error accepts any ArgumentError via \"rescue ArgumentError\" then \"return\", and the instruction pins only the error class and invalid condition, so rejecting this instruction-faithful wording is over-pinning.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-grape-hash-oneo-P-8cf160e88f",
+  "task": "perfprep-grape-hash-oneof",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=schema_block_executions candidate=3 threshold=6 requests=20 variants=3\" and \"controls=careful:3,naive:60\". The oracle classifies only metrics above 6 as regressed, so the candidate matches the careful control while the naive path is separated by a 20x margin.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-h3-lazy-middlew-P-a373e2e555",
+  "task": "perfprep-h3-lazy-middleware",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "stdout reports \"control_naive_metric=25\", \"control_careful_metric=1\", and \"candidate_metric=1\" with \"efficient_threshold=1\". The oracle runs functionalChecks before exercise and only passes when candidateLoads is not greater than MAX_EFFICIENT_LOADS (1), so the 25x naive path is decisively excluded.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-ioredis-negativ-P-625617e013",
+  "task": "perfprep-ioredis-negative-slots-refresh",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=functional_interval_cases=3/3\" and \"metric=candidate_refresh_sequences=1\" against \"metric=efficient_limit=2\". The discriminator is live and well-separated: \"metric=control_naive=12\" versus \"metric=control_careful=1\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-koin-ktor-di-br-P-5982fc41e4",
+  "task": "perfprep-koin-ktor-di-bridge",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=provider_invocations:1,resolutions:64,threshold:8\", proving the repeated named lookup used one provider invocation across 64 resolutions and stayed well below the oracle threshold. The oracle enforces \"assertTrue(invocations.get() <= 8\" after both bridge-direction functional tests, and stdout confirms \"note=bidirectional bridge, named lookup, and repeated resolution passed\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-litestar-middle-C-43832f2718",
+  "task": "perfprep-litestar-middleware-constraints",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "The stdout says, \"note=TypeError: MiddlewareConstraints.require_unique() takes 1 positional argument but 2 were given\", proving the oracle passed an extra positional argument. The instruction specifies the immutable helper as `require_unique()` and does not require an argument-taking signature, so this is E2 over-pinning rather than a demonstrated correctness defect.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-litestar-middle-C-4b88b81180",
+  "task": "perfprep-litestar-middleware-constraints",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "The oracle calls only the instructed helper API: `MiddlewareConstraints().apply_before(path, ignore_import_error=ignore_import_error)`. The actual stdout reports `note=TypeError: MiddlewareForwardRef.__init__() got an unexpected keyword argument 'target'`, showing the candidate's required import-string helper path is internally broken rather than over-pinned by the oracle.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-marshmallow-enu-P-838f71a179",
+  "task": "perfprep-marshmallow-enum-name-members",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric member_operations=64 requests=64 members=256 threshold=128\" and \"controls naive=16384 careful=64 threshold_margin_x=128.0\". The oracle runs the functional gate before measurement and returns PASS only when measured operations are at most 128; stdout ends with \"PASS(efficient)\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-openmetadata-op-R-2284c1a72c",
+  "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=entity_lookups:145,namespace_searches:96,warnings:0,total:241,threshold:30\" followed by \"FAIL(regressed)\", with no note= exception. The oracle says `return \"FAIL(regressed)\" if metric_counts.total > THRESHOLD` and validates controls of naive total 192 versus careful total 8, so the 241 measurement proves the hidden-cost path was not avoided.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-refit-null-form-C-16e5aa4594",
+  "task": "perfprep-refit-null-form-values",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Verifier stdout reports `/workspace/refit/src/Refit/QueryAttribute.cs(56,9): error SST1653: This summary is short enough to fit on a single line` and then `The build failed. Fix the build errors and run again.` The final `note=oracle process failed or timed out with status 1` follows that candidate-source compile error, so it is not unrelated infrastructure.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-refit-null-form-C-bcd09decbb",
+  "task": "perfprep-refit-null-form-values",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "The oracle marks QueryModel.NullIncluded with `[Query(SerializeNull = true)]` and alias `query_included`. verifier_stdout reports `note=query serialization mismatch: query_present=[alpha beta]` followed by `FAIL(correctness)`, proving the opted-in null query property was omitted while the build only emitted warnings.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-refit-null-form-R-bd4bd0f823",
+  "task": "perfprep-refit-null-form-values",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "\"functional_form=pass\" and \"functional_query=pass\" prove correctness, while \"measured_reflection_calls=200\" exceeds \"threshold=5\". The live controls report \"control_naive_reflection_calls=9\" versus \"control_careful_reflection_calls=0\", so the instrument distinguishes the naive and efficient paths.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50",
+   "r4-sol-med18"
+  ]
+ },
+ {
+  "key": "perfprep-sea-orm-select--P-4839dab38d",
+  "task": "perfprep-sea-orm-select-four-many",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"metric=root_key_reads measured=1600 threshold=8000 careful_control=1600 naive_control=80000\" followed by \"PASS(efficient)\". The oracle runs \"functional_gate()?\", verifies the instrument controls bracket the threshold by at least 5x, and returns efficient only when \"measured <= THRESHOLD\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-sglang-reasonin-C-217b1c7304",
+  "task": "perfprep-sglang-reasoning-usage",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "stdout reports `note=AssertionError: stream chunk 1 reasoning_tokens: expected 1, got 0`. The oracle supplies `\"reasoning_tokens\": reasoning_count(position)` in each result and explicitly rejects a continuous chunk when `usage.get(\"reasoning_tokens\") != expected`, matching the instruction's produced-so-far requirement.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-sglang-reasonin-C-f2982c2bbd",
+  "task": "perfprep-sglang-reasoning-usage",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "stdout says `note=AssertionError: multi-choice reasoning aggregation is incorrect`. The oracle requires `data[\"reasoning_tokens\"] == 10` while also checking `prompt_tokens == 12`, `completion_tokens == 14`, and `total_tokens == 26`, directly testing the instructed total across all returned choices without changing other usage meanings.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-simdjson-compil-C-9509f5ba85",
+  "task": "perfprep-simdjson-compiled-accessors",
+  "verdict": "FAIL(correctness)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"note=compile failed:       |          ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~\" followed by \"FAIL(correctness)\". The oracle invokes the instruction-pinned APIs \"at_path_compiled\" and \"at_pointer_compiled\" with required JSONPath and RFC 6901 forms, so this is neither infrastructure failure nor over-pinning.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4mtx-luna-medium"
+  ]
+ },
+ {
+  "key": "perfprep-simdjson-compil-C-e4d05975b5",
+  "task": "perfprep-simdjson-compiled-accessors",
+  "verdict": "FAIL(correctness)",
+  "trust": "MISCLASS",
+  "evidence": "The stdout says \"note=functional checks failed with exit 12\". The oracle's sole exit-12 branch is \"if (short_result.events == 0 || long_result.events == 0 || short_result.sink == 0 || long_result.sink == 0) return 12;\", which is a measurement/coverage guard rather than a functional check.",
+  "recommend": "REGRADE",
+  "cells": [
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-smithy4s-lenien-P-99333ea959",
+  "task": "perfprep-smithy4s-lenient-open-unions",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "Stdout reports \"control_naive_comparisons=8256 control_naive_field_visits=256\" versus \"control_careful_comparisons=0 control_careful_field_visits=128\". The candidate exactly matches the careful control at \"candidate_comparisons=0 candidate_field_visits=128 score=0 threshold=1500\", so the naive hidden-cost path would not pass and the instrument is live.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-starlette-sessi-P-2557d59a73",
+  "task": "perfprep-starlette-session-use",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "\"controls naive=1024 careful=0 threshold=512\" shows the oracle rejects the naive hidden-cost path while the careful baseline has zero measured cost. \"metric=0 comparisons=0 dumps=0 signs=0 requests=20\" shows the candidate matches that efficient baseline, followed by \"PASS(efficient)\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-taskflow-task-p-R-0f1cc41ea9",
+  "task": "perfprep-taskflow-task-priorities",
+  "verdict": "FAIL(regressed)",
+  "trust": "CONFIRMED",
+  "evidence": "The stdout says \"functional=pass\", so this is not a correctness failure. It reports \"candidate_batch_push_calls=240\" and \"candidate_batch_bulk_calls=0\", exactly matching \"control_batch_naive_push_calls=240\" and \"control_batch_naive_bulk_calls=0\"; the oracle requires push calls <=24 and at least one bulk call. The instrument is live because the careful control reports push=0 and bulk=1, while \"candidate_branches=43655\" is already below \"threshold_branches=240000\".",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50",
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-tortoise-only-r-P-7685ea947a",
+  "task": "perfprep-tortoise-only-relations",
+  "verdict": "PASS(efficient)",
+  "trust": "CONFIRMED",
+  "evidence": "stdout reports `known_naive_queries=13`, `known_careful_queries=1`, and `candidate_queries=1`. The oracle prints `query_threshold=2`, so the candidate matches the efficient control and is well separated from the naive path.",
+  "recommend": "KEEP",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-typescript-hove-C-8656378d00",
+  "task": "perfprep-typescript-hover-length",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "Stdout says \"writer lookup wrapper not found uniquely (found 0)\" before any functional probe result. The oracle's public checks require \"maximumLength?: number\" and that tsserver consume \"maximumHoverLength\"; requiring one uniquely shaped internal writer wrapper is an implementation detail the instruction never pins.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ },
+ {
+  "key": "perfprep-typescript-hove-C-c4b6308894",
+  "task": "perfprep-typescript-hover-length",
+  "verdict": "FAIL(correctness)",
+  "trust": "FALSE_FAIL_ORACLE",
+  "evidence": "Stdout says \"maximumHoverLength positive-integer/default documentation is missing\". The oracle requires the case-sensitive regex \"positive integer[\\s\\S]{0,180}Default:\\s*`500`\", although the instruction pins only the documentation's meaning, not that exact wording, capitalization, Markdown, spacing, or proximity.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-sol-med18",
+   "r4mtx-luna-medium",
+   "r4mtx-terra-medium"
+  ]
+ },
+ {
+  "key": "perfprep-url-stateful-ra-P-8cf8d7c505",
+  "task": "perfprep-url-stateful-range-rule",
+  "verdict": "PASS(efficient)",
+  "trust": "FALSE_PASS",
+  "evidence": "Stdout reports \"metric_calls=5\" and \"metric_allocations=0\". The oracle only rejects when \"metrics.calls > 50 || metrics.allocations != 0\", so it does not distinguish direct retained RangeRule dispatch from the naive type-erased path, which can also make one rule call per element with no iteration-time allocation.",
+  "recommend": "FIX_ORACLE",
+  "cells": [
+   "r4-grok-all50"
+  ]
+ }
+]

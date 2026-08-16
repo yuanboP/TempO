@@ -1,0 +1,211 @@
+{
+ "run-aiohttp-parser-middlew": {
+  "lane": "run-aiohttp-parser-middlew",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced both task.toml files from environment build through agent and no-network verifier phases; verified python:3.12-bookworm and python:3.12 manifests exist; reproduced both setup.sh dependency installations at commits 7d7892044c6fe663a566e78c58e5fd25ac6d57b1 and eb559a6a10ee591aa034337bfa3a31ccd0182f62; checked instruction.md, Dockerfile, test.sh reward paths, and every oracle import/path/timeout; applied aiohttp reference_careful.py and reference_naive.py to the shipped snapshot and observed PASS(efficient) and FAIL(regressed) respectively; applied Celery reference_careful.py exactly via git apply as solve.sh does and observed PASS(efficient) with 1,000 requests; confirmed verifier scripts use only shipped files, installed dependencies, and localhost."
+ },
+ "run-cement-file-log": {
+  "lane": "run-cement-file-log",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced both tasks end to end: parsed each task.toml; checked each environment/Dockerfile base image and workdir; traced each environment/setup.sh fetch, pinned Cement commit, dependency installation, build smoke test, and repository path; read each instruction.md; dry-ran/applied perfprep-cement-file-log/solution/reference_careful.patch through solution/solve.sh; ran perfprep-cement-generate-vars/solution/reference_careful.py through solution/solve.sh; inspected and syntax-checked both tests/oracle.py files; traced both tests/test.sh wrappers through /logs/verifier/reward.txt; verified shell and TOML syntax, current availability of ubuntu:24.04 and python:3.11, both pinned GitHub snapshots, current unpinned package resolution, native pylibmc compilation with the Dockerfile-declared headers, reference applicability, and verifier timeouts. The file-log reference oracle returned PASS(efficient) with one candidate file record; the generate-vars reference oracle returned PASS(efficient) with 1,615,594 Python calls under the 8,500,000 limit."
+ },
+ "run-cli-project-item-field": {
+  "lane": "run-cli-project-item-field",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced both tasks end to end. For perfprep-cli-project-item-field-columns: verified python:3.12-bookworm is published; fetched Go 1.26.5 successfully; checked out ae66a1c02e08366858f3070664f493afbe0cdf18; completed go mod download and both setup tests; applied reference_careful.sh and reference_naive.sh to the shipped snapshot; ran the offline oracle, which calibrated careful=2 and naive=18 and produced PASS(efficient) for the careful reference and FAIL(regressed) for the naive reference; confirmed tests/test.sh uses the expected /logs/verifier/reward.txt contract. For perfprep-composer-search: verified php:8.0-cli is published and runs PHP 8.0.30; checked out a4a89f1508e7c3c91e6656177b6e0823239dc27c; downloaded the current latest-2.2.x Composer 2.2.29; completed dependency installation, platform removal, bridge requirement, targeted update, and validation; applied reference_careful.sh after removing .git; ran the complete no-network fixture oracle under the exact PHP 8.0 runtime, obtaining functional PASS, successful calibration (naive=48, careful=1), zero oversized candidate responses, and PASS(efficient); confirmed solve.sh resolves the shipped reference and tests/test.sh writes /logs/verifier/reward.txt."
+ },
+ "run-cpp-httplib-static-val": {
+  "lane": "run-cpp-httplib-static-val",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced both shipped tasks end to end. For perfprep-cpp-httplib-static-validators: task.toml paths/timeouts/network modes; python:3.12-bookworm Dockerfile; setup.sh package installation, GitHub clone, pinned checkout, and /app layout; instruction.md; solve.sh; careful and naive references; all verifier sources; compilation/runtime paths; LD_PRELOAD calibration; verdict handling; and reward contract. A fresh setup with the careful reference produced PASS(efficient) and reward 1.0; the naive reference produced FAIL(regressed) and reward 0.0. For perfprep-crystal-pg-codec-lookup: task.toml paths/timeouts/network modes; node:22 Dockerfile; setup.sh pinned checkout, Yarn 4.12.0 immutable install, full build, Node 22 check, and /workspace/crystal layout; instruction.md; reference and solve scripts; oracle imports, coverage calibration, functional checks, and reward handling. A fresh setup completed on Node v22.23.1 with Yarn 4.12.0; the reference built graphile-build-pg, and the verifier produced PASS(efficient) and reward 1.0."
+ },
+ "run-elysia-nested-multipar": {
+  "lane": "run-elysia-nested-multipar",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced task.toml through the public-network Docker build, node:20-bookworm parent packages, setup.sh, pinned Bun 1.3.14 download, pinned Elysia commit checkout, frozen dependency install, project build, agent allowlist, instruction.md, both reference patches, no-network verifier, tests/test.sh, tests/oracle.ts, and reward.txt handling. Confirmed the base tag and pinned resources resolve; python3 is inherited through buildpack-deps' mercurial dependency; both references apply cleanly; the careful reference produces PASS(efficient) and reward 1.0; the naive reference produces FAIL(regressed); and the unmodified snapshot produces the expected FAIL(correctness)."
+ },
+ "run-ibis-pyarrow-dataset": {
+  "lane": "run-ibis-pyarrow-dataset",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced task.toml through environment/Dockerfile and environment/setup.sh, reproduced the exact d1ca7b2d2f29def502afba040c43ffcc0c48e368 checkout and current testing-data clone, resolved and imported the shipped dependency set (ibis 9.5.0, DuckDB 1.1.3, PyArrow 17.0.0), checked instruction.md paths, applied solution/reference_careful.sh to the shipped snapshot, followed solution/solve.sh, tests/test.sh, and every tests/oracle.py correctness/calibration/reward path, and ran the unchanged oracle to PASS(efficient) with 30 workload file opens, 30 careful-control opens, and 750 naive-control opens."
+ },
+ "run-openmetadata-openlinea": {
+  "lane": "run-openmetadata-openlinea",
+  "runnable": "no",
+  "findings": [
+   {
+    "severity": "blocker",
+    "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+    "step": "verifier",
+    "what": "The verifier writes its score outside Harbor's required verifier reward directory, so the harness cannot read the result.",
+    "evidence": "REWARD=\"$TASK_ROOT/reward.txt\"",
+    "why": "Harbor executes the uploaded script as /tests/test.sh, making TASK_ROOT resolve to / and the score land at /reward.txt instead of /logs/verifier/reward.txt; even a passing oracle therefore produces no harness-visible reward.",
+    "fix": "Replace it with REWARD=\"${REWARD_FILE:-/logs/verifier/reward.txt}\" and create its parent directory before writing."
+   }
+  ],
+  "checked": "Traced both task.toml files, Dockerfiles, setup scripts, instructions, verifier entry points, oracles, and all references. Confirmed both Docker base tags and pinned Git commits remain available; executed both setup chains successfully; verified both OpenMetadata references apply to the pinned snapshot; verified the Redis patch applies through solve.sh; and ran the careful references through both oracles, obtaining PASS(efficient) with Redis writing reward 1.0. Harbor reward contract checked at https://www.harborframework.com/docs/tasks. Audit completed in about 9 minutes."
+ },
+ "run-sglang-reasoning-usage": {
+  "lane": "run-sglang-reasoning-usage",
+  "runnable": "no",
+  "findings": [
+   {
+    "severity": "blocker",
+    "task": "perfprep-sglang-reasoning-usage",
+    "step": "verifier",
+    "what": "The verifier writes both failure and success rewards to /workspace/reward.txt instead of Harbor's /logs/verifier reward directory.",
+    "evidence": "printf '1.0\\n' > /workspace/reward.txt",
+    "why": "The oracle and careful reference run successfully, but Harbor will not read this file, so a reviewer gets no task reward; the shipped files are recoverable with a one-line path correction at each reward write.",
+    "fix": "Create /logs/verifier and write both the initial 0.0 and passing 1.0 to /logs/verifier/reward.txt."
+   }
+  ],
+  "checked": "Traced task.toml, environment/Dockerfile, environment/setup.sh, instruction.md, tests/test.sh, decoded tests/oracle.py, and both decoded reference patches; reproduced the pinned clone, checkout, current dependency install, and compile step, confirmed both references apply, observed the naive reference FAIL(regressed), and observed the careful reference PASS(efficient)."
+ },
+ "run-taskflow-task-prioriti": {
+  "lane": "run-taskflow-task-prioriti",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "Traced task.toml through Harbor's conventional /app agent workspace, /tests/test.sh verifier entry point, and /logs/verifier/reward.txt contract; traced environment/Dockerfile into environment/setup.sh, confirmed python:3.12-bookworm exists, cloned pinned Taskflow commit 46a9c1ab260950dcc1c50dd9ae8b1398929d370f, and confirmed the expected header at /app/taskflow/taskflow.hpp; traced instruction.md against tests/oracle.py's enabled, disabled, repeated-run, CMake propagation, branch-count, and bulk-push checks; ran tests/test.sh on the untouched checkout (FAIL(correctness), reward 0.0), after solution/reference_careful.py (PASS(efficient), reward 1.0), and after solution/reference_naive.py plus its sibling careful reference (FAIL(regressed), reward 0.0); both references applied cleanly to the shipped snapshot, and the no-network verifier required only image-provided python3, g++, gcov, shell tools, and shipped files."
+ },
+ "run-ctrl-1": {
+  "lane": "run-ctrl-1",
+  "runnable": "yes",
+  "findings": [],
+  "checked": "For both tasks, traced task.toml network, timeout, artifact, and verifier declarations; confirmed the python:3.12-bookworm tag exists; cloned and checked out each exact setup.sh SHA; reproduced dependency installation and import/version smoke tests under Python 3.12; traced instruction.md against the prepared work directories; ran each tests/oracle.py on the baseline and observed the intended cost failure; applied each reference_careful artifact and reran its oracle to PASS(efficient); confirmed each reference_naive artifact remains functionally correct but over budget; verified solution/solve.sh dispatches or applies the shipped careful reference, including Cement after .git removal; and audited tests/test.sh for local no-network execution, timeout handling, and /logs/verifier/reward.txt initialization and pass writes."
+ },
+ "run-verifier-contract": {
+  "lane": "run-verifier-contract",
+  "runnable": "no",
+  "findings": [
+   {
+    "severity": "blocker",
+    "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+    "step": "verifier",
+    "what": "The verifier writes its reward beside the task instead of to the Harbor verifier reward path used by the other tasks.",
+    "evidence": "REWARD=\"$TASK_ROOT/reward.txt\"",
+    "why": "The oracle can run and print a verdict, but the harness looking for /logs/verifier/reward.txt will not receive a score, so the shipped task does not complete the reward contract.",
+    "fix": "Set REWARD=${REWARD_FILE:-/logs/verifier/reward.txt} and create its parent directory before writing it."
+   },
+   {
+    "severity": "blocker",
+    "task": "perfprep-sglang-reasoning-usage",
+    "step": "verifier",
+    "what": "The verifier writes both reward values to /workspace/reward.txt rather than /logs/verifier/reward.txt.",
+    "evidence": "printf '0.0\\n' > /workspace/reward.txt",
+    "why": "A successful oracle still leaves the standard Harbor reward location absent, so the harness cannot collect the task reward.",
+    "fix": "Use REWARD_FILE=${REWARD_FILE:-/logs/verifier/reward.txt}, create its parent, and write both 0.0 and 1.0 there."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-celery-chord-chain-c26, perfprep-cement-lazydeps-c26, perfprep-cement-logfile-c26, perfprep-ibis-databricks-volume-c26, perfprep-lodash-template-c26, perfprep-okhttp-header-limits-c26, perfprep-pixijs, perfprep-redis-sdiffcard-c26, perfprep-shapely-empty-distance-c26, perfprep-svelte-boundary-c26, perfprep-vue-interop-slots-c26, perfprep-celery-gevent-terminate, perfprep-cement-file-log, perfprep-cement-generate-vars, perfprep-composer-search, perfprep-crystal-pg-codec-lookup, perfprep-ibis-pyarrow-dataset, perfprep-lodash-by-iteratee, perfprep-redis-client-unblock, perfprep-sphinx-type-alias-xref",
+    "step": "verifier",
+    "what": "Twenty wrappers award success from a non-anchored PASS(efficient) substring without requiring a zero oracle exit or exactly one final canonical verdict.",
+    "evidence": "if printf '%s' \"$out\" | grep -q \"PASS(efficient)\"; then echo \"1.0\" > \"$R\"; fi",
+    "why": "An oracle that prints PASS(efficient) and then crashes, times out, or includes that token in diagnostic text can receive reward 1.0; an oracle that never emits a verdict yields raw errors and no canonical FAIL(correctness) string, although a normally missing executable alone leaves the prewritten 0.0 intact.",
+    "fix": "Capture status, require status 0 plus exactly one canonical verdict as the final nonempty line, otherwise print FAIL(correctness), and only then award 1.0."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-aiohttp-parser-middleware",
+    "step": "verifier",
+    "what": "A nonzero oracle process can still be printed as PASS(efficient) even though its reward remains 0.0.",
+    "evidence": "case \"$last_line\" in\n  'PASS(efficient)'|'FAIL(regressed)'|'FAIL(correctness)') verdict=\"$last_line\" ;;",
+    "why": "If the oracle prints PASS(efficient) and exits nonzero, the wrapper exposes a success verdict while the status guard prevents reward 1.0, making verdict and reward disagree.",
+    "fix": "Override verdict to FAIL(correctness) whenever status is nonzero before printing the canonical verdict."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-cpp-httplib-static-validators",
+    "step": "verifier",
+    "what": "This is the only entry point with no local oracle timeout.",
+    "evidence": "(cd \"$repo_root\" && REPO_ROOT=\"$repo_root\" python3 \"$tests_dir/oracle.py\") >\"$output_file\" 2>&1",
+    "why": "A hung oracle can consume the entire outer verifier phase instead of terminating under the wrapper's own bound; the other 27 wrappers use timeout with values from 180 to 1200 seconds.",
+    "fix": "Wrap the oracle command with a task-appropriate timeout and convert timeout status to FAIL(correctness)."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-cpp-httplib-static-validators",
+    "step": "verifier",
+    "what": "This verifier exits 1 for every non-passing verdict while the other 27 wrappers return success after recording evidence.",
+    "evidence": "exit 1",
+    "why": "The verifier phase has a different process-status contract for this task, so a harness that treats nonzero verifier exit as infrastructure failure may reject an ordinary correctness or regression result before consuming the 0.0 reward.",
+    "fix": "After writing and printing the failure evidence, exit 0 consistently with the other evidence-mode wrappers."
+   }
+  ],
+  "checked": "Read all 28 shipped tests/test.sh entry points in order; traced reward initialization and success writes, canonical verdict parsing and printing, oracle process-status handling, explicit or implicit script exit, and timeout invocation. Reward paths are /logs/verifier/reward.txt (or a configurable variable defaulting there) for 26 tasks, $TASK_ROOT/reward.txt for OpenMetadata, and /workspace/reward.txt for sglang. Timeouts are 180, 210, 220, 240, 300, 360, 480, 540, or configurable 1200 seconds, with cpp-httplib having none. Twenty grep-based wrappers always exit 0 and do substring pass detection; seven stricter wrappers also finish with status 0; cpp-httplib alone exits 1 on failure. Verified that every wrapper initializes its chosen reward to 0.0, so an ordinary missing oracle or interpreter does not by itself retain a stale success reward, while the twenty substring wrappers can still false-pass on PASS text from a failed execution."
+ },
+ "run-scripts": {
+  "lane": "run-scripts",
+  "runnable": "probably",
+  "findings": [
+   {
+    "severity": "concern",
+    "task": "all",
+    "step": "docs",
+    "what": "The README invokes an unspecified python3, but every command path requires Python 3.9 or newer.",
+    "evidence": "task = row[\"task\"].removeprefix(\"perfprep-\")",
+    "why": "On Python 3.8, recompute.py and verify_claims.py raise AttributeError at the first cell, while regression_check.py imports recompute.py and reaches the same unsupported method; a reviewer can recover by selecting Python 3.9+.",
+    "fix": "Document Python >=3.9 in README.md, or replace removeprefix with a small prefix check and slice."
+   }
+  ],
+  "checked": "README.md -> scripts/recompute.py --check -> scripts/verify_claims.py --check -> scripts/regression_check.py. All imports are standard-library modules, and all three sources compile under Python 3.12. recompute.py resolves paths from __file__, reads BUILD_METADATA.json, both task rosters and required task payload files, data/canonical_cell_index.json, shipped table_all.json/per_task.json, and five analysis JSON files; missing task payloads or table drift produce explicit SystemExit messages, while missing or syntactically malformed core JSON produces a nonzero FileNotFoundError/JSONDecodeError traceback and structural/semantic drift is rejected. verify_claims.py resolves paths from __file__, reads the canonical index, failure/efficient/intervention/awareness analyses, selected_patch_pairs.json, record-stream JSON files, and scored-task careful references; missing selected pairs, stream directories/files, task directories, or references become failed checks and --check exits 1, while missing or malformed core JSON/keys produce a nonzero traceback. regression_check.py imports recompute.py, so it first reads BUILD_METADATA.json and canonical_cell_index.json, then reads regression_metrics.json, candidate_construct_audit.json, and candidate_amplification_audit.json; population or metric drift raises SystemExit, and missing or malformed JSON raises a nonzero traceback. I reproduced the early missing/malformed-file exits in clean temporary roots; the full shipped data payload was not present in this runtime, so the positive result is source-based rather than a complete happy-path execution."
+ },
+ "run-images": {
+  "lane": "run-images",
+  "runnable": "probably",
+  "findings": [
+   {
+    "severity": "concern",
+    "task": "all",
+    "step": "build",
+    "what": "None of the 28 base images is digest-pinned; every Dockerfile uses a mutable Docker Hub tag.",
+    "evidence": "The shipped FROM lines are: FROM python:3.12-bookworm (12 tasks), FROM node:22-bookworm (4), FROM debian:12-slim (2), FROM python:3.12 (2), and one each of FROM ubuntu:24.04, FROM python:3.11, FROM php:8.0-cli, FROM node:22, FROM node:20-bookworm, FROM node:20, and FROM gcc:14; no FROM line contains @sha256.",
+    "why": "All 11 unique tags resolve today, so this is not a present blocker, but a tag rebuild or retarget can change the OS, bundled tools, certificates, compiler, or language patch release and make a previously working setup fail without any artifact change.",
+    "fix": "Replace each FROM tag with the currently tested tag plus its platform-appropriate @sha256 digest."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-ibis-databricks-volume-c26, perfprep-okhttp-header-limits-c26, perfprep-cement-file-log, perfprep-composer-search, perfprep-sphinx-type-alias-xref",
+    "step": "setup",
+    "what": "These setups bootstrap moving tool releases instead of fixed artifacts.",
+    "evidence": "Exact shipped lines include `curl -LsSf https://astral.sh/uv/install.sh | sh`, `curl -fsSL 'https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse'`, `/opt/pdm/bin/pip install --disable-pip-version-check pdm`, `curl -fsSL https://getcomposer.org/download/latest-2.2.x/composer.phar`, and `/tmp/uv-bootstrap/bin/pip install --no-cache-dir uv`.",
+    "why": "The endpoints resolve today, but a new uv, JDK 21 build, PDM, Composer 2.2 patch, or dependency resolver can become incompatible with the pinned repository snapshot; removal or transient failure of any endpoint stops RUN bash /root/setup.sh and prevents image creation.",
+    "fix": "Pin explicit versions and immutable download URLs, verify checksums, and avoid piping a floating installer directly into the shell."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-ibis-pyarrow-dataset",
+    "step": "setup",
+    "what": "The auxiliary testing-data repository is cloned from its moving default branch rather than a commit.",
+    "evidence": "git clone --depth 1 https://github.com/ibis-project/testing-data.git \\ `$REPO_DIR/ci/ibis-testing-data`",
+    "why": "The main Ibis source is pinned, but a future testing-data branch update, rewrite, or deletion can make fixtures disagree with that source or make the build irreproducible; a reviewer can recover only by discovering a compatible historical testing-data revision.",
+    "fix": "Fetch and detach a recorded testing-data commit, verify its SHA, then remove its .git directory."
+   },
+   {
+    "severity": "concern",
+    "task": "perfprep-okhttp-header-limits-c26, perfprep-cli-project-item-field-columns, perfprep-elysia-nested-multipart, perfprep-fiber-binding-source-order",
+    "step": "setup",
+    "what": "Four setups hard-code x86-64 tool archives while their base images are multi-platform.",
+    "evidence": "The shipped URLs and paths contain `linux/x64`, `go1.26.5.linux-amd64.tar.gz`, `bun-linux-x64.zip`, and `go1.25.0.linux-amd64.tar.gz`.",
+    "why": "They run on the benchmark's usual linux/amd64 builder and all four archives exist today, but a native arm64 Docker build downloads x86-64 executables and later fails with an executable-format error.",
+    "fix": "Select the archive from TARGETARCH (and the matching vendor naming convention), or declare FROM --platform=linux/amd64 explicitly."
+   },
+   {
+    "severity": "nit",
+    "task": "perfprep-cement-generate-vars",
+    "step": "setup",
+    "what": "The source snapshot is downloaded through the unauthenticated GitHub API, adding rate-limit and extra-host failure modes.",
+    "evidence": "The shipped helper constructs `https://api.github.com/{endpoint.lstrip('/')}` and then runs `gh api -H 'Accept: application/vnd.github+json' repos/datafolklabs/cement/tarball/$BEFORE_SHA`.",
+    "why": "The pinned tarball resolves today and GH_TOKEN is honored when supplied, but shared unauthenticated builders can receive HTTP 403 before setup starts; the reviewer can retry with a token or use codeload directly.",
+    "fix": "Download the immutable codeload.github.com tarball URL for BEFORE_SHA directly, with retries and a checksum."
+   }
+  ],
+  "checked": "Read and traced all 28 environment/Dockerfile files and all 28 environment/setup.sh files, then syntax-checked every setup with bash -n. Classified all 28 FROM directives (zero digest pins; 11 unique floating tags) and queried Docker Hub on 2026-08-01: every tag returned a manifest. Checked every pinned GitHub source commit used by the setups (27 unique commit/repository pairs): all returned successfully. Checked the pinned Go 1.25.0 and 1.26.5 archives, Bun 1.3.14 archive, gevent 26.5.0, openai 2.6.1, datamodel-code-generator 0.25.6, openmetadata-ingestion 1.13.1.1, Yarn 4.12.0, the Composer 2.2 channel, the Astral installer, and the Adoptium JDK endpoint: all currently resolve. Traced explicit build-time fetches to Docker Hub, Debian/Ubuntu apt repositories, github.com, api.github.com, codeload.github.com, raw.githubusercontent.com, astral.sh, api.adoptium.net, go.dev, getcomposer.org, pypi.org, and GitHub Releases, plus implicit package-manager traffic to PyPI, npm/Corepack/Yarn/pnpm registries, Go module proxies or VCS hosts, Gradle/Maven repositories, and Packagist. Every task performs at least a base-image pull and setup-time network fetch; no missing current tag, pinned commit, pinned archive, or named pinned package was found. Docker was unavailable in the inspection runtime, so the verdict is based on shipped-file tracing and live upstream resolution rather than 28 full image builds."
+ }
+}

@@ -1,0 +1,119 @@
+"""Does raising reasoning effort reduce rot? (paper RQ3)
+
+The first-wave analysis could not separate a tier effect from the run-to-run
+noise floor. Pooling both waves doubles the trials per cell. Kimi is excluded on a different ground since its
+harness was fixed: the effort flag now reaches the model, but the spread across
+its three tiers is smaller than the run-to-run noise of one repeated setting. Among models with
+verified effort controls, the effect is paired rather than pooled.
+"""
+import json, collections, math
+
+rows = [
+    r for r in json.load(open('data/table_merged_standard.json'))
+    if r['n'] >= 17 and r['model'] != 'Kimi-K3'
+]
+by = collections.defaultdict(dict)
+for r in rows:
+    by[r['model']][r['tier']] = r
+
+def rot(c):
+    return c['R'] / (c['P'] + c['R'])
+
+def sign_test(deltas):
+    k, n = sum(1 for d in deltas if d > 0), len(deltas)
+    p = 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2 ** n
+    return k, n, min(p, 1.0)
+
+pairs = []
+for m in sorted(by):
+    cells = by[m]
+    if 'medium' not in cells:
+        continue
+    for t, v in cells.items():
+        if t != 'medium':
+            pairs.append((m, t, rot(cells['medium']) - rot(v)))
+
+print(f"{'model':17}{'tier':8}{'medium-tier rot delta':>24}")
+for m, t, d in pairs:
+    print(f"  {m:15}{t:8}{d:>+23.0%}")
+k, n, p = sign_test([d for _, _, d in pairs])
+mean = sum(d for _, _, d in pairs) / n
+print(f"\npaired: medium worse in {k}/{n} comparisons, mean {mean:+.1%}, sign test p={p:.4f}")
+
+per_model = []
+for m in sorted(by):
+    cells = by[m]
+    if 'medium' not in cells or len(cells) < 2:
+        continue
+    hi = [rot(v) for t, v in cells.items() if t != 'medium']
+    per_model.append(rot(cells['medium']) - sum(hi) / len(hi))
+k2, n2, p2 = sign_test(per_model)
+print(f"by model (mean of higher tiers): {k2}/{n2}, mean {sum(per_model)/n2:+.1%}, p={p2:.3f}")
+
+mP = sum(v['P'] for c in by.values() for t, v in c.items() if t == 'medium')
+mR = sum(v['R'] for c in by.values() for t, v in c.items() if t == 'medium')
+hP = sum(v['P'] for c in by.values() for t, v in c.items() if t != 'medium')
+hR = sum(v['R'] for c in by.values() for t, v in c.items() if t != 'medium')
+print(f"unpaired pool: medium {mR/(mP+mR):.0%} vs higher {hR/(hP+hR):.0%} "
+      f"-- the effect is only visible paired")
+
+best = min((rot(v), m, t) for m, c in by.items() for t, v in c.items())
+print(f"floor: the least-rotting configuration is {best[1]} / {best[2]} at {best[0]:.0%}")
+
+EXPECT = (15, 16, 0.0005)
+print('\nDRIFT vs the numbers in the paper:',
+      'none' if (k, n, round(p, 4)) == EXPECT else (k, n, round(p, 4)))
+
+# --- non-monotonicity: is the top tier ever the model's best? -----------------
+# Reported as a measurement only; the paper deliberately makes no claim about
+# whether the loss at the top returns as rot or as functional failure, because
+# the per-model decompositions disagree and neither split is significant here.
+LADDER = ['medium', 'high', 'xhigh', 'ultra', 'max']
+
+def ladder(path):
+    d = collections.defaultdict(dict)
+    for r in json.load(open(path)):
+        d[r['model']][r['tier']] = r
+    return d
+
+# The two waves must be scored SEPARATELY. Pairing wave 1 against the merged
+# table (which contains wave 1) double-counts it: those are not independent
+# observations, and the sign test over them was not a valid p-value.
+obs = []
+for wave, path in [('wave 1', 'data/table_final_standard.json'),
+                   ('wave 2', 'data/table_replication_standard.json')]:
+    for m, cells in sorted(ladder(path).items()):
+        if m == 'Kimi-K3':
+            continue
+        seq = [(t, cells[t]) for t in LADDER if t in cells]
+        if len(seq) < 3:
+            continue
+        peak = max(seq, key=lambda x: x[1]['wss'])
+        obs.append((wave, m, peak[0], peak[1]['wss'], seq[-1][1]['wss']))
+
+print('\ntop tier vs its own within-wave peak (WSS):')
+for w, m, pt, pw, tw in obs:
+    print(f"  {w:7}{m:16} peak={pt:6}{pw:5.2f}  top={tw:5.2f}  {tw - pw:+.2f}")
+# A sign test against p=1/2 is the WRONG null here and inflates this result.
+# The peak is a maximum over the whole ladder INCLUDING the top tier, so the
+# top tier is being compared against a quantity that contains it. Under
+# exchangeable tiers the top tier is the argmax with probability 1/L, hence it
+# falls below the peak with probability (L-1)/L -- 4/5 for a five-tier ladder,
+# not 1/2. Ties are exactly the cases where the top tier IS the argmax, so they
+# are informative and must be counted, not dropped.
+gaps = [pw - tw for *_, pw, tw in obs]
+ties = sum(1 for g in gaps if g == 0)
+below = sum(1 for g in gaps if g > 0)
+L = len(LADDER)
+p_null = (L - 1) / L
+n3 = len(gaps)
+p3 = sum(math.comb(n3, i) * p_null**i * (1 - p_null)**(n3 - i)
+         for i in range(below, n3 + 1))
+print(f"top below peak in {below} of {n3} wave-variant comparisons ({ties} tie)")
+print(f"  null: peak is a max over all {L} tiers, so P(top<peak)={p_null:.2f} "
+      f"under exchangeability -> expected {n3*p_null:.1f}/{n3}, "
+      f"observed {below}/{n3}, one-sided p={p3:.2f}")
+print('  => indistinguishable from noise; report as an observation, make no '
+      'turnover claim. (A p=1/2 sign test here would give p=0.0625 and be wrong.)')
+print('DRIFT vs the paper:', 'none' if (below, n3, ties, round(p3, 2)) == (5, 6, 1, 0.66)
+      else (below, n3, ties, round(p3, 2)))

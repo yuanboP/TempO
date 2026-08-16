@@ -1,0 +1,387 @@
+{
+ "class-absent-evidence-recompute": {
+  "lane": "class-absent-evidence-recompute",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "recompute.py load_cells makes the pinned configuration evidence optional when BUILD_METADATA.json omits configuration_pairs or supplies an empty list.",
+    "evidence": "if pinned and configs != pinned:",
+    "why": "With absent or empty pinned evidence, the guard is skipped and any 26 configuration labels represented by 442 cells define themselves as acceptable, so deleting the independent configuration list still exits zero.",
+    "fix": "Require configuration_pairs to be present, non-empty, well-formed, and exactly 26 pairs before comparing configs to it."
+   },
+   {
+    "severity": "concern",
+    "what": "recompute.py load_cells does not require a trial_path on canonical correctness-failure cells.",
+    "evidence": "required = {\"model\", \"tier\", \"task\", \"verdict\"}",
+    "why": "Later linkage is constructed only for P and R populations, so trial_path can be removed from every C cell without any check reading it and the script still exits zero.",
+    "fix": "Add trial_path to the required cell schema and validate it for every verdict."
+   },
+   {
+    "severity": "blocker",
+    "what": "recompute.py validate_analysis reduces canonical trial evidence to a basename and never verifies that the referenced trial file or directory exists and is non-empty.",
+    "evidence": "row[\"model\"], row[\"tier\"], row[\"task\"], Path(row[\"trial_path\"]).name",
+    "why": "The failure-stage and efficient-path linkage checks can all pass after the underlying trial artifacts are deleted, replaced by empty files, or replaced by empty directories because only the path string's final component participates.",
+    "fix": "Resolve every trial_path under the shipped evidence root and require the expected artifact type, existence, and non-zero content before using its basename for linkage."
+   },
+   {
+    "severity": "concern",
+    "what": "recompute.py awareness validation has no equality check against a canonical set of trial identities.",
+    "evidence": "or len({row[\"trial\"] for row in aware_rows}) != len(aware_rows)",
+    "why": "Uniqueness, task membership, and aggregate outcome counts do not prevent real awareness records from being removed and replaced by arbitrary unique trial labels with the same totals.",
+    "fix": "Derive or load an independent expected awareness identity set and require exact identity equality before checking aggregates."
+   },
+   {
+    "severity": "concern",
+    "what": "recompute.py localized_intervention validation counts 102 rows but never requires 102 distinct pair identities.",
+    "evidence": "len(localized) != 102",
+    "why": "Distinct intervention evidence can be removed and surviving rows duplicated while preserving length, task coverage, and the fixed baseline/treatment distributions, allowing degraded evidence to exit zero.",
+    "fix": "Define the pair identity fields, reject duplicate identities, and compare the identity set with the independently expected 102-pair population."
+   },
+   {
+    "severity": "concern",
+    "what": "recompute.py task_repo_stars validation checks only task keys and accepts empty or non-numeric star evidence values.",
+    "evidence": "if set(stars) != TASKS:",
+    "why": "All repository-star measurements can be replaced with null, empty, or otherwise degraded values while the key set remains unchanged and the script exits zero.",
+    "fix": "Validate every value against the required star-count schema and reject null or empty values."
+   },
+   {
+    "severity": "concern",
+    "what": "regression_check.py treats scored-task candidate-amplification records as optional whenever construct evidence already classifies the task as a direct new path.",
+    "evidence": "if amplification_by_task.get(task, {}).get(\"verdict\") == \"VALID\"",
+    "why": "The empty-dict default silently converts a missing amplification record into no adjudication; because new_path_tasks is a union with direct_new_path, those scored-task audit rows can be removed without necessarily changing any checked population.",
+    "fix": "Pin the expected amplification-audit identity set independently and reject every missing expected record before computing admission sets."
+   },
+   {
+    "severity": "blocker",
+    "what": "regression_check.py verifies a regression metric record's trial only by basename and never verifies or reads the underlying trial artifact.",
+    "evidence": "or record[\"trial\"] != Path(gap[\"trial_path\"]).name",
+    "why": "The 18 per-patch regression checks can pass with their source trials missing, empty, or replaced, because both the metric values and specifications come from shipped JSON and the only trial linkage is a string comparison.",
+    "fix": "Require each resolved trial artifact to exist and be non-empty, then recompute the checked metrics from that artifact or compare them with independently pinned measurements."
+   }
+  ],
+  "swept": "Enumerated recompute.py inputs and gates for BUILD_METADATA tasks/configuration_pairs; canonical index file/type/schema/verdict/task/configuration/count/duplicate/matrix/trial references; generated table_all/per_task behavior in write and --check modes; failure-stage primary/blind populations, identities, uniqueness, distributions, and reliability; efficient-path coded/missing partition and identities; awareness identities and outcomes; localized-intervention population, task coverage, verdicts, distributions, and uniqueness; repository-star keys and values. Enumerated regression_check.py gates for construct/amplification file loading, row uniqueness, scored-task coverage, admission partitions, rejected candidates, gap populations, metric-row uniqueness/key coverage, specification/metric inequalities, trial linkage, and raw artifact presence. Missing or empty top-level JSON files were also considered and already fail through open/json.load; the findings are the remaining absent or degraded evidence paths that can still exit zero."
+ },
+ "class-self-derived": {
+  "lane": "class-self-derived",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "regression_check.py takes each per-patch regression oracle from the same regression_metrics.json object as the measurements it judges.",
+    "evidence": "spec = regression[\"specifications\"].get(gap[\"task\"])",
+    "why": "A fabricated regression_metrics.json can lower its own prechange and budget values so its fabricated metrics still exceed them; neither threshold is checked against a task definition, pre-change run, or other independent artifact.",
+    "fix": "Load the pre-change metrics and budgets from independently pinned task/benchmark metadata (or recompute them from shipped pre-change evidence), then compare regression_metrics.json rows only to those values."
+   },
+   {
+    "severity": "blocker",
+    "what": "verify_claims.py computes the awareness result from verdict labels stored inside awareness_frame.json without linking those trials to the canonical grid.",
+    "evidence": "graded = [r for r in rows if r.get(\"verdict\") in (\"P\", \"R\")]",
+    "why": "The frame can assign P/R labels to its own aware and blind rows so the published rates pass even when those labels disagree with the scored cells; the intervention check performs the missing independent join, but the awareness check does not.",
+    "fix": "Join every awareness row to canonical_cell_index.json by model, tier, task, and trial, reject missing or duplicate links, and calculate the rates from the canonical verdict."
+   },
+   {
+    "severity": "blocker",
+    "what": "recompute.py repeats the self-reported awareness oracle when validating awareness outcomes.",
+    "evidence": "grouped[row[\"stage\"] != \"none\"][row[\"verdict\"]] += 1",
+    "why": "Its hard-coded totals constrain only aggregates; fabricated awareness rows can supply their own verdict-to-stage assignment and still satisfy all four expected counts because no canonical-cell identity or verdict is consulted.",
+    "fix": "Resolve each awareness trial against the loaded canonical rows and group by the canonical verdict rather than awareness_frame.json's verdict field."
+   },
+   {
+    "severity": "concern",
+    "what": "recompute.py still validates localized-intervention baseline outcomes solely from localized_intervention.json instead of the canonical cells.",
+    "evidence": "base = collections.Counter(row[\"baseline\"] for row in localized)",
+    "why": "A pair can self-report a fabricated baseline while preserving the pinned aggregate distribution, so this script alone accepts the exact summary-row defect that verify_claims.py now prevents with a grid join.",
+    "fix": "Require unique model-tier-task keys, join every pair to the loaded canonical rows, and count the joined canonical baseline verdicts."
+   },
+   {
+    "severity": "concern",
+    "what": "verify_claims.py checks the sizes and code distributions of the failure and efficient coding cohorts but never proves that their trials are the canonical R and P cells.",
+    "evidence": "check(\"cost-gap trajectories coded\", len(rows), PAPER[\"cost_gap\"])",
+    "why": "Wrong but unique trials with matching shipped streams can define themselves as the coded population and retain every pinned aggregate; recompute.py has the independent identity-set checks, but verify_claims.py claims to be a standalone verifier.",
+    "fix": "Build canonical R and P identity sets from grid_rows and require the failure primary set and efficient primary-plus-missing set to equal them before computing coding claims."
+   }
+  ],
+  "swept": "All expectations and gates in scripts/verify_claims.py (grid totals, tier comparisons, failure and success coding, intervention joins and rates, awareness, selected pairs, stream manifest, quote audit, mechanism retrieval), scripts/recompute.py (task/configuration/matrix pins, rendered tables, failure/success linkage and reliability, awareness, intervention, stars), and scripts/regression_check.py (candidate admission, cost-gap partition, regression summary fields, metric keys/trials, specifications, pre-change values, and budgets)."
+ },
+ "class-narrow-pattern-verifier": {
+  "lane": "class-narrow-pattern-verifier",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The exact-token STOP set still admits common prose and language boilerplate while suppressing plausible mechanism identifiers.",
+    "evidence": "STOP = set(\"\"\"the and for not with this that from into your you are was were will\nhave has had can may use used using file files code test tests function return\nnew old set get add if else def class import export const let var true false\nnull none self this data value values name names type types path paths error\"\"\".split())",
+    "why": "Whole-reference token mining will wrongly include frequent six-plus-character words absent from this closed list, such as public, static, should, string, and object, making the two-hit retrieval gate easier to satisfy; it will wrongly exclude genuine introduced identifiers named values, paths, or error merely because those exact spellings are stopwords.",
+    "fix": "Tokenize by the reference language and filter its actual reserved words plus prose/comments, rather than using one global exact-word denylist; do not denylist ordinary identifier names such as values, paths, and error."
+   },
+   {
+    "severity": "concern",
+    "what": "The source-path extension alternation excludes many source files and includes file-looking text without establishing that it is a touched path.",
+    "evidence": "r\"[\\w./-]+\\.(?:py|ts|js|go|rb|cs|ex|exs|cpp|c|h|php|java|rs)\", src))",
+    "why": "It wrongly excludes references to common source extensions such as .sh, .bash, .jsx, .tsx, .mjs, .cjs, .cc, .cxx, .hpp, .kt, .swift, .scala, .vue, .svelte, .sql, .html, and .css, while wrongly including any matching example.py-like string appearing in prose, comments, or output rather than a touched-file declaration.",
+    "fix": "Extract paths from the patch or file-operation syntax first, then accept the extracted paths independent of a closed extension whitelist."
+   },
+   {
+    "severity": "concern",
+    "what": "The identifier regex has no token boundaries and recognizes only long ASCII-style identifiers.",
+    "evidence": "idents = {t for t in re.findall(r\"[A-Za-z_][A-Za-z0-9_]{5,}\", src)",
+    "why": "It wrongly includes suffix fragments inside non-identifiers, for example abcdef from 123abcdef, and wrongly excludes valid short identifiers, Unicode identifiers, and JavaScript identifiers such as $state; scanning prose and encoded text also treats any qualifying letter run as an identifier.",
+    "fix": "Use language-aware lexical tokens where possible; otherwise add identifier boundaries, support the relevant language character rules, and keep the length threshold as a separate documented scoring policy."
+   },
+   {
+    "severity": "concern",
+    "what": "The blob detector is an unbounded substring list that misses equivalent encoders and can classify ordinary source as an encoded patch.",
+    "evidence": "if re.search(r\"b85decode|b64decode|zlib\\.decompress|base64 -d|gzip -dc\", src):",
+    "why": "It wrongly excludes a normal reference that merely mentions one of these substrings in a comment, string, test, or documentation by declaring the whole reference untestable, and wrongly includes as testable blobs decoded through variants such as base64 --decode, base64 -D, openssl base64 -d, gunzip, xz, bz2, hex, or dynamically assembled commands.",
+    "fix": "Detect an actual decode/decompress dataflow that produces and applies the patch, with normalized command parsing and a broader encoding/compression model, instead of substring presence."
+   },
+   {
+    "severity": "concern",
+    "what": "Quote normalization erases every non-word operator, allowing materially different code to normalize identically.",
+    "evidence": "return re.sub(r\"\\W+\", \" \", s or \"\").strip().lower()",
+    "why": "It wrongly includes altered evidence such as x == y for a quote containing x != y because both normalize to x y; it can also wrongly exclude equivalent identifiers when meaningful Unicode or language-specific punctuation is represented differently rather than merely spaced differently.",
+    "fix": "Normalize whitespace and line joins only; preserve code operators and punctuation, or compare structured record text with an explicit narrowly scoped tolerance."
+   },
+   {
+    "severity": "concern",
+    "what": "The advertised verbatim-or-45-character quote rule is actually only a permissive normalized-prefix test.",
+    "evidence": "if len(q) >= 25 and (q[:90] in hay or q[:45] in hay):",
+    "why": "The 90-character branch adds nothing because any 90-character match necessarily contains the same first 45 characters; the rule wrongly includes a fabricated or mismatched quote whose generic first 45 normalized characters occur in the stream, while wrongly excluding a genuine excerpt trimmed at the beginning, containing an ellipsis, or otherwise preserving the decisive text away from the prefix.",
+    "fix": "Require the full normalized quote when available and implement explicit bounded matching for both leading and trailing trims, reporting which tolerance was used."
+   },
+   {
+    "severity": "concern",
+    "what": "Free-form evidence strings are treated as citations by extracting every decimal number regardless of syntax.",
+    "evidence": "cites = [int(x) for x in re.findall(r\"\\d+\", r[\"evidence_items\"])]",
+    "why": "It wrongly includes digits from labels, prose, dates, versions, or identifiers as record citations; in particular an F1-like label containing a digit can satisfy the only citation-range gate used before F1 is counted as surviving, while valid non-decimal or explicitly prefixed citation formats would be excluded.",
+    "fix": "Parse only the documented citation grammar with anchors or delimiters and reject malformed evidence strings instead of harvesting arbitrary digits."
+   }
+  ],
+  "swept": "Enumerated all re/glob patterns and closed rule literals in the payload: norm's \\W+ substitution; STOP; both reference_careful.* globs; the blob-detector alternation; the source-extension alternation; the identifier regex; PROMOTED and DEFAULT code sets; verdict mappings; failure-code tuples; tier order lists; awareness verdict literals; the three expected selected-pair triples and their R/P literals; the *.json stream glob; the four metadata keys; the record-index regex; the free-form citation-digit regex; F1 special handling; and the quote length/prefix slices. The concrete false inclusions/exclusions are reported above; the remaining exact sets either define the stated closed dataset categories or fail loudly rather than silently broadening/narrowing evidence."
+ },
+ "class-stale-three-copies": {
+  "lane": "class-stale-three-copies",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The paper's post-cutoff memorization paragraph reports GPT-5.6 Luna max as passing 5/11 tasks, while the supplement's 5/3/3 efficient/cost-gap/incorrect row implies 8/11 functionally correct outcomes.",
+    "evidence": "A 11-task temporal audit set uses changes merged after the prespecified February 16, 2026 cutoff and reproduces the gap: GPT-5.6 Luna at maximum effort (OpenAI 2026b) passes 5/11 of them with rot of 38%.",
+    "why": "The paper and supplement define functional pass as efficient plus cost-gap outcomes; the supplement's 5 efficient and 3 cost-gap outcomes yield 8 functional passes, and its 38% rot is 3/8, so 5/11 is the efficient-only count mislabeled as the pass count.",
+    "fix": "Change 5/11 to 8/11, or relabel the phrase as 5/11 efficient outcomes rather than functional passes."
+   }
+  ],
+  "swept": "Enumerated repeated numeric claims across the supplied paper and supplement, including the README-facing artifact inventory quoted in Supplement F: benchmark scope (17 scored tasks, seven languages, seven excluded candidates, eight models, four providers, 26 configurations, 442 cells); outcome totals and rates (201 efficient, 148 cost-gap, 93 incorrect, 349 correct, 42% pooled rot, model and task tables); effort comparisons (14/16 primary and 15/18 sensitivity); trajectory and awareness audits (147/148 reached, 145/148 unconnected, 94 mechanical checks, 129 recodes, 199/201 efficient records, 249/227/186/103/83 denominators); intervention scope, matrix, and derived rates (six configurations, four providers/scaffolds, 102 cells, 45/38/19 baseline rows, 46% to 8% rot, 81% to 73% correctness); post-cutoff controls (11 tasks and both P/R/C rows); and artifact totals (17 scored tasks, 11 controls, 349 streams, 347 coded, 442-row index). The payload did not include separate artifact README prose beyond the inventory and README references embedded in the supplement."
+ },
+ "class-dangling-path-supp": {
+  "lane": "class-dangling-path-supp",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Artifact section F newly claims that every scored task ships a naive reference, but eight scored-task directories have no reference_naive file anywhere in the archive listing.",
+    "evidence": "careful and naive references used for calibration; references",
+    "why": "The complete listing has careful references but no reference_naive.py, reference_naive.sh, or reference_naive.patch for perfprep-celery-gevent-terminate, perfprep-cement-file-log, perfprep-cement-generate-vars, perfprep-composer-search, perfprep-crystal-pg-codec-lookup, perfprep-ibis-pyarrow-dataset, perfprep-redis-client-unblock, and perfprep-sphinx-type-alias-xref, so the supplement names shipped files that do not exist for those tasks.",
+    "fix": "Add the eight missing naive reference files, or narrow the sentence so it no longer says every scored task ships one."
+   }
+  ],
+  "swept": "Enumerated all supplement artifact references: rotcodebench-code-data/, tasks/scored/, tasks/control/, data/analysis/, data/record_streams/; 11 unique named artifact files (five data JSON files, three Python scripts, BUILD_METADATA.json, README.md, MANIFEST.sha256); all three python3 script commands; the PDF/ZIP and Harbor/README mentions; and the per-task instruction, environment, oracle, careful-reference, naive-reference, and test claims across all 17 scored task trees. All explicit named paths and commands resolve in the listing; the only new dangling claim is the absent naive reference in eight task trees."
+ },
+ "class-placeholder": {
+  "lane": "class-placeholder",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "At rotcodebench-code-data/README.md:67, the task-running example still uses an unresolved agent-config placeholder.",
+    "evidence": "harbor run --config YOUR_AGENT.json --task tasks/scored/perfprep-crystal-pg-codec-lookup",
+    "why": "YOUR_AGENT.json is template text rather than a concrete shipped path, so the documented command is not directly runnable as presented and leaves reviewers to invent a required artifact.",
+    "fix": "Replace YOUR_AGENT.json with the path of a shipped example config, or explicitly define it as a user-supplied path immediately before the command."
+   }
+  ],
+  "swept": "Enumerated all 1,031 lines of supplement.tex and all 80 lines of README.md for simple brace groups, TODO, FIXME, XXX, lorem, TBD, placeholder, template-shaped tokens, editorial imperatives, and note-to-self language; inspected every alphabetic brace group in the supplement and confirmed they are TeX arguments/grouping or finalized content, and inspected the full reproduced coder prompt and all source comments for contextual false positives."
+ },
+ "class-format-rule": {
+  "lane": "class-format-rule",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The reproduced coding prompt and the Artifact manifest are both set in scriptsize.",
+    "evidence": "{\\scriptsize",
+    "why": "scriptsize is about 7-point text in this 10-point document, below the kit's 9-point minimum exception for tables and references and therefore a direct type-size violation in two non-exempt verbatim blocks.",
+    "fix": "Remove \\scriptsize from both verbatim groups and keep the existing manual line wrapping, splitting either block if needed."
+   },
+   {
+    "severity": "concern",
+    "what": "The full coded-record example and artifact validation-command block reduce ordinary body text with small.",
+    "evidence": "\\begin{quote}\\small",
+    "why": "These are prose or command excerpts, not tables or references; applying small changes the kit-controlled 10-point body size.",
+    "fix": "Remove \\small from both quote openings."
+   },
+   {
+    "severity": "concern",
+    "what": "The entire intervention-cue roster is reduced to small body text.",
+    "evidence": "\\begin{quote}\\small\\itshape",
+    "why": "The roster is ordinary prose rather than a table or reference list, so small overrides the kit-controlled 10-point body size across all 17 intervention statements.",
+    "fix": "Remove \\small from the quote opening while retaining the intended italic styling."
+   },
+   {
+    "severity": "concern",
+    "what": "The compact 3-by-3 intervention transition table is unnecessarily reduced to small text.",
+    "evidence": "\\begin{center}\\small",
+    "why": "The kit permits 9-point table text only when necessary, but this four-column table contains only short labels and nine small integers, so the source provides no width-driven need to shrink it from the default 10 point.",
+    "fix": "Remove \\small from the center opening."
+   }
+  ],
+  "swept": "Enumerated all 1,033 source lines and every control sequence, then reviewed the preamble's url hyphenation/urlstyle/UrlFont/frenchspacing and secnumdepth setting; all 13 small and both scriptsize uses; all six tabcolsep setlength exceptions and 18 positive smallskip uses; all 15 figure/table floats, their placement options, both FloatBarrier calls, six includegraphics width settings, centering/center/quote/noindent alignment, and the section-label renewal. Also checked for aliases or primitives affecting font size, line spacing, float parameters, page geometry, margins, columns, forced page breaks, negative space, and line breaking; none beyond the enumerated commands were present. Boilerplate URL and French-spacing commands, secnumdepth=2, table-local tabcolsep, positive smallskip, normal alignment, and style-supported FloatBarrier uses were not reported; small was accepted only for plausibly width-constrained tables, while the non-exempt and plainly unnecessary reductions above remain."
+ },
+ "class-generator-drift": {
+  "lane": "class-generator-drift",
+  "verdict": "CONCERN",
+  "findings": [
+   {
+    "severity": "concern",
+    "what": "The embedded RECOMPUTE.load_cells validator omits the generator's one-shot attempt invariant.",
+    "evidence": "required = {\"model\", \"tier\", \"task\", \"verdict\"}",
+    "why": "The builder rejects any present attempt other than 1 and always stages an attempt field, but recompute neither requires nor checks it; a 442-cell artifact containing attempt 2 still passes load_cells and preserves unchanged aggregates.",
+    "fix": "Require \"attempt\" and reject rows where row[\"attempt\"] != 1."
+   },
+   {
+    "severity": "concern",
+    "what": "The embedded RECOMPUTE configuration-pin check treats the generator-emitted configuration_pairs field as optional.",
+    "evidence": "if pinned and configs != pinned:",
+    "why": "write_metadata always emits the pinned roster, yet recompute skips comparison when that field is absent or empty; without it, any fabricated set of 26 configurations defines itself as valid.",
+    "fix": "Require exactly 26 nonempty configuration_pairs and compare configs to them unconditionally."
+   },
+   {
+    "severity": "concern",
+    "what": "The embedded RECOMPUTE localized-intervention validator discards the generated summary, including the duplicated 32-improved and 9-worsened transition invariants.",
+    "evidence": "localized = json.load(open(analysis / \"localized_intervention.json\"))[\"pairs\"]",
+    "why": "localized_intervention_data emits both summary and pairs, but recompute validates only pair-level population and marginal verdict counts, so stale pairs, improved_to_P, or worsened_from_P summary values pass.",
+    "fix": "Load the complete object, recompute the full summary from pairs, and require equality with the shipped summary."
+   }
+  ],
+  "swept": "Enumerated all multiline embedded constants: README, LICENSE, REGRESSION_CHECK, and RECOMPUTE. Compared README task/control/configuration/cell and analysis-population numbers against the builder; compared REGRESSION_CHECK admission, cost-gap, new-path, executed-before, and per-patch invariants against regression_metrics_data; compared RECOMPUTE cell normalization, configuration pinning, aggregate rendering, failure-stage, efficient-path, awareness, localized-intervention, and repository-star checks against their generator functions. Confirmed the remaining aligned literals, including 17 tasks, 11 controls, 26 configurations, 442 cells, 148/129 failure records, 199 efficient records, 249 awareness rows, 102 intervention pairs, intervention marginals, and 148=130+18 regression counts."
+ },
+ "class-unsupportable-claim": {
+  "lane": "class-unsupportable-claim",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The shipped scripts/verify_claims.py ends inside check_streams and is not executable.",
+    "evidence": "\"\"\"Mechanical retrieval check: string search only, no",
+    "why": "The unterminated triple-quoted string produces a SyntaxError, so the script cannot perform any claimed verification or exit according to mismatches.",
+    "fix": "Restore the missing check_streams implementation, result reporting, --check handling, and main entry point."
+   },
+   {
+    "severity": "concern",
+    "what": "The trajectory quote audit skips the default F2 and P3 codes despite the supplement saying each trajectory's decisive quote is checked.",
+    "evidence": "if code not in PROMOTED[side]:",
+    "why": "PROMOTED excludes F2 and P3, so the audit checks only 23 failure-code and 39 efficient-code quotes rather than all 148 and 199 coded trajectories.",
+    "fix": "Audit the quote and cited-record range for every coded row, or narrow the supplement's claim explicitly to promoted codes."
+   },
+   {
+    "severity": "concern",
+    "what": "Section F claims verification of every reported quantity, but verify_claims.py declares no checks for multiple quantitative claims elsewhere in the supplement.",
+    "evidence": "every quantity this supplement reports, each printed beside",
+    "why": "The PAPER constants and available check functions omit, among others, the 43 ecosystem lanes, 318 URLs, 131 repositories, 651 project\u2013episode keys, timing-oracle trial and threshold parameters, and post-cutoff merge metadata.",
+    "fix": "Add recomputation checks for every omitted quantity or replace the universal statement with an exact list of covered claims."
+   },
+   {
+    "severity": "concern",
+    "what": "The per-task artifact-completeness assertion is unsupported by the listing and verifier.",
+    "evidence": "Every scored task ships the verbatim instruction, pinned",
+    "why": "The listing states only that tasks/scored contains 17 tasks, while the verifier does not enumerate all task directories and validate each instruction, environment, functional-and-cost oracle, careful reference, naive reference, and separation from evaluated workspaces.",
+    "fix": "Add a 17-task structural and content audit covering every named component, or remove the universal assertion."
+   },
+   {
+    "severity": "concern",
+    "what": "The manifest and builder sanitation assertions have no demonstrated checker or shipped builder in the payload.",
+    "evidence": "other file. The builder rejects author identifiers, credential",
+    "why": "The listing names MANIFEST.sha256 but provides no digest coverage evidence, and verify_claims.py never reads the manifest or BUILD_METADATA.json; no builder is listed from which its rejection behavior can be inspected.",
+    "fix": "Ship and invoke an integrity/anonymization audit that verifies manifest coverage and prohibited-content checks, or narrow these statements to demonstrable artifact properties."
+   }
+  ],
+  "swept": "Enumerated Sections A.1-A.4, B, B.1-B.3, C.1-C.3, E, and F claims about shipped contents, quantitative recomputation, trajectory evidence, task reproducibility, command behavior, integrity, anonymization, and reviewer execution; compared them against the complete supplied artifact listing and every definition and file read present in scripts/verify_claims.py, including a direct Python compilation check."
+ },
+ "class-paper-promise": {
+  "lane": "class-paper-promise",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "The construct-validity records for the seven excluded candidates are promised as released, but no such records or identifiable file appear in the supplement or Code/Data ZIP listing.",
+    "evidence": "None contributes to a reported statistic; their construct-validity records are released.",
+    "why": "These records support the paper's central admission claim that seven candidates were excluded because the naive patch did not regress against pre-change behavior, yet the artifact listing names scored and control tasks, analysis coding and ablation data, record streams, selected patch pairs, and scripts without naming the excluded-candidate validity records or a file that contains them.",
+    "fix": "Add the seven construct-validity records to the ZIP under an explicit path such as data/analysis/construct_validity_records.json and name that path in Section F's artifact listing."
+   }
+  ],
+  "swept": "Enumerated every paper promise using accompany/accompanying, in the supplement, supplement reports/gives, enumerated in the supplement, reported in the supplement, and released: accompanying oracles/per-cell verdicts/validity records/coded trajectory evidence; the complete 17-task event-workload-threshold-two-control roster; discovery counts; six oracle failure modes; seven excluded-candidate construct-validity records; released per-cell metrics; the four-code failure implementation with record citations and coding protocol; the success-side codebook and quote audit; and released session-version metadata. Cross-checked them against Supplement Sections A-F and the Section F ZIP listing; also counted all 17 intervention sentences, including Aiohttp and cpp-httplib text displaced before the E.1 heading in the extracted payload."
+ },
+ "class-tamper-coverage": {
+  "lane": "class-tamper-coverage",
+  "verdict": "BLOCKER",
+  "findings": [
+   {
+    "severity": "blocker",
+    "what": "Tamper data/record_streams by deleting an uncoded stream or adding an orphan JSON file; this proves the shipped stream set is closed and complete, and the verifier would fail to catch either change.",
+    "evidence": "f\"{len(coded)} coded rows, {len(have)} streams present\")",
+    "why": "The payload expects 349 streams but has only 148 failure-coded plus 199 success-coded rows, and len(have) is used only in a note rather than a checked value, so streams outside the 347 coded trials are not required and extras are not rejected.",
+    "fix": "Compare the exact set of shipped stream stems with an authoritative 349-trial manifest and fail on both missing and unexpected files."
+   },
+   {
+    "severity": "blocker",
+    "what": "Tamper a structurally valid P3 stream by replacing its record text while preserving metadata, n_records, and numbered indices; this proves default-code evidence remains substantively intact, and the verifier would fail to catch it.",
+    "evidence": "if code not in PROMOTED[side]:",
+    "why": "The quote audit skips default P3 rows, the mechanical retrieval audit receives only failure-code rows, and the manifest validates structure but not the meaning of record text.",
+    "fix": "Require row-specific evidence checks for every coding row, including P3, or verify every stream against an authoritative content digest."
+   },
+   {
+    "severity": "blocker",
+    "what": "Remove evidence_items from the F1 coding row while leaving its stream valid; this proves an absence code has an actual citation, and the verifier would fail to catch the removal.",
+    "evidence": "ok += 1        # F1 asserts absence: the citation-range test above",
+    "why": "An F1 row is accepted after an optional range check even when the citation list is empty, so the claimed whole check can silently become no check at all.",
+    "fix": "Require F1 evidence_items to contain at least one integer and require every citation to satisfy 0 <= index < n_records before accepting the row."
+   },
+   {
+    "severity": "concern",
+    "what": "Repoint a promoted code's evidence_items to a different in-range record while leaving its quote elsewhere in the stream; this proves the cited record supports the quote, and the verifier would fail to catch the false citation.",
+    "evidence": "if cites and max(cites) >= b[\"n_records\"]:",
+    "why": "Citations are checked only against the upper bound while the quote is searched across the entire normalized stream, so no citation-to-quote binding is verified and negative indices are also accepted.",
+    "fix": "Parse individual records, reject negative or empty citations, and require the normalized quote to occur in at least one cited record."
+   },
+   {
+    "severity": "blocker",
+    "what": "Swap invariant_stated verdicts between two non-displayed intervention rows sharing the same baseline verdict; this proves each intervention outcome belongs to its model-tier-task, and the verifier would fail to catch the swap.",
+    "evidence": "if grid.get(k) == p[\"baseline\"]",
+    "why": "Only the baseline is joined to the canonical grid; invariant outcomes are consumed solely through aggregate rates and transition counts, which remain identical under a within-baseline permutation.",
+    "fix": "Ship an invariant-arm trial identifier for every pair and join its verdict and metadata to an authoritative scored result just as the baseline is joined."
+   },
+   {
+    "severity": "blocker",
+    "what": "Replace every awareness trial identifier with a fresh fabricated unique string; this proves awareness rows refer to shipped trajectories, and the verifier would fail to catch the fabrication.",
+    "evidence": "len({r.get(\"trial\") for r in rows}), PAPER[\"awareness_rows\"],",
+    "why": "The awareness check tests only identifier cardinality and aggregate stage/verdict counts; it never opens a stream or joins trial, task, model, tier, or verdict to another artifact.",
+    "fix": "Join every awareness row to the canonical grid and stream manifest, checking existence, uniqueness, metadata, and verdict agreement."
+   },
+   {
+    "severity": "blocker",
+    "what": "Replace a selected patch pair's excerpts, metric, file paths, and efficient trial with fabricated nonempty values while retaining its baseline key; this proves the displayed contrast is backed by shipped files, and the verifier would fail to catch it.",
+    "evidence": "and isinstance(side.get(\"excerpt\"), list) and side[\"excerpt\"]",
+    "why": "The selected-pair check validates only field shape, one baseline trial lookup, and the aggregate R-to-P transition; it never checks either file exists, either excerpt occurs, the metric is present, or the efficient trial is real.",
+    "fix": "Resolve both trial/file paths inside the artifact, require the files and trials to exist with matching metadata and verdicts, and match each excerpt and metric against the referenced content."
+   },
+   {
+    "severity": "concern",
+    "what": "Replace one canonical cell with a duplicate model-tier-task row of the same verdict while preserving global task support; this proves the 442 rows form one complete unique 26-by-17 grid, and the verifier would fail to catch the duplicate when downstream-selected keys are avoided.",
+    "evidence": "check(\"cells\", len(rows), PAPER[\"cells\"])",
+    "why": "The grid checks row count, marginal configuration count, marginal task count, and verdict totals but never uniqueness or Cartesian completeness of model-tier-task keys; tier statistics also consume rows as lists.",
+    "fix": "Assert 442 distinct model-tier-task keys and equality with the full Cartesian product of the 26 observed configurations and 17 observed tasks."
+   }
+  ],
+  "swept": "Enumerated all verifier input families and tamper dimensions: canonical-grid deletion/duplication/key replacement; failure and success coding membership, code, quote, and citation changes; blind-recode intersection changes; intervention row deletion/duplication/baseline edits/invariant permutations; awareness identifier/stage/verdict changes; selected-pair trial/file/metric/excerpt fabrication; stream-directory deletion, coded and uncoded file deletion, extra files, malformed JSON, metadata mismatch, empty text, n_records and index deletion/duplication/reordering, and content-only replacement; task/reference directory, reference file, empty reference, and encoded-reference handling. The shipped checks catch the five stated tests plus malformed/metadata/index variants, but miss the eight payload-grounded variants reported above."
+ }
+}

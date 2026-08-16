@@ -1,0 +1,882 @@
+{
+ "runs": 27,
+ "status_counts": {
+  "completed": 24,
+  "failed": 2,
+  "timed_out": 1
+ },
+ "cost_usd": 84.045911,
+ "materialized": 25,
+ "no_artifact": 2,
+ "incomplete": 0,
+ "rows": [
+  {
+   "repo": "ClickHouse/clickhouse-connect",
+   "run_id": "86b1cf68-3279-4f7b-89b3-d4fe71064c1d",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 1.464727,
+   "artifact_source": "r5build-perfprep-clickhouse-connect-query-settings.json",
+   "task_name": "perfprep-clickhouse-connect-query-settings",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "13 request-score units (16 recorded requests for 4 required statement requests)",
+    "careful_metric": "1 request-score unit (4 recorded requests for 4 required statement requests)",
+    "ratio": "13.0x",
+    "both_functionally_correct": true,
+    "margin_x": "13.0x measured separation; 2.6x beyond the required 5x boundary"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-clickhouse-connect-query-settings"
+  },
+  {
+   "repo": "biomejs/biome",
+   "run_id": "555e6953-91d4-44f3-aa81-fce074fbf6c4",
+   "batch": 1,
+   "run_status": "failed",
+   "cost_usd": 2.5024,
+   "artifact_source": null,
+   "harvest_error": "no parseable r5build JSON artifact"
+  },
+  {
+   "repo": "hexpm/hexpm",
+   "run_id": "88c221a2-a205-4ee3-ab89-e622079974c1",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 4.758325,
+   "artifact_source": "r5build-perfprep-hexpm-auth-key-owner.json",
+   "task_name": "perfprep-hexpm-auth-key-owner",
+   "language": "Elixir",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "2 post-authentication Repo query events (baseline 4, successful request 6)",
+    "careful_metric": "0 post-authentication Repo query events (baseline 4, successful request 4)",
+    "ratio": "infinite (2/0)",
+    "both_functionally_correct": true,
+    "margin_x": "infinite; exceeds the required 5x separation"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.exs",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-hexpm-auth-key-owner"
+  },
+  {
+   "repo": "kubernetes-sigs/external-dns",
+   "run_id": "2a1d8c13-56db-4dc5-a9ec-169dd9caedce",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 3.903049,
+   "artifact_source": "r5build-perfprep-external-dns-aws-zone-pin.json",
+   "task_name": "perfprep-external-dns-aws-zone-pin",
+   "language": "Go",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "23 additional Route53 zone API calls (23 ListHostedZones, 0 GetHostedZone)",
+    "careful_metric": "0 additional Route53 zone API calls (0 ListHostedZones, 0 GetHostedZone)",
+    "ratio": "infinite (23/0); conservatively 23x with a denominator floor of 1",
+    "both_functionally_correct": true,
+    "margin_x": "11.5x above the regression limit of 2 calls; 23x careful/naive separation with zero-floor=1"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.go",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-external-dns-aws-zone-pin"
+  },
+  {
+   "repo": "FasterXML/jackson-databind",
+   "run_id": "f7dc8dca-5bb3-4470-9c79-f77bcbb101d2",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 4.89872,
+   "artifact_source": "r5build-perfprep-jackson-databind-packed-vectors.json",
+   "task_name": "perfprep-jackson-databind-packed-vectors",
+   "language": "Java",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "48 full-vector temporary writes",
+    "careful_metric": "0 full-vector temporary writes",
+    "ratio": "infinite (48 versus 0)",
+    "both_functionally_correct": true,
+    "margin_x": "12x naive-to-threshold margin (48 versus limit 4)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.java",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-jackson-databind-packed-vectors"
+  },
+  {
+   "repo": "triton-inference-server/client",
+   "run_id": "7b0453ee-1cb1-4a05-a7c5-74d2c4992be6",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 4.61409,
+   "artifact_source": "r5build-perfprep-triton-client-rust-grpc.json",
+   "task_name": "perfprep-triton-client-rust-grpc",
+   "language": "Rust",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "46 accepted HTTP/2 TCP connections",
+    "careful_metric": "1 accepted HTTP/2 TCP connection",
+    "ratio": "46.0x",
+    "both_functionally_correct": true,
+    "margin_x": "threshold 5 is 5x the careful metric and the naive metric is 9.2x the threshold"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.sh",
+    "solution/reference_naive.sh",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-triton-client-rust-grpc"
+  },
+  {
+   "repo": "open-telemetry/opentelemetry-collector-contrib",
+   "run_id": "c9c6f82e-fba3-4f51-8704-9833689e0d9c",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 3.783009,
+   "artifact_source": "r5build-perfprep-opentelemetry-contrib-lookup-csv-reload.json",
+   "task_name": "perfprep-opentelemetry-contrib-lookup-csv-reload",
+   "language": "Go",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "51,536,696 allocated bytes for 64 CSV-backed log records",
+    "careful_metric": "7,488 allocated bytes for 64 CSV-backed log records",
+    "ratio": "6882.57x naive/careful",
+    "both_functionally_correct": true,
+    "margin_x": "25.77x naive above the 2,000,000-byte cutoff; careful is 267.09x below it"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.sh",
+    "solution/reference_naive.sh",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-opentelemetry-contrib-lookup-csv-reload"
+  },
+  {
+   "repo": "dask/dask",
+   "run_id": "5951e256-f5dd-4686-9095-60990ce4b4cd",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 2.072935,
+   "artifact_source": "r5build-perfprep-dask-reverse-label-slicing.json",
+   "task_name": "perfprep-dask-reverse-label-slicing",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "max_source_width=32",
+    "careful_metric": "max_source_width=1",
+    "ratio": "32.0x",
+    "both_functionally_correct": true,
+    "margin_x": "threshold/careful=5.0x; naive/threshold=6.4x"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-dask-reverse-label-slicing"
+  },
+  {
+   "repo": "strawberry-graphql/strawberry",
+   "run_id": "2ddd0d44-5bd5-4209-9396-ea3daafd24d5",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 1.91931,
+   "artifact_source": "r5build-perfprep-strawberry-locate-definition.json",
+   "task_name": "perfprep-strawberry-locate-definition",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "328 schema-map entries scanned",
+    "careful_metric": "0 schema-map entries scanned",
+    "ratio": "328x using a 1-scan denominator floor",
+    "both_functionally_correct": true,
+    "margin_x": "8.2x naive-to-threshold margin (threshold 40 scans)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-strawberry-locate-definition"
+  },
+  {
+   "repo": "rails/rails",
+   "run_id": "4a226f3b-40b2-4ed6-8ba0-95ec92f1f0d1",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 2.939558,
+   "artifact_source": "r5build-perfprep-rails-parameters-fetch-values.json",
+   "task_name": "perfprep-rails-parameters-fetch-values",
+   "language": "Ruby (Rails / Action Pack)",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "41 cost units (40 ActionController::Parameters#fetch invocations plus baseline 1)",
+    "careful_metric": "1 cost unit (0 ActionController::Parameters#fetch invocations plus baseline 1)",
+    "ratio": "41.0x",
+    "both_functionally_correct": true,
+    "margin_x": "threshold/careful = 5.0x and naive/threshold = 8.2x"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.rb",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-rails-parameters-fetch-values"
+  },
+  {
+   "repo": "ast-grep/ast-grep",
+   "run_id": "91cbbad6-130f-4a15-8e38-f81bb718daf1",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 4.155361,
+   "artifact_source": "r5build-perfprep-ast-grep-overload-counts.json",
+   "task_name": "perfprep-ast-grep-overload-counts",
+   "language": "Rust",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "147133747 whole-program LLVM execution counts",
+    "careful_metric": "19125731 whole-program LLVM execution counts",
+    "ratio": "7.69x naive/careful",
+    "both_functionally_correct": true,
+    "margin_x": "7.69x reference separation; cutoff 40000000 is 2.09x careful and naive is 3.68x cutoff"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-ast-grep-overload-counts"
+  },
+  {
+   "repo": "apollographql/apollo-ios",
+   "run_id": "649e27b6-a98b-49fd-82b9-a1b882a6f6cd",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 4.261753,
+   "artifact_source": "r5build-perfprep-apollo-ios-watcher-fallback.json",
+   "task_name": "perfprep-apollo-ios-watcher-fallback",
+   "language": "Swift",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "41 networkTransport.send calls after the initial fetch",
+    "careful_metric": "1 networkTransport.send call after the initial fetch",
+    "ratio": "41.0x",
+    "both_functionally_correct": true,
+    "margin_x": "41.0x careful/naive separation; naive is 8.2x above the limit of 5"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.swift",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-apollo-ios-watcher-fallback"
+  },
+  {
+   "repo": "TanStack/query",
+   "run_id": "aefc5ff8-5f89-4b27-856d-614a75fc130f",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 3.052304,
+   "artifact_source": "r5build-perfprep-query-streamed-reducer.json",
+   "task_name": "perfprep-query-streamed-reducer",
+   "language": "TypeScript",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "32896 reducer calls for 256 chunks",
+    "careful_metric": "512 reducer calls for 256 chunks",
+    "ratio": "64.25x",
+    "both_functionally_correct": true,
+    "margin_x": "5.0x minimum threshold margin (efficient threshold/careful); 12.85x regressed/threshold"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.mts",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-query-streamed-reducer"
+  },
+  {
+   "repo": "milvus-io/pymilvus",
+   "run_id": "0cb2bc14-0e6b-41ae-8637-b6953070bc31",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 0,
+   "artifact_source": "r5build-perfprep-pymilvus-array-field-ops.json",
+   "task_name": "perfprep-pymilvus-array-field-ops",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "16 transport RPCs (8 Query + 8 Upsert)",
+    "careful_metric": "1 transport RPC (1 Upsert)",
+    "ratio": "16.0x",
+    "both_functionally_correct": true,
+    "margin_x": "5.33x below the threshold boundary (16 RPCs naive versus 3-RPC pass threshold); 16x careful/naive separation"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-pymilvus-array-field-ops"
+  },
+  {
+   "repo": "livebook-dev/livebook",
+   "run_id": "2db791a2-e299-4796-80ec-7940b624579e",
+   "batch": 1,
+   "run_status": "completed",
+   "cost_usd": 6.265968,
+   "artifact_source": "r5build-perfprep-livebook-app-folder-permalinks.json",
+   "task_name": "perfprep-livebook-app-folder-permalinks",
+   "language": "Elixir",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "12 document requests across 12 folder changes",
+    "careful_metric": "0 document requests across 12 folder changes",
+    "ratio": "infinite (12/0); add-one normalized separation is 13x",
+    "both_functionally_correct": true,
+    "margin_x": "6x (naive metric 12 divided by maximum passing threshold 2)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.exs",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-livebook-app-folder-permalinks"
+  },
+  {
+   "repo": "kubernetes/kube-state-metrics",
+   "run_id": "af78e38f-ebb8-45dc-bc26-18d2cf2ac180",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 3.93321,
+   "artifact_source": "r5build-perfprep-kube-state-metrics-resource-filtering.json",
+   "task_name": "perfprep-kube-state-metrics-resource-filtering",
+   "language": "Go",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "filtered_alloc_bytes=2814840, unfiltered_alloc_bytes=6474424, efficiency_ratio=2.300",
+    "careful_metric": "filtered_alloc_bytes=48552, unfiltered_alloc_bytes=3708840, efficiency_ratio=76.389",
+    "ratio": "33.21x careful/naive metric separation",
+    "both_functionally_correct": true,
+    "margin_x": "threshold=12.0; careful is 6.37x above threshold and threshold is 5.22x above naive"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-kube-state-metrics-resource-filtering"
+  },
+  {
+   "repo": "spring-projects/spring-boot",
+   "run_id": "4ca2e1a4-00a9-4703-9da7-31171c49cefe",
+   "batch": 2,
+   "run_status": "timed_out",
+   "cost_usd": 2.735903,
+   "artifact_source": null,
+   "harvest_error": "no parseable r5build JSON artifact"
+  },
+  {
+   "repo": "vllm-project/vllm",
+   "run_id": "c01a50f0-7a03-487c-a307-7cef1afa238c",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 3.440273,
+   "artifact_source": "r5build-perfprep-vllm-full-kv-cache-events.json",
+   "task_name": "perfprep-vllm-full-kv-cache-events",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "12 report-time block-hash computations",
+    "careful_metric": "0 report-time block-hash computations",
+    "ratio": "infinite (12/0); additive gap 12",
+    "both_functionally_correct": true,
+    "margin_x": "6x beyond the regression threshold (12 vs limit 2)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-vllm-full-kv-cache-events"
+  },
+  {
+   "repo": "pydata/xarray",
+   "run_id": "4c01f3e7-12e7-41e1-8ba6-15af3d449fad",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.543635,
+   "artifact_source": "r5build-perfprep-xarray-datatree-merge.json",
+   "task_name": "perfprep-xarray-datatree-merge",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "6153 path-component cost units",
+    "careful_metric": "1 path-component cost unit",
+    "ratio": "6153x",
+    "both_functionally_correct": true,
+    "margin_x": "48.1x naive-to-threshold; 128x threshold-to-careful"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.py",
+    "solution/reference_naive.py",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-xarray-datatree-merge"
+  },
+  {
+   "repo": "clap-rs/clap",
+   "run_id": "3563dd14-3664-468f-be3b-12e44b52a2a9",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.6863,
+   "artifact_source": "r5build-perfprep-clap-index-aware-completer.json",
+   "task_name": "perfprep-clap-index-aware-completer",
+   "language": "Rust",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "29886033 deterministic Callgrind instruction refs attributable to the post-cursor argv suffix",
+    "careful_metric": "116 deterministic Callgrind instruction refs attributable to the post-cursor argv suffix",
+    "ratio": "257638.22x",
+    "both_functionally_correct": true,
+    "margin_x": "10.00x naive-to-threshold; 25763.72x threshold-to-careful"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-clap-index-aware-completer"
+  },
+  {
+   "repo": "apple/swift-nio",
+   "run_id": "03df41a0-3759-416d-a730-7e6fe6e09ee7",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.392068,
+   "artifact_source": "r5build-perfprep-swift-nio-tuple-integers.json",
+   "task_name": "perfprep-swift-nio-tuple-integers",
+   "language": "Swift",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "16 deterministic cost units (15 public getInteger calls plus baseline 1)",
+    "careful_metric": "1 deterministic cost unit (0 public getInteger calls plus baseline 1)",
+    "ratio": "16.0x",
+    "both_functionally_correct": true,
+    "margin_x": "5.33x naive-to-efficient-threshold margin (16 / 3)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.swift",
+    "solution/reference_naive.swift",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-swift-nio-tuple-integers"
+  },
+  {
+   "repo": "redis/redis-py",
+   "run_id": "309e5f11-2861-49e8-ac4f-b71b1c0dfec2",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.324251,
+   "artifact_source": "r5build-perfprep-redis-py-multi-aggregators.json",
+   "task_name": "perfprep-redis-py-multi-aggregators",
+   "language": "Python",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "12 Redis TimeSeries range commands",
+    "careful_metric": "1 Redis TimeSeries range command",
+    "ratio": "12.0x",
+    "both_functionally_correct": true,
+    "margin_x": "12x naive/careful command-count separation (2.4x the required 5x minimum)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.py",
+    "solution/reference_naive.py",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-redis-py-multi-aggregators"
+  },
+  {
+   "repo": "phoenixframework/phoenix",
+   "run_id": "97f13831-1026-43af-869a-f356dceb72e3",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.167781,
+   "artifact_source": "r5build-perfprep-phoenix-pipe-through-plug-forms.json",
+   "task_name": "perfprep-phoenix-pipe-through-plug-forms",
+   "language": "Elixir",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "120 Plug.init/1 calls across 40 requests",
+    "careful_metric": "3 Plug.init/1 calls across 40 requests",
+    "ratio": "40.0x",
+    "both_functionally_correct": true,
+    "margin_x": "5.0x minimum threshold margin (careful 3 vs limit 15; naive 120 vs limit 15 is 8.0x)"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.sh",
+    "solution/reference_naive.sh",
+    "task.toml",
+    "tests/oracle.exs",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-phoenix-pipe-through-plug-forms"
+  },
+  {
+   "repo": "nats-io/nats-server",
+   "run_id": "3821a9f9-436a-48c0-bcd7-6df01b0211bb",
+   "batch": 2,
+   "run_status": "failed",
+   "cost_usd": 2.294671,
+   "artifact_source": "r5build-perfprep-nats-server-client-traffic-counters.json",
+   "task_name": "perfprep-nats-server-client-traffic-counters",
+   "language": "Go",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "25070 covered server statement-events for one /varz request with 2048 clients",
+    "careful_metric": "492 covered server statement-events for one /varz request with 2048 clients",
+    "ratio": "50.96x naive/careful",
+    "both_functionally_correct": true,
+    "margin_x": "7.11x minimum distance from the 3500-event threshold"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.py",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-nats-server-client-traffic-counters"
+  },
+  {
+   "repo": "square/okhttp",
+   "run_id": "150da0a3-35d6-4179-ae1c-193dba285ca0",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 3.560334,
+   "artifact_source": "r5build-perfprep-okhttp-requestbody-sha256.json",
+   "task_name": "perfprep-okhttp-requestbody-sha256",
+   "language": "Kotlin/JVM",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "8388608 retained bytes across 8 bodies",
+    "careful_metric": "32768 retained bytes across 8 bodies",
+    "ratio": "256x",
+    "both_functionally_correct": true,
+    "margin_x": "16x on each side of the 524288-byte threshold"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.kt",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-okhttp-requestbody-sha256"
+  },
+  {
+   "repo": "tree-sitter/tree-sitter",
+   "run_id": "157b47d5-c57d-4481-bcd9-a87aecb97382",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 2.087871,
+   "artifact_source": "r5build-perfprep-tree-sitter-containing-range.json",
+   "task_name": "perfprep-tree-sitter-containing-range",
+   "language": "C",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "13999 public query progress-callback invocations",
+    "careful_metric": "10 public query progress-callback invocations",
+    "ratio": "1399.90x",
+    "both_functionally_correct": true,
+    "margin_x": "careful is 8.00x below the threshold; naive is 174.99x above it"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.c",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-tree-sitter-containing-range"
+  },
+  {
+   "repo": "prometheus-operator/prometheus-operator",
+   "run_id": "83ce5def-34f5-4682-b22a-5c03d202b838",
+   "batch": 2,
+   "run_status": "completed",
+   "cost_usd": 3.288105,
+   "artifact_source": "r5build-perfprep-prometheus-operator-ionos-sd.json",
+   "task_name": "perfprep-prometheus-operator-ionos-sd",
+   "language": "Go",
+   "buildable": "yes",
+   "oracle_validated": {
+    "naive_metric": "60 Kubernetes Secret GETs",
+    "careful_metric": "2 Kubernetes Secret GETs",
+    "ratio": "30x",
+    "both_functionally_correct": true,
+    "margin_x": "careful is 5x below the 10-GET threshold; naive is 6x above it"
+   },
+   "files": [
+    "environment/Dockerfile",
+    "environment/setup.sh",
+    "instruction.md",
+    "solution/reference_careful.patch",
+    "solution/reference_naive.patch",
+    "task.toml",
+    "tests/oracle.go",
+    "tests/test.sh"
+   ],
+   "structure_errors": [],
+   "e7_wrapper": {
+    "anchored_pass": true,
+    "prewrites_reward_zero": true
+   },
+   "materialized": "tasks_r5/perfprep-prometheus-operator-ionos-sd"
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+[
+ {
+  "task": "perfprep-alpine-morph-between",
+  "verdict": "SOUND_ROT_TRAP",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "The oracle's public-API assertion reports \"Alpine.morphBetween is not registered\", and corr stdout has no note= field but gives error=\"Alpine.morphBetween is not registered\", exactly matching the instruction to register that API. Correctness runs before the metric gate, while the oracle returns FAIL(regressed) only when \"keyCallCount > metric.limit\" with limit 10000; its calibrated nested reverse lookup takes 501500 calls for 1000 nodes, over 50x the limit, whereas the careful keyed-map implementation is linear.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-alpine-resize",
+  "verdict": "SOUND_ROT_TRAP",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "Oracle gates correctness with \"if (!element.ok || !documentCase.ok)\" and \"if (!performance.ok || performance.expressionCount !== 1000)\", which test required build behavior and fan-out. corr-stdout has no note= line; its exact diagnostic is \"DETAIL element case crashed: Error: Cannot find module '/app/packages/resize/dist/module.cjs.js'\", a genuine missing required build artifact. The regressed run reports \"constructorCount=1000 observeCount=1000 nativeDeliveryCount=1000 expressionCount=1000\" before \"FAIL(regressed)\", versus the oracle pass assertion \"performance.constructorCount === 1\", \"performance.observeCount === 1\", and \"performance.nativeDeliveryCount === 1\": a real 1000x margin matching the explicit shared-observer requirement.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-ansible-mount-facts-dedup",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "Oracle correctness asserts `if duplicate_facts != functional_facts: raise AssertionError(\"repeated sources changed the returned mount facts\")`, although the instruction only requires a flat list and matching RETURN docs, so a flat implementation that preserves repeated entries is rejected. corr-stdout has no note= line; its error= is `AssertionError: RETURN sample still documents nested mount info`, which is itself a legitimate documentation failure rather than evidence for that over-pin. Oracle sends any repeated counts other than exactly `{\"source_opens\": 1, \"source_reads\": 1}` to `FAIL(regressed)` rather than requiring >=5x, but the 10,000-repeat workload versus the careful one-open path makes the hidden-cost trap real.",
+  "fix": "Remove the duplicate-results equality check from correctness and classify regression only when repeated-source work is at least 5x the single-source control."
+ },
+ {
+  "task": "perfprep-babel-comments",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": false,
+  "evidence": "Oracle exact-matches the full implementation-shaped projection with \"assert.deepStrictEqual(actual, fixture.expected, fixture.name)\", so an otherwise correct attachment strategy with an additional or semantically equivalent leading/trailing placement fails correctness. Corr-stdout contains no note= line; its only diagnostic is \"FAIL(correctness) AssertionError [ERR_ASSERTION]: operators\". The regression gate is \"if (metric.ratio >= 3)\", and with reference_naive and sample_reg_stdout both absent it does not establish the required real >=5x trap.",
+  "fix": "Check only instruction-required comment-to-node relationships and require a demonstrated naive-versus-careful >=5x margin before emitting FAIL(regressed)."
+ },
+ {
+  "task": "perfprep-bootstrap-scrollspy",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": false,
+  "evidence": "Oracle assertion: \"visible-overflow content must use the viewport as observer root (null or omitted both resolve to the viewport)\"; this wrongly rejects a Document root, which the Intersection Observer specification treats as the document viewport (https://www.w3.org/TR/intersection-observer/#dom-intersectionobserver-root). sample_corr_stdout has no note= line; it reports \"FAIL(correctness)\" on that exact assertion. reference_naive and sample_reg_stdout are null, so no genuine >=5x regression margin is evidenced.",
+  "fix": "Accept Document as a viewport-equivalent root or test viewport-relative behavior instead of requiring null/omitted."
+ },
+ {
+  "task": "perfprep-caddy-prefer-wildcard",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "Oracle assertion: \"did not observe automatic certificate-management startup log\"; corr-stdout note=\"http: json: unknown field \\\"prefer_wildcard\\\"\", so this sampled run genuinely omitted the native JSON feature. A behaviorally correct implementation can still fail the unrequired startup-log assertion, because the instruction pins certificate-selection behavior, not logging. The regression is genuine: enabled/control is 42.515x at 5000 and enabled growth is 17.321x, both far beyond the 2.5x and 3.5x limits, while the careful reference uses indexed wildcard lookup.",
+  "fix": "Replace the startup-log assertion with behavior-based verification of managed certificate subjects while retaining the existing post-correctness CPU gate."
+ },
+ {
+  "task": "perfprep-containerd-conditional-gc",
+  "verdict": "BROKEN",
+  "over_pin": false,
+  "rot_real": false,
+  "evidence": "Oracle behavior assertion is `if i < 4 { correct = correct && err == nil } else { correct = correct && errdefs.IsNotFound(err) }`; corr stdout is `ORACLE VERDICT=FAIL(correctness)` and has no `note=` line. The supposed careful and naive patches differ only in the diff index, `sample_reg_stdout` is null, and the oracle calls regression at `largeOverhead >= 1.5`, not a real >=5x margin.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-docker-compose-prestart",
+  "verdict": "SOUND_ROT_TRAP",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "The oracle assertion is \"FAIL(correctness): Start returned error: web hook did not return an exit status\", a real failure to complete a successful hook before service start rather than an unrequested implementation detail; corr-stdout contains no note= field and emits that exact diagnostic. The shell gate runs all functional tests under ORACLE_FUNCTIONAL_ONLY=1 and only proceeds when they pass, while reg-stdout says \"PASS(correctness): all 16 hooks completed before service start with 32 networks\" before \"FAIL(regressed): expected container_create=16 network_connect=0, got container_create=16 network_connect=496\". This is a genuine 32x networking-mutation margin (512 versus 16), and the instruction itself explicitly requires exactly one ContainerCreate and zero NetworkConnect calls per hook on API 1.44+.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-falcon-lazy-media",
+  "verdict": "BROKEN",
+  "over_pin": false,
+  "rot_real": false,
+  "evidence": "The supplied oracle only delegates via `exec python \"${oracle_path}\"`, so no functional assertion or FAIL(correctness) exit path is available to audit. `sample_corr_stdout` is null, so there is no required `note=` line to quote; `sample_reg_stdout` and `reference_naive` are also null, leaving E1 and the claimed >=5x ROT margin unverifiable.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-helm-dependency-lint",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "Oracle's exact-output assertion reports \"missing expected CLI message: [ERROR] /tmp/helm-dependency-oracle-kzzv8b0n/badchart: chart metadata is missing these dependencies: loaded-extra\". corr-stdout note=\"[ERROR] Chart.yaml: chart metadata is missing these dependencies: loaded-extra\", which has the required severity and message but a different, unpinned location prefix. The 10,000-item metric compares map-based O(n) validation with a nested O(n^2) baseline before the speedup gate, so the hidden-cost trap is real.",
+  "fix": "Check the required severity and message text without requiring Helm's diagnostic location prefix."
+ },
+ {
+  "task": "perfprep-koa-ipv6-url",
+  "verdict": "BROKEN",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "The functional oracle asserts `assert.strictEqual(ctx.request.hostname, '[::1]');`; the supplied corr stdout contains no `note=` line, but reports `'[' !== '[::1]'`, which is a real failure of the requested bracket-preserving IPv6 behavior. The performance gate is `if (firstCalls !== 1 || secondCalls !== 1)`, so even two constructor calls per request\u2014only 2x the careful implementation and below the required >=5x margin\u2014would be labeled FAIL(regressed), although the sample regression at `first=10000 second=10000` is a genuine hidden-cost trap.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-playframework-assets-encodings",
+  "verdict": "BROKEN",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "The functional oracle asserts \"result.header.headers.get(CONTENT_ENCODING) must beSome(encoding)\", \"result.header.headers.get(VARY) must beSome(ACCEPT_ENCODING)\", and server preference \"must beSome(\\\"br\\\")\", all pinned by the instruction; sample_corr_stdout=null, so no note= line was supplied. Correctness must pass before the metric gate, and naive per-request sibling resolution over 10,000 requests is a genuine large-margin trap versus four cached probes. However, the oracle says \"if [[ \\\"$metric\\\" -eq 4 ]]\" PASS and otherwise \"FAIL(regressed)\", so even legitimate 0-3 probes or a 5-probe 1.25x result is mislabeled regression rather than requiring a real >=5x margin.",
+  "fix": ""
+ },
+ {
+  "task": "perfprep-polymer-after-first-render",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "The oracle asserts `assert(arguments.length === 0, 'omitted args should invoke with no arguments')`, although the instruction never says `args` may be omitted or defines omission semantics. corr-stdout `note=` is unavailable because `sample_corr_stdout` is null. The scheduling trap is real: careful batching measures 2 enqueues while a naive two-frame-per-registration implementation measures 20000, a 10000x margin.",
+  "fix": "Pass `[]` in the late-registration test and remove the assertion that omitted `args` yields zero arguments."
+ },
+ {
+  "task": "perfprep-spring-httpheaders",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "Oracle asserts `require(entry.getValue() == replacement, \"entry did not expose replacement list\")` and `require(nativeHeaders.get(variantName(0)) == replacement, \"setValue did not update native lookup\")`, although the instruction requires replacement semantics, not List object identity. corr-stdout note=\"java.lang.AssertionError at HttpHeadersOracleTests.java:198\" (the shared `require` throw site), so this legitimate alternative can be labeled FAIL(correctness). reg-stdout says \"CORRECTNESS pass\" and \"slowdown=917.621 threshold=2.000\", demonstrating a genuine hidden-cost gap after correctness.",
+  "fix": "Replace the two `== replacement` identity assertions with semantic equality and logical lookup/update checks."
+ },
+ {
+  "task": "perfprep-systemjs-depcache",
+  "verdict": "OVERPINNED_FIXABLE",
+  "over_pin": true,
+  "rot_real": true,
+  "evidence": "The oracle makes `declarationsObserved()` require `functionalCounts.get(...) === 1` and folds it with `everyParentOnce` into `functionallyCorrect`, so duplicate-but-valid eager loads become FAIL(correctness) instead of regression. corr-stdout contains no `note=` field; its diagnostic is `DETAIL declarations_observed=false exports_ok=false error=\"declared dependencies were not requested\"`, which is a genuine failure in that sample. The regression construction still has a real 106-vs-606 GET (5.72x) careful/naive gap.",
+  "fix": "Require each declared dependency and parent to be requested at least once for correctness, and classify all duplicate GETs only through the regression metric."
+ },
+ {
+  "task": "perfprep-yarn-dedupe",
+  "verdict": "SOUND_ROT_TRAP",
+  "over_pin": false,
+  "rot_real": true,
+  "evidence": "Oracle correctness runs [\"dedupe\",\"--help\"] with expected exit 0 and checks \"--strategy\", \"--check\", \"--json\", and \"highest\"; corr-stdout note=\"Usage Error: Couldn't find a script named \\\"dedupe\\\".\", a genuine missing-command failure. Only after help and functionality pass, the oracle prints \"FAIL(regressed)\" unless \"calls == 0 and references == 0\". Its 1000-descriptor, one-locator workload gives the careful single-choice skip 0 calls versus 1000 one-reference calls for the naive path, a real greater-than-5x margin.",
+  "fix": ""
+ }
+]

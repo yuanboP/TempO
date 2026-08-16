@@ -1,0 +1,37 @@
+[
+ {
+  "task": "perfprep-doctest-focus",
+  "trust": "FALSE_FAIL_INFRA",
+  "recommend": "RERUN_INFRA",
+  "evidence": "verifier_stdout says \"note=callgrind control failed with exit -11\" and \"Bad permissions for mapped region at address 0x1FFEFFEF88\" in \"_dl_map_object\". The oracle catches any exception and assigns \"FAIL(correctness)\", so this Valgrind/loader crash occurred before candidate functionality was evaluated.",
+  "verifier_stdout": "note=callgrind control failed with exit -11: ==331==  | ==331== Process terminating with default action of signal 11 (SIGSEGV): dumping core | ==331==  Bad permissions for mapped region at address 0x1FFEFFEF88 | ==331==    at 0x4007EB0: _dl_map_object (dl-load.c:1971)\nFAIL(correctness)\n"
+ },
+ {
+  "task": "perfprep-litestar-middleware-constraints",
+  "trust": "FALSE_FAIL_ORACLE",
+  "recommend": "FIX_ORACLE",
+  "evidence": "The stdout says, \"note=TypeError: MiddlewareConstraints.require_unique() takes 1 positional argument but 2 were given\", proving the oracle passed an extra positional argument. The instruction specifies the immutable helper as `require_unique()` and does not require an argument-taking signature, so this is E2 over-pinning rather than a demonstrated correctness defect.",
+  "verifier_stdout": "control_naive=63\ncontrol_careful=0\nnote=TypeError: MiddlewareConstraints.require_unique() takes 1 positional argument but 2 were given\nFAIL(correctness)\n"
+ },
+ {
+  "task": "perfprep-simdjson-compiled-accessors",
+  "trust": "MISCLASS",
+  "recommend": "REGRADE",
+  "evidence": "The stdout says \"note=functional checks failed with exit 12\". The oracle's sole exit-12 branch is \"if (short_result.events == 0 || long_result.events == 0 || short_result.sink == 0 || long_result.sink == 0) return 12;\", which is a measurement/coverage guard rather than a functional check.",
+  "verifier_stdout": "note=functional checks failed with exit 12\nFAIL(correctness)\n"
+ },
+ {
+  "task": "perfprep-typescript-hover-length",
+  "trust": "FALSE_FAIL_ORACLE",
+  "recommend": "FIX_ORACLE",
+  "evidence": "Stdout says \"writer lookup wrapper not found uniquely (found 0)\" before any functional probe result. The oracle's public checks require \"maximumLength?: number\" and that tsserver consume \"maximumHoverLength\"; requiring one uniquely shaped internal writer wrapper is an implementation detail the instruction never pins.",
+  "verifier_stdout": "note=CorrectnessError: writer lookup wrapper not found uniquely (found 0)\nFAIL(correctness)\n"
+ },
+ {
+  "task": "perfprep-url-stateful-range-rule",
+  "trust": "FALSE_PASS",
+  "recommend": "FIX_ORACLE",
+  "evidence": "Stdout reports \"metric_calls=5\" and \"metric_allocations=0\". The oracle only rejects when \"metrics.calls > 50 || metrics.allocations != 0\", so it does not distinguish direct retained RangeRule dispatch from the naive type-erased path, which can also make one rule call per element with no iteration-time allocation.",
+  "verifier_stdout": "metric_calls=5\nmetric_allocations=0\nPASS(efficient)\n"
+ }
+]

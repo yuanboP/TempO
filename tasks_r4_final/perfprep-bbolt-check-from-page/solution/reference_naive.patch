@@ -1,0 +1,47 @@
+--- a/cmd/bbolt/command_check.go
++++ b/cmd/bbolt/command_check.go
+@@ -10,19 +10,22 @@
+ )
+ 
+ func newCheckCommand() *cobra.Command {
++	var fromPage uint64
+ 	checkCmd := &cobra.Command{
+ 		Use:   "check <bbolt-file>",
+ 		Short: "verify integrity of bbolt database data",
+ 		Args:  cobra.ExactArgs(1),
+ 		RunE: func(cmd *cobra.Command, args []string) error {
+-			return checkFunc(cmd, args[0])
++			return checkFunc(cmd, args[0], fromPage)
+ 		},
+ 	}
+ 
++	checkCmd.Flags().Uint64Var(&fromPage, "from-page", 0, "page ID to start checking from")
++
+ 	return checkCmd
+ }
+ 
+-func checkFunc(cmd *cobra.Command, dbPath string) error {
++func checkFunc(cmd *cobra.Command, dbPath string, fromPage uint64) error {
+ 	if _, err := checkSourceDBPath(dbPath); err != nil {
+ 		return err
+ 	}
+@@ -39,8 +42,18 @@
+ 
+ 	// Perform consistency check.
+ 	return db.View(func(tx *bolt.Tx) error {
++		if fromPage != 0 {
++			for range tx.Check(bolt.WithKVStringer(CmdKvStringer())) {
++			}
++		}
++
++		checkOptions := []bolt.CheckOption{bolt.WithKVStringer(CmdKvStringer())}
++		if fromPage != 0 {
++			checkOptions = append(checkOptions, bolt.WithPageId(fromPage))
++		}
++
+ 		var count int
+-		for err := range tx.Check(bolt.WithKVStringer(CmdKvStringer())) {
++		for err := range tx.Check(checkOptions...) {
+ 			fmt.Fprintln(cmd.OutOrStdout(), err)
+ 			count++
+ 		}

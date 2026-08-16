@@ -1,0 +1,635 @@
+{
+ "r-construct": {
+  "lane": "r-construct",
+  "recommendation": "weak reject",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The documents do not establish task by task that the preserved upstream mechanism was a performance contract rather than an incidental or differently motivated implementation choice.",
+    "quote": "The pre-change code already carries the evidence that this cost matters: as machinery to route through, as a convention the file establishes, or as an explicit invariant in a comment.",
+    "where": "paper",
+    "why": "Neither document identifies which of these evidence types applies to each task or quotes the relevant repository evidence, and the existence of machinery or a local convention is also consistent with correctness, maintainability, compatibility, or accidental design. Two-sided calibration proves that the oracle separates the authors' careful and naive patches; it does not prove that upstream engineers treated the counted dimension as a contract. This missing link is central to interpreting an over-budget patch as violated implicit performance rather than deviation from one preferred implementation.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "major",
+    "what": "For most cost gaps, the claimed regression relative to pre-change code uses a zero baseline from a feature path that did not yet exist and is therefore not behaviorally comparable.",
+    "quote": "On 14 of the 17 tasks the counted path does not exist before the change, so its pre-change count is zero by construction and any cost recorded there was introduced by the patch;",
+    "where": "paper",
+    "why": "When the pre-change system lacks the requested behavior, every correct implementation necessarily introduces some work on that path. A positive count versus zero establishes that the feature adds work, while naive versus upstream establishes avoidable excess work; it does not establish degradation of pre-existing behavior. Because these tasks account for 130 of 148 cost gaps, the statement that every gap is a regression relative to the pre-change system overstates what the counterfactual supports. The defensible construct is inefficient implementation of a new feature relative to the upstream-calibrated alternative, not pre-change regression.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "Placing a threshold between careful and naive controls demonstrates discrimination but does not establish that crossing that threshold violates an upstream-encoded budget.",
+    "quote": "Fail(cost-gap) requires exceeding a budget the engineers\u2019 own fix clears with room to spare; the thresholds are conservative relative to the two calibrated references.",
+    "where": "paper",
+    "why": "The engineers selected the upstream implementation, but the documents do not show that they selected the candidate cutoff or regarded all costs above it as unacceptable. The supplement reports workloads and endpoint controls, yet not a task-level derivation of each cutoff from production requirements, repository evidence, or threshold-sensitivity analysis. Large observed multiples make the verdict persuasive for seven tasks with comparable metrics, but magnitude is not reported comparably for the remainder, so the headline rot rates can still depend on author-chosen budget placement.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The Redis oracle assigns measurement-indeterminate but functionally passing patches to the correctness-failure class, violating the stated three-way verdict semantics.",
+    "quote": "Pass(efficient) is at most 3\u00d7, Fail(cost-gap) at least 15\u00d7, and the entire range between them returns Fail(correctness) rather than a verdict.",
+    "where": "supplement",
+    "why": "A patch in the 3\u201315\u00d7 guard band has passed the functional gate and has an inconclusive cost measurement, so calling it Fail(correctness) conflates functional failure with oracle abstention and can alter both the functional-success and rot denominators. Reporting that no evaluated patch entered this band would remove the empirical concern; otherwise those cells require an indeterminate or verifier-error category and recomputation.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "For each of the 17 tasks, what exact pre-change code, comment, test, issue, or upstream discussion shows that the counted dimension was intentionally preserved for performance, and what plausible non-performance explanations were considered?",
+    "why_it_matters": "The benchmark's construct rests on moving from an upstream mechanism to an implicit performance contract, but the two documents provide only the generic taxonomy of possible evidence.",
+    "satisfying_answer": "A supplement table quoting or precisely locating task-specific contemporaneous evidence, explaining why it denotes a cost invariant, and distinguishing it from correctness, compatibility, or incidental implementation choice; unsupported tasks should be relabeled or removed from the performance-contract claim."
+   },
+   {
+    "question": "How was each candidate budget chosen, and do the model and task conclusions survive reasonable thresholds spanning the gap between careful and naive controls?",
+    "why_it_matters": "Calibration validates endpoint separation, whereas the reported rot prevalence depends on the cutoff used to turn a continuous or counted cost into a violation.",
+    "satisfying_answer": "Task-level cutoff provenance tied to repository or workload requirements, plus a threshold-sensitivity analysis showing that the qualitative model results and central pooled conclusion do not hinge on arbitrary placement."
+   },
+   {
+    "question": "Do any evaluated Redis patches fall in the 3\u201315\u00d7 indeterminate band, and if so, how do the results change when they are treated as abstentions rather than correctness failures?",
+    "why_it_matters": "Those cells are functionally correct by construction but currently enter a class described throughout the paper as functional incorrectness.",
+    "satisfying_answer": "Either a verified count of zero such cells, or corrected labels and recomputed pass, rot, and intervention statistics with indeterminate cells excluded under a predeclared rule."
+   },
+   {
+    "question": "Will the authors narrow the interpretation of the 14 new-path tasks from regression relative to pre-change behavior to avoidable excess cost relative to a behaviorally matched feature implementation?",
+    "why_it_matters": "The zero pre-change count is produced by absence of the feature and cannot serve as a same-behavior performance baseline.",
+    "satisfying_answer": "A rebuttal acknowledgment that pre-change regression is established only for the three comparable-path tasks, while the other tasks establish an inefficient new implementation relative to upstream; alternatively, a genuinely behaviorally matched pre-change counterfactual for those tasks."
+   }
+  ],
+  "strengths": [
+   "The paper explicitly identifies the bundled-optimization confound, measures pre-change, naive, and upstream controls on the same hook, and excludes seven candidates that fail its prespecified admission rule.",
+   "Most oracles use reproducible non-timing events rather than wall-clock noise or an LLM judge, with two-sided controls and explicit instrument self-checks.",
+   "The authors disclose outcome-conditioned challenge-set selection, report that six tasks never rot, and avoid presenting the pooled rate as population prevalence.",
+   "The invariant intervention is paired by model and task, uses the same final oracle, reports the full transition matrix, and shows that no previously efficient run becomes a cost gap.",
+   "The trajectory claims are carefully limited to recorded evidence, with indexed quotes, blind recoding, and an explicit acknowledgment that unrecorded model representations cannot be inferred."
+  ],
+  "checked": "I worked through the construct definition, mining and admission chain, all 17 oracle events, workloads, budgets and controls, the pre-change regression argument, outcome selection, memorization and temporal checks, trajectory coding, and the complete invariant-sentence intervention roster."
+ },
+ "r-selection": {
+  "lane": "r-selection",
+  "recommendation": "weak accept",
+  "objections": [
+   {
+    "severity": "minor",
+    "what": "The paper does not provide the gate-by-gate accounting needed to quantify how much outcome-conditioned admission inflates its headline rates.",
+    "quote": "This attrition is the benchmark\u2019s primary quality control; the supplement reports the discovery counts.",
+    "where": "paper",
+    "why": "The supplement reports 651 project\u2013episode leads and 17 final tasks, but not how many candidates passed every oracle, construct, and harness gate and were then excluded solely because all configurations used for discriminativeness were efficient. For each configuration used in that gate, such exclusions necessarily raise the reported rot rate relative to the pre-discriminativeness task pool; if the same 26 configurations selected and evaluated the set, the pooled 42% and model-level 23%\u201351% rates are all upward-selected, while functional and efficient pass rates are depressed and their gap is enlarged. Without the excluded-task count, the selection configurations, and their outcome matrix, the size of this effect cannot be recovered. The 15-of-18 effort pattern and 46%-to-8% intervention rates are likewise descriptive only of the selected challenge set, with out-of-set magnitudes unidentified. The trajectory audit remains valid as a conditional description of the 148 observed cost gaps, and the paired migration of baseline gaps under the intervention remains genuine within this set.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "How many candidates passed all outcome-independent admission gates but were excluded only by challenge-set discriminativeness, which models/configurations supplied that discriminativeness decision, and what were their complete verdicts?",
+    "why_it_matters": "These facts determine the exact upward selection in the 23%\u201351% and 42% rot rates and whether the same 26 configurations were used both to select and to evaluate the benchmark.",
+    "satisfying_answer": "A gatewise candidate-flow table plus a verdict matrix for every technically and construct-valid candidate, with rates recomputed before and after the outcome gate and an explicit list of the configurations used for selection. If full-grid verdicts were not collected, the authors should state that the inflation is not quantifiable from the present study and confine all rates to challenge-set descriptions."
+   },
+   {
+    "question": "Were the 11 post-cutoff temporal-audit tasks fixed without inspecting any evaluated model outcome, including the two configurations shown in Table 7?",
+    "why_it_matters": "If outcome-independent, this set is the paper\u2019s only evidence about prevalence outside the r-selected scored set; if it was also filtered for failure, its 38% rot rate cannot serve that role.",
+    "satisfying_answer": "A dated, prespecified inclusion protocol showing that every task passing outcome-independent gates was retained before either configuration ran, together with the denominator of all eligible post-cutoff candidates; otherwise the authors should describe the audit as another challenge sample rather than independent prevalence evidence."
+   }
+  ],
+  "strengths": [
+   "The abstract explicitly calls the benchmark an outcome-selected challenge set, and Section 3.4 plainly states that some evaluated model must fail either functionality or budget; this is unusually honest framing.",
+   "The paper correctly separates outcome-conditioned discriminativeness from reference-only calibration and construct validity, so r-selection does not undermine the oracle\u2019s ability to distinguish careful from naive implementations or the proof that observed gaps regress relative to pre-change code.",
+   "Admission does not require every task or model to rot: six tasks have no cost-gap correct solution, so findings such as every model exhibiting at least one gap are empirical within the selected grid rather than tautologies of the literal gate.",
+   "The intervention\u2019s paired transition evidence is stronger than its selected-set rate headline: 28 of 38 baseline gaps become efficient and no already-efficient run becomes a gap, supporting an in-set recognition effect even though population-level rate reduction is unknown."
+  ],
+  "checked": "I traced outcome-conditioned admission through the pooled and per-model rot rates, functional and efficient pass rates, model-immunity claim, effort comparisons, trajectory conditioning, invariant intervention, and post-cutoff audit, while separating internal selected-set validity from unsupported prevalence generalization."
+ },
+ "r-statistics": {
+  "lane": "r-statistics",
+  "recommendation": "borderline",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The effort sign test treats dependent, composition-changing rate comparisons as independent Bernoulli signs.",
+    "quote": "Among the 18 resulting pairs, 15 lower rot, by 10.4% on average (sign test p=0.0075, ties counted against the effect); six of eight model ladders improve.",
+    "where": "paper",
+    "why": "Several comparisons reuse the same lowest-tier configuration within a model ladder, so the 18 signs are not independent as the binomial sign-test calculation requires. Moreover, each rot rate conditions on that configuration's functionally correct subset, which changes across tiers; a lower conditional rate can therefore reflect different tasks entering the denominator rather than paired improvement on the same task outcomes. The reported 15/18 direction count is descriptive, but p=0.0075 does not establish an effort effect under this design.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "major",
+    "what": "The intervention p-value tests efficient versus non-efficient outcomes, not the reported conditional rot-rate reduction, and also ignores crossed task/configuration dependence.",
+    "quote": "Pooled over 102 model\u2013task pairs, efficient pass rises from 44% to 67% and rot falls from 46% to 8% (38/83 to 6/74; its denominator is the correct outcomes, which also change); 32 pairs improve and 9 worsen (p=0.0004, two-sided sign test over 41 nonties).",
+    "where": "paper",
+    "why": "The 32/9 discordances come from dichotomizing the transition table as efficient versus not efficient: 28 cost gaps and 4 incorrect runs become efficient, while 9 efficient runs become incorrect. Thus p=0.0004 supports an increase in efficient outcomes, not specifically a reduction in rot among correct outcomes, whose denominator changes from 83 to 74. In addition, the 102 pairs cross 17 repeated tasks with six configurations, so treating all discordant cells as independent can understate uncertainty. A task- and configuration-aware paired analysis should be reported and the p-value attached to its actual estimand.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The pooled Fisher test for awareness ignores strong task clustering and therefore does not provide the stated inferential support.",
+    "quote": "Among the 186 correct or cost-gap runs, signal-present trajectories rot at 21% (22/103), versus 49% (41/83) without one (Fisher p=0.0001; Figure 4b).",
+    "where": "paper",
+    "why": "Runs are repeated within tasks and configurations, while task rot rates range from zero to 100% and signal prevalence can also be task-dependent. A 2\u00d72 Fisher test treats the 186 trajectories as exchangeable independent observations and does not control this clustering or task composition. The supplement's within-task summary\u2014four lower and four tied among only eight informative tasks\u2014does not recover the pooled p-value. The descriptive association remains, and the paper appropriately avoids calling it causal, but the reported p-value is not calibrated to the sampling structure.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "A nonsignificant Fisher test is incorrectly used as evidence that correctness losses are equal across baseline outcome groups.",
+    "quote": "No run that was already efficient became a cost gap (0 of 45), and the correctness loss is the same on both sides of the split\u201420% of already-efficient runs against 16% of costgap runs (Fisher p=0.78)\u2014so it does not fall on the runs the cue was redirecting; six previously incorrect runs also became correct.",
+    "where": "paper",
+    "why": "Fisher p=0.78 only fails to reject a difference; it does not establish equality or that loss is not concentrated in one group. With 9/45 versus 6/38, uncertainty is substantial. The claim needs an effect estimate and confidence interval, or a prespecified equivalence/non-inferiority margin and corresponding test; otherwise the defensible conclusion is simply that these data do not resolve a difference.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The temporal-audit sentence uses 'passes' for efficient passes even though the paper defines Pass as functional correctness.",
+    "quote": "A 11-task temporal audit set uses changes merged after the prespecified February 16, 2026 cutoff and reproduces the gap: GPT-5.6 Luna at maximum effort (OpenAI 2026b) passes 5/11 of them with rot of 38%.",
+    "where": "paper",
+    "why": "Supplement Table 7 reports Luna as 5 efficient, 3 cost-gap, and 3 incorrect outcomes. Under the paper's metric definition, functional Pass is therefore 8/11, while 5/11 is the strict efficient-pass rate; rot is 3/8=37.5%. This is a denominator/terminology error rather than a failure of the temporal check, but it should be corrected explicitly.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "What analysis supports the statement that a system's rot rate is not predicted by its functional pass rate?",
+    "why_it_matters": "The documents provide the rates but no specified correlation, regression, uncertainty interval, or treatment of repeated effort tiers within models, so the negative predictive claim cannot be verified from the reported analysis.",
+    "satisfying_answer": "A prespecified analysis with an effect estimate and uncertainty that accounts for repeated tiers within model, or a clarification that the sentence is only a descriptive observation and is not used inferentially."
+   },
+   {
+    "question": "Do the effort, awareness, and intervention conclusions remain under analyses that preserve task-level pairing and account for repeated tasks and configurations?",
+    "why_it_matters": "All three reported p-values use independence assumptions that the crossed or reused structure does not satisfy, and the effort and intervention tests do not directly target the conditional rot estimand emphasized in the prose.",
+    "satisfying_answer": "Transition-level results with task- and configuration-clustered or hierarchical uncertainty, clearly defined estimands, confidence intervals, and a declared primary analysis; the qualitative claims should be narrowed if those analyses do not support them."
+   }
+  ],
+  "strengths": [
+   "The basic outcome accounting is unusually transparent: 201 efficient, 148 cost-gap, and 93 incorrect cells sum to 442, and the reported pooled rot is 148/349=42%.",
+   "The numerical p-values reproduce their stated calculations: 15/18 gives 0.0075, 14/16 gives 0.0042, and 32/41 gives 0.0004 under two-sided binomial tests.",
+   "Tie handling and two-sidedness are explicitly disclosed; retaining effort ties as failures is nonstandard for a sign test but conservative for the claimed direction.",
+   "The intervention transition matrix is complete, exposes correctness changes, and explicitly warns that the rot denominator changes and that one attempt cannot separate cue effects from run-to-run variation.",
+   "The paper clearly discloses outcome-conditioned task selection, restricts its rates to the challenge set, and labels the awareness analysis as associative rather than causal.",
+   "The trajectory audit reports coding coverage, blind-recode agreement, kappa, mechanical-check coverage, quote-audit demotions, and the limits of interpreting recorded reasoning."
+  ],
+  "checked": "I checked every reported rate and count that can be reconstructed from the two documents, all four p-value families, test sidedness, tie rules, changing denominators, transition tables, dependence and clustering, multiplicity across the two effort-anchor analyses, and the reported coding-reliability statistics."
+ },
+ "r-llm-coding": {
+  "lane": "r-llm-coding",
+  "recommendation": "weak accept",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The audit validates evidence for promoted labels but does not directly validate the overwhelmingly dominant default F2 label, so the headline count of 145 traces with no explicit connection remains vulnerable to systematic LLM false negatives.",
+    "quote": "Both codings promote out of a default only on a quotable statement, which makes the quote load-bearing, so every promoted code\u2019s own quote was searched for in its record stream.",
+    "where": "supplement",
+    "why": "Locating a coder-supplied quote confirms that affirmative F1/F3/F4 evidence exists, but F2 is an absence judgment over an entire stream and receives no symmetric human or mechanical check. The reported 90% four-way agreement does not resolve this without a confusion matrix: all disagreements are post-retrieval, exactly where F2 versus F3/F4 determines the paper\u2019s 145/148 recognition claim, and kappa is only 0.65. A blinded human audit of all non-F2 labels plus a substantial random sample of F2 traces, or a full confusion matrix showing that disagreements cannot materially increase explicit-connection cases, is needed for the quantitative mechanism conclusion.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "Reliability is reported for only 129 of 148 failure trajectories without defining comparability or accounting for the other 19.",
+    "quote": "A second coder that saw the categories in reverse order and none of the first codes independently recoded the 129 comparable trajectories.",
+    "where": "supplement",
+    "why": "The final mechanism distribution covers all 148 cost gaps, so unexplained exclusion of 19 trajectories prevents assessing whether the reliability subset is representative and whether difficult record formats or tasks were selectively omitted. The supplement should state the exclusion rule, list counts by task and system, and report how final labels were chosen after disagreements and quote demotions.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The broader awareness analysis is presented as corroboration without a reproducible coding protocol or reliability evidence comparable to the failure codebook.",
+    "quote": "The broader awareness coding agrees.",
+    "where": "paper",
+    "why": "The supplement defines the awareness threshold and denominator but does not reproduce its coder prompt, identify its coder, report blind recoding, provide a confusion matrix, or describe a quote audit. Because the 21% versus 49% association depends on those labels, the analysis is not currently auditable from the two documents and should be treated as suggestive unless those materials and checks are added.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "What model, version, decoding settings, and number of attempts produced each coding pass and the awareness labels, and were the two coders different model instances or model families?",
+    "why_it_matters": "Reversing category order tests one anchoring effect but does not establish independence if both passes share the same model and systematic interpretation errors.",
+    "satisfying_answer": "Exact coder configurations and seeds, plus agreement from a genuinely independent coder family or blinded human annotators showing the coarse retrieval result and the F2-versus-explicit-connection boundary remain substantively unchanged."
+   },
+   {
+    "question": "What is the full first-pass-by-second-pass confusion matrix, why were 19 trajectories not comparable, and how were disagreements converted into the final 1/145/2/0 labels?",
+    "why_it_matters": "Ninety percent agreement can coexist with a large relative uncertainty in the two rare explicit-connection cells, and those cells drive the strongest mechanism wording.",
+    "satisfying_answer": "A complete accounting showing that exclusions are mechanical rather than outcome-related, an explicit adjudication rule, and sensitivity bounds under either coder\u2019s labels that still leave retrieval failure rare and explicit connection uncommon."
+   },
+   {
+    "question": "Do the 54 trajectories that cannot undergo the identifier-based retrieval check overlap the 129 blind recodes, and has a human inspected their F1/F2 boundary?",
+    "why_it_matters": "The mechanical check strongly supports retrieval on 94 traces, but the universal 147/148 claim still depends on model judgment for the untestable remainder.",
+    "satisfying_answer": "Coverage details plus blinded human verification of the remaining traces, with essentially all still showing a read or inspection of the relevant mechanism."
+   }
+  ],
+  "strengths": [
+   "The main benchmark verdicts and intervention outcomes are rule-based rather than LLM-judged, so coding error would not overturn the reported existence or prevalence of performance rot.",
+   "LLM coding buys exhaustive, uniform coverage of a large trajectory set, and the released prompt, record indices, short decisive quotes, and record streams make individual labels unusually inspectable.",
+   "The retrieval conclusion is well triangulated: the mechanical identifier check succeeds on all 94 eligible traces, blind recoding has 100% agreement on retrieval versus post-retrieval, and the authors conservatively acknowledge the 54 mechanically untestable cases.",
+   "The paper explicitly limits the codes to what traces make visible rather than claiming access to latent model representations.",
+   "The invariant-sentence ablation is behavioral evidence independent of trajectory coding and therefore preserves the central practical conclusion even if the fine-grained stage labels move."
+  ],
+  "checked": "I worked through the main paper\u2019s mechanism claims, the complete failure and success codebooks, coder prompt, quote and mechanical audits, reliability paragraph, awareness analysis, representative traces, and the invariant intervention, separating claims robust to coding error from those that depend on LLM absence judgments."
+ },
+ "r-fairness": {
+  "lane": "r-fairness",
+  "recommendation": "weak accept",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The reported effort-effect p-value treats 18 comparisons as independent even though several higher tiers reuse the same model-level baseline and all comparisons reuse the same 17 tasks.",
+    "quote": "Among the 18 resulting pairs, 15 lower rot, by 10.4% on average (sign test p=0.0075, ties counted against the effect); six of eight model ladders improve.",
+    "where": "paper",
+    "why": "The within-model restriction correctly avoids comparing vendor effort labels, but it does not make the 18 signs independent: each ladder contributes multiple contrasts sharing its lowest-tier outcomes, and every contrast is computed on the same task set. Thus 15/18 is a valid descriptive sensitivity, while the stated sign-test calibration and the strength of the inference that effort lowers rot are not established. A ladder-clustered or task-aware sensitivity may support the claim, but the current p-value does not.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The intervention sign test likewise uses model-task cells as independent units despite repeated tasks and related configurations.",
+    "quote": "Pooled over 102 model\u2013task pairs, efficient pass rises from 44% to 67% and rot falls from 46% to 8% (38/83 to 6/74; its denominator is the correct outcomes, which also change); 32 pairs improve and 9 worsen (p=0.0004, two-sided sign test over 41 nonties).",
+    "where": "paper",
+    "why": "Each task appears under six configurations, and configurations within a provider may be related, so the 41 non-ties are clustered rather than plainly independent Bernoulli observations. The large, same-direction shift in all six configurations remains persuasive descriptively, but the exact p-value needs a cluster-aware analysis, for example sensitivity analyses clustering by task and by configuration.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "How were the six configurations used for the invariant intervention selected from the 26 scored settings, and was that rule fixed without reference to their baseline outcomes?",
+    "why_it_matters": "The paper generalizes the intervention across providers and scaffolds, but neither document states whether the chosen configurations were prespecified, coverage-driven, feasibility-driven, or selected after seeing unusually high baseline rot.",
+    "satisfying_answer": "A documented selection rule fixed before intervention outcomes, independent of baseline rot except for an explicitly declared design criterion, together with results or a sensitivity check showing that the conclusion is not driven by configuration selection."
+   },
+   {
+    "question": "Under default sampling, what run-to-run variability should be expected for these configurations, and do any repeated-seed results support the effort and invariant effects?",
+    "why_it_matters": "One attempt per cell is clearly disclosed, and the paper appropriately says some intervention movement cannot be separated from ordinary variation, but the causal and effort conclusions still rely on between-run contrasts without a direct estimate of stochastic variance.",
+    "satisfying_answer": "Repeated independent attempts on a representative, prespecified subset showing that the within-configuration invariant effect remains large and that the higher-effort trend exceeds ordinary sampling variability; alternatively, evidence that generation was effectively deterministic plus a cluster-aware reanalysis."
+   }
+  ],
+  "strengths": [
+   "The paper explicitly states that provider scaffolds differ and that pooled model bars are not model rankings, which is the right limitation for the cross-system display.",
+   "Effort comparisons are kept within the same model and scaffold, and the paper explicitly says vendor effort labels have no cross-provider meaning; Kimi's nonmatching vocabulary is separately disclosed and sensitivity-analyzed in the supplement.",
+   "Every configuration is evaluated on the same 17 tasks with one eligible attempt per cell, and exclusions for scaffold-supplied search text are audited and rerun with search disabled.",
+   "The claim that every evaluated system exhibits some rot is supported as a descriptive claim on this challenge set and does not require treating heterogeneous scaffolds as a fair model ranking.",
+   "The invariant intervention is paired within configuration, model, effort, repository, and oracle, so scaffold heterogeneity does not confound its within-system contrast; the paper also candidly acknowledges the one-attempt limitation."
+  ],
+  "checked": "I traced the model-pooled figures and tables, all 26 model-effort-scaffold settings, the within-model effort-pair construction and its Kimi sensitivity, the six-configuration paired intervention, the one-attempt protocol, and every explicit caveat about scaffolds, vendor effort labels, rankings, exclusions, and run-to-run variation."
+ },
+ "r-tables": {
+  "lane": "r-tables",
+  "recommendation": "accept",
+  "objections": [
+   {
+    "severity": "minor",
+    "what": "The temporal-audit sentence uses \"passes\" for efficient outcomes even though the paper's metrics section defines Pass as functional correctness.",
+    "quote": "A 11-task temporal audit set uses changes merged after the prespecified February 16, 2026 cutoff and reproduces the gap: GPT-5.6 Luna at maximum effort (OpenAI 2026b) passes 5/11 of them with rot of 38%.",
+    "where": "paper",
+    "why": "Supplement Table 7 reports 5 efficient, 3 cost-gap-correct, and 3 incorrect outcomes for this configuration, so 5/11 is the efficient-pass rate while functional correctness is 8/11; the 38% rot rate is 3/8. The numbers are mutually consistent, but the sentence conflicts with the paper's stated use of Pass for functional correctness and should have said \"efficiently passes 5/11\" or reported functional pass as 8/11.",
+    "fixable_in_supplement": false
+   }
+  ],
+  "questions": [],
+  "strengths": [
+   "Main Table 2 and supplement Table 3 agree row by row, and their counts sum exactly to 201 efficient, 148 cost-gap, and 93 incorrect cells over all 442 trials.",
+   "The model-pooled values in supplement Table 5 reproduce the stated 23%-51% rot range, and the task-pooled counts in Table 4 reproduce every percentage and denominator shown in Figure 1b.",
+   "The effort claim is supported: using each ladder's lowest available tier gives 15 improvements in 18 comparisons with two ties, exactly as stated, while the supplement clearly distinguishes the medium-anchor 14-of-16 analysis.",
+   "The intervention transition matrix reproduces all headline quantities: baseline 45/38/19 becomes 68/6/28, rot changes from 38/83 to 6/74, efficient pass rises from 44% to 67%, no efficient run becomes a cost gap, and the 32 versus 9 sign-test counts follow the efficient/non-efficient transition.",
+   "Supplement Table 6 matches the rounded cost-gap magnitudes plotted in Figure 3, and Table 7 supports the post-cutoff rot calculation once efficient and functionally correct pass are distinguished."
+  ],
+  "checked": "I checked every numbered table against each citing sentence and caption, recomputed row, task, model, pooled, effort-pair, temporal-audit, and intervention quantities, and compared the tables for internal contradictions."
+ },
+ "r-writing": {
+  "lane": "r-writing",
+  "recommendation": "borderline",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The paper uses \u201cPass\u201d both for the efficient categorical verdict and for functional correctness irrespective of cost.",
+    "quote": "The agent gets the pre-change codebase and the request only, and a rule-based black-box oracle sorts every solution into Pass(efficient), Fail(cost-gap), or Fail(correctness).",
+    "where": "paper",
+    "why": "Later, the metric and Table 2 count both efficient and cost-gap cells as Pass; a central label therefore changes meaning between verdicts and reported rates.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "The stated F2 code and the verbatim coder prompt operationalize different missing connections.",
+    "quote": "F2: it retrieves the evidence but records no explicit connection to cost.",
+    "where": "supplement",
+    "why": "The reproduced prompt instead defines F2 as reading the evidence but never relating it to the change being made; relating evidence to the change is not equivalent to connecting it to cost, yet the paper's 145-of-148 conclusion is phrased as the latter.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "minor",
+    "what": "The Claude Opus sentence applies the conditional rot percentage to all tasks rather than to correct solutions.",
+    "quote": "One setting\u2014Claude Opus 5 at high\u2014passes 82% of tasks while rotting 14% of them, so the constraint is largely learnable rather than out of reach.",
+    "where": "paper",
+    "why": "Table 2's 14% is 2 cost gaps among 14 correct solutions, whereas cost-gap cells are 2 of 17 tasks (12%); \u201c14% of them\u201d grammatically refers to tasks and states the wrong denominator.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "minor",
+    "what": "The intervention's improve/worsen counts silently reduce the three-way outcome to efficient versus not efficient.",
+    "quote": "Pooled over 102 model\u2013task pairs, efficient pass rises from 44% to 67% and rot falls from 46% to 8% (38/83 to 6/74; its denominator is the correct outcomes, which also change); 32 pairs improve and 9 worsen (p=0.0004, two-sided sign test over 41 nonties).",
+    "where": "paper",
+    "why": "The transition matrix yields 32 entries into efficient and 9 exits from efficient, explaining 41 non-ties, but the prose does not define improvement this way and excludes cost-gap\u2194incorrect movements from the ordering without saying so.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The count of 25 calibration constants is introduced without identifying what is included in that count.",
+    "quote": "Repeated grading on independently provisioned containers reproduces all 25 calibration constants exactly.",
+    "where": "paper",
+    "why": "There are 17 tasks, several tasks have multiple controls or gates, and the supplement never maps a labeled set of 25 constants to this claim, so the object being reproduced is undefined from the documents.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The supplement presents subsection A.4 before A.2 and A.3.",
+    "quote": "Candidate discovery spans 43 ecosystem lanes.",
+    "where": "supplement",
+    "why": "This sentence appears under A.4 Discovery Coverage immediately after A.1, followed later by A.2 and A.3; the numbering disrupts reading order and makes it unclear whether the placement is intentional.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "Which model, version, scaffold, decoding settings, and independence procedure were used for the first and second trajectory coders?",
+    "why_it_matters": "The supplement identifies the first only as \u201can LLM coder\u201d and the second only as \u201ca second coder,\u201d so the reported coding and reliability procedure cannot be interpreted or reproduced from these documents.",
+    "satisfying_answer": "Name both coder systems and configurations, state whether they were separate model calls or different models, and describe exactly what each saw, including whether either saw verdicts, first-pass labels, or adjudication results."
+   },
+   {
+    "question": "What classifications did the remaining two tasks receive in the nine-task closed-book probe?",
+    "why_it_matters": "The paper says nine tasks were probed but accounts only for two recallable and five clean tasks, leaving two tasks' status and exclusion from the displayed comparison unexplained.",
+    "satisfying_answer": "Give the probe label for all nine tasks and explain the rule that places each in the clean, recallable, or any third category used in the analysis."
+   },
+   {
+    "question": "Under which exact label set were the quoted 90% agreement and \u03ba = 0.65 computed?",
+    "why_it_matters": "The phrase \u201ccommon pre-boundary-recheck labels\u201d is not defined, while the supplement also describes later quote-audit demotions; it is therefore unclear whether reliability refers to raw, reconciled, or final published labels.",
+    "satisfying_answer": "Provide the coding timeline and a contingency table for the two independent passes before any recheck, then state separately how adjudication and quote-audit demotions produced the final labels."
+   }
+  ],
+  "strengths": [
+   "The paper consistently distinguishes upstream-gap calibration from regression against the pre-change system and states the evidence for both.",
+   "Most numerical denominators are explicit, and the supplement's complete model, task, temporal-audit, and intervention tables make the headline arithmetic traceable.",
+   "The authors clearly qualify outcome-conditioned task selection, observational trajectory associations, limits of recorded reasoning, and one-attempt run-to-run variation.",
+   "The invariant intervention is described concretely through a complete 17-sentence roster and a full three-way transition matrix."
+  ],
+  "checked": "I worked through the complete main paper and supplement, checking definitions, cross-references, section order, denominator language, trajectory-code operationalization, and consistency of the reported counts and transition tables."
+ },
+ "r-limitations": {
+  "lane": "r-limitations",
+  "recommendation": "weak reject",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "For most cost gaps, the paper calls a new feature-path cost a regression by comparing it with a pre-change path that did not exist, which does not establish degradation of any previously available behavior.",
+    "quote": "On 14 of the 17 tasks the counted path does not exist before the change, so its pre-change count is zero by construction and any cost recorded there was introduced by the patch; those tasks account for 130 of the 148 cost gaps.",
+    "where": "paper",
+    "why": "When the functionality and counted path are absent before the change, zero is not a functionality-matched performance baseline: every implementation of the new path may incur positive cost. The comparison establishes that a patch is more costly than the upstream alternative, but not that it regresses an existing operation. The paper never acknowledges this semantic limitation while repeatedly presenting all 148 gaps as regressions relative to pre-change code.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "The benchmark assumes that repository machinery or convention constitutes an implicit performance contract, but reports no independent validation that a maintainer given only the snapshot and request would infer that obligation.",
+    "quote": "The pre-change code already carries the evidence that this cost matters: as machinery to route through, as a convention the file establishes, or as an explicit invariant in a comment.",
+    "where": "paper",
+    "why": "An existing helper, implementation convention, or the eventual upstream patch can reflect incidental design choices rather than a requirement that every correct patch was expected to preserve. Upstream engineers also had project knowledge, discussion, review, and iteration unavailable to evaluated agents. Two-sided oracle calibration proves that two implementations are separable, not that the selected budget was a repository-encoded contract or was reasonably derivable under the agent's information conditions. This limits the central construct and the comparison implied by the language of agent blind spots.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "One stochastic attempt per task and configuration is insufficient to characterize configuration-level rot rates or effort effects, yet the paper does not treat this as a limitation outside the intervention discussion.",
+    "quote": "Runs use one attempt per task per configuration, no within-run retries, default sampling, disabled web search, and no container egress; all 130 attempted upstream fetches failed.",
+    "where": "paper",
+    "why": "Each reported configuration rate is based on only 17 single draws, and effort comparisons reuse the same small task set while model outputs can vary across runs. Without repeated trials or a variance decomposition, observed tier differences and the 23%-51% ranges conflate stable behavior with sampling noise. The paper notes this issue only for residual intervention movement, not for its headline grid or effort conclusion.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "The trajectory audit operationalizes retrieval as merely reading or displaying the relevant code, so it cannot support the stronger conclusion that recognition rather than retrieval is the bottleneck.",
+    "quote": "F2 Connection failure. The agent DID read that code (or equivalent evidence), but the trace never relates it to the change being made. It is on screen and unused.",
+    "where": "supplement",
+    "why": "A file or region appearing in a long tool result does not show that the agent located, attended to, or understood the cost-bearing mechanism. The mechanical check is similarly based on file paths and identifiers. The paper appropriately notes that traces do not reveal latent reasoning, but never raises the distinct limitation that its Gate 1 is exposure rather than effective retrieval; therefore the 147/148 result does not localize failure as sharply as Figure 5 and the discussion claim.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "major",
+    "what": "The invariant intervention uses one hand-written, task-specific sentence per task without placebo or wording controls, so it does not isolate recognition of an implicit constraint from generic prompt specificity and attention effects.",
+    "quote": "To each task we append one sentence naming the invariant the upstream fix preserves.",
+    "where": "paper",
+    "why": "The added sentences supply privileged workload and asymptotic information derived from the upstream mechanism and oracle. The paper acknowledges that one attempt cannot separate some movement from run-to-run variation, but does not discuss the absence of length-matched irrelevant cues, alternative valid phrasings, or independently authored invariant descriptions. Thus the ablation establishes that these explicit augmented specifications help, but the stronger conclusion that recognition is the primary bottleneck is underidentified.",
+    "fixable_in_supplement": false
+   }
+  ],
+  "questions": [
+   {
+    "question": "What is the provenance of each functional request: is it verbatim pre-existing issue text, edited from an upstream description, or written by the benchmark authors after inspecting the merged fix?",
+    "why_it_matters": "The construct depends on realistic performance-silent requests; post hoc authoring could either remove natural context or inadvertently encode clues, and the documents only say the shipped instruction is verbatim rather than explaining its source.",
+    "satisfying_answer": "A per-task provenance table showing the dated source text, every transformation, and that any authored or edited request was produced without access to the efficient implementation or oracle, ideally with a blinded review confirming functional equivalence and performance silence."
+   },
+   {
+    "question": "Can the anonymized code/data artifact described in Section F be made available to reviewers, including the record streams and all retained calibration material?",
+    "why_it_matters": "The documents make many precise recomputability claims, but with only the paper and supplement I cannot verify cell verdicts, quote audits, regression checks, or whether the scripts cover the stated requirements.",
+    "satisfying_answer": "A reviewer-accessible artifact whose manifest verifies and whose documented commands reproduce every reported table and audit; for the eight missing executable naive controls, either reconstructed scripts or a clear limitation on what cannot be independently reproduced."
+   }
+  ],
+  "strengths": [
+   "The paper is unusually explicit that the 17 tasks are an outcome-selected challenge set and does not present its rates as population prevalence.",
+   "The three-way functional-versus-cost verdict, conservative guard bands, and careful/naive calibration are well motivated and avoid an LLM judge.",
+   "The authors disclose scaffold differences, trace observability limits, association-versus-causation boundaries, and the intervention's one-shot run-to-run ambiguity rather than hiding them.",
+   "The complete per-task oracle roster, success-side trajectory coding, quote audit, temporal check, and planned recomputation scripts make the empirical account substantially more auditable than a typical benchmark paper."
+  ],
+  "checked": "I worked through the complete main paper and supplement, including task admission and regression logic, all oracle specifications, the full model/task tables, effort construction, memorization checks, failure and success trajectory codebooks, intervention transitions and sentence roster, and the artifact disclosure."
+ },
+ "r-overclaim": {
+  "lane": "r-overclaim",
+  "recommendation": "weak reject",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The paper's admission test does not establish a performance regression relative to pre-change behavior for most tasks.",
+    "quote": "To establish that a cost gap is a regression the patch introduced rather than an optimization bundled into the upstream change, admission compares the pre-change, naive and upstream implementations on the oracle\u2019s own workload; seven candidates fail this check and are excluded.",
+    "where": "paper",
+    "why": "The supplement says that on 14 of 17 tasks the counted path does not exist before the feature, so the pre-change count is zero by construction. A positive cost on a newly introduced feature path is not by itself degradation of an existing behavior or evidence of an already encoded cost contract; it only shows that the new implementation does more of the chosen event than the upstream implementation. The new-path alternative therefore makes the claimed regression conclusion largely vacuous for 130 of 148 gaps.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "major",
+    "what": "The invariant intervention does not isolate recognition from capability strongly enough to support the stated causal conclusion.",
+    "quote": "Stating the constraint removes most of the gap: one sentence naming the invariant cuts rot from 46% to 8% in six configurations spanning four providers (Section 7), so the shortfall is one of recognition rather than capability.",
+    "where": "paper",
+    "why": "The added sentence supplies the exact task-specific property that the benchmark asks the agent to infer, thereby changing both information and task specification. With one stochastic attempt per condition, no generic-performance cue control, and no test of whether baseline failures could implement the invariant after identifying it themselves, the result shows that explicit task-specific guidance helps, not that capability has been ruled out or that recognition is the sole shortfall.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "A nonsignificant subgroup difference is treated as evidence that the intervention has no correctness tradeoff.",
+    "quote": "The correctness cost is not a trade against the budget.",
+    "where": "paper",
+    "why": "Functional correctness falls from 81% to 73%, and 15 baseline-correct cells become incorrect. Fisher p = 0.78 for 9/45 versus 6/38 does not establish equality or exclude a tradeoff; it only fails to detect differential loss between two small baseline strata.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The claim that functional pass rate does not predict rot is asserted without a defined or reported analysis.",
+    "quote": "Across eight models and multiple tiers, 23%\u201351% of functionally correct solutions exceed the calibrated budget (Section 5), and a system\u2019s rot rate is not predicted by its functional pass rate.",
+    "where": "paper",
+    "why": "Neither document specifies whether a system means a model or a model-effort configuration, reports a correlation or regression, or gives uncertainty for this relationship. The displayed rates alone do not establish lack of predictive association, especially with only eight model-level points and shared task effects.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "minor",
+    "what": "The categorical characterization of efficient solutions contradicts the reported coding distribution.",
+    "quote": "Successes are not deliberate.",
+    "where": "paper",
+    "why": "The next paragraph reports explicit cost reasoning in 17% of successes and cost reasoning before writing in 11%. The supported statement is that most, not all, efficient successes lack recorded deliberate cost reasoning.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "minor",
+    "what": "One model's performance does not by itself prove that the constraint was recovered from repository evidence.",
+    "quote": "One system holds the constraint on most tasks given the same prompts and repositories as the rest, so the constraint is recoverable from the code; that most settings do not hold it shows how rarely it is recovered.",
+    "where": "paper",
+    "why": "The paper elsewhere notes that provider scaffolds differ, and the memorization audit covers only subsets of tasks and trials. Success by one system is consistent with recovery from code, but also with model priors, scaffold effects, or remembered upstream solutions; it does not identify the source of recovery or justify the frequency claim beyond this outcome-selected set.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "For each of the 14 tasks whose counted path is absent pre-change, what specific pre-existing repository evidence establishes the claimed cost contract independently of the upstream patch and the oracle chosen after seeing it?",
+    "why_it_matters": "The central construct is an implicit constraint already encoded by the repository, rather than merely a cheaper upstream design for new functionality.",
+    "satisfying_answer": "A task-by-task evidence table, fixed independently of model outcomes, showing the exact pre-change mechanism, comment, invariant, or analogous workload that entails the measured scaling requirement and explaining why the new feature is required to preserve it. Tasks without such evidence should not support the regression claim."
+   },
+   {
+    "question": "What model and procedure produced the trajectory codes, and how much independent human validation was performed for the 54 failure trajectories not covered by the mechanical retrieval check?",
+    "why_it_matters": "The 147/148 retrieval result and the recognition-bottleneck interpretation depend on LLM coding that was shown the efficient mechanism and told that a cheaper repository mechanism existed.",
+    "satisfying_answer": "Disclosure of coder model, temperature, repetitions, blinding, and conflicts, plus an independent human recode of all 148 trajectories or a statistically justified sample including the 54 mechanically untestable cases, with agreement and adjudicated counts."
+   },
+   {
+    "question": "Does the intervention effect persist across repeated seeds and against controls that add equal-length generic performance wording without naming the task-specific invariant?",
+    "why_it_matters": "This distinguishes supplying the missing answer from increasing attention or ordinary one-shot run variation, and determines whether recognition is specifically implicated.",
+    "satisfying_answer": "Repeated paired trials showing a stable invariant-specific improvement, with uncertainty over tasks and configurations, and substantially less improvement from generic-attention and generic-performance controls while functional correctness is tracked."
+   }
+  ],
+  "strengths": [
+   "The paper consistently labels the 17 tasks as an outcome-selected challenge set rather than presenting them as a population prevalence estimate.",
+   "The three-way functional-and-cost evaluation, predominantly discrete black-box cost signals, two-sided controls, and explicit indeterminate handling are well motivated and unusually auditable.",
+   "The complete 442-cell accounting, per-task heterogeneity, effort-pair construction, intervention transition matrix, and explicit caveat about one attempt per cell make the descriptive results unusually transparent.",
+   "The authors appropriately distinguish observed trajectory records from unobserved model representations and label the awareness-outcome analysis as associative.",
+   "The supplement candidly states important artifact limits, including mechanically untestable trajectories and missing executable naive controls for eight tasks."
+  ],
+  "checked": "I checked every substantive claim in the abstract, introduction, results, intervention section, and discussion against the benchmark construction, complete result tables, validity analyses, trajectory codebooks, intervention transitions, and artifact disclosures in the supplement."
+ },
+ "r-rebuttal": {
+  "lane": "r-rebuttal",
+  "recommendation": "borderline",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The documents do not provide task-level evidence that each measured cost is an existing repository contract rather than an incidental property of the upstream implementation.",
+    "quote": "The pre-change code already carries the evidence that this cost matters: as machinery to route through, as a convention the file establishes, or as an explicit invariant in a comment.",
+    "where": "paper",
+    "why": "The pre-change/naive/upstream measurements establish a regression on the chosen metric, but they do not by themselves establish that the metric was a repository-encoded obligation; the central construct needs a per-task account of the exact pre-change evidence and why it implies the stated invariant.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "major",
+    "what": "The recognition-over-capability conclusion is stronger than the one-shot intervention design presently establishes.",
+    "quote": "Stating the constraint removes most of the gap: one sentence naming the invariant cuts rot from 46% to 8% in six configurations spanning four providers (Section 7), so the shortfall is one of recognition rather than capability.",
+    "where": "paper",
+    "why": "Each condition has one stochastic attempt, the task-specific sentences may encode substantial solution guidance, and the paper itself says ordinary run-to-run variation is not separable; the result strongly shows improved performance under an explicit constraint but does not yet isolate recognition as the primary causal bottleneck.",
+    "fixable_in_supplement": false
+   }
+  ],
+  "questions": [
+   {
+    "question": "For every scored task, what is the provenance of the evaluated request, what edits were made relative to the upstream issue or PR, and what exact pre-change code, comment, test, or convention demonstrates that the measured cost was an implicit obligation before the feature change?",
+    "why_it_matters": "This determines whether RotCodeBench measures recovery of naturally implicit repository constraints, its central construct, or performance targets reconstructed with hindsight from the upstream patch.",
+    "satisfying_answer": "A task-by-task table quoting or locating the original request and the pre-change evidence, disclosing every request edit and its rule, showing that prompt construction did not use evaluated outputs, and giving a sensitivity result restricted to tasks with unambiguous pre-change evidence. This can be added to the supplement."
+   },
+   {
+    "question": "How many candidates passed every admission criterion except outcome-conditioned discriminativeness, which models and configurations supplied the outputs used for that gate, and were any of those same systems included in the reported 442-cell grid?",
+    "why_it_matters": "Selecting tasks because an evaluated model failed can inflate the reported incidence and tune the benchmark to the tested systems; the paper appropriately calls this a challenge set, but the degree of selection reuse controls how broadly I can interpret the 23\u201351% result.",
+    "satisfying_answer": "A complete attrition flow and candidate ledger identifying the pre-outcome eligible set, the pilot systems and dates, strict separation from the final evaluation runs, and outcome rates on all pre-outcome-eligible tasks or a held-out task set. This is supplement-fixable if those records already exist."
+   },
+   {
+    "question": "When and by what outcome-independent rule was each candidate budget chosen, and how do all headline rot rates change over a reasonable threshold range between the careful, pre-change, and naive controls?",
+    "why_it_matters": "Two-sided calibration proves that the oracle can separate two references, but the reported prevalence depends on the particular cutoff; the current tables give thresholds without establishing that they were fixed before model outputs were inspected or that conclusions are robust to plausible alternatives.",
+    "satisfying_answer": "Timestamped or versioned evidence that thresholds and indeterminate bands were frozen before scored outputs, a uniform task-independent threshold policy or documented prespecified rationale per task, and a sensitivity analysis showing the model-, task-, and pooled conclusions remain materially unchanged."
+   },
+   {
+    "question": "Were the 17 invariant sentences written and frozen before inspecting baseline trajectories and patches, were any wordings tried or revised, and do you have repeated request-alone runs or a generic non-task-specific performance reminder control?",
+    "why_it_matters": "The large intervention effect is compelling, but without construction chronology or a variability/control estimate it may combine recognition, hindsight-based solution hints, prompt-length effects, and ordinary resampling.",
+    "satisfying_answer": "A dated sentence-construction protocol showing no tuning against baseline outcomes, disclosure of all attempted variants, plus either replicated baselines demonstrating that 46% to 8% is far outside run-to-run variation or a generic-cue control showing that the task-specific invariant, rather than merely mentioning performance, drives the change. If no such runs exist, a precise rebuttal limitation would reduce but not resolve the concern."
+   },
+   {
+    "question": "For the 147 trajectories labeled as having reached the relevant mechanism, in how many was the exact cost-bearing code actually present in model-visible output rather than merely the same file or identifiers being touched, and how do the F1/F2 conclusions vary by scaffold and by availability of reasoning text?",
+    "why_it_matters": "The operational rule is deliberately generous and the mechanical check covers only 94 of 148 trajectories; a file read or identifier match need not mean that the relevant lines survived truncation or were visible, while unequal trace observability can force silent runs into F2.",
+    "satisfying_answer": "A manual or mechanical audit against the exact model-visible spans for all feasible trajectories, explicit counts for truncated or unobservable reads, and scaffold-stratified results showing that the near-universal post-retrieval conclusion and the explicit-reasoning comparison survive stricter visibility criteria."
+   },
+   {
+    "question": "Can you report uncertainty analyses whose unit matches the intended generalization\u2014especially task-blocked or hierarchical analyses for the intervention and model rates, and dependency-aware analyses for the effort comparisons that reuse the same anchor tier?",
+    "why_it_matters": "The displayed sign tests treat cell transitions or pairwise tier contrasts as the inferential units even though outcomes share 17 highly heterogeneous tasks and several effort comparisons reuse one baseline configuration; the quoted p-values may therefore overstate precision for generalization beyond these cells.",
+    "satisfying_answer": "Task-level confidence intervals or a hierarchical model with task and configuration effects, a blocked randomization or permutation analysis for the intervention, and an effort analysis using one independent contrast per model ladder or otherwise accounting for the shared anchor, with conclusions still directionally and practically strong."
+   },
+   {
+    "question": "Please provide the complete attempted-run ledger: all rate-limit, harness, verifier, search-exposure, and replacement events; the rule and timing for each exclusion; and whether exclusion decisions were made without seeing functional or cost outcomes.",
+    "why_it_matters": "The final grid is complete, but post hoc replacement or outcome-aware exclusions could bias one-shot cell estimates, particularly because 53 search-exposed records were rerun and unspecified rate-limit and harness failures were excluded.",
+    "satisfying_answer": "A preregistered or immutable eligibility policy plus a row-level ledger linking every attempt to its exclusion reason and replacement, demonstrating that all exclusions were based solely on protocol or infrastructure criteria and were applied before verdict inspection."
+   },
+   {
+    "question": "Why is February 16, 2026 a meaningful memorization cutoff for each evaluated model, and what exactly was the closed-book probe protocol and respondent population?",
+    "why_it_matters": "Merge-after-cutoff is only evidence against memorization if the cutoff precedes the relevant training or retrieval exposure, while the two-model, 11-task temporal audit and nine-task recall probe otherwise support only a limited claim.",
+    "satisfying_answer": "Model-specific evidence that post-cutoff changes could not plausibly enter training or retrieval, a fully specified blinded recall protocol, and the deliberately limited conclusion that memorization is not sufficient\u2014not that it is absent\u2014if stronger exclusion is impossible."
+   }
+  ],
+  "strengths": [
+   "The pre-change/naive/upstream admission check directly addresses the important confound that an upstream feature patch may bundle an unrelated optimization, and the per-cell regression check strengthens it further.",
+   "The three-way functional-then-cost grading is clear, predominantly uses discrete non-timing events, and gives the two timing tasks large calibration margins and an explicit indeterminate band.",
+   "The paper is unusually transparent that the 17 tasks are outcome-selected, that trajectory codes concern recorded evidence rather than latent representations, and that one-shot reruns cannot separate all stochastic movement.",
+   "The intervention effect is large, appears in all six configurations, and converts 28 of 38 baseline gaps to efficient outcomes while converting no previously efficient run into a cost gap.",
+   "The supplement provides complete cell counts, codebooks, reliability and quote audits, task-level oracle specifications, transition matrices, and concrete artifact verification commands."
+  ],
+  "checked": "I worked through the complete main paper and supplement, checking task admission and regression validity, oracle calibration, all reported denominators and task heterogeneity, effort comparisons, trajectory codebooks and reliability, awareness analysis, intervention transitions and wording, memorization controls, exclusions, and artifact claims."
+ },
+ "r-accept-reject": {
+  "lane": "r-accept-reject",
+  "recommendation": "weak accept",
+  "objections": [
+   {
+    "severity": "major",
+    "what": "The paper's strongest mechanism claim is not identified by the one-shot prompt intervention.",
+    "quote": "Stating the constraint removes most of the gap: one sentence naming the invariant cuts rot from 46% to 8% in six configurations spanning four providers (Section 7), so the shortfall is one of recognition rather than capability.",
+    "where": "paper",
+    "why": "The intervention shows that explicitly supplying the invariant improves outcomes, but it simultaneously removes the need to infer the target and changes the prompt, while each condition has only one stochastic attempt per cell. It therefore does not distinguish recognition from other effects such as run-to-run variation, increased salience, altered planning, or reduced task ambiguity; the paper itself concedes that residual movement cannot be separated from variation. The evidence supports recognition as a plausible bottleneck, not the categorical recognition-rather-than-capability conclusion.",
+    "fixable_in_supplement": false
+   },
+   {
+    "severity": "minor",
+    "what": "The intervention significance test treats dependent model-task cells as independent non-ties.",
+    "quote": "Pooled over 102 model\u2013task pairs, efficient pass rises from 44% to 67% and rot falls from 46% to 8% (38/83 to 6/74; its denominator is the correct outcomes, which also change); 32 pairs improve and 9 worsen (p=0.0004, two-sided sign test over 41 nonties).",
+    "where": "paper",
+    "why": "The 102 cells reuse the same 17 tasks across six configurations and the same configurations across tasks, so a plain sign test does not account for crossed task and configuration dependence. The large, directionally consistent shift remains persuasive descriptively, but uncertainty should be recomputed with task- and configuration-aware resampling or a crossed-effects analysis and reported with confidence intervals.",
+    "fixable_in_supplement": true
+   },
+   {
+    "severity": "major",
+    "what": "Nearly half of the benchmark lacks executable provenance for a key admission control.",
+    "quote": "The executable naive control ships for nine of the 17; for the other eight, all from the earlier mining wave, the calibrated naive value is published in Tables 1 and 2 but the script that produced it was not retained.",
+    "where": "supplement",
+    "why": "The naive control is central to two-sided oracle calibration and to establishing that the task admits a functionally correct over-budget implementation. Without executable controls for eight tasks, reviewers and future users cannot reproduce that part of admission end to end from the artifact, which materially weakens a benchmark whose principal contribution is its instrument.",
+    "fixable_in_supplement": true
+   }
+  ],
+  "questions": [
+   {
+    "question": "How were the performance-silent functional requests produced from the upstream changes, and were they fixed before any model outcomes or oracle calibration were inspected?",
+    "why_it_matters": "The construct depends on the request faithfully representing the feature while withholding only the implicit cost obligation; selective rewriting after seeing outcomes could change both difficulty and discriminativeness.",
+    "satisfying_answer": "A task-by-task provenance table mapping each instruction to an upstream issue, PR, or commit, plus a pre-outcome reconstruction protocol and an independent audit showing that no functional or repository-local cue was selectively removed, would resolve this. If the requests were outcome-informed or selectively stripped beyond cost wording, I would move one notch toward reject."
+   },
+   {
+    "question": "Can the authors rerun the invariant intervention with multiple randomized attempts per condition and analyze it with task and configuration as crossed clusters?",
+    "why_it_matters": "This is the single change that would most improve the paper because it would separate a robust prompt effect from one-shot sampling noise and provide a sounder basis for the recognition-bottleneck interpretation.",
+    "satisfying_answer": "Replicated, order-randomized trials showing a comparably large reduction with cluster-aware intervals, together with restored executable naive controls for all 17 tasks, would move one notch toward accept."
+   }
+  ],
+  "strengths": [
+   "The paper defines a useful and previously under-measured failure mode using real repository edits, performance-silent requests, and execution-derived three-way verdicts rather than an LLM judge.",
+   "The pre-change/naive/upstream admission check directly addresses the important confound that an upstream feature patch may bundle an unrelated optimization, and the paper reports excluding seven candidates that fail it.",
+   "The authors are unusually transparent that task discriminativeness is outcome-selected and consistently scope the reported rates to a challenge set rather than claiming prevalence in ordinary software work.",
+   "The 442-cell grid spans eight models, four providers, multiple effort tiers, seven languages, and complete per-cell outcomes; non-timing oracles dominate and the two timing oracles use wide calibrated margins.",
+   "The trajectory audit covers every cost-gap run, supplies an explicit codebook and indexed evidence, reports blind recoding, and appropriately warns that visible traces bound what is recorded rather than what models internally consider.",
+   "The invariant sentence produces a large, consistent descriptive improvement across all six tested configurations, while no previously efficient run becomes a cost gap."
+  ],
+  "checked": "I worked through the benchmark construct and selection gates, all headline result denominators, model and effort comparisons, pre-change regression audit, memorization and exposure checks, trajectory codebooks and reliability, the full intervention transition matrix and sentence roster, oracle specifications, artifact claims, and the stated reproducibility limits."
+ }
+}

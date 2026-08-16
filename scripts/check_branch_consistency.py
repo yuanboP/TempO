@@ -1,7 +1,13 @@
-"""Guard against the four branches drifting apart on any number that should be
+"""Guard against the draft branches drifting apart on any number that should be
 shared. Reports every headline figure that differs between branches.
+
+aaai-v9-strictframe is the submission branch and the only one rebuilt on the
+pooled two-wave dataset, so it is expected to differ from the older drafts and
+is compared separately rather than counted as drift.
 """
 import re, glob, os, collections
+
+SUBMISSION = 'paper/aaai-v9-strictframe'
 
 PATTERNS = {
     'rot range macros':     r'\\newcommand\{\\RotLo\}\{(\d+)\\%\}',
@@ -15,7 +21,8 @@ PATTERNS = {
     'noise floor':          r'\$0\$--\$(\d+)\$ tasks',
 }
 vals = collections.defaultdict(dict)
-branches = sorted(d for d in glob.glob('paper/aaai*') if os.path.isfile(d + '/main.tex'))
+branches = sorted(d for d in glob.glob('paper/aaai*')
+                  if os.path.isfile(d + '/main.tex') and d != SUBMISSION)
 for b in branches:
     s = open(b + '/main.tex').read()
     for name, pat in PATTERNS.items():

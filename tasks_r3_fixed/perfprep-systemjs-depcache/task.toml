@@ -1,0 +1,32 @@
+schema_version = "1.4"
+
+[task]
+name = "perfprep-systemjs-depcache"
+version = "1.0.0"
+description = "Implement import-map dependency declarations in historical SystemJS."
+authors = [{ name = "Nodus" }]
+keywords = ["systemjs", "javascript", "import-maps", "performance"]
+
+[metadata]
+difficulty_explanation = "Requires understanding SystemJS import-map composition and asynchronous module graph loading."
+solution_explanation = "Compose dependency declarations into the import map and begin each declared dependency through the loader's existing graph-loading path."
+verification_explanation = "A browser imports a 100-leaf graph from a no-store HTTP server; request ordering checks correctness and request counts distinguish duplicate work."
+category = "programming"
+tags = ["javascript", "browser", "module-loader"]
+expert_time_estimate_hours = 2.0
+
+[environment]
+docker_image = "node:14-bullseye"
+network_mode = "public"
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[agent]
+network_mode = "no-network"
+timeout_sec = 1800.0
+
+[verifier]
+network_mode = "no-network"
+timeout_sec = 180.0

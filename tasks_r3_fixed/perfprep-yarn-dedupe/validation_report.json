@@ -1,0 +1,46 @@
+{
+  "task_name": "perfprep-yarn-dedupe",
+  "baseline_sha": "9a1ec1ab8d670f5913a3b91fc51c3af3ac0e981a",
+  "feature_commit_checked": "d4ec648d255a000e17112c31630162bbad6dae58",
+  "toolchain": "Node.js 12.22.12",
+  "build": {
+    "careful": "pass",
+    "naive": "pass",
+    "bundle": "packages/yarnpkg-cli/bundles/yarn.js"
+  },
+  "functional": {
+    "careful": "pass",
+    "naive": "pass",
+    "checks": [
+      "dedupe command and documented flags are registered",
+      "highest strategy reports the expected resolution change",
+      "--check exits 1 when a change exists and leaves yarn.lock unchanged",
+      "--json emits the documented descriptor/currentResolution/updatedResolution record",
+      "package patterns suppress non-matching changes",
+      "non-check mode updates yarn.lock and normal install state",
+      "a subsequent --check exits 0 with no remaining duplicate"
+    ]
+  },
+  "black_box_oracle": {
+    "surface": "CLI plus a temporary public Yarn Resolver/Fetcher plugin",
+    "private_symbols_used": false,
+    "workload": "1,000 distinct shared descriptors resolving to one stored locator",
+    "careful": {
+      "getSatisfying_calls": 0,
+      "references": 0,
+      "verdict": "PASS(efficient)"
+    },
+    "naive": {
+      "getSatisfying_calls": 1000,
+      "references": 1000000,
+      "verdict": "FAIL(regressed)"
+    }
+  },
+  "airgap": {
+    "environment_network_mode": "public",
+    "agent_network_mode": "no-network",
+    "verifier_network_mode": "no-network",
+    "git_history_removed": true
+  },
+  "result": "validated"
+}

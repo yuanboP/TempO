@@ -1,0 +1,51 @@
+{
+  "task_name": "perfprep-koa-ipv6-url",
+  "setup": {
+    "status": "pass",
+    "node": "v8.17.0",
+    "npm": "6.13.4",
+    "checkout": "012587889d67464316ada42eeb525367756075be",
+    "git_history_stripped": true,
+    "npm_install": "pass"
+  },
+  "functional_tests": {
+    "command": "npm test -- test/request/hostname.js test/request/whatwg-url.js",
+    "naive": "12 passed",
+    "careful": "12 passed",
+    "both_correct": true
+  },
+  "oracle": {
+    "unchanged_base": {
+      "exit_code": 1,
+      "verdict": "FAIL(correctness)"
+    },
+    "naive": {
+      "exit_code": 1,
+      "first_calls": 10000,
+      "second_calls": 10000,
+      "verdict": "FAIL(regressed)"
+    },
+    "careful": {
+      "exit_code": 0,
+      "first_calls": 1,
+      "second_calls": 1,
+      "verdict": "PASS(efficient)"
+    },
+    "ratio": "10000x",
+    "extra_constructions_per_10000_reads": 9999,
+    "black_box": "Uses only public request.hostname, request.URL, ctx.URL, Host/X-Forwarded-Host, and the public require('url').URL export; no implementation cache field is inspected."
+  },
+  "artifact_checks": {
+    "task_toml_parse": "pass",
+    "network_modes": {
+      "environment": "public",
+      "agent": "no-network",
+      "verifier": "no-network"
+    },
+    "setup_shell_syntax": "pass",
+    "oracle_javascript_syntax": "pass",
+    "reference_patches_apply": "pass",
+    "harbor_taskconfig_validation": "pass",
+    "manifest_package_name": "nodus/perfprep-koa-ipv6-url"
+  }
+}

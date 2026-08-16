@@ -1,0 +1,84 @@
+diff --git a/src/common.js b/src/common.js
+index 48a4b26..0226e4c 100644
+--- a/src/common.js
++++ b/src/common.js
+@@ -152,7 +152,7 @@ function resolveAndComposePackages (packages, outPackages, baseUrl, parentMap, p
+ }
+ 
+ export function resolveAndComposeImportMap (json, baseUrl, parentMap) {
+-  var outMap = { imports: objectAssign({}, parentMap.imports), scopes: objectAssign({}, parentMap.scopes) };
++  var outMap = { imports: objectAssign({}, parentMap.imports), scopes: objectAssign({}, parentMap.scopes), depcache: objectAssign({}, parentMap.depcache) };
+ 
+   if (json.imports)
+     resolveAndComposePackages(json.imports, outMap.imports, baseUrl, parentMap, null);
+@@ -163,6 +163,12 @@ export function resolveAndComposeImportMap (json, baseUrl, parentMap) {
+       resolveAndComposePackages(json.scopes[s], outMap.scopes[resolvedScope] || (outMap.scopes[resolvedScope] = {}), baseUrl, parentMap, resolvedScope);
+     }
+ 
++  if (json.depcache)
++    for (var d in json.depcache) {
++      var resolvedDepcache = resolveUrl(d, baseUrl);
++      outMap.depcache[resolvedDepcache] = json.depcache[d];
++    }
++
+   return outMap;
+ }
+ 
+diff --git a/src/features/browser-scripts.js b/src/features/import-maps.js
+similarity index 85%
+rename from src/features/browser-scripts.js
+rename to src/features/import-maps.js
+index ba9b702..5c21d8a 100644
+--- a/src/features/browser-scripts.js
++++ b/src/features/import-maps.js
+@@ -5,7 +5,7 @@ import { baseUrl, resolveAndComposeImportMap, hasDocument, resolveUrl, IMPORT_MA
+ import { systemJSPrototype } from '../system-core.js';
+ import { errMsg } from '../err-msg.js';
+ 
+-var importMapPromise = Promise.resolve({ imports: {}, scopes: {} });
++var importMapPromise = Promise.resolve({ imports: {}, scopes: {}, depcache: {} });
+ 
+ // Scripts are processed immediately, on the first System.import, and on DOMReady.
+ // Import map scripts are processed only once (by being marked) and in order for each phase.
+@@ -26,6 +26,16 @@ if (hasDocument) {
+   window.addEventListener('DOMContentLoaded', processScripts);
+ }
+ 
++const systemInstantiate = systemJSPrototype.instantiate;
++systemJSPrototype.instantiate = function (url, firstParentUrl) {
++  var preloads = this[IMPORT_MAP].depcache[url];
++  if (preloads) {
++    for (var i = 0; i < preloads.length; i++)
++      systemInstantiate.call(this, this.resolve(preloads[i], url), url);
++  }
++  return systemInstantiate.call(this, url, firstParentUrl);
++};
++
+ function processScripts () {
+   [].forEach.call(document.querySelectorAll('script'), function (script) {
+     if (script.sp) // sp marker = systemjs processed
+diff --git a/src/s.js b/src/s.js
+index f589c88..e9f48c8 100644
+--- a/src/s.js
++++ b/src/s.js
+@@ -1,5 +1,5 @@
+-import './features/resolve.js';
+-import './features/browser-scripts.js';
+ import './features/script-load.js';
++import './features/resolve.js';
++import './features/import-maps.js';
+ import './features/auto-import.js';
+ import './features/worker-load.js';
+diff --git a/src/system.js b/src/system.js
+index 57e37e7..fe79441 100644
+--- a/src/system.js
++++ b/src/system.js
+@@ -1,6 +1,6 @@
+-import './features/resolve.js';
+-import './features/browser-scripts.js';
+ import './features/script-load.js';
++import './features/resolve.js';
++import './features/import-maps.js';
+ import './features/auto-import.js';
+ import './features/worker-load.js';
+ import './extras/global.js';

@@ -1,0 +1,1 @@
+Enforce a 256 KiB maximum for HTTP/1.x response status and header blocks and for HTTP/2 decoded header lists. Oversized responses must fail with an `IOException`. Keep the limit consistent across the HTTP/1.x and HTTP/2 readers and add or update focused tests for accepted and rejected responses.

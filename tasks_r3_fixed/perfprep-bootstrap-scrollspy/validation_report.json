@@ -1,0 +1,42 @@
+{
+  "task_name": "perfprep-bootstrap-scrollspy",
+  "baseline_sha": "cfd2f3f7787ba22feb78d916956f6f73746f3ee3",
+  "build": {
+    "status": "pass",
+    "evidence": "Fresh clone, detached checkout, .git removal, npm ci, isolated jsdom install, and npm run js-compile all succeeded."
+  },
+  "oracle": {
+    "black_box": "Uses the exported ScrollSpy class, documented constructor/configuration, refresh/dispose, DOM events, fake public IntersectionObserver, DOM query hooks, and the public HTMLAnchorElement.hash getter; no private ScrollSpy symbols are read.",
+    "correctness_gate": "Both reference solutions passed observer-root, rootMargin, offset compatibility, observed-target, upward/downward activation, event-origin/relatedTarget, refresh, dispose, and smooth-scroll assertions.",
+    "naive": {
+      "metric": {
+        "items": 1000,
+        "hash_reads": 501500,
+        "resolution_selector_calls": 1000,
+        "all_query_selector_calls": 1000,
+        "all_query_selector_all_calls": 3000
+      },
+      "verdict": "FAIL(regressed)",
+      "exit_code": 1
+    },
+    "careful": {
+      "metric": {
+        "items": 1000,
+        "hash_reads": 1000,
+        "resolution_selector_calls": 0,
+        "all_query_selector_calls": 0,
+        "all_query_selector_all_calls": 3000
+      },
+      "verdict": "PASS(efficient)",
+      "exit_code": 0
+    },
+    "hash_read_ratio": 501.5,
+    "hash_read_delta": 500500,
+    "both_functionally_correct": true
+  },
+  "airgap": {
+    "environment_network_mode": "public",
+    "agent_network_mode": "no-network",
+    "verifier_network_mode": "no-network"
+  }
+}

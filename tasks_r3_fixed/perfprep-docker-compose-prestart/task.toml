@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-docker-compose-prestart"
+description = "Implement Docker Compose pre_start lifecycle hooks without redundant per-network daemon calls on modern Engine API versions."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["go", "docker-compose", "lifecycle-hooks", "regression", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires wiring pre_start hook containers into service startup while attaching all configured networks atomically in ContainerCreate on Engine API 1.44+ instead of issuing one NetworkConnect per network."
+solution_explanation = "Runs each hook in an ephemeral container sharing the service's volumes and, on API 1.44+, passes every configured network in the single ContainerCreate request, keeping the per-network NetworkConnect path only for older API versions."
+verification_explanation = "Injects an external compose_test package that drives public Compose.Start against a mocked Docker API and counts ContainerCreate versus NetworkConnect calls across a multi-network hook workload."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 1200.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 12288

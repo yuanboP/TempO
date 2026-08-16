@@ -1,0 +1,31 @@
+diff --git a/src/ufuncs.c b/src/ufuncs.c
+index d40726ec..e14617cd 100644
+--- a/src/ufuncs.c
++++ b/src/ufuncs.c
+@@ -215,8 +215,24 @@ finish:
+ static PyUFuncGenericFunction Y_Y_reduce_funcs[1] = {&Y_Y_reduce_func};
+ 
+ /* Define the geom, geom -> double functions (YY_d) */
+-static void* distance_data[1] = {GEOSDistance_r};
+-static void* hausdorff_distance_data[1] = {GEOSHausdorffDistance_r};
++static int GEOSDistanceWrapped_r(void* context, void* a, void* b, double* c) {
++  if (GEOSisEmpty_r(context, a) || GEOSisEmpty_r(context, b)) {
++    *c = NPY_NAN;
++    return 1;
++  }
++  return GEOSDistance_r(context, a, b, c);
++}
++static void* distance_data[1] = {GEOSDistanceWrapped_r};
++
++static int GEOSHausdorffDistanceWrapped_r(void* context, void* a, void* b,
++                                          double* c) {
++  if (GEOSisEmpty_r(context, a) || GEOSisEmpty_r(context, b)) {
++    *c = NPY_NAN;
++    return 1;
++  }
++  return GEOSHausdorffDistance_r(context, a, b, c);
++}
++static void* hausdorff_distance_data[1] = {GEOSHausdorffDistanceWrapped_r};
+ static int GEOSFrechetDistanceWrapped_r(void* context, void* a, void* b, double* c) {
+   /* Handle empty geometries (they give segfaults) */
+   if (GEOSisEmpty_r(context, a) || GEOSisEmpty_r(context, b)) {

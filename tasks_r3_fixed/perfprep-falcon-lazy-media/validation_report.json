@@ -1,0 +1,35 @@
+{
+  "build_environment": {
+    "base_image": "python:3.6.15-bullseye",
+    "local_revalidation_interpreter": "Python 3.8.20",
+    "setup": "PASS; 15 response-media tests passed"
+  },
+  "checks": {
+    "agent_network_mode_no_network": "PASS",
+    "calibration_positive_control": "PASS; known-naive probe recorded 3 of 3 calls",
+    "calibration_zero_count_guard": "PASS; exactly one FAIL(verifier-error) verdict",
+    "careful_oracle": "PASS(efficient)",
+    "careful_response_media_tests": "15 passed",
+    "environment_network_mode_public": "PASS",
+    "falcon_import_guard": "PASS; exactly one FAIL(verifier-error) verdict",
+    "git_history_removed_by_setup": "PASS",
+    "harbor_schema_1_4": "PASS",
+    "naive_oracle": "FAIL(regressed)",
+    "naive_response_media_tests": "15 passed",
+    "oracle_black_box_public_surface": "PASS",
+    "verifier_network_mode_no_network": "PASS"
+  },
+  "oracle_metrics": {
+    "avoidable_naive_calls": 999,
+    "both_reference_solutions_functionally_correct": true,
+    "calibration_expected_calls": 3,
+    "calibration_observed_calls": 3,
+    "careful_serialize_calls": 1,
+    "naive_serialize_calls": 1000,
+    "ratio": "1000x",
+    "reads": 1000
+  },
+  "task_name": "perfprep-falcon-lazy-media",
+  "validated_on": "2026-07-25",
+  "validation_note": "Repaired the cross-task package splice, guarded startup and all measured steps, and added a known-naive counter calibration. Both references and the calibration failure path were rerun."
+}

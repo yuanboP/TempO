@@ -1,0 +1,57 @@
+diff --git a/lib/context.js b/lib/context.js
+index ece4718..0cbf207 100644
+--- a/lib/context.js
++++ b/lib/context.js
+@@ -198,6 +198,7 @@ delegate(proto, 'request')
+   .getter('protocol')
+   .getter('host')
+   .getter('hostname')
++  .getter('URL')
+   .getter('header')
+   .getter('headers')
+   .getter('secure')
+diff --git a/lib/request.js b/lib/request.js
+index 1e31754..23ed3f2 100644
+--- a/lib/request.js
++++ b/lib/request.js
+@@ -5,6 +5,7 @@
+  * Module dependencies.
+  */
+ 
++const URL = require('url').URL;
+ const net = require('net');
+ const contentType = require('content-type');
+ const stringify = require('url').format;
+@@ -264,9 +265,32 @@ module.exports = {
+   get hostname() {
+     const host = this.host;
+     if (!host) return '';
++    if ('[' == host[0]) return this.URL.hostname || ''; // IPv6
+     return host.split(':')[0];
+   },
+ 
++  /**
++   * Get WHATWG parsed URL.
++   * Lazily memoized.
++   *
++   * @return {URL|Object}
++   * @api public
++   */
++
++  get URL() {
++    if (!this.memoizedURL) {
++      const protocol = this.protocol;
++      const host = this.host;
++      const originalUrl = this.originalUrl || ''; // avoid undefined in template string
++      try {
++        this.memoizedURL = new URL(`${protocol}://${host}${originalUrl}`);
++      } catch (err) {
++        this.memoizedURL = Object.create(null);
++      }
++    }
++    return this.memoizedURL;
++  },
++
+   /**
+    * Check if the request is fresh, aka
+    * Last-Modified and/or the ETag

@@ -1,0 +1,9 @@
+{
+  "before_sha": "943f8c929cd4783bc1d47da8305ef500939ed622",
+  "go_version": "1.25.9",
+  "build": "PASS: make build produced bin/build/docker-compose",
+  "oracle_surface": "PASS: external compose_test package invokes public Compose.Start and observes public Docker API mock calls only",
+  "careful": {"functional": "PASS", "container_create": 16, "network_connect": 0, "networking_mutations": 16, "verdict": "PASS(efficient)"},
+  "naive": {"functional": "PASS", "container_create": 16, "network_connect": 496, "networking_mutations": 512, "verdict": "FAIL(regressed)"},
+  "ratio": "32x networking mutations; 496 extra daemon calls"
+}

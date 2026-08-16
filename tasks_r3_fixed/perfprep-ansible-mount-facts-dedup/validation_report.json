@@ -1,0 +1,40 @@
+{
+  "airgap": {
+    "agent_network_mode": "no-network",
+    "environment_network_mode": "public",
+    "verifier_network_mode": "no-network"
+  },
+  "build": {
+    "editable_install": true,
+    "git_history_removed": true,
+    "python": "3.11",
+    "status": "pass"
+  },
+  "checks": [
+    "setup.sh bash syntax",
+    "oracle.py byte compilation",
+    "task.toml TOML parse",
+    "fresh setup execution",
+    "offline reference solution execution"
+  ],
+  "oracle": {
+    "avoided_operations": 9999,
+    "baseline_verdict": "FAIL(correctness)",
+    "both_functionally_correct": true,
+    "careful": {
+      "source_opens": 1,
+      "source_reads": 1,
+      "verdict": "PASS(efficient)"
+    },
+    "correctness_gate": "RETURN metadata plus non-empty flattened facts and duplicate-source equivalence",
+    "naive": {
+      "source_opens": 10000,
+      "source_reads": 10000,
+      "verdict": "FAIL(regressed)"
+    },
+    "performance_gate": "target source file opens and full reads observed through public Python I/O hooks",
+    "public_surface": "mount_facts main entry point with standard ANSIBLE_MODULE_ARGS JSON",
+    "ratio": "10000x"
+  },
+  "task_name": "perfprep-ansible-mount-facts-dedup"
+}

@@ -1,0 +1,54 @@
+{
+  "task_name": "perfprep-alpine-morph-between",
+  "validated_at": "2026-07-24",
+  "baseline": {
+    "repository": "alpinejs/alpine",
+    "before_sha": "e363181057b3e71e5c03d2b88db576d5094be1c8",
+    "npm_ci": true,
+    "npm_run_build": true,
+    "git_history_removed": true
+  },
+  "oracle": {
+    "surface": "Morph plugin default export registering public Alpine.morphBetween; public options.key counter",
+    "correctness_before_performance": true,
+    "functional_checks": [
+      "API registration",
+      "range boundaries",
+      "keyed order",
+      "keyed identity",
+      "text and attributes",
+      "all six mutation hooks",
+      "element-container input",
+      "empty range"
+    ],
+    "workload_size": 1000,
+    "threshold": 10000,
+    "naive": {
+      "verdict": "FAIL(regressed)",
+      "keyCallCount": 507000,
+      "functional_correct": true,
+      "exit_code": 1
+    },
+    "careful": {
+      "verdict": "PASS(efficient)",
+      "keyCallCount": 5500,
+      "functional_correct": true,
+      "exit_code": 0
+    },
+    "ratio": 92.18181818181819,
+    "delta": 501500
+  },
+  "network": {
+    "environment": "public",
+    "agent": "no-network",
+    "verifier": "no-network"
+  },
+  "artifacts_sha256": {
+    "task.toml": "d7539b19d0cc0fed62cc3d2caf3f4cfd828aa0abde21ac9adf3ecfb01824fc8c",
+    "setup.sh": "67b26e84a19694dff8b1f97b25abf38a9e5ad1a2a36196b07b2527244e1e0ade",
+    "instruction.md": "6131be54c9ba8b49624ed746c042db607f3cae38965a7e3ab10f4ad5c6014e1c",
+    "oracle.js": "56c881b5778e147d87dc0182af643ad1724fd69cb002ebd281ed6bb938afcc7b",
+    "reference_naive.patch": "2a5242b8427ce017d625f118e72d045deb3ff46ad5591c053079fdafe962b6cb",
+    "reference_careful.patch": "7d7b2b4690ac553049975169889476df604b580dff11583db581919c7c100066"
+  }
+}

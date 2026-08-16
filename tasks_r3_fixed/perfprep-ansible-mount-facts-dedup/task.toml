@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-ansible-mount-facts-dedup"
+description = "Flatten mount_facts results and align the module RETURN documentation while consuming each configured source file only once."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["python", "ansible", "module", "mount-facts", "regression", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires flattening the mount_facts result shape and updating RETURN docs without re-reading a source file that appears many times in the configured sources."
+solution_explanation = "Deduplicates the configured sources before reading so each file is opened and read once while producing the flat list of mount dictionaries."
+verification_explanation = "Invokes the module through its public ANSIBLE_MODULE_ARGS entry point, gates on RETURN metadata plus flattened-facts equivalence, then counts source file opens/reads under a 10000x repeated-source workload."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 10240

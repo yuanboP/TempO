@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-celery-chord-chain-c26"
+description = "Preserve every explicit chord as a separate ordered step in Celery Canvas chains without bloating serialized canvases."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["python", "celery", "canvas", "chord", "chain"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires changing chain/chord composition so multiple explicit chords stay ordered while an ordinary task after a chord still composes into the chord body."
+solution_explanation = "Restricts the chain-tail chord-body composition to non-chord operands so chords appended to a chain remain separate ordered steps."
+verification_explanation = "Runs multi-chord, combined-chain, and chord-then-task correctness checks, then bounds the serialized size of a layered chord chain workload."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

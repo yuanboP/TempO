@@ -1,0 +1,39 @@
+{
+  "task_name": "perfprep-polymer-after-first-render",
+  "source": {
+    "repository": "Polymer/polymer",
+    "before_sha": "320d5c7ab1d78f42ef756af3b185e01571e393fc",
+    "git_history_stripped": true
+  },
+  "build": {
+    "node": "v4.9.1",
+    "npm": "2.15.11",
+    "fresh_setup_passed": true,
+    "baseline_build_passed": true,
+    "naive_build_passed": true,
+    "careful_build_passed": true,
+    "outputs": [
+      "dist/polymer.html",
+      "dist/polymer-mini.html",
+      "dist/polymer-micro.html"
+    ]
+  },
+  "oracle": {
+    "batch_size": 10000,
+    "naive_metric": 20000,
+    "naive_verdict": "FAIL(regressed)",
+    "careful_metric": 2,
+    "careful_verdict": "PASS(efficient)",
+    "ratio": "10000x",
+    "delta": 19998,
+    "both_functionally_correct": true,
+    "missing_api_verdict": "FAIL(correctness)",
+    "alternate_internal_names_metric": 2,
+    "alternate_internal_names_verdict": "PASS(efficient)"
+  },
+  "airgap": {
+    "environment_network_mode": "public",
+    "agent_network_mode": "no-network",
+    "verifier_network_mode": "no-network"
+  }
+}

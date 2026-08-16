@@ -1,0 +1,38 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size. The bundled JDK (.jdk) and warmed
+# Gradle cache (.gradle-user-home) live inside /app and are excluded too.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target", ".jdk", "*/.jdk", ".gradle-user-home", "*/.gradle-user-home", "build", "*/build"] },
+]
+
+[task]
+name = "nodus/perfprep-okhttp-header-limits-c26"
+description = "Add response status and header size limits to OkHttp."
+authors = [{ name = "Nodus" }]
+keywords = ["kotlin", "http", "http2", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires consistent HTTP/1.x and HPACK decoded-list limits without regressing rejection of oversized encoded values."
+solution_explanation = "Share the 256 KiB limit, enforce it incrementally in HPACK, and reject impossible byte strings from their declared length."
+verification_explanation = "Public OkHttp calls verify HTTP/1.x and HTTP/2 behavior; a raw HTTP/2 peer measures header-block bytes sent before rejection."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 12288

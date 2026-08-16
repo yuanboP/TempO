@@ -1,0 +1,45 @@
+--- a/ibis/backends/databricks/__init__.py
++++ b/ibis/backends/databricks/__init__.py
+@@ -407,15 +407,7 @@
+             staging_allowed_local_path=staging_allowed_local_path,
+             **config,
+         )
+-        if memtable_volume is None:
+-            short_version = "".join(map(str, sys.version_info[:3]))
+-            memtable_volume = (
+-                f"{getpass.getuser()}-py={short_version}-pid={os.getpid()}"
+-            )
+-        self._memtable_volume = memtable_volume
+-        self._memtable_catalog = self.current_catalog
+-        self._memtable_database = self.current_database
+-        self._post_connect(memtable_volume=memtable_volume)
++        self._setup_memtable_volume(memtable_volume)
+ 
+     @contextlib.contextmanager
+     def begin(self):
+@@ -437,9 +429,24 @@
+         new_backend = cls()
+         new_backend._can_reconnect = False
+         new_backend.con = con
+-        new_backend._post_connect(memtable_volume=memtable_volume)
++        new_backend._setup_memtable_volume(memtable_volume)
+         return new_backend
+ 
++    def _setup_memtable_volume(self, memtable_volume: str | None) -> None:
++        if memtable_volume is None:
++            short_version = "".join(map(str, sys.version_info[:3]))
++            memtable_volume = (
++                f"{getpass.getuser()}-py={short_version}-pid={os.getpid()}"
++            )
++        self._memtable_volume = memtable_volume
++        self._memtable_catalog = self.current_catalog
++        self._memtable_database = self.current_database
++        try:
++            self._post_connect(memtable_volume=memtable_volume)
++        except databricks.sql.exc.ServerOperationError as exc:
++            if "PERMISSION_DENIED" not in str(exc).upper():
++                raise
++
+     def _post_connect(self, *, memtable_volume: str) -> None:
+         sql = f"CREATE VOLUME IF NOT EXISTS `{memtable_volume}` COMMENT 'Ibis memtable storage volume'"
+         with self.con.cursor() as cur:

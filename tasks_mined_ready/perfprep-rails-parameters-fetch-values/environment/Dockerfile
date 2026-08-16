@@ -1,4 +1,5 @@
 FROM ruby:3.4.5-bookworm
+RUN (command -v apt-get >/dev/null && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*) || true
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git build-essential pkg-config \

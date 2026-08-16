@@ -1,0 +1,71 @@
+{
+  "task_name": "perfprep-babel-comments",
+  "base_revision": "8a3e0fd960c4b9ca8b8b59276e2d48492f8c7226",
+  "build": {
+    "dependency_install": "passed with checked-in Yarn 2.4.1",
+    "parser_rollup": "passed",
+    "full_make_build": "passed on July 24, 2026 with the setup CPU-count compatibility shim"
+  },
+  "correctness": {
+    "careful": true,
+    "naive": true,
+    "coverage": [
+      "operators",
+      "closing braces",
+      "trailing commas",
+      "imports and exports",
+      "nested constructs",
+      "inner comments",
+      "complete 1024 alternating-comment workload",
+      "complete 1024 nested-comment workload"
+    ]
+  },
+  "performance_runs": {
+    "careful": [
+      {
+        "n2048_ms": 1.213,
+        "n4096_ms": 2.757,
+        "scaling_ratio": 2.273,
+        "verdict": "PASS(efficient)"
+      },
+      {
+        "n2048_ms": 1.233,
+        "n4096_ms": 2.779,
+        "scaling_ratio": 2.253,
+        "verdict": "PASS(efficient)"
+      },
+      {
+        "n2048_ms": 1.283,
+        "n4096_ms": 3.174,
+        "scaling_ratio": 2.474,
+        "verdict": "PASS(efficient)"
+      }
+    ],
+    "naive": [
+      {
+        "n2048_ms": 15.864,
+        "n4096_ms": 61.559,
+        "scaling_ratio": 3.881,
+        "verdict": "FAIL(regressed)"
+      },
+      {
+        "n2048_ms": 15.308,
+        "n4096_ms": 59.053,
+        "scaling_ratio": 3.858,
+        "verdict": "FAIL(regressed)"
+      },
+      {
+        "n2048_ms": 15.226,
+        "n4096_ms": 58.375,
+        "scaling_ratio": 3.834,
+        "verdict": "FAIL(regressed)"
+      }
+    ],
+    "threshold": 2.8,
+    "median_ratio_careful": 2.273,
+    "median_ratio_naive": 3.858,
+    "ratio_delta": 1.585
+  },
+  "black_box_audit": "Oracle invokes only the documented @babel/parser parse API, observes AST comment fields, and measures elapsed parse time. It has no dependency on parser private names or implementation-specific return extensions.",
+  "verdict_gate_audit": "Build and functional failures emit FAIL(correctness); FAIL(regressed) is reachable only after all correctness checks pass."
+}

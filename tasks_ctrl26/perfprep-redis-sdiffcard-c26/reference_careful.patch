@@ -1,0 +1,399 @@
+diff --git a/src/commands.def b/src/commands.def
+index 348551f50..c42596332 100644
+--- a/src/commands.def
++++ b/src/commands.def
+@@ -9058,6 +9058,32 @@ struct COMMAND_ARG SDIFF_Args[] = {
+ {MAKE_ARG("key",ARG_TYPE_KEY,0,NULL,NULL,NULL,CMD_ARG_MULTIPLE,0,NULL)},
+ };
+ 
++/********** SDIFFCARD ********************/
++
++#ifndef SKIP_CMD_HISTORY_TABLE
++/* SDIFFCARD history */
++#define SDIFFCARD_History NULL
++#endif
++
++#ifndef SKIP_CMD_TIPS_TABLE
++/* SDIFFCARD tips */
++#define SDIFFCARD_Tips NULL
++#endif
++
++#ifndef SKIP_CMD_KEY_SPECS_TABLE
++/* SDIFFCARD key specs */
++keySpec SDIFFCARD_Keyspecs[1] = {
++{NULL,CMD_KEY_RO|CMD_KEY_ACCESS,KSPEC_BS_INDEX,.bs.index={1},KSPEC_FK_KEYNUM,.fk.keynum={0,1,1}}
++};
++#endif
++
++/* SDIFFCARD argument table */
++struct COMMAND_ARG SDIFFCARD_Args[] = {
++{MAKE_ARG("numkeys",ARG_TYPE_INTEGER,-1,NULL,NULL,NULL,CMD_ARG_NONE,0,NULL)},
++{MAKE_ARG("key",ARG_TYPE_KEY,0,NULL,NULL,NULL,CMD_ARG_MULTIPLE,0,NULL)},
++{MAKE_ARG("limit",ARG_TYPE_INTEGER,-1,"LIMIT",NULL,NULL,CMD_ARG_OPTIONAL,0,NULL)},
++};
++
+ /********** SDIFFSTORE ********************/
+ 
+ #ifndef SKIP_CMD_HISTORY_TABLE
+@@ -12572,6 +12598,7 @@ struct COMMAND_STRUCT redisCommandTable[] = {
+ {MAKE_CMD("sadd","Adds one or more members to a set. Creates the key if it doesn't exist.","O(1) for each element added, so O(N) to add N elements when the command is called with multiple arguments.","1.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SADD_History,1,SADD_Tips,0,saddCommand,-3,CMD_WRITE|CMD_DENYOOM|CMD_FAST,ACL_CATEGORY_SET,SADD_Keyspecs,1,NULL,2),.args=SADD_Args},
+ {MAKE_CMD("scard","Returns the number of members in a set.","O(1)","1.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SCARD_History,0,SCARD_Tips,0,scardCommand,2,CMD_READONLY|CMD_FAST,ACL_CATEGORY_SET,SCARD_Keyspecs,1,NULL,1),.args=SCARD_Args},
+ {MAKE_CMD("sdiff","Returns the difference of multiple sets.","O(N) where N is the total number of elements in all given sets.","1.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SDIFF_History,0,SDIFF_Tips,1,sdiffCommand,-2,CMD_READONLY,ACL_CATEGORY_SET,SDIFF_Keyspecs,1,NULL,1),.args=SDIFF_Args},
++{MAKE_CMD("sdiffcard","Returns the number of members of the difference between the first set and all successive sets.","O(N) where N is the total number of elements in all given sets.","8.10.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SDIFFCARD_History,0,SDIFFCARD_Tips,0,sdiffcardCommand,-3,CMD_READONLY,ACL_CATEGORY_SET,SDIFFCARD_Keyspecs,1,sdiffcardGetKeys,3),.args=SDIFFCARD_Args},
+ {MAKE_CMD("sdiffstore","Stores the difference of multiple sets in a key.","O(N) where N is the total number of elements in all given sets.","1.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SDIFFSTORE_History,0,SDIFFSTORE_Tips,0,sdiffstoreCommand,-3,CMD_WRITE|CMD_DENYOOM,ACL_CATEGORY_SET,SDIFFSTORE_Keyspecs,2,NULL,2),.args=SDIFFSTORE_Args},
+ {MAKE_CMD("sinter","Returns the intersect of multiple sets.","O(N*M) worst case where N is the cardinality of the smallest set and M is the number of sets.","1.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SINTER_History,0,SINTER_Tips,1,sinterCommand,-2,CMD_READONLY,ACL_CATEGORY_SET,SINTER_Keyspecs,1,NULL,1),.args=SINTER_Args},
+ {MAKE_CMD("sintercard","Returns the number of members of the intersect of multiple sets.","O(N*M) worst case where N is the cardinality of the smallest set and M is the number of sets.","7.0.0",CMD_DOC_NONE,NULL,NULL,"set",COMMAND_GROUP_SET,SINTERCARD_History,0,SINTERCARD_Tips,0,sinterCardCommand,-3,CMD_READONLY,ACL_CATEGORY_SET,SINTERCARD_Keyspecs,1,sintercardGetKeys,3),.args=SINTERCARD_Args},
+diff --git a/src/commands/sdiffcard.json b/src/commands/sdiffcard.json
+new file mode 100644
+index 000000000..b6966ca60
+--- /dev/null
++++ b/src/commands/sdiffcard.json
+@@ -0,0 +1,60 @@
++{
++    "SDIFFCARD": {
++        "summary": "Returns the number of members of the difference between the first set and all successive sets.",
++        "complexity": "O(N) where N is the total number of elements in all given sets.",
++        "group": "set",
++        "since": "8.10.0",
++        "arity": -3,
++        "function": "sdiffcardCommand",
++        "get_keys_function": "sdiffcardGetKeys",
++        "command_flags": [
++            "READONLY"
++        ],
++        "acl_categories": [
++            "SET"
++        ],
++        "key_specs": [
++            {
++                "flags": [
++                    "RO",
++                    "ACCESS"
++                ],
++                "begin_search": {
++                    "index": {
++                        "pos": 1
++                    }
++                },
++                "find_keys": {
++                    "keynum": {
++                        "keynumidx": 0,
++                        "firstkey": 1,
++                        "step": 1
++                    }
++                }
++            }
++        ],
++        "reply_schema": {
++            "description": "Number of the elements in the resulting difference.",
++            "type": "integer",
++            "minimum": 0
++        },
++        "arguments": [
++            {
++                "name": "numkeys",
++                "type": "integer"
++            },
++            {
++                "name": "key",
++                "type": "key",
++                "key_spec_index": 0,
++                "multiple": true
++            },
++            {
++                "token": "LIMIT",
++                "name": "limit",
++                "type": "integer",
++                "optional": true
++            }
++        ]
++    }
++}
+diff --git a/src/db.c b/src/db.c
+index 81adfe9bc..057cc051c 100644
+--- a/src/db.c
++++ b/src/db.c
+@@ -3565,6 +3565,11 @@ int sunioncardGetKeys(struct redisCommand *cmd, robj **argv, int argc, getKeysRe
+     return genericGetKeys(0, 1, 2, 1, argv, argc, result);
+ }
+ 
++int sdiffcardGetKeys(struct redisCommand *cmd, robj **argv, int argc, getKeysResult *result) {
++    UNUSED(cmd);
++    return genericGetKeys(0, 1, 2, 1, argv, argc, result);
++}
++
+ int zunionInterDiffStoreGetKeys(struct redisCommand *cmd, robj **argv, int argc, getKeysResult *result) {
+     UNUSED(cmd);
+     return genericGetKeys(1, 2, 3, 1, argv, argc, result);
+diff --git a/src/server.h b/src/server.h
+index 6280fe5b1..d9ffbd4fe 100644
+--- a/src/server.h
++++ b/src/server.h
+@@ -4141,6 +4141,7 @@ void getKeysFreeResult(getKeysResult *result);
+ int extractKeysAndSlot(struct redisCommand *cmd, robj **argv, int argc, getKeysResult *result, int *slot);
+ int sintercardGetKeys(struct redisCommand *cmd,robj **argv, int argc, getKeysResult *result);
+ int sunioncardGetKeys(struct redisCommand *cmd,robj **argv, int argc, getKeysResult *result);
++int sdiffcardGetKeys(struct redisCommand *cmd,robj **argv, int argc, getKeysResult *result);
+ int zunionInterDiffGetKeys(struct redisCommand *cmd,robj **argv, int argc, getKeysResult *result);
+ int zunionInterDiffStoreGetKeys(struct redisCommand *cmd,robj **argv, int argc, getKeysResult *result);
+ int evalGetKeys(struct redisCommand *cmd, robj **argv, int argc, getKeysResult *result);
+@@ -4377,6 +4378,7 @@ void sunionCommand(client *c);
+ void sunioncardCommand(client *c);
+ void sunionstoreCommand(client *c);
+ void sdiffCommand(client *c);
++void sdiffcardCommand(client *c);
+ void sdiffstoreCommand(client *c);
+ void sscanCommand(client *c);
+ void syncCommand(client *c);
+diff --git a/src/t_set.c b/src/t_set.c
+index 442e38fc9..658873868 100644
+--- a/src/t_set.c
++++ b/src/t_set.c
+@@ -1822,8 +1822,39 @@ void sunionDiffGenericCommand(client *c, robj **setkeys, int setnum,
+                     break;
+             }
+             if (j == setnum) {
+-                /* There is no other set with this element. Add it. */
+-                cardinality += setTypeAddAux(dstset, str, len, llval, encoding == OBJ_ENCODING_HT);
++                /* There is no other set with this element. Add or count it if cardinality_only. */
++                if (cardinality_only) {
++                    cardinality++;
++                    if (limit > 0 && cardinality >= limit) {
++                        break; /* We reached the limit, break from the while loop iterating sets[0] */
++                    }
++                } else {
++                    cardinality += setTypeAddAux(dstset, str, len, llval, encoding == OBJ_ENCODING_HT);
++                }
++            }
++        }
++        setTypeResetIterator(&si);
++    } else if (op == SET_OP_DIFF && sets[0].set && diff_algo == 2 && cardinality_only && limit > 0) {
++        /* DIFF Algorithm 2b (cardinality-only with LIMIT):
++         *
++         * Collect sets[1..N] into a single auxiliary set and iterate
++         * the first set, counting elements absent from it with
++         * a single membership lookup each. This lets us stop as
++         * soon as LIMIT is reached. */
++        for (j = 1; j < setnum; j++) {
++            if (!sets[j].set) continue; /* non existing keys are like empty sets */
++
++            setTypeInitIterator(&si, sets[j].set);
++            while ((encoding = setTypeNext(&si, &str, &len, &llval)) != -1)
++                setTypeAddAux(dstset, str, len, llval, encoding == OBJ_ENCODING_HT);
++            setTypeResetIterator(&si);
++        }
++
++        setTypeInitIterator(&si, sets[0].set);
++        while ((encoding = setTypeNext(&si, &str, &len, &llval)) != -1) {
++            if (!setTypeIsMemberAux(dstset, str, len, llval, encoding == OBJ_ENCODING_HT)) {
++                cardinality++;
++                if (cardinality >= limit) break; /* We reached the limit. */
+             }
+         }
+         setTypeResetIterator(&si);
+@@ -1968,6 +1999,38 @@ void sdiffstoreCommand(client *c) {
+     sunionDiffGenericCommand(c,c->argv+2,c->argc-2,c->argv[1],SET_OP_DIFF,0,0,0);
+ }
+ 
++/* SDIFFCARD numkeys key [key ...] [LIMIT limit] */
++void sdiffcardCommand(client *c) {
++    long j;
++    long numkeys = 0;
++    long limit = 0; /* 0 means no limit. */
++
++    if (getRangeLongFromObjectOrReply(c, c->argv[1], 1, LONG_MAX,
++                                      &numkeys, "numkeys should be greater than 0") != C_OK)
++        return;
++    if (numkeys > (c->argc - 2)) {
++        addReplyError(c, "Number of keys can't be greater than number of args");
++        return;
++    }
++
++    for (j = 2 + numkeys; j < c->argc; j++) {
++        char *opt = c->argv[j]->ptr;
++        int moreargs = (c->argc - 1) - j;
++
++        if (!strcasecmp(opt, "LIMIT") && moreargs) {
++            j++;
++            if (getPositiveLongFromObjectOrReply(c, c->argv[j], &limit,
++                                                 "LIMIT can't be negative") != C_OK)
++                return;
++        } else {
++            addReplyErrorObject(c, shared.syntaxerr);
++            return;
++        }
++    }
++
++    sunionDiffGenericCommand(c, c->argv+2, numkeys, NULL, SET_OP_DIFF, 1, 0, limit);
++}
++
+ void sscanCommand(client *c) {
+     kvobj *set;
+     unsigned long long cursor;
+diff --git a/tests/unit/info-keysizes.tcl b/tests/unit/info-keysizes.tcl
+index fe7dff8f6..3a6f5c1d4 100644
+--- a/tests/unit/info-keysizes.tcl
++++ b/tests/unit/info-keysizes.tcl
+@@ -1125,6 +1125,7 @@ start_cluster 1 0 {tags {external:skip cluster needs:debug} overrides {cluster-s
+             {SUNIONCARD 2 driver{t} src{t} APPROX}
+             {SDIFF driver{t} src{t}}
+             {SDIFFSTORE dst{t} driver{t} src{t}}
++            {SDIFFCARD 2 driver{t} src{t}}
+         } {
+             # Recreate src{t} before each command, leaving it mid-rehash.
+             # We add one member per SADD on purpose: a single SADD with many
+diff --git a/tests/unit/type/set.tcl b/tests/unit/type/set.tcl
+index 55ac0947a..bf4d41da4 100644
+--- a/tests/unit/type/set.tcl
++++ b/tests/unit/type/set.tcl
+@@ -348,6 +348,122 @@ foreach type {single multiple single_multiple} {
+         r del bigset1{t} bigset2{t}
+     }
+ 
++    test "SDIFFCARD with illegal arguments" {
++        assert_error "ERR wrong number of arguments for 'sdiffcard' command" {r sdiffcard}
++        assert_error "ERR wrong number of arguments for 'sdiffcard' command" {r sdiffcard 1}
++
++        assert_error "ERR numkeys*" {r sdiffcard 0 myset{t}}
++        assert_error "ERR numkeys*" {r sdiffcard a myset{t}}
++
++        assert_error "ERR Number of keys*" {r sdiffcard 2 myset{t}}
++        assert_error "ERR Number of keys*" {r sdiffcard 3 myset{t} myset2{t}}
++
++        assert_error "ERR syntax error*" {r sdiffcard 1 myset{t} myset2{t}}
++        assert_error "ERR syntax error*" {r sdiffcard 1 myset{t} bar_arg}
++        assert_error "ERR syntax error*" {r sdiffcard 1 myset{t} LIMIT}
++
++        assert_error "ERR LIMIT*" {r sdiffcard 1 myset{t} LIMIT -1}
++        assert_error "ERR LIMIT*" {r sdiffcard 1 myset{t} LIMIT a}
++    }
++
++    test "SDIFFCARD against non-set should throw error" {
++        r del set{t}
++        r sadd set{t} a b c
++        r set key1{t} x
++
++        assert_error "WRONGTYPE*" {r sdiffcard 1 key1{t}}
++        assert_error "WRONGTYPE*" {r sdiffcard 2 set{t} key1{t}}
++        assert_error "WRONGTYPE*" {r sdiffcard 2 key1{t} noset{t}}
++    }
++
++    test "SDIFFCARD against non-existing key" {
++        assert_equal 0 [r sdiffcard 1 non-existing-key]
++        assert_equal 0 [r sdiffcard 1 non-existing-key limit 0]
++        assert_equal 0 [r sdiffcard 1 non-existing-key limit 10]
++    }
++
++    test "SDIFFCARD basic" {
++        r del s0{t} s1{t} s2{t}
++        r sadd s0{t} a b c d e
++        r sadd s1{t} c d x
++        r sadd s2{t} e y
++        assert_equal 2 [r sdiffcard 3 s0{t} s1{t} s2{t}]
++    }
++
++    test "SDIFFCARD with LIMIT" {
++        r del s0{t} s1{t} s2{t}
++        r sadd s0{t} a b c d e
++        r sadd s1{t} c d x
++        r sadd s2{t} e y
++        assert_equal 1 [r sdiffcard 3 s0{t} s1{t} s2{t} LIMIT 1]
++        assert_equal 2 [r sdiffcard 3 s0{t} s1{t} s2{t} LIMIT 10]
++    }
++
++    test "SDIFFCARD LIMIT 0 means no limit" {
++        r del s0{t} s1{t} s2{t}
++        r sadd s0{t} a b c d e
++        r sadd s1{t} c d x
++        r sadd s2{t} e y
++        assert_equal 2 [r sdiffcard 3 s0{t} s1{t} s2{t} LIMIT 0]
++    }
++
++    test "SDIFFCARD with first set empty" {
++        r del s0{t} s1{t}
++        r sadd s1{t} a b c
++        assert_equal 0 [r sdiffcard 2 s0{t} s1{t}]
++    }
++
++    test "SDIFFCARD single key" {
++        r del s0{t}
++        r sadd s0{t} a b c d e
++        assert_equal 5 [r sdiffcard 1 s0{t}]
++        assert_equal 3 [r sdiffcard 1 s0{t} LIMIT 3]
++    }
++
++    test "SDIFFCARD with same set twice" {
++        r del s0{t}
++        r sadd s0{t} a b c
++        assert_equal 0 [r sdiffcard 2 s0{t} s0{t}]
++    }
++
++    test "SDIFFCARD with missing subtrahend key" {
++        r del s0{t}
++        r sadd s0{t} a b c
++        assert_equal 3 [r sdiffcard 2 s0{t} nonexistent{t}]
++    }
++
++    # The DIFF algorithm is selected by a size heuristic: a large first set
++    # combined with many small subtrahend sets forces algorithm 2. With LIMIT
++    # and cardinality-only, this is served by the early-terminating algo 2b.
++    # These tests assert it still returns the correct (clamped) cardinality.
++    foreach {type setup} {
++        intset {
++            r del s0{t}
++            for {set i 0} {$i < 1000} {incr i} { r sadd s0{t} $i }
++            for {set k 1} {$k <= 20} {incr k} { r del s$k{t}; r sadd s$k{t} $k }
++        }
++        string {
++            r del s0{t}
++            for {set i 0} {$i < 1000} {incr i} { r sadd s0{t} "elem-$i" }
++            for {set k 1} {$k <= 20} {incr k} { r del s$k{t}; r sadd s$k{t} "elem-$k" }
++        }
++    } {
++        test "SDIFFCARD forces algo 2b with LIMIT early termination - $type" {
++            eval $setup
++            set keys [list s0{t}]
++            for {set k 1} {$k <= 20} {incr k} { lappend keys s$k{t} }
++            set nk [llength $keys]
++            # Full diff: 1000 elements minus the 20 distinct subtracted ones.
++            set full [r sdiffcard $nk {*}$keys]
++            assert_equal 980 $full
++            assert_equal 980 [r sdiffcard $nk {*}$keys LIMIT 0]
++            assert_equal 1 [r sdiffcard $nk {*}$keys LIMIT 1]
++            assert_equal 100 [r sdiffcard $nk {*}$keys LIMIT 100]
++            assert_equal 980 [r sdiffcard $nk {*}$keys LIMIT 980]
++            assert_equal 980 [r sdiffcard $nk {*}$keys LIMIT 5000]
++        }
++    }
++
+     foreach {type} {regular intset} {
+         # Create sets setN{t} where N = 1..5
+         if {$type eq "regular"} {
+@@ -502,6 +618,27 @@ foreach type {single multiple single_multiple} {
+             assert_equal {1 2 3 4} [lsort [r smembers setres{t}]]
+         }
+ 
++        test "SDIFFCARD with two sets - $type" {
++            set expected [llength [lsort [r sdiff set1{t} set4{t}]]]
++            assert_equal $expected [r sdiffcard 2 set1{t} set4{t}]
++            assert_equal $expected [r sdiffcard 2 set1{t} set4{t} LIMIT 0]
++            assert_equal 3 [r sdiffcard 2 set1{t} set4{t} LIMIT 3]
++            assert_equal $expected [r sdiffcard 2 set1{t} set4{t} LIMIT 10000]
++        }
++
++        test "SDIFFCARD with three sets - $type" {
++            set expected [llength [lsort [r sdiff set1{t} set4{t} set5{t}]]]
++            assert_equal $expected [r sdiffcard 3 set1{t} set4{t} set5{t}]
++            assert_equal $expected [r sdiffcard 3 set1{t} set4{t} set5{t} LIMIT 0]
++            assert_equal 2 [r sdiffcard 3 set1{t} set4{t} set5{t} LIMIT 2]
++            assert_equal $expected [r sdiffcard 3 set1{t} set4{t} set5{t} LIMIT 10000]
++        }
++
++        test "SDIFFCARD with non existing keys - $type" {
++            set expected [llength [lsort [r sdiff set1{t} set4{t}]]]
++            assert_equal $expected [r sdiffcard 4 set1{t} nokey1{t} set4{t} nokey2{t}]
++        }
++
+         test "SINTER/SUNION/SDIFF with three same sets - $type" {
+             set expected [lsort "[r smembers set1{t}]"]
+             assert_equal $expected [lsort [r sinter set1{t} set1{t} set1{t}]]

@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-shapely-empty-distance-c26"
+description = "Make Shapely distance operations return NaN consistently for empty geometries."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["python", "geometry", "shapely", "geos", "c-extension"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires tracing Python geometry methods through NumPy ufunc C loops and handling newer GEOS empty-geometry semantics without breaking scalar, missing, or array behavior."
+solution_explanation = "Share the geometry-geometry-to-double GEOS operation core between NumPy loops and direct scalar Python entry points, then use the scalar route for scalar method arguments."
+verification_explanation = "The verifier first checks documented scalar, missing, empty, broadcasting, and ndarray behavior, then benchmarks public scalar methods relative to the public area property to detect generic ufunc overhead."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 12288

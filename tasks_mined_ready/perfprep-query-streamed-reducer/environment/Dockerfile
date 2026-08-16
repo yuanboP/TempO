@@ -1,4 +1,5 @@
 FROM node:22.18.0-bookworm-slim
+RUN (command -v curl >/dev/null 2>&1) || (command -v apt-get >/dev/null && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*) || (command -v apk >/dev/null && apk add --no-cache curl ca-certificates) || true
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates git \

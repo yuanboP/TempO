@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-mkdir -p /logs/verifier
+REWARD_FILE="${REWARD_FILE:-/logs/verifier/reward.txt}"
+mkdir -p "$(dirname "$REWARD_FILE")"
 set -u
 
 BASE=${HARBOR_HOME:-/root}
 REPO="$BASE/smithy4s"
 TOOLS="$BASE/.harbor-tools"
 WORK=/tmp/harbor-smithy4s-verifier
-REWARD="/logs/verifier/reward.txt"}"
+REWARD="${REWARD_FILE:-$BASE/reward.txt}"
 VERDICT='FAIL(correctness)'
 NOTE=''
 FINALIZED=0

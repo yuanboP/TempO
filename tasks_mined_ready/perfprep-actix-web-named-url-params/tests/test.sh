@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-mkdir -p /logs/verifier
+REWARD_FILE="${REWARD_FILE:-/logs/verifier/reward.txt}"
+mkdir -p "$(dirname "$REWARD_FILE")"
 set -uo pipefail
 export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
 repo_dir="${1:-/workspace/actix-web}"
 tests_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-reward_file="/logs/verifier/reward.txt"}"
+reward_file="${REWARD_FILE:-$tests_dir/reward.txt}"
 output_file="$(mktemp)"
 trap 'rm -f "$output_file"' EXIT
 printf '0.0\n' > "$reward_file"

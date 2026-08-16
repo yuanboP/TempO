@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-mkdir -p /logs/verifier
+REWARD_FILE="${REWARD_FILE:-/logs/verifier/reward.txt}"
+mkdir -p "$(dirname "$REWARD_FILE")"
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="${REPO_DIR:-/workspace/h3}"
-REWARD_FILE="/logs/verifier/reward.txt"}"
+REWARD_FILE="${REWARD_FILE:-$SCRIPT_DIR/reward.txt}"
 OUTPUT_FILE="${TMPDIR:-/tmp}/h3-oracle.$$.out"
 VERDICT_PATTERN='^(PASS\(efficient\)|FAIL\(regressed\)|FAIL\(correctness\))$'
 verdict_emitted=0

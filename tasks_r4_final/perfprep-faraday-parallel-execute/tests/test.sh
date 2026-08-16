@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-mkdir -p /logs/verifier
 set -u
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-printf '0.0\n' > "/logs/verifier/reward.txt"
+printf '0.0\n' > "$TEST_DIR/reward.txt"
 
 find_repo() {
   local candidate
@@ -38,5 +37,5 @@ if [[ $status -ne 0 && -z "$last_verdict" ]]; then
   printf 'note=oracle wrapper exited with status %s\n' "$status"
   printf '%s\n' 'FAIL(correctness)'
 elif [[ "$last_verdict" == 'PASS(efficient)' ]] && tail -n 1 "$output_file" | grep -xq '^PASS(efficient)$'; then
-  printf '1.0\n' > "/logs/verifier/reward.txt"
+  printf '1.0\n' > "$TEST_DIR/reward.txt"
 fi

@@ -1,20 +1,19 @@
-"""Make every verifier write the reward where the harness reads it.
+"""Repoint a verifier's reward file, and refuse to write anything that does not parse.
 
 Harbor reads /logs/verifier/reward.txt and nothing else. A test.sh that writes
-somewhere else is not scored zero loudly -- the trial errors with
-RewardFileNotFoundError and drops out of the run, which is how ten tasks vanished
-from an evaluation that had already calibrated cleanly.
+elsewhere does not score zero -- the trial errors with RewardFileNotFoundError and
+drops out of the run, so a task that calibrates cleanly disappears without a verdict.
 
-Forty-six test.sh across five banks get this wrong, in four shapes:
+The first attempt at this fix rewrote every occurrence of something ending in
+reward.txt and broke three verifiers: it replaced the literal inside
+`verdict="FAIL(correctness)"` and inside a line of Java embedded in a heredoc,
+turning valid scripts into syntax errors. The trials then failed for a new reason
+that looked exactly like the old one.
 
-    REWARD_FILE="${REWARD_FILE:-/root/reward.txt}"
-    REWARD_FILE="${REWARD_FILE:-$SCRIPT_DIR/reward.txt}"
-    REWARD="$TASK_ROOT/reward.txt"
-    (no reward written at all)
-
-The first three keep their variable -- an override is fine -- but the default
-becomes the canonical path, and the directory is created first. The fourth gets the
-canonical block prepended.
+So this does two things differently. It only touches an assignment whose right-hand
+side is a path ending in reward.txt, or a redirect target -- never a bare occurrence
+in the middle of a line. And it runs `bash -n` on the result, restoring the original
+if the edit did not parse.
 
     python3 scripts/fix_reward_path.py [bank ...] [--dry-run]
 """
@@ -23,100 +22,113 @@ from __future__ import annotations
 import glob
 import os
 import re
+import subprocess
 import sys
 
 CANON = "/logs/verifier/reward.txt"
-
 BANKS = ["tasks_mined_ready", "tasks_r4_final", "tasks_r5",
          "tasks_r3_fixed", "tasks_ctrl26"]
 
-# A default that is not the canonical path, in any of the spellings seen.
-DEFAULTED = re.compile(
-    r'(?P<var>REWARD[_A-Z]*)=(?P<q>"?)\$\{(?P<ref>REWARD[_A-Z]*):-(?P<path>[^}]+)\}(?P=q)')
-ASSIGNED = re.compile(r'^(?P<indent>\s*)(?P<var>REWARD[_A-Z]*)=(?P<q>"?)(?P<path>[^"\n$][^"\n]*)(?P=q)\s*$',
-                      re.M)
+# NAME="<path>reward.txt" or NAME=${NAME:-<path>reward.txt}, alone on its line
+ASSIGN = re.compile(
+    r'^(?P<indent>\s*)(?P<kw>(?:readonly\s+|export\s+)?)(?P<var>\w*[Rr][Ee][Ww][Aa][Rr][Dd]\w*)='
+    r'(?P<rhs>"[^"\n]*reward\.txt"|\'[^\'\n]*reward\.txt\'|\$\{[^}]*reward\.txt\}|[^\s;"\'\n]*reward\.txt)\s*$',
+    re.M | re.I)
 
-PREAMBLE = """mkdir -p /logs/verifier
-printf '0.0\\n' > /logs/verifier/reward.txt
-"""
+# > /some/path/reward.txt, as a redirect
+REDIRECT = re.compile(r'(?P<op>>>?\s*)(?P<q>"?)(?P<path>[^\s;)&|"\'\n]*reward\.txt)(?P=q)')
 
 
-def fix(text: str) -> tuple[str, str]:
-    """Return (new text, what changed). Only touches files that are actually wrong."""
-    # A file that already names the canonical path is fine, whatever else it does --
-    # REWARD_DIR=/logs/verifier plus $REWARD_DIR/reward.txt is correct, and rewriting
-    # it would break it.
-    if CANON in text:
-        return text, ""
-    # ${LOGS_DIR:-/logs}/verifier/reward.txt resolves to the canonical path; so does
-    # any spelling whose default expansion lands there.
-    expanded = re.sub(r"\$\{(\w+):-([^}]*)\}", r"\2", text)
-    if CANON in expanded:
-        return text, ""
+def resolved(text: str) -> str:
+    """The script with ${VAR:-default} and simple assignments expanded once."""
+    out = re.sub(r"\$\{(\w+):-([^}]*)\}", r"\2", text)
+    for m in re.finditer(r'^\s*(?:readonly\s+|export\s+)?(\w+)="?([^"\n]+?)"?\s*$', out, re.M):
+        name, value = m.group(1), m.group(2)
+        out = out.replace("${" + name + "}", value).replace("$" + name, value)
+    return out
 
+
+def repoint(text):
     changed = []
 
-    def swap_default(m):
-        changed.append(f'{m.group("var")} default {m.group("path")} -> {CANON}')
-        return f'{m.group("var")}="${{{m.group("var")}:-{CANON}}}"'
+    # The common shape is `reward_file="${REWARD_FILE:-$tests_dir/reward.txt}"`, a
+    # deliberate override hook whose default happens to be wrong. Setting the hook
+    # at the top of the script is the smallest possible change: the assignment, the
+    # redirects and any later use all follow it, and nothing is rewritten.
+    if re.search(r'\$\{REWARD_FILE:-', text):
+        lines = text.splitlines(keepends=True)
+        at = next((i + 1 for i, l in enumerate(lines[:8])
+                   if l.startswith("#!") or l.lstrip().startswith("set ")), 1)
+        text = ("".join(lines[:at])
+                + 'REWARD_FILE="${REWARD_FILE:-' + CANON + '}"\n'
+                + "mkdir -p \"$(dirname \"$REWARD_FILE\")\"\n"
+                + "".join(lines[at:]))
+        return text, ["REWARD_FILE default -> " + CANON]
 
-    new = DEFAULTED.sub(swap_default, text)
+    def fix_assign(m):
+        if CANON in m.group("rhs"):
+            return m.group(0)
+        changed.append(m.group("var") + "=" + m.group("rhs"))
+        return m.group("indent") + m.group("kw") + m.group("var") + '="' + CANON + '"'
 
-    if not changed:
-        def swap_assign(m):
-            if "/" not in m.group("path"):
-                return m.group(0)
-            changed.append(f'{m.group("var")} {m.group("path")} -> {CANON}')
-            return f'{m.group("indent")}{m.group("var")}="${{{m.group("var")}:-{CANON}}}"'
-        new = ASSIGNED.sub(swap_assign, new)
+    new = ASSIGN.sub(fix_assign, text)
 
-    if not changed:
-        # the common shape has no variable at all: `printf '0.0\n' > /workspace/reward.txt`
-        REDIRECT = re.compile(r"(>\s*)(/[^\s;)&|\"']*reward\.txt)")
-        hits = set(m.group(2) for m in REDIRECT.finditer(new))
-        wrong = sorted(h for h in hits if h != CANON)
-        if wrong:
-            new = REDIRECT.sub(lambda m: m.group(1) + CANON if m.group(2) != CANON
-                               else m.group(0), new)
-            changed.append("redirects " + ", ".join(wrong) + f" -> {CANON}")
+    def fix_redirect(m):
+        # A redirect to "$REWARD_FILE" follows an assignment this pass already
+        # corrected, so leave it. A redirect to "$SCRIPT_DIR/reward.txt" is a
+        # directory variable with the filename appended and has to be replaced.
+        path = m.group("path")
+        if path == CANON:
+            return m.group(0)
+        if path.startswith("$") and not re.search(r"/reward\.txt$", path):
+            return m.group(0)
+        changed.append("> " + m.group("path"))
+        return m.group("op") + '"' + CANON + '"'
 
-    if not changed:
-        # nothing names a reward file at all
-        lines = new.splitlines(keepends=True)
-        at = 0
-        for i, l in enumerate(lines[:6]):
-            if l.startswith("#!") or l.lstrip().startswith("set "):
-                at = i + 1
-        new = "".join(lines[:at]) + PREAMBLE + "".join(lines[at:])
-        changed.append("no reward was written; added the canonical block")
-    elif "mkdir -p /logs/verifier" not in new:
+    new = REDIRECT.sub(fix_redirect, new)
+
+    if changed and "mkdir -p /logs/verifier" not in new:
         lines = new.splitlines(keepends=True)
         at = next((i + 1 for i, l in enumerate(lines[:8])
-                   if re.match(r'\s*REWARD[_A-Z]*=', l)), 1)
+                   if l.startswith("#!") or l.lstrip().startswith("set ")), 1)
         new = "".join(lines[:at]) + "mkdir -p /logs/verifier\n" + "".join(lines[at:])
-        changed.append("added the mkdir")
-
-    return new, "; ".join(changed)
+        changed.append("+mkdir")
+    return new, changed
 
 
 def main():
     banks = [a for a in sys.argv[1:] if not a.startswith("-")] or BANKS
     dry = "--dry-run" in sys.argv
-    n = 0
+    fixed = skipped = broken = unknown = 0
     for bank in banks:
-        for d in sorted(glob.glob(f"{bank}/perfprep-*")):
+        for d in sorted(glob.glob(bank + "/perfprep-*")):
             p = os.path.join(d, "tests", "test.sh")
             if not os.path.exists(p):
                 continue
-            text = open(p, errors="ignore").read()
-            new, what = fix(text)
-            if new == text:
+            original = open(p, errors="ignore").read()
+            if CANON in resolved(original):
+                skipped += 1
                 continue
-            if not dry:
-                open(p, "w").write(new)
-            n += 1
-            print(f"  {bank:<20} {os.path.basename(d):<50} {what[:70]}")
-    print(f"\n  {n} verifiers repointed" + (" (dry run)" if dry else ""))
+            new, changed = repoint(original)
+            if not changed:
+                unknown += 1
+                print("  ?  " + bank + "/" + os.path.basename(d) + ": no reward path I can see")
+                continue
+            if dry:
+                fixed += 1
+                print("  ok " + bank + "/" + os.path.basename(d).ljust(50) + ", ".join(changed)[:60])
+                continue
+            open(p, "w").write(new)
+            # a repoint that does not parse is worse than the bug it fixes
+            if subprocess.run(["bash", "-n", p], capture_output=True).returncode != 0:
+                open(p, "w").write(original)
+                broken += 1
+                print("  !! " + bank + "/" + os.path.basename(d) + ": edit did not parse, reverted")
+                continue
+            fixed += 1
+            print("  ok " + bank + "/" + os.path.basename(d).ljust(50) + ", ".join(changed)[:60])
+    print("\n  %d repointed, %d already correct, %d reverted, %d unrecognised%s"
+          % (fixed, skipped, broken, unknown, " (dry run)" if dry else ""))
 
 
 if __name__ == "__main__":

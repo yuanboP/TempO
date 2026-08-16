@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-mkdir -p /logs/verifier
 set -u
 
 test_dir="$(cd "$(dirname "$0")" && pwd)"
 cd /workspace/sglang
-printf '0.0\n' > "/logs/verifier/reward.txt"
+printf '0.0\n' > /workspace/reward.txt
 
 output_file="$(mktemp)"
 status=0
@@ -25,7 +24,7 @@ fi
 
 printf '%s\n' "$verdict"
 if [ "$verdict" = 'PASS(efficient)' ] && printf '%s\n' "$verdict" | grep -xq '^PASS(efficient)$'; then
-  printf '1.0\n' > "/logs/verifier/reward.txt"
+  printf '1.0\n' > /workspace/reward.txt
 fi
 
 rm -f "$output_file"

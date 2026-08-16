@@ -1,0 +1,28 @@
+schema_version = "1.3"
+
+[task]
+name = "perfprep-opentelemetry-contrib-lookup-csv-reload"
+description = "Add CSV file lookups and periodic file reloads to the OpenTelemetry lookup processor."
+
+[metadata]
+difficulty = "hard"
+category = "coding"
+language = "Go"
+tags = ["opentelemetry", "processor", "csv", "reload"]
+
+[agent]
+network_mode = "no-network"
+timeout_sec = 1200.0
+
+[verifier]
+network_mode = "no-network"
+timeout_sec = 300.0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+workdir = "/workspace/repo/processor/lookupprocessor"

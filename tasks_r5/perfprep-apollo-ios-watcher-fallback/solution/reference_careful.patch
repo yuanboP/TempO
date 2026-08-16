@@ -1,0 +1,77 @@
+diff --git a/Sources/Apollo/ApolloClient.swift b/Sources/Apollo/ApolloClient.swift
+index f2f0df72..58aff1e2 100644
+--- a/Sources/Apollo/ApolloClient.swift
++++ b/Sources/Apollo/ApolloClient.swift
+@@ -94,11 +94,13 @@ extension ApolloClient: ApolloClientProtocol {
+ 
+   public func watch<Query: GraphQLQuery>(query: Query,
+                                          cachePolicy: CachePolicy = .default,
++                                         refetchOnFailedUpdates: Bool = true,
+                                          context: RequestContext? = nil,
+                                          callbackQueue: DispatchQueue = .main,
+                                          resultHandler: @escaping GraphQLResultHandler<Query.Data>) -> GraphQLQueryWatcher<Query> {
+     let watcher = GraphQLQueryWatcher(client: self,
+                                       query: query,
++                                      refetchOnFailedUpdates: refetchOnFailedUpdates,
+                                       context: context,
+                                       callbackQueue: callbackQueue,
+                                       resultHandler: resultHandler)
+@@ -161,3 +163,23 @@ extension ApolloClient: ApolloClientProtocol {
+ }
+ 
+ 
++
++extension ApolloClient {
++  @available(*, deprecated,
++              renamed: "watch(query:cachePolicy:refetchOnFailedUpdates:context:callbackQueue:resultHandler:)")
++  public func watch<Query: GraphQLQuery>(
++    query: Query,
++    cachePolicy: CachePolicy = .default,
++    context: RequestContext? = nil,
++    callbackQueue: DispatchQueue = .main,
++    resultHandler: @escaping GraphQLResultHandler<Query.Data>
++  ) -> GraphQLQueryWatcher<Query> {
++    let watcher = GraphQLQueryWatcher(client: self,
++                                      query: query,
++                                      context: context,
++                                      callbackQueue: callbackQueue,
++                                      resultHandler: resultHandler)
++    watcher.fetch(cachePolicy: cachePolicy)
++    return watcher
++  }
++}
+diff --git a/Sources/Apollo/GraphQLQueryWatcher.swift b/Sources/Apollo/GraphQLQueryWatcher.swift
+index cc9eb3bc..fcd30400 100644
+--- a/Sources/Apollo/GraphQLQueryWatcher.swift
++++ b/Sources/Apollo/GraphQLQueryWatcher.swift
+@@ -9,6 +9,7 @@ import ApolloAPI
+ public final class GraphQLQueryWatcher<Query: GraphQLQuery>: Cancellable, ApolloStoreSubscriber {
+   weak var client: ApolloClientProtocol?
+   public let query: Query
++  public let refetchOnFailedUpdates: Bool
+   let resultHandler: GraphQLResultHandler<Query.Data>
+ 
+   private let callbackQueue: DispatchQueue
+@@ -40,11 +41,13 @@ public final class GraphQLQueryWatcher<Query: GraphQLQuery>: Cancellable, Apollo
+   ///   - resultHandler: The result handler to call with changes.
+   public init(client: ApolloClientProtocol,
+               query: Query,
++              refetchOnFailedUpdates: Bool = true,
+               context: RequestContext? = nil,
+               callbackQueue: DispatchQueue = .main,
+               resultHandler: @escaping GraphQLResultHandler<Query.Data>) {
+     self.client = client
+     self.query = query
++    self.refetchOnFailedUpdates = refetchOnFailedUpdates
+     self.resultHandler = resultHandler
+     self.callbackQueue = callbackQueue
+     self.context = context
+@@ -120,7 +123,7 @@ public final class GraphQLQueryWatcher<Query: GraphQLQuery>: Cancellable, Apollo
+             self.resultHandler(result)
+           }
+         case .failure:
+-          if self.fetching.cachePolicy != .returnCacheDataDontFetch {
++          if self.refetchOnFailedUpdates && self.fetching.cachePolicy != .returnCacheDataDontFetch {
+             // If the cache fetch is not successful, for instance if the data is missing, refresh from the server.
+             self.fetch(cachePolicy: .fetchIgnoringCacheData)
+           }

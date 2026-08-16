@@ -1,0 +1,121 @@
+diff --git a/lib/include/tree_sitter/api.h b/lib/include/tree_sitter/api.h
+index 264d405d..7ba31d6d 100644
+--- a/lib/include/tree_sitter/api.h
++++ b/lib/include/tree_sitter/api.h
+@@ -1101,6 +1101,22 @@ bool ts_query_cursor_set_byte_range(TSQueryCursor *self, uint32_t start_byte, ui
+  */
+ bool ts_query_cursor_set_point_range(TSQueryCursor *self, TSPoint start_point, TSPoint end_point);
+ 
++/**
++ * Set the byte range within which all matches must be fully contained.
++ *
++ * This will return `false` if the start byte is greater than the end byte,
++ * otherwise it will return `true`.
++ */
++bool ts_query_cursor_set_containing_byte_range(TSQueryCursor *self, uint32_t start_byte, uint32_t end_byte);
++
++/**
++ * Set the point range within which all matches must be fully contained.
++ *
++ * This will return `false` if the start point is greater than the end point,
++ * otherwise it will return `true`.
++ */
++bool ts_query_cursor_set_containing_point_range(TSQueryCursor *self, TSPoint start_point, TSPoint end_point);
++
+ /**
+  * Advance to the next match of the currently running query.
+  *
+diff --git a/lib/src/query.c b/lib/src/query.c
+index d1695549..8713feaa 100644
+--- a/lib/src/query.c
++++ b/lib/src/query.c
+@@ -322,6 +322,10 @@ struct TSQueryCursor {
+   uint32_t end_byte;
+   TSPoint start_point;
+   TSPoint end_point;
++  uint32_t containing_start_byte;
++  uint32_t containing_end_byte;
++  TSPoint containing_start_point;
++  TSPoint containing_end_point;
+   uint32_t next_state_id;
+   const TSQueryCursorOptions *query_options;
+   TSQueryCursorState query_state;
+@@ -3159,6 +3163,10 @@ TSQueryCursor *ts_query_cursor_new(void) {
+     .end_byte = UINT32_MAX,
+     .start_point = {0, 0},
+     .end_point = POINT_MAX,
++    .containing_start_byte = 0,
++    .containing_end_byte = UINT32_MAX,
++    .containing_start_point = {0, 0},
++    .containing_end_point = POINT_MAX,
+     .max_start_depth = UINT32_MAX,
+     .operation_count = 0,
+   };
+@@ -3287,6 +3295,50 @@ bool ts_query_cursor_set_point_range(
+   return true;
+ }
+ 
++bool ts_query_cursor_set_containing_byte_range(
++  TSQueryCursor *self,
++  uint32_t start_byte,
++  uint32_t end_byte
++) {
++  if (end_byte == 0) end_byte = UINT32_MAX;
++  if (start_byte > end_byte) return false;
++  self->containing_start_byte = start_byte;
++  self->containing_end_byte = end_byte;
++  return true;
++}
++
++bool ts_query_cursor_set_containing_point_range(
++  TSQueryCursor *self,
++  TSPoint start_point,
++  TSPoint end_point
++) {
++  if (end_point.row == 0 && end_point.column == 0) end_point = POINT_MAX;
++  if (point_gt(start_point, end_point)) return false;
++  self->containing_start_point = start_point;
++  self->containing_end_point = end_point;
++  return true;
++}
++
++static bool ts_query_cursor__state_is_within_containing_range(
++  TSQueryCursor *self,
++  const QueryState *state
++) {
++  const CaptureList *captures = capture_list_pool_get(
++    &self->capture_list_pool,
++    state->capture_list_id
++  );
++  for (unsigned i = 0; i < captures->size; i++) {
++    TSNode node = array_get(captures, i)->node;
++    if (
++      ts_node_start_byte(node) < self->containing_start_byte ||
++      ts_node_end_byte(node) > self->containing_end_byte ||
++      point_lt(ts_node_start_point(node), self->containing_start_point) ||
++      point_gt(ts_node_end_point(node), self->containing_end_point)
++    ) return false;
++  }
++  return true;
++}
++
+ // Search through all of the in-progress states, and find the captured
+ // node that occurs earliest in the document.
+ static bool ts_query_cursor__first_in_progress_capture(
+@@ -4172,9 +4224,14 @@ static inline bool ts_query_cursor__advance(
+                 LOG("  defer finishing pattern %u\n", state->pattern_index);
+               } else {
+                 LOG("  finish pattern %u\n", state->pattern_index);
+-                array_push(&self->finished_states, *state);
++                bool is_within_range = ts_query_cursor__state_is_within_containing_range(self, state);
++                if (is_within_range) {
++                  array_push(&self->finished_states, *state);
++                  did_match = true;
++                } else {
++                  capture_list_pool_release(&self->capture_list_pool, state->capture_list_id);
++                }
+                 array_erase(&self->states, (uint32_t)(state - self->states.contents));
+-                did_match = true;
+                 j--;
+               }
+             }

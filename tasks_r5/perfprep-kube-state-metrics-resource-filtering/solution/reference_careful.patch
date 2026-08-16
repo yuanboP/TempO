@@ -1,0 +1,246 @@
+diff --git a/internal/store/builder.go b/internal/store/builder.go
+index 8cdf11d..890550a 100644
+--- a/internal/store/builder.go
++++ b/internal/store/builder.go
+@@ -286,7 +286,7 @@ func (b *Builder) Build() metricsstore.MetricsWriterList {
+ 		if ok {
+ 			stores := cacheStoresToMetricStores(constructor(b))
+ 			activeStoreNames = append(activeStoreNames, c)
+-			metricsWriters = append(metricsWriters, metricsstore.NewMetricsWriter(stores...))
++			metricsWriters = append(metricsWriters, metricsstore.NewMetricsWriter(c, stores...))
+ 		}
+ 	}
+ 
+diff --git a/pkg/metrics_store/metrics_store_test.go b/pkg/metrics_store/metrics_store_test.go
+index 7951496..1e534ff 100644
+--- a/pkg/metrics_store/metrics_store_test.go
++++ b/pkg/metrics_store/metrics_store_test.go
+@@ -70,7 +70,7 @@ func TestObjectsSameNameDifferentNamespaces(t *testing.T) {
+ 	}
+ 
+ 	w := strings.Builder{}
+-	mw := NewMetricsWriter(ms)
++	mw := NewMetricsWriter("test", ms)
+ 	err := mw.WriteAll(&w)
+ 	if err != nil {
+ 		t.Fatalf("failed to write metrics: %v", err)
+diff --git a/pkg/metrics_store/metrics_writer.go b/pkg/metrics_store/metrics_writer.go
+index 9034b0b..713e14b 100644
+--- a/pkg/metrics_store/metrics_writer.go
++++ b/pkg/metrics_store/metrics_writer.go
+@@ -37,13 +37,15 @@ type MetricsWriterList []*MetricsWriter
+ // metrics with the same name coming from different stores end up grouped together.
+ // It also ensures that the metric headers are only written out once.
+ type MetricsWriter struct {
+-	stores []*MetricsStore
++	stores       []*MetricsStore
++	ResourceName string
+ }
+ 
+ // NewMetricsWriter creates a new MetricsWriter.
+-func NewMetricsWriter(stores ...*MetricsStore) *MetricsWriter {
++func NewMetricsWriter(resourceName string, stores ...*MetricsStore) *MetricsWriter {
+ 	return &MetricsWriter{
+-		stores: stores,
++		stores:       stores,
++		ResourceName: resourceName,
+ 	}
+ }
+ 
+diff --git a/pkg/metrics_store/metrics_writer_test.go b/pkg/metrics_store/metrics_writer_test.go
+index 826e033..dd7b56e 100644
+--- a/pkg/metrics_store/metrics_writer_test.go
++++ b/pkg/metrics_store/metrics_writer_test.go
+@@ -87,7 +87,7 @@ func TestWriteAllWithSingleStore(t *testing.T) {
+ 		}
+ 	}
+ 
+-	multiNsWriter := NewMetricsWriter(store)
++	multiNsWriter := NewMetricsWriter("test", store)
+ 	w := strings.Builder{}
+ 	err := multiNsWriter.WriteAll(&w)
+ 	if err != nil {
+@@ -199,7 +199,7 @@ func TestWriteAllWithMultipleStores(t *testing.T) {
+ 		}
+ 	}
+ 
+-	multiNsWriter := NewMetricsWriter(s1, s2)
++	multiNsWriter := NewMetricsWriter("test", s1, s2)
+ 	w := strings.Builder{}
+ 	err := multiNsWriter.WriteAll(&w)
+ 	if err != nil {
+@@ -253,7 +253,7 @@ func TestWriteAllWithEmptyStores(t *testing.T) {
+ 	}
+ 	store := NewMetricsStore([]string{"Info 1 about services", "Info 2 about services"}, genFunc)
+ 
+-	multiNsWriter := NewMetricsWriter(store)
++	multiNsWriter := NewMetricsWriter("test", store)
+ 	w := strings.Builder{}
+ 	err := multiNsWriter.WriteAll(&w)
+ 	if err != nil {
+@@ -354,7 +354,7 @@ func TestSanitizeHeaders(t *testing.T) {
+ 	}
+ 
+ 	for _, testcase := range testcases {
+-		writer := NewMetricsWriter(NewMetricsStore(testcase.headers, nil))
++		writer := NewMetricsWriter("test", NewMetricsStore(testcase.headers, nil))
+ 		t.Run(testcase.name, func(t *testing.T) {
+ 			SanitizeHeaders(testcase.contentType, MetricsWriterList{writer})
+ 			if !reflect.DeepEqual(testcase.expectedHeaders, writer.stores[0].headers) {
+@@ -401,7 +401,7 @@ func BenchmarkSanitizeHeaders(b *testing.B) {
+ 				headers = append(headers, fmt.Sprintf("# HELP foo_%d foo_help\n# TYPE foo_%d info", j, j))
+ 			}
+ 		}
+-		writer := NewMetricsWriter(NewMetricsStore(headers, nil))
++		writer := NewMetricsWriter("test", NewMetricsStore(headers, nil))
+ 		b.Run(benchmark.name, func(b *testing.B) {
+ 			for i := 0; i < b.N; i++ {
+ 				SanitizeHeaders(benchmark.contentType, MetricsWriterList{writer})
+diff --git a/pkg/metricshandler/metrics_handler.go b/pkg/metricshandler/metrics_handler.go
+index 8e1dfef..4adc88f 100644
+--- a/pkg/metricshandler/metrics_handler.go
++++ b/pkg/metricshandler/metrics_handler.go
+@@ -221,7 +221,21 @@ func (m *MetricsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 
+ 	m.metricsWriters = metricsstore.SanitizeHeaders(contentType, m.metricsWriters)
++
++	requestedResources := parseResources(r.URL.Query()["resources"])
++	excludedResources := parseResources(r.URL.Query()["exclude_resources"])
++
+ 	for _, w := range m.metricsWriters {
++		if requestedResources != nil {
++			if _, ok := requestedResources[w.ResourceName]; !ok {
++				continue
++			}
++		}
++		if excludedResources != nil {
++			if _, ok := excludedResources[w.ResourceName]; ok {
++				continue
++			}
++		}
+ 		err := w.WriteAll(writer)
+ 		if err != nil {
+ 			klog.ErrorS(err, "Failed to write metrics")
+@@ -245,6 +259,22 @@ func (m *MetricsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+ 	}
+ }
+ 
++func parseResources(params []string) map[string]struct{} {
++	if params == nil {
++		return nil
++	}
++	resMap := make(map[string]struct{})
++	for _, p := range params {
++		for _, res := range strings.Split(p, ",") {
++			res = strings.TrimSpace(res)
++			if res != "" {
++				resMap[res] = struct{}{}
++			}
++		}
++	}
++	return resMap
++}
++
+ func shardingSettingsFromStatefulSet(ss *appsv1.StatefulSet, podName string) (nominal int32, totalReplicas int, err error) {
+ 	nominal, err = detectNominalFromPod(ss.Name, podName)
+ 	if err != nil {
+diff --git a/pkg/metricshandler/metrics_handler_test.go b/pkg/metricshandler/metrics_handler_test.go
+new file mode 100644
+index 0000000..7fe02ab
+--- /dev/null
++++ b/pkg/metricshandler/metrics_handler_test.go
+@@ -0,0 +1,80 @@
++/*
++Copyright 2026 The Kubernetes Authors All rights reserved.
++
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++
++    http://www.apache.org/licenses/LICENSE-2.0
++
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++package metricshandler
++
++import (
++	"reflect"
++	"testing"
++)
++
++func TestParseResources(t *testing.T) {
++	tests := []struct {
++		name     string
++		params   []string
++		expected map[string]struct{}
++	}{
++		{
++			name:     "nil params",
++			params:   nil,
++			expected: nil,
++		},
++		{
++			name:     "empty params",
++			params:   []string{},
++			expected: map[string]struct{}{},
++		},
++		{
++			name:     "single resource",
++			params:   []string{"pods"},
++			expected: map[string]struct{}{"pods": {}},
++		},
++		{
++			name:     "comma separated resources",
++			params:   []string{"pods,deployments"},
++			expected: map[string]struct{}{"pods": {}, "deployments": {}},
++		},
++		{
++			name:     "multiple params strings",
++			params:   []string{"pods", "deployments"},
++			expected: map[string]struct{}{"pods": {}, "deployments": {}},
++		},
++		{
++			name:     "mixed comma and multiple params",
++			params:   []string{"pods,services", "deployments"},
++			expected: map[string]struct{}{"pods": {}, "services": {}, "deployments": {}},
++		},
++		{
++			name:     "whitespace handling",
++			params:   []string{" pods , deployments "},
++			expected: map[string]struct{}{"pods": {}, "deployments": {}},
++		},
++		{
++			name:     "empty strings in split",
++			params:   []string{"pods,,deployments"},
++			expected: map[string]struct{}{"pods": {}, "deployments": {}},
++		},
++	}
++
++	for _, tt := range tests {
++		t.Run(tt.name, func(t *testing.T) {
++			got := parseResources(tt.params)
++			if !reflect.DeepEqual(got, tt.expected) {
++				t.Errorf("parseResources() = %v, want %v", got, tt.expected)
++			}
++		})
++	}
++}
+diff --git a/tests/lib/lib_test.go b/tests/lib/lib_test.go
+index 0926fc9..5b12d77 100644
+--- a/tests/lib/lib_test.go
++++ b/tests/lib/lib_test.go
+@@ -55,7 +55,7 @@ func TestAsLibrary(t *testing.T) {
+ 	time.Sleep(time.Second)
+ 
+ 	w := strings.Builder{}
+-	mw := metricsstore.NewMetricsWriter(c)
++	mw := metricsstore.NewMetricsWriter("test", c)
+ 	err = mw.WriteAll(&w)
+ 	if err != nil {
+ 		t.Fatalf("failed to write metrics: %v", err)

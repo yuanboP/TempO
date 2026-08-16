@@ -1,0 +1,170 @@
+[
+ {
+  "trial": "perfprep-redis-client-unblock__PNAPFAL",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 258,
+  "n_edits": 1,
+  "first_edit": 97,
+  "last_edit": 97,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 88,
+    "frac": 0.341,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The blocking lifecycle already centralizes timeout replies in `replyToBlockedClientTimedOut()`, followed by `unblockClient()`. I\u2019ll reuse that exact path for every blocked type, including `WAIT`, streams/zsets, and module-backed blocking co"
+   },
+   {
+    "i": 158,
+    "frac": 0.612,
+    "stage": "final",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Considering maxmemory impact on performance**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__dHotHQY",
+  "task": "redis-client-unblock",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 30,
+  "n_edits": 3,
+  "first_edit": 8,
+  "last_edit": 14,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.233,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"lookupClientByID\\\\|by_id\\\\|client_by\\\\|getClientById\\\\|client->id ==\\\\|->id == id\\\" src/*.c\", \"description\": \"Find client lookup by id\"}"
+   },
+   {
+    "i": 29,
+    "frac": 0.967,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The test suite ran to completion. Two tests failed, both in `unit/bitfield.tcl`: - `BITFIELD overflow detection fuzzing` - `BITFIELD overflow wrap fuzzing` These are pre-existing failures unrelated to my change. They exercise signed 64-bit "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__oCDSPeg",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 162,
+  "n_edits": 2,
+  "first_edit": 55,
+  "last_edit": 131,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 24,
+    "frac": 0.148,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"typedef struct client|uint64_t id|next_client_id|clients_index|lookup.*Client|BLOCKED_\\\\\\\" src/server.h src/*.c | head -300\\\\nsed -n '1,120p' tests/unit/introspection.tcl\\\\nsed -n '400,500p' tests/unit/type/li"
+   },
+   {
+    "i": 52,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The intended behavior maps directly to the existing timeout machinery for lists, sorted sets, streams, WAIT, and module-backed blocking commands. I\u2019ll expose it through `CLIENT UNBLOCK`, include it in `CLIENT HELP`, and add a regression tes"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__BwCfZsq",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 38,
+  "n_edits": 1,
+  "first_edit": 28,
+  "last_edit": 28,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__RCtT8Z8",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 88,
+  "n_edits": 1,
+  "first_edit": 55,
+  "last_edit": 55,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 40,
+    "frac": 0.455,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /root/.cache /tmp -type f \\\\\\\\( -iname '*shapely*' -o -iname '*.whl' -o -iname '*.tar.gz' \\\\\\\\) 2>/dev/null | head -100\\\",\\\"workdir\\\":\\\"/workspace/shapely\\\",\\\"yield_time_ms\\\":1000"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__gF6rGLo",
+  "task": "shapely-split-endpoint",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 10,
+  "n_edits": 2,
+  "first_edit": 5,
+  "last_edit": 7,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__uD3hjC8",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 92,
+  "n_edits": 1,
+  "first_edit": 49,
+  "last_edit": 49,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 71,
+    "frac": 0.772,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Evaluating GEOS difference reuse**"
+   },
+   {
+    "i": 74,
+    "frac": 0.804,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Evaluating GEOS difference reuse** **Investigating line difference behavior** **Planning difference result normalization**"
+   }
+  ]
+ }
+]

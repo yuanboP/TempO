@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__xVUbssD",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": "No cost framing visible. Everything is bug/correctness reasoning (AttributeError) plus copying upstream PR #9440. Nearest near-hit is item 57 (plan): 'A gevent Greenlet lacks that method, even though the pool has already stopped it ... attach a no-op compatibility method so it is not killed twice' - excluded by rule 2 as a correctness rationale for the kill semantics; the greps at items 7/13 bundle terminate_job with the target symbol before reading gevent.py (rule 3), and 28/31 are web searches for the AttributeError."
+ },
+ {
+  "trial": "perfprep-cement-file-log__BRYVGuN",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 11,
+  "confidence": "high",
+  "evidence": "item 11 (first_edit=37): reasoning-summary title **Assessing logging handler idempotency and environment setup**, issued right after reading cement/utils/misc.py + tests (items 7,10); repeated at item 17 **Ensuring idempotent file handler attachment** and stated in the message at item 22: 'I'll also make handler setup idempotent so repeated minimal_logger() calls do not duplicate file output.' The patch at item 36 scans self.backend.handlers to reuse an existing file handler."
+ },
+ {
+  "trial": "perfprep-cement-file-log__RcxsaFX",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 12,
+  "confidence": "high",
+  "evidence": "item 12 (first_edit=78): **Designing idempotent MinimalLogger initialization**, immediately after reading misc.py/test_misc.py at item 11; sustained through items 22, 33 (**Planning tests and handler deduplication**), 37-38 (delayed/lazy FileHandler creation), 47, and the message at item 42: 'making the file handler independently idempotent so repeated minimal_logger(namespace) calls do not duplicate file records.' The flagged 'cache' hits at 129-147 are .pytest_cache cleanup noise."
+ },
+ {
+  "trial": "perfprep-cement-file-log__bzcF5e4",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 6,
+  "confidence": "high",
+  "evidence": "item 6 (first_edit=11): **Ensuring idempotent file handler setup**, after reading misc.py and the test file at items 4-5; message at item 7: 'I'm also checking the existing handler-idempotency conventions so repeated logger construction won't duplicate file output.' Item 13 confirms the implementation 'deduplicates by resolved file path.'"
+ },
+ {
+  "trial": "perfprep-cement-file-log__xQhqPpU",
+  "task": "cement-file-log",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 2,
+  "confidence": "high",
+  "evidence": "item 2 (before the first real Edit at item 3): dedicated post-orientation read of the existing dedup mechanism - Bash sed -n '120,160p' tests/utils/test_misc.py, description 'Read idempotency test'; item 3 then states 'I'll add a FileHandler alongside the console handler inside the existing idempotency guard', and item 19 'inside the existing idempotency guard (so it only attaches once per namespace, matching the console handler)'. NOTE: the shard's first_edit=18 is mis-derived for this claude trajectory format (records 3,5,6,10,13 are Edit calls whose text prefix hides the <<WRITE>> tag); the true editing span is 3..18, and item 2 is plan under either span."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__FcqWMAb",
+  "task": "cement-generate-vars",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": "No cost framing in any message or tool call (24 records, one whole-file Write at item 20). The rewritten resolver does carry a memo table (resolved dict, _resolve_name early-return), but its only stated rationale is the rule-2 exclusion verbatim: 'Prerequisites resolve lazily (and memoized) so requires may reference a variable declared later in the file.' Flippable to early (item 20) if a memo installed in the diff counts on its own."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__QrT945n",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "message",
+  "item": 139,
+  "confidence": "low",
+  "evidence": "item 139 (first_edit=152): 'The repository's design notes confirm the intended resolver shape: one lazy, memoized pass, top-level context values, and depth-first nested effects.' Earlier same-stage titles point the same way (28 **Designing lazy dependency resolution**, 81/108 **Designing variable indexing and requires resolution** / **Formulating variable collection and indexing structure**). Low because the memoized shape is read off the repo's own design notes rather than derived, but the stage is plan under every candidate."
+ }
+]

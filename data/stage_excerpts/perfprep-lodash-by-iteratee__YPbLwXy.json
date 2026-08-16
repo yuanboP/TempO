@@ -1,0 +1,94 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__YPbLwXy",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 116,
+ "n_edits": 7,
+ "first_edit": 32,
+ "last_edit": 96,
+ "n_hits": 10,
+ "n_shown": 10,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.017,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 16,
+   "frac": 0.138,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "**Verifying NaN handling in baseIndexOf**"
+  },
+  {
+   "i": 17,
+   "frac": 0.147,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "**Planning lodash baseDifferenceBy implementation** **Verifying NaN handling in baseIndexOf**"
+  },
+  {
+   "i": 31,
+   "frac": 0.267,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function baseDifference(array, values) {\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**\\\\n+ * The base implementation of `_.differenceBy` without support f"
+  },
+  {
+   "i": 32,
+   "frac": 0.276,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-0bca3bee-7a3d-468d-b90b-553e9496c134\", \"turn_id\": \"019f90f8-f23a-71e2-81c1-82419b8ff202\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 35,
+   "frac": 0.302,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var intersection = restParam(function(arrays) {\\\\n@@\\\\n return result;\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.intersection` except that it "
+  },
+  {
+   "i": 36,
+   "frac": 0.31,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-02b816f6-c5aa-4c83-8c08-188da7a54747\", \"turn_id\": \"019f90f8-f23a-71e2-81c1-82419b8ff202\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 39,
+   "frac": 0.336,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var union = restParam(function(arrays) {\\\\n return baseUniq(baseFlatten(arrays, false, true));\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.union"
+  },
+  {
+   "i": 40,
+   "frac": 0.345,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-6ce2a8a6-ba85-4ee1-8e38-712716b8298d\", \"turn_id\": \"019f90f8-f23a-71e2-81c1-82419b8ff202\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 47,
+   "frac": 0.405,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "The implementations are now in place, including in-place reconstruction for `pullAllBy` so it returns the same mutated array object. I\u2019m moving to verification now; the key checks are shorthand criteria, NaN/SameValueZero behavior, duplicat"
+  }
+ ]
+}

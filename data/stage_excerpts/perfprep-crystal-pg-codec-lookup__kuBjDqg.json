@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__kuBjDqg",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 56,
+ "n_edits": 3,
+ "first_edit": 29,
+ "last_edit": 41,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.054,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 5,
+   "frac": 0.089,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll locate the existing codec-discovery helpers and build typing, add the lookup without disturbing discovery, then run the package\u2019s type/build check."
+  },
+  {
+   "i": 20,
+   "frac": 0.357,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning PgCodec lookup helper addition**"
+  },
+  {
+   "i": 26,
+   "frac": 0.464,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the codec registry assembly in `PgCodecsPlugin`; the lookup belongs alongside `allPgCodecs`, after its full reachability walk. It will match `extensions.pg` identity and normalise missing/null service metadata to `main`."
+  },
+  {
+   "i": 28,
+   "frac": 0.5,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ /**\\\\n+ * Gets a PostgreSQL codec by "
+  }
+ ]
+}

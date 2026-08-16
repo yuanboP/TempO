@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__BfJiU73",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "max",
+ "n_items": 212,
+ "n_edits": 4,
+ "first_edit": 79,
+ "last_edit": 165,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.014,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 7,
+   "frac": 0.033,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll locate the build interface and existing codec lookup helpers, then add the typed database-name lookup without changing codec discovery."
+  },
+  {
+   "i": 33,
+   "frac": 0.156,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Inspecting index interface details**"
+  },
+  {
+   "i": 78,
+   "frac": 0.368,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ getPgCodecByDatabaseName(\\\\n+ service"
+  },
+  {
+   "i": 79,
+   "frac": 0.373,
+   "stage": "early",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1ae9da8a-39d9-4559-9c84-96b18aec444d\", \"turn_id\": \"019f8de2-395d-7d41-b89a-f81d57a91f1e\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/crystal/graphile-build/graphile-"
+  },
+  {
+   "i": 158,
+   "frac": 0.745,
+   "stage": "late",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The type build initially caught that the build hook receives a partial build object; I corrected that by closing over the newly created codec set. I also added focused coverage for explicit services, the implicit `main` service, and the loo"
+  },
+  {
+   "i": 193,
+   "frac": 0.91,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Finalizing codec lookup logic**"
+  },
+  {
+   "i": 195,
+   "frac": 0.92,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning typed schema-build helper implementation** **Finalizing codec lookup logic** **Verifying runtime codec serviceName handling**"
+  },
+  {
+   "i": 210,
+   "frac": 0.991,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Implemented the typed codec lookup in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:66). It searches existing discovered codecs, treats missing/null service metadata as `main`, and rep"
+  }
+ ]
+}

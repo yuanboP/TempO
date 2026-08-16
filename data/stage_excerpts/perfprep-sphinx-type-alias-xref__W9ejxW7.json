@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__W9ejxW7",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "high",
+ "n_items": 111,
+ "n_edits": 3,
+ "first_edit": 65,
+ "last_edit": 95,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 62,
+   "frac": 0.559,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the narrow upstream-compatible resolver shape: only when a `class` lookup has no match, retry as `data`, then `attr`; existing class matches and the longstanding property fallbacks retain priority. I\u2019m adding an integration test tha"
+  },
+  {
+   "i": 64,
+   "frac": 0.577,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n @pytest.mark.sphinx('html', testroot='domain-py')\\n def test_resolve_xref_for_properties(app):\\n app.build(force_all=True)\\n@@\\n ) in c"
+  },
+  {
+   "i": 69,
+   "frac": 0.622,
+   "stage": "early",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+  },
+  {
+   "i": 70,
+   "frac": 0.631,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_KTQDS5Ko4OMacV1nOH0jUh9Q\", \"turn_id\": \"019f8f86-22b4-7b32-932f-0e1ae8e9f15f\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__init__.py\\n\","
+  }
+ ]
+}

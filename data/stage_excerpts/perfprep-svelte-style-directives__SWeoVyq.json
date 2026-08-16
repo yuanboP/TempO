@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__SWeoVyq",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 185,
+ "n_edits": 11,
+ "first_edit": 73,
+ "last_edit": 179,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 31,
+   "frac": 0.168,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '900,960p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\nrg -n \\\\\\\"add_classes\\\\\\\\(|add_styles\\\\\\\\(\\\\\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\"
+  },
+  {
+   "i": 64,
+   "frac": 0.346,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nconst { compile } = require('./compiler.js');\\\\nconst fs=require('fs');\\\\nfor(const d of ['inline-style-optimized','inline-style-without-updates']) {\\\\n const code=co"
+  },
+  {
+   "i": 123,
+   "frac": 0.665,
+   "stage": "mid",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Clarifying SSR style attribute duplication behavior**"
+  },
+  {
+   "i": 124,
+   "frac": 0.67,
+   "stage": "mid",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Updating SSR test expectations for styles** **Clarifying SSR style attribute duplication behavior**"
+  }
+ ]
+}

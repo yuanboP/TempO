@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__DAXgo3K",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 86,
+ "n_edits": 2,
+ "first_edit": 53,
+ "last_edit": 77,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.035,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 7,
+   "frac": 0.081,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll locate the existing codec-discovery API and its build typings, add the typed lookup without changing discovery, then run the package\u2019s relevant build/type check."
+  },
+  {
+   "i": 29,
+   "frac": 0.337,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Requesting rest index metadata**"
+  },
+  {
+   "i": 32,
+   "frac": 0.372,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning PgCodecsPlugin interface and lookup**"
+  },
+  {
+   "i": 34,
+   "frac": 0.395,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning PgCodecsPlugin interface and lookup** **Designing schema build sequence for PgCodecsPlugin**"
+  },
+  {
+   "i": 50,
+   "frac": 0.581,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the consolidated `build.allPgCodecs` set, which already includes registry codecs and nested array/domain/range/attribute codecs. I\u2019ll base the lookup on that set so no discovery or registration logic changes."
+  },
+  {
+   "i": 52,
+   "frac": 0.605,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+\\\\n+ /**\\\\n+ * Returns the codec for t"
+  }
+ ]
+}

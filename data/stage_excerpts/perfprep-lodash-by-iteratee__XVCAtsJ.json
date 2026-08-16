@@ -1,0 +1,254 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__XVCAtsJ",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 328,
+ "n_edits": 18,
+ "first_edit": 114,
+ "last_edit": 298,
+ "n_hits": 32,
+ "n_shown": 30,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.006,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 10,
+   "frac": 0.03,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function (difference|intersection|pullAll|union|xor|isArrayLike|isObjectLike)|difference|intersection|pullAll|union|xor|isArrayLikeObject|baseDifference|baseUniq|baseFlatten|arra"
+  },
+  {
+   "i": 25,
+   "frac": 0.076,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "The repository is Lodash 3.10.1, whose internals already support shorthand iteratees and optimized uniqueness checks but do not expose these requested methods. I\u2019m aligning the new implementations with this codebase\u2019s argument conventions a"
+  },
+  {
+   "i": 68,
+   "frac": 0.207,
+   "stage": "plan",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Identifying bug with caches array initialization**"
+  },
+  {
+   "i": 69,
+   "frac": 0.21,
+   "stage": "plan",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Planning helper function restructuring** **Identifying bug with caches array initialization**"
+  },
+  {
+   "i": 71,
+   "frac": 0.216,
+   "stage": "plan",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing duplicate detection with conditional cache**"
+  },
+  {
+   "i": 72,
+   "frac": 0.22,
+   "stage": "plan",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Preserving original primary array while normalizing others** **Optimizing duplicate detection with conditional cache**"
+  },
+  {
+   "i": 73,
+   "frac": 0.223,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Refactoring seen cache initialization**"
+  },
+  {
+   "i": 74,
+   "frac": 0.226,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Clarifying cache creation and index checks**"
+  },
+  {
+   "i": 75,
+   "frac": 0.229,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Refactoring seen cache initialization** **Clarifying cache creation and index checks**"
+  },
+  {
+   "i": 76,
+   "frac": 0.232,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function cacheIndexOf|function SetCache|function cachePush|function MapCache\\\\\\\" lodash.js | head -30; sed -n '1780,1885p' lodash.js\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_m"
+  },
+  {
+   "i": 77,
+   "frac": 0.235,
+   "stage": "plan",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Designing intersectionBy without caches**"
+  },
+  {
+   "i": 79,
+   "frac": 0.241,
+   "stage": "plan",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Designing intersectionBy without caches** **Planning pullAllBy method with mutation**"
+  },
+  {
+   "i": 113,
+   "frac": 0.345,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- * @param {Array} values The values to exclude.\\\\n+ * @param {Array} values The values to exclude.\\\\n+ * @param {Function} [iteratee] The iteratee i"
+  },
+  {
+   "i": 114,
+   "frac": 0.348,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-87313595-6f8e-40d3-8342-5831f0d7e6f5\", \"turn_id\": \"019f916a-ae2d-7cc1-8277-85c168b6e354\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 120,
+   "frac": 0.366,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var difference = restParam(function(array, values) {\\\\n return (isObject(array) && isArrayLike(array))\\\\n ? baseDifference(array, baseFlatten(values"
+  },
+  {
+   "i": 121,
+   "frac": 0.369,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-34430476-2f6f-4221-aedc-e56f005a23a9\", \"turn_id\": \"019f916a-ae2d-7cc1-8277-85c168b6e354\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 154,
+   "frac": 0.47,
+   "stage": "early",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Reviewing baseIntersection caching logic**"
+  },
+  {
+   "i": 156,
+   "frac": 0.476,
+   "stage": "early",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Reviewing baseIntersection caching logic** **Validating difference and pullAllBy behaviors**"
+  },
+  {
+   "i": 193,
+   "frac": 0.588,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Investigating duplicate array patch issue**"
+  },
+  {
+   "i": 195,
+   "frac": 0.595,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Inspecting duplicate uniq entries**"
+  },
+  {
+   "i": 198,
+   "frac": 0.604,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Fixing duplicate output overlap**"
+  },
+  {
+   "i": 250,
+   "frac": 0.762,
+   "stage": "late",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Reviewing lint and intersection cache logic**"
+  },
+  {
+   "i": 252,
+   "frac": 0.768,
+   "stage": "late",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Reviewing lint and intersection cache logic** **Analyzing edge cases in array methods**"
+  },
+  {
+   "i": 259,
+   "frac": 0.79,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function pullAllBy(array, values, iteratee) {\\\\n if (!(array && array.length)) {\\\\n return array;\\\\n }\\\\n- var result = baseDifference(\\\\n- array,\\\\"
+  },
+  {
+   "i": 260,
+   "frac": 0.793,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-08908a95-3d6b-424f-87fa-61064286e9b5\", \"turn_id\": \"019f916a-ae2d-7cc1-8277-85c168b6e354\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 273,
+   "frac": 0.832,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (!length) {\\\\n return result;\\\\n }\\\\n if (iteratee) {\\\\n- values = arrayMap(values, iteratee);\\\\n+ values = arrayMap(values, function(value) {\\\\n"
+  },
+  {
+   "i": 285,
+   "frac": 0.869,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Inspecting duplicate detection logic**"
+  },
+  {
+   "i": 311,
+   "frac": 0.948,
+   "stage": "final",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "Validation is clean so far: lint passes, the full legacy suite passes after accounting for the expanded API, and an additional assertion script covers `arguments` inputs, shorthand criteria, NaN, duplicates, ordering, mutation, and sparse-a"
+  },
+  {
+   "i": 326,
+   "frac": 0.994,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Implemented and exported: - `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, `xorBy` - `isArrayLikeObject` Added iteratee shorthand support, original-element preservation, ordering/duplicate semantics, and in-place `pullAllBy` muta"
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-cement-file-log__iaGskJR",
+ "task": "cement-file-log",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 21,
+ "n_edits": 7,
+ "first_edit": 3,
+ "last_edit": 17,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.143,
+   "stage": "early",
+   "cue": "backend.handlers",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/cement/utils/misc.py\", \"old_string\": \" if _enabled is True:\\n # framework and extensions only log to debug\\n console.setLevel(logging.DEBUG)\\n self.backend.setLevel(logging.DEB"
+  },
+  {
+   "i": 7,
+   "frac": 0.333,
+   "stage": "early",
+   "cue": "backend.handlers",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\", \"new_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) "
+  },
+  {
+   "i": 8,
+   "frac": 0.381,
+   "stage": "mid",
+   "cue": "backend.handlers",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\\n\\n\\ndef test_wrap_str():\", \"new_string\": \" misc.minimal_logger(ns)\\n ass"
+  },
+  {
+   "i": 10,
+   "frac": 0.476,
+   "stage": "mid",
+   "cue": "backend.handlers",
+   "kind": "mechanism",
+   "text": "<<WRITE>> File ends there without a trailing test_wrap_str (that's earlier in file, above this function). Let me just append at the end of file. Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": "
+  },
+  {
+   "i": 20,
+   "frac": 0.952,
+   "stage": "final",
+   "cue": "filehandler",
+   "kind": "mechanism",
+   "text": "All checks pass \u2014 `misc.py:90.65%` coverage output above was from an isolated single-module run; the full-suite coverage command confirms the same 31 pre-existing failures (memcached/redis/smtp need live services; version test expects a dev"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-cement-generate-vars__uKf83CH",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 137,
+ "n_edits": 8,
+ "first_edit": 38,
+ "last_edit": 122,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.029,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 41,
+   "frac": 0.299,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _generate(self, source: str, dest: str) -> None:\\\\n+ @staticmethod\\\\n+ def _condition_matches(value: Any, condition: Any)"
+  },
+  {
+   "i": 42,
+   "frac": 0.307,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-18945419-cc51-4468-a795-0ebba9419e25\", \"turn_id\": \"019f90f8-c9ed-7280-b1a8-7e9bbef46a1e\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

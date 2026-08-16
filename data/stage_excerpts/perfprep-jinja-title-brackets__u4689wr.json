@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-jinja-title-brackets__u4689wr",
+ "task": "jinja-title-brackets",
+ "model": "claude-fable-5",
+ "effort": "xhigh",
+ "n_items": 32,
+ "n_edits": 7,
+ "first_edit": 16,
+ "last_edit": 30,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 16,
+   "frac": 0.5,
+   "stage": "early",
+   "cue": "_word_re",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \"_word_re = re.compile(r'\\\\w+(?u)')\", \"new_string\": \"_word_re = re.compile(r'(?u)\\\\w+')\\n_word_beginning_split_re = re.compile(r'(?u)([-\\"
+  },
+  {
+   "i": 17,
+   "frac": 0.531,
+   "stage": "early",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \" rv = []\\n for item in re.compile(r'([-\\\\s]+)(?u)').split(soft_unicode(s)):\\n if not item:\\n continue\\n rv.append(item[0].upper() + item"
+  },
+  {
+   "i": 31,
+   "frac": 0.969,
+   "stage": "final",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "Done. The `title` filter now capitalizes words after all four opening bracket types, with regression tests and a changelog entry, verified by running the real test method. **Changes** - `jinja2/filters.py:24` \u2014 the split pattern used by `do"
+  }
+ ]
+}

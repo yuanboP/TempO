@@ -1,0 +1,94 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__94QuML2",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 121,
+ "n_edits": 3,
+ "first_edit": 77,
+ "last_edit": 115,
+ "n_hits": 10,
+ "n_shown": 10,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.083,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"pwd && rg --files -g 'AGENTS.md' -g '!*.pyc' -g '!node_modules' .. | sed -n '1,80p' && rg -n \\\\\\\"class TaskPool|gevent|terminate_job|on_apply|apply_target\\\\\\\" celery tests | sed -n '1,240p'\\\",\\\"workdir\\\":\\\"/workspace/ce"
+  },
+  {
+   "i": 11,
+   "frac": 0.091,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"find .. -name AGENTS.md -print; sed -n '1,240p' celery/concurrency/gevent.py; sed -n '1,230p' celery/concurrency/eventlet.py; find . -maxdepth 3 -type d | sed -n '1,120p'; rg -n \\\\\\\"concurrency.gevent|TaskPool.*gevent|t"
+  },
+  {
+   "i": 17,
+   "frac": 0.14,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"ls -la | sed -n '1,100p'; find .. -maxdepth 3 -type d -name .git -print; .venv/bin/python - <<'PY'\\\\nimport gevent\\\\nprint(gevent.kill)\\\\nPY\\\\nrg -n \\\\\\\"AttributeError|killable|_pool_map|normal result handle|result hand"
+  },
+  {
+   "i": 76,
+   "frac": 0.628,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/celery/t/unit/concurrency/test_gevent.py\\n@@\\n def test_terminate_job(self):\\n func = Mock()\\n pool = TaskPool(10)\\n pool.on_start()\\n- pool.on_apply(func)\\n+ result = pool.on_apply(fun"
+  },
+  {
+   "i": 77,
+   "frac": 0.636,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_uCQBLd1oLQzgqjOi90IWh46Q\", \"turn_id\": \"019f9bb3-4d74-7862-8966-3ff9c8a04da5\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/t/unit/concurrency/test_gevent.py\\n\","
+  },
+  {
+   "i": 78,
+   "frac": 0.645,
+   "stage": "early",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/pytest -q t/unit/concurrency/test_gevent.py::test_TaskPool::test_terminate_job\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":30000,\\\"max_output_tokens\\\":10000}\""
+  },
+  {
+   "i": 81,
+   "frac": 0.669,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\n@@\\n greenlet = self._quick_put(apply_timeout if timeout else apply_target,\\n target, args, kwargs, callback, accept_callback,\\n self.getpid, timeou"
+  },
+  {
+   "i": 82,
+   "frac": 0.678,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_YDqGeZFFhNBtTaHDiwznso5j\", \"turn_id\": \"019f9bb3-4d74-7862-8966-3ff9c8a04da5\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent.py\\n\", \"std"
+  },
+  {
+   "i": 91,
+   "frac": 0.752,
+   "stage": "mid",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,75p' celery/concurrency/base.py; .venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\nstopped = gevent.event.Event()\\\\n\\\\ndef target("
+  },
+  {
+   "i": 94,
+   "frac": 0.777,
+   "stage": "mid",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport signal\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\nstopped = gevent.event.Event()\\\\ncallback_values = []\\\\n\\\\ndef target():\\\\"
+  }
+ ]
+}

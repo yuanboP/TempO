@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-svelte-style-directives__mhR4uQo",
+ "task": "svelte-style-directives",
+ "model": "claude-opus-4-8",
+ "effort": "medium",
+ "n_items": 63,
+ "n_edits": 2,
+ "first_edit": 48,
+ "last_edit": 51,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 20,
+   "frac": 0.317,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|classes\\\\|add_classes\\\\|add_styles\\\\|class_dependencies\\\" src/compiler/compile/nodes/Element.ts src/compiler/compile/render_dom/wrappers/Element/index.ts | grep -iv \\\"css\\\\|stylesheet\\\\|StyleAtt"
+  },
+  {
+   "i": 21,
+   "frac": 0.333,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"DirectiveType\\\" src/compiler/interfaces.ts src/compiler/compile/nodes/interfaces.ts; echo \\\"===\\\"; grep -n \\\"set_style\\\\|add_styles\\\\|add_classes\\\" src/runtime/internal/dom.ts src/runtime/internal/ssr.t"
+  },
+  {
+   "i": 33,
+   "frac": 0.524,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"set_style\\\\|toggle_class\\\\|add_styles\\\\|add_classes\\\\|StyleDirective\\\" src/runtime/internal/index.ts src/compiler/interfaces.ts; echo \\\"=== ssr exports style handlers list ===\\\"; grep -rn \\\"add_styles\\\\"
+  },
+  {
+   "i": 43,
+   "frac": 0.683,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "All 24 style-directive tests pass (DOM, SSR, hydration). The implementation is functionally complete and passing. The clear remaining gap per the task is **documentation** (docs don't mention `style:`), plus the task explicitly calls out **"
+  },
+  {
+   "i": 44,
+   "frac": 0.698,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/svelte\\necho \\\"=== add_styles + add_classes wrapper ===\\\"\\nsed -n '868,940p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\necho \\\"=== set_style dom.ts ===\\\"\\nsed -n '430,436p' src/runtim"
+  },
+  {
+   "i": 45,
+   "frac": 0.714,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "The feature is fully implemented and passing. The genuine gaps are: (1) documentation is missing, (2) explicit CSS-custom-property coverage, and (3) `add_styles` re-emits on *every* update regardless of dirty state \u2014 unlike `add_classes`, w"
+  },
+  {
+   "i": 47,
+   "frac": 0.746,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "No JS snapshots use style directives (safe to change the wrapper), and there's no CSS-custom-property coverage. Now I'll make three improvements: 1. Gate `add_styles` DOM updates on dirty dependencies (mirroring `add_classes`) so static sty"
+  },
+  {
+   "i": 48,
+   "frac": 0.762,
+   "stage": "early",
+   "cue": "renderer.dirty",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\tadd_styles(block: Block) {\\n\\t\\tthis.node.styles.forEach((style_directive) => {\\n\\t\\t\\tconst "
+  },
+  {
+   "i": 62,
+   "frac": 0.984,
+   "stage": "final",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "The generated code confirms the gating works exactly as intended: - **hydrate (initial mount)**: all three `set_style` calls run once \u2014 `color`, `--x` (custom prop), and `width`. - **update `p(ctx, [dirty])`**: - `color` (expression) \u2192 `if "
+  }
+ ]
+}

@@ -1,0 +1,639 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__6XpNhF7",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 48,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.229,
+    "stage": "plan",
+    "cue": "_make_killable_target",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,180p' celery/concurrency/base.py && sed -n '110,175p' celery/concurrency/eventlet.py && rg -n \\\\\\\"_make_killable_target|_pool_map|GreenletExit|gevent.kill\\\\\\\" . --glob '!*.pyc'\\\",\\\"workdir\\\":\\\"/workspace/celer"
+   },
+   {
+    "i": 17,
+    "frac": 0.354,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"env | rg -i 'proxy|index|github|network'\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":5000}\""
+   },
+   {
+    "i": 25,
+    "frac": 0.521,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"apt-cache policy python3-celery 2>/dev/null | head -n 40; apt-cache showsrc celery 2>/dev/null | head -n 60\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":10000}\""
+   },
+   {
+    "i": 46,
+    "frac": 0.958,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "Findings: - Gevent termination support was introduced in Celery 5.5.0b2 via PR `#9083`; this snapshot has no `.git` metadata, and outbound GitHub access is blocked, so no commit SHA/blame was available. - The failure path is in `Request.ter"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__JPAMrEf",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 57,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.175,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"git status --short && git log --oneline -12 && rg -n \\\\\\\"_quick_put|_pool_map|terminate_job\\\\\\\\(\\\\\\\" celery t | head -250 && rg -n \\\\\\\"pool.*gevent|gevent.*pool|--pool=gevent|-P gevent"
+   },
+   {
+    "i": 11,
+    "frac": 0.193,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"ls -la | sed -n '1,120p'; rg -n \\\\\\\"_quick_put|_pool_map|terminate_job\\\\\\\\(\\\\\\\" celery t | head -250; rg -n \\\\\\\"pool.*gevent|gevent.*pool|--pool=gevent|-P gevent\\\\\\\" t docs celery | he"
+   },
+   {
+    "i": 13,
+    "frac": 0.228,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"python - <<'PY'\\\\nimport urllib.request\\\\nurls = [\\\\n 'https://raw.githubusercontent.com/celery/celery/main/celery/concurrency/gevent.py',\\\\n 'https://api.github.com/search/issues?q=re"
+   },
+   {
+    "i": 16,
+    "frac": 0.281,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\nfrom celery import signals\\\\n\\\\npool=TaskPool(1)\\\\npool.start()\\\\nstarted=gevent.event.Even"
+   },
+   {
+    "i": 17,
+    "frac": 0.298,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\nfrom unittest.mock import Mock\\\\npool=TaskPool(1); pool.start()\\\\nstarted=gevent.event.Even"
+   },
+   {
+    "i": 20,
+    "frac": 0.351,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /root/.cache /tmp /workspace -type f \\\\\\\\( -iname '*celery*.whl' -o -iname '*celery*.tar.gz' -o -iname '*celery*.zip' \\\\\\\\) 2>/dev/null | head -100; find / -path '*celery/concurre"
+   },
+   {
+    "i": 35,
+    "frac": 0.614,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom unittest.mock import Mock\\\\nfrom weakref import ref\\\\nimport gevent\\\\nfrom celery.worker.request import Request\\\\n\\\\nhandle = gevent.spawn(lambda: geve"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__PgwkCcs",
+  "task": "celery-gevent-terminate",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 23,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 9,
+    "frac": 0.391,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"terminate_job\\\\|_quick_put\\\\|_make_killable_target\\\\|_pool_map\\\\|return greenlet\\\\|def on_apply\\\" celery/concurrency/gevent.py\", \"description\": \"Verify current gevent.py state\"}"
+   },
+   {
+    "i": 11,
+    "frac": 0.478,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"terminate_job\\\\|def on_apply\\\\|_quick_put\\\\|def apply\\\\b\\\\|did_start_ok\\\\|def maybe_handle\\\" celery/concurrency/base.py\", \"description\": \"Check base pool\"}"
+   },
+   {
+    "i": 20,
+    "frac": 0.87,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "The `terminate_job` path reaches `gevent.kill` with no `AttributeError` (the exception shown is only my oversimplified stub raising `GreenletExit` *outside* the `killable_target` wrapper, instead of inside it the way real `gevent.kill` does"
+   },
+   {
+    "i": 22,
+    "frac": 0.957,
+    "stage": "final",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "I've thoroughly investigated, and the fix is **already present and correct** in `celery/concurrency/gevent.py`. I verified this by executing the actual on-disk module (dependencies aren't installed and there's no network, so I loaded the re"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__PJVcNKB",
+  "task": "cement-generate-vars",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 10,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__pgDxaDH",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 40,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.075,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 38,
+    "frac": 0.95,
+    "stage": "final",
+    "cue": "memoization",
+    "kind": "mechanism",
+    "text": "Recommended resolver design: - Ignore `features` entirely, including malformed legacy content. - Prevalidate the full variable/extend tree before prompting. - Index top-level variables by name, then resolve lazily with memoization and a `vi"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__WM5SFbP",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 9,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-composer-search__bRPe95T",
+  "task": "composer-search",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 102,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 19,
+  "n_shown": 19,
+  "hits": [
+   {
+    "i": 21,
+    "frac": 0.206,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"command -v composer || true; composer --version 2>/dev/null || true; apt-cache show composer 2>/dev/null | head -50; find /var/cache -iname '*composer*' -print | head -100\\\",\\\"workdir\\"
+   },
+   {
+    "i": 33,
+    "frac": 0.324,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find / -path '*composer*' -type f \\\\\\\\( -name 'RepositoryInterface.php' -o -name 'SearchCommand.php' -o -name 'ArrayRepositoryTest.php' \\\\\\\\) 2>/dev/null | head -100; find /root/.cache"
+   },
+   {
+    "i": 45,
+    "frac": 0.441,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,410p' src/Composer/Cache.php && rg -n \\\\\\\"getAge\\\\\\\\(\\\\\\\" src tests\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":50000});\\ntext(r.output);\\n\""
+   },
+   {
+    "i": 46,
+    "frac": 0.451,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"php -r 'echo file_get_contents(\\\\\\\"phar:///tmp/composer-current.phar/src/Composer/Cache.php\\\\\\\");' | rg -n -C 10 'getAge'; sed -n '1,120p' CHANGELOG.md\\\",\\\"workdir\\\":\\\"/app/composer\\\","
+   },
+   {
+    "i": 47,
+    "frac": 0.461,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"2\\\\\\\\.2|vendor|organization|cache.*age\\\\\\\" CHANGELOG.md | head -120 && php -r 'echo file_get_contents(\\\\\\\"phar:///tmp/composer-current.phar/src/Composer/Cache.php\\\\\\\");' | se"
+   },
+   {
+    "i": 53,
+    "frac": 0.52,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"dpkg -s composer 2>/dev/null | sed -n '1,40p'; find /var/cache/apt -type f -name 'composer*' -ls; apt-cache showsrc composer 2>/dev/null | sed -n '1,80p'\\\",\\\"workdir\\\":\\\"/app/composer\\"
+   },
+   {
+    "i": 60,
+    "frac": 0.588,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,240p' tests/Composer/Test/Command/SearchCommandTest.php && sed -n '20,115p' src/Composer/Repository/RepositoryInterface.php && sed -n '135,205p' src/Composer/Repository/Array"
+   },
+   {
+    "i": 61,
+    "frac": 0.598,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '365,430p' src/Composer/Repository/ComposerRepository.php && sed -n '270,320p' src/Composer/Cache.php && sed -n '80,210p' tests/Composer/Test/Repository/ArrayRepositoryTest.php "
+   },
+   {
+    "i": 69,
+    "frac": 0.676,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,300p' tests/Composer/Test/CacheTest.php && rg -n \\\\\\\"function getPackageNames|function hasProviders|loadRootServerFile\\\\\\\" src/Composer/Repository/ComposerRepository.php | he"
+   },
+   {
+    "i": 71,
+    "frac": 0.696,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./vendor/bin/simple-phpunit tests/Composer/Test/Command/SearchCommandTest.php tests/Composer/Test/Repository/ArrayRepositoryTest.php tests/Composer/Test/Repository/ComposerRepositoryTe"
+   },
+   {
+    "i": 73,
+    "frac": 0.716,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "Repository handling is now using the same result record shape as normal search (`name` plus a nullable/empty description), with `name` carrying the vendor. I\u2019m validating cache-backed vendor discovery and URL/literal handling before the fin"
+   },
+   {
+    "i": 76,
+    "frac": 0.745,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n -C 6 \\\\\\\"testSearch.*Vendor|testSearch.*Literal|vendor-list|getAge\\\\\\\" tests/Composer/Test/Repository/ComposerRepositoryTest.php tests/Composer/Test/CacheTest.php src/Composer/Re"
+   },
+   {
+    "i": 77,
+    "frac": 0.755,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '245,390p' tests/Composer/Test/Repository/ComposerRepositoryTest.php && sed -n '510,545p' src/Composer/Repository/ComposerRepository.php && sed -n '112,128p' tests/Composer/Test"
+   },
+   {
+    "i": 79,
+    "frac": 0.775,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./vendor/bin/simple-phpunit --filter '/(SearchCommandTest|ArrayRepositoryTest|ComposerRepositoryTest|CacheTest)/' --colors=never\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":30000"
+   },
+   {
+    "i": 85,
+    "frac": 0.833,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const files = [\\\"src/Composer/Cache.php\\\",\\\"src/Composer/Command/SearchCommand.php\\\",\\\"src/Composer/Repository/ArrayRepository.php\\\",\\\"src/Composer/Repository/ComposerRepository.php\\\",\\\"src/Composer/Repository/RepositoryInterface."
+   },
+   {
+    "i": 91,
+    "frac": 0.892,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"test -x vendor/bin/phpstan && echo available || echo unavailable; ./vendor/bin/simple-phpunit --filter '/(SearchCommandTest|ArrayRepositoryTest|ComposerRepositoryTest|CacheTest)/' --co"
+   },
+   {
+    "i": 92,
+    "frac": 0.902,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '75,112p' src/Composer/Repository/RepositoryInterface.php && sed -n '145,190p' src/Composer/Repository/ArrayRepository.php && sed -n '390,425p' src/Composer/Repository/ComposerR"
+   },
+   {
+    "i": 98,
+    "frac": 0.961,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./vendor/bin/simple-phpunit --filter '/(SearchCommandTest|ArrayRepositoryTest|ComposerRepositoryTest|CacheTest)/' --colors=never 2>&1 | rg -n \\\\\\\"^(OK|WARNINGS!|Tests:|Time:|There were"
+   },
+   {
+    "i": 100,
+    "frac": 0.98,
+    "stage": "final",
+    "cue": "duplicated",
+    "kind": "cost-word",
+    "text": "Implemented `composer search --only-vendor` / `-O`. - Adds vendor-only results, `-N`/`-O` mutual exclusion, and documented JSON result semantics. - Adds `SEARCH_VENDOR`; vendor results are de-duplicated per repository. - Keeps name/vendor A"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__ydDFCAc",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 54,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 8,
+    "frac": 0.148,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"git status --short && rg -n \\\\\\\"memtable|InMemoryTable|PyArrow.*Dataset|pyarrow\\\\\\\\.dataset|Dataset\\\\\\\" ibis/backends/duckdb ibis/expr ibis -g '*.py' | head -n 240\\\",\\\"workdir\\\":\\\"/roo"
+   },
+   {
+    "i": 10,
+    "frac": 0.185,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"memtable|InMemoryTable|PyArrow.*Dataset|pyarrow\\\\\\\\.dataset|Dataset\\\\\\\" ibis/backends/duckdb ibis/expr ibis -g '*.py' | head -n 320\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_"
+   },
+   {
+    "i": 12,
+    "frac": 0.222,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"_register_in_memory_table|_finalize_memtable|_run_pre_execute_hooks|InMemoryTable\\\\\\\" ibis/backends ibis -g '*.py' | head -n 400\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\"
+   },
+   {
+    "i": 16,
+    "frac": 0.296,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport duckdb, pyarrow as pa, pyarrow.dataset as ds\\\\nimport ibis\\\\nprint('duckdb', duckdb.__version__)\\\\nprint('pa', pa.__version__)\\\\nprint('ibis', ibis._"
+   },
+   {
+    "i": 25,
+    "frac": 0.463,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport ibis, pyarrow as pa, pyarrow.dataset as ds\\\\nfrom ibis.expr import operations as ops\\\\nfrom ibis.formats import TableProxy\\\\nclass DatasetProxy(Table"
+   },
+   {
+    "i": 32,
+    "frac": 0.593,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport os, tempfile\\\\nfrom pathlib import Path\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nimport pyarrow.parquet as pq\\\\nimport ibis\\\\n\\\\n# sch"
+   },
+   {
+    "i": 52,
+    "frac": 0.963,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "DuckDB already registers memtables via `op.data.to_pyarrow(...)`; materializing a Dataset into the existing PyArrow-table path is sufficient and safest. It preserves normal schema inference and backend behavior, and avoids a direct Dataset "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__qJwPKGh",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 24,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__NRoWoad",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 9,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__J2VrPMJ",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 8,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__jKEQxfN",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 25,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__XanRH2d",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 9,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__xtaiqAX",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 141,
+  "n_edits": 0,
+  "first_edit": null,
+  "last_edit": null,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 8,
+    "frac": 0.057,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && git status --short && rg -n \\\\\\\"hasDynamicScopedSlot|hasDynamicScopedSlots|scopedSlots|needsForceUpdate|forceUpdate|dynamicScoped\\\\\\\" src test packages --glob '!node_modules'\\\","
+   },
+   {
+    "i": 10,
+    "frac": 0.071,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"hasDynamicScopedSlot|hasDynamicScopedSlots|scopedSlots|needsForceUpdate|forceUpdate|dynamicScoped\\\\\\\" src test packages --glob '!node_modules'\\\",\\\"workdir\\\":\\\"/workspace/vue\\"
+   },
+   {
+    "i": 12,
+    "frac": 0.085,
+    "stage": "plan",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node -p \\\\\\\"require('./package.json').version\\\\\\\" && sed -n '1,160p' src/core/instance/render-helpers/resolve-slots.js && sed -n '1,200p' src/core/instance/render-helpers/resolve-scope"
+   },
+   {
+    "i": 13,
+    "frac": 0.092,
+    "stage": "plan",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"resolveScopedSlots|_u\\\\\\\\(|_normalized|\\\\\\\\$stable|\\\\\\\\$key|\\\\\\\\$hasNormal\\\\\\\" src test/unit --glob '!node_modules'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\"
+   },
+   {
+    "i": 18,
+    "frac": 0.128,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"ls node_modules/vue 2>/dev/null || true; find node_modules -maxdepth 3 -path '*/vue/package.json' -print -exec sed -n '1,25p' {} \\\\\\\\; | sed -n '1,160p'; rg -n '2\\\\\\\\.6\\\\\\\\.14|hasDynam"
+   },
+   {
+    "i": 19,
+    "frac": 0.135,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n 'hasDynamicScopedSlots|\\\\\\\\$stable|slot update|force update|scoped slots' /tmp/codex-home/sessions/2026/07/23/*.jsonl | sed -n '1,200p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_t"
+   },
+   {
+    "i": 25,
+    "frac": 0.177,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find dist -maxdepth 2 -type f -printf '%f %s\\\\\\\\n' | sort | sed -n '1,160p'; rg -n \\\\\\\"\\\\\\\\$stable|hasDynamicScoped|needsForceUpdate|_normalized\\\\\\\" dist --glob '!*.map' | sed -n '1,12"
+   },
+   {
+    "i": 28,
+    "frac": 0.199,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /tmp /var/cache /root -type d \\\\\\\\( -name '.git' -o -name 'vue' -o -iname '*vue*' \\\\\\\\) 2>/dev/null | sed -n '1,240p'; find / -type f -name 'vue*.tar.gz' -o -name 'vue*.tgz' 2>/de"
+   },
+   {
+    "i": 38,
+    "frac": 0.27,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg --files node_modules | rg 'vue|slot' | sed -n '1,240p'; rg -n \\\\\\\"emptySlotScopeToken|proxy:true|\\\\\\\\$stable|hasDynamicScopedSlot\\\\\\\" node_modules --glob '*.{js,ts}' 2>/dev/null | s"
+   },
+   {
+    "i": 39,
+    "frac": 0.277,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /root /usr/local /opt /var -type f \\\\\\\\( -name 'index.js' -o -name '*.js' \\\\\\\\) 2>/dev/null | xargs -r rg -l \\\\\\\"emptySlotScopeToken|hasDynamicScopedSlot|\\\\\\\\$hasNormal\\\\\\\" 2>/dev"
+   },
+   {
+    "i": 42,
+    "frac": 0.298,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache policy node-vue vuejs 2>/dev/null; apt-cache search '^node-vue' | sed -n '1,80p'; find /var/cache/apt -type f | rg 'vue' | sed -n '1,80p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"y"
+   },
+   {
+    "i": 61,
+    "frac": 0.433,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '50,88p' src/core/instance/render.js; sed -n '40,85p' src/core/vdom/create-functional-component.js; sed -n '115,145p' flow/component.js; sed -n '50,90p' flow/vnode.js; sed -n '1"
+   },
+   {
+    "i": 67,
+    "frac": 0.475,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"genScopedSlots\\\\\\\\(\\\\\\\" src/compiler/codegen/index.js && rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\" src --glob '*.js' && rg -n \\\\\\\"resolveScopedSlots\\\\\\\\(\\\\\\\" src --glob '*.js' "
+   }
+  ]
+ }
+]

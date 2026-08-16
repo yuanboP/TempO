@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__bHqrwE9",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-terra",
+ "effort": "ultra",
+ "n_items": 149,
+ "n_edits": 14,
+ "first_edit": 58,
+ "last_edit": 143,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 28,
+   "frac": 0.188,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"function spread|function add_styles|function add_classes|function get_spread_update|function assign\\\\\\\" src/runtime/internal && sed -n '500,680p' src/runtime/internal/ssr.ts "
+  },
+  {
+   "i": 32,
+   "frac": 0.215,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"@add_styles|add_styles\\\\\\\\(\\\\\\\" src test | head -100 && sed -n '1,240p' src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts && sed -n '1,220p' test/js/samp"
+  },
+  {
+   "i": 57,
+   "frac": 0.383,
+   "stage": "plan",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/interfaces.ts\\\\n@@\\\\n export interface StyleDirective extends BaseDirective {\\\\n \\\\ttype: 'Style';\\\\n-\\\\ttext: string;\\\\n+\\\\ttext?: string;\\\\n }\\\\n*"
+  },
+  {
+   "i": 58,
+   "frac": 0.389,
+   "stage": "early",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-2e6c26f2-cc74-4aff-8c07-d8afd7bfd2a9\", \"turn_id\": \"019f8fa7-e231-7de3-8c28-d79a0ee9c84b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/interfaces.t"
+  }
+ ]
+}

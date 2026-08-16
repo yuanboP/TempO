@@ -1,0 +1,974 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__tGn7DRs",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 194,
+  "n_edits": 4,
+  "first_edit": 92,
+  "last_edit": 127,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 165,
+    "frac": 0.851,
+    "stage": "final",
+    "cue": "caches",
+    "text": "**Planning cleanup of test caches and artifacts**"
+   },
+   {
+    "i": 166,
+    "frac": 0.856,
+    "stage": "final",
+    "cue": "cache",
+    "text": "**Defining precise cache and coverage removal commands**"
+   },
+   {
+    "i": 167,
+    "frac": 0.861,
+    "stage": "final",
+    "cue": "caches",
+    "text": "**Planning cleanup of test caches and artifacts** **Defining precise cache and coverage removal commands**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__moXRAQ8",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 346,
+  "n_edits": 6,
+  "first_edit": 167,
+  "last_edit": 323,
+  "n_hits": 68,
+  "n_shown": 43,
+  "hits": [
+   {
+    "i": 68,
+    "frac": 0.197,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Investigating composer cache for source tarballs**"
+   },
+   {
+    "i": 69,
+    "frac": 0.199,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Investigating composer cache for source tarballs**"
+   },
+   {
+    "i": 70,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"find /root/.cache /tmp -type f \\\\\\\\( -iname '*composer*.zip' -o -iname '*composer*.tar*' -o -iname 'SearchCommand.php' \\\\\\\\) 2>/dev/null | sed -n '1,160p'\\\\napt-cache show composer 2>/dev/null | sed -n '1,80p'\\\\nls -la | sed -n "
+   },
+   {
+    "i": 74,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Inspecting ComposerRepository initialization and cache**"
+   },
+   {
+    "i": 75,
+    "frac": 0.217,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Inspecting ComposerRepository initialization and cache**"
+   },
+   {
+    "i": 83,
+    "frac": 0.24,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Inspecting Composer cache for source availability**"
+   },
+   {
+    "i": 84,
+    "frac": 0.243,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Inspecting Composer cache for source availability**"
+   },
+   {
+    "i": 101,
+    "frac": 0.292,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Investigating Cache getVendorNames behavior**"
+   },
+   {
+    "i": 102,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Analyzing composer search vendor-only mode** **Updating search API contract and CLI docs** **Investigating Cache getVendorNames behavior**"
+   },
+   {
+    "i": 105,
+    "frac": 0.303,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"function loadRootServerFile\\\\\\\" src/Composer/Repository/ComposerRepository.php && sed -n '1110,1230p' src/Composer/Repository/ComposerRepository.php\\\\nrg -n \\\\\\\"function getAge|function read|function write|isReadOnly\\\\"
+   },
+   {
+    "i": 106,
+    "frac": 0.306,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"sed -n '880,990p' src/Composer/Repository/ComposerRepository.php\\\\nsed -n '60,180p' src/Composer/Cache.php\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20000}\""
+   },
+   {
+    "i": 109,
+    "frac": 0.315,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"sed -n '1,85p' src/Composer/Cache.php\\\\nrg -n \\\\\\\"function getAge\\\\\\\" src vendor/composer -g '*.php' | sed -n '1,80p'\\\\nphp -r '$p=new Phar($argv[1]); echo $p[\\\\\\\"src/Composer/Cache.php\\\\\\\"]->getContent();' /tmp/tmp.o3ZPgKXtnd/c"
+   },
+   {
+    "i": 170,
+    "frac": 0.491,
+    "stage": "early",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"php -l src/Composer/Command/SearchCommand.php && php -l src/Composer/Repository/RepositoryInterface.php && php -l src/Composer/Repository/ArrayRepository.php && php -l src/Composer/Repository/ComposerRepository.php && php -l src"
+   },
+   {
+    "i": 180,
+    "frac": 0.52,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Planning vendor test caching strategy**"
+   },
+   {
+    "i": 181,
+    "frac": 0.523,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Planning vendor test caching strategy**"
+   },
+   {
+    "i": 182,
+    "frac": 0.526,
+    "stage": "early",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"sed -n '1,180p' tests/Composer/Test/Mock/FactoryMock.php\\\\nrg -n \\\\\\\"cache-repo-dir\\\\\\\" tests/Composer/Test/Mock/FactoryMock.php src/Composer/Config.php | sed -n '1,80p'\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\""
+   },
+   {
+    "i": 214,
+    "frac": 0.618,
+    "stage": "early",
+    "cue": "cachetest",
+    "text": "\"const cmds = [\\n [\\\"vendor/bin/simple-phpunit tests/Composer/Test/Repository/ArrayRepositoryTest.php\\\", 30000, 12000],\\n [\\\"vendor/bin/simple-phpunit tests/Composer/Test/Repository/ComposerRepositoryTest.php\\\", 30000, 16000],\\n [\\\"vendor/b"
+   },
+   {
+    "i": 220,
+    "frac": 0.636,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"nl -ba src/Composer/Repository/ComposerRepository.php | sed -n '385,435p'\\\\nnl -ba src/Composer/Repository/ComposerRepository.php | sed -n '950,995p'\\\\nnl -ba src/Composer/Cache.php | sed -n '265,325p'\\\",\\\"workdir\\\":\\\"/app/compo"
+   },
+   {
+    "i": 238,
+    "frac": 0.688,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Comparing upstream Composer cache and deduplication**"
+   },
+   {
+    "i": 240,
+    "frac": 0.694,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Reviewing test failures and file changes** **Comparing upstream Composer cache and deduplication** **Verifying PHPStan result shape contract**"
+   },
+   {
+    "i": 250,
+    "frac": 0.723,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Tracking and managing PHPUnit cache changes**"
+   },
+   {
+    "i": 251,
+    "frac": 0.725,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Planning tests and file inspections** **Tracking and managing PHPUnit cache changes**"
+   },
+   {
+    "i": 253,
+    "frac": 0.731,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Planning .phpunit.result.cache restoration**"
+   },
+   {
+    "i": 255,
+    "frac": 0.737,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Planning .phpunit.result.cache restoration** **Investigating overlay filesystem for recovery**"
+   },
+   {
+    "i": 258,
+    "frac": 0.746,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"find /app /workspace /tmp -path '*/composer/.phpunit.result.cache' -o -name '.phpunit.result.cache' 2>/dev/null | sed -n '1,120p'\\\\nmount | sed -n '1,40p'\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_toke"
+   },
+   {
+    "i": 259,
+    "frac": 0.749,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Inspecting overlay filesystem and cache exclusions**"
+   },
+   {
+    "i": 260,
+    "frac": 0.751,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Inspecting overlay filesystem and cache exclusions**"
+   },
+   {
+    "i": 261,
+    "frac": 0.754,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"phpunit.result|phpunit\\\\\\\" .gitignore .gitattributes | sed -n '1,80p'\\\\nwc -c .phpunit.result.cache && php -r '$d=json_decode(file_get_contents(\\\\\\\".phpunit.result.cache\\\\\\\"),true); echo count($d[\\\\\\\"times\\\\\\\"]),\\\\\\\" t"
+   },
+   {
+    "i": 268,
+    "frac": 0.775,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Assessing vendor name caching behavior**"
+   },
+   {
+    "i": 277,
+    "frac": 0.801,
+    "stage": "late",
+    "cue": "cachetest",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"expectException\\\\\\\\(|setExpectedException\\\\\\\\(\\\\\\\" tests/Composer/Test/Command tests/Composer/Test/Repository tests/Composer/Test/CacheTest.php | sed -n '1,160p'\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,"
+   },
+   {
+    "i": 298,
+    "frac": 0.861,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Assessing Cache::getAge addition impact**"
+   },
+   {
+    "i": 300,
+    "frac": 0.867,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Assessing Cache::getAge addition impact** **Verifying PHP method override compatibility**"
+   },
+   {
+    "i": 302,
+    "frac": 0.873,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Assessing cache behavior impact**"
+   },
+   {
+    "i": 303,
+    "frac": 0.876,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Reevaluating caching for vendor search**"
+   },
+   {
+    "i": 304,
+    "frac": 0.879,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Conditionally applying cache in vendor mode**"
+   },
+   {
+    "i": 305,
+    "frac": 0.882,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Assessing cache behavior impact** **Reevaluating caching for vendor search** **Conditionally applying cache in vendor mode**"
+   },
+   {
+    "i": 326,
+    "frac": 0.942,
+    "stage": "final",
+    "cue": "cachetest",
+    "text": "\"const commands = [\\n \\\"php -l src/Composer/Repository/CompositeRepository.php && php -l tests/Composer/Test/Repository/CompositeRepositoryTest.php && php -l tests/Composer/Test/Command/SearchCommandTest.php\\\",\\n \\\"vendor/bin/simple-phpunit"
+   },
+   {
+    "i": 329,
+    "frac": 0.951,
+    "stage": "final",
+    "cue": "cache",
+    "text": "**Assessing cache test timing reliability**"
+   },
+   {
+    "i": 330,
+    "frac": 0.954,
+    "stage": "final",
+    "cue": "cache",
+    "text": "**Listing modified files for review** **Reviewing RepositoryInterface impact on InitCommand** **Assessing cache test timing reliability**"
+   },
+   {
+    "i": 336,
+    "frac": 0.971,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Checking urlencode usage and caching tests**"
+   },
+   {
+    "i": 337,
+    "frac": 0.974,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Checking urlencode usage and caching tests**"
+   },
+   {
+    "i": 338,
+    "frac": 0.977,
+    "stage": "final",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"find . -type f -newermt '2026-07-23 15:34:00' -not -path './.phpunit.result.cache' -printf '%p\\\\\\\\n' | sort\\\\nrg -n \\\\\\\"SEARCH_VENDOR|only-vendor|preg_quote\\\\\\\\(\\\\\\\\$query\\\\\\\\)|urlencode\\\\\\\\(\\\\\\\\$query\\\\\\\\)|vendor-list\\\\\\\" src t"
+   },
+   {
+    "i": 341,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "cache",
+    "text": "\"{\\\"explanation\\\":\\\"All requested behavior and documentation are implemented. Every focused search/cache/command suite passes, all modified PHP files lint clean, and the complete suite only reports known environment-dependent failures unrel"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__BuFnUvE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 155,
+  "n_edits": 13,
+  "first_edit": 58,
+  "last_edit": 129,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.084,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Evaluating DatasetProxy materialization strategy**"
+   },
+   {
+    "i": 14,
+    "frac": 0.09,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Evaluating DatasetProxy materialization strategy**"
+   },
+   {
+    "i": 15,
+    "frac": 0.097,
+    "stage": "plan",
+    "cue": "materializing",
+    "text": "The core path uses format-specific proxies, while DuckDB currently converts every memtable proxy to an Arrow table before registration. A dataset-specific proxy can preserve the dataset for DuckDB (allowing its Arrow scan path) while still "
+   },
+   {
+    "i": 60,
+    "frac": 0.387,
+    "stage": "early",
+    "cue": "materializes",
+    "text": "I found one important proxy-contract detail: Arrow datasets are hashable and do not implement `len`, unlike the current table-like inputs. I\u2019ll give them a dedicated proxy that uses identity hashing, keeps the dataset lazy, and materializes"
+   },
+   {
+    "i": 154,
+    "frac": 0.994,
+    "stage": "final",
+    "cue": "materialization",
+    "text": "Implemented direct `pyarrow.dataset.Dataset` support for `ibis.memtable`. Key changes: - Dataset schema inference and `memtable` dispatch in [api.py](/root/ibis/ibis/expr/api.py:483) and [schema.py](/root/ibis/ibis/expr/schema.py:361). - De"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__NwX5cb3",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 308,
+  "n_edits": 24,
+  "first_edit": 121,
+  "last_edit": 276,
+  "n_hits": 16,
+  "n_shown": 16,
+  "hits": [
+   {
+    "i": 66,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Optimizing cache usage for large arrays**"
+   },
+   {
+    "i": 67,
+    "frac": 0.218,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Assessing shorthand handling in differenceBy and unionBy** **Designing robust differenceBy iteratee logic** **Optimizing cache usage for large arrays**"
+   },
+   {
+    "i": 69,
+    "frac": 0.224,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Refining baseIntersection caching with iteratee handling**"
+   },
+   {
+    "i": 70,
+    "frac": 0.227,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Designing baseIntersection helper with iteratee** **Refining baseIntersection caching with iteratee handling**"
+   },
+   {
+    "i": 106,
+    "frac": 0.344,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Analyzing baseIntersection cache initialization logic**"
+   },
+   {
+    "i": 107,
+    "frac": 0.347,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Refining type checks for collection methods** **Analyzing baseIntersection cache initialization logic**"
+   },
+   {
+    "i": 120,
+    "frac": 0.39,
+    "stage": "plan",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n \\\\n if (!le"
+   },
+   {
+    "i": 132,
+    "frac": 0.429,
+    "stage": "early",
+    "cue": "caches",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- caches[othIndex] = (isCommon && value.length >= LARGE_ARRAY_SIZE)\\\\n+ caches[othIndex] = (isCommon && value.length >= 120)\\\\n ? new SetCache(othIndex && val"
+   },
+   {
+    "i": 140,
+    "frac": 0.455,
+    "stage": "early",
+    "cue": "caches",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- var intersection = restParam(function(arrays) {\\\\n- var othLength = arrays.length,\\\\n- othIndex = othLength,\\\\n- caches = Array(length),\\\\n- indexOf = getIn"
+   },
+   {
+    "i": 164,
+    "frac": 0.532,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Designing helper for seen cache handling**"
+   },
+   {
+    "i": 166,
+    "frac": 0.539,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Designing helper for seen cache handling** **Implementing conditional seenIndexOf function**"
+   },
+   {
+    "i": 167,
+    "frac": 0.542,
+    "stage": "early",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var array = isArrayLike(arrays[0]) ? arrays[0] : [],\\\\n index = -1,\\\\n length = array ? array.length : 0,\\\\n seen = caches[0] || (iteratee ? [] : null),\\\\n+ "
+   },
+   {
+    "i": 174,
+    "frac": 0.565,
+    "stage": "mid",
+    "cue": "index",
+    "text": "The first implementation now exposes all six functions, passes lint, and basic numeric/object shorthand checks show the original elements and expected ordering are retained. I\u2019m moving on to regression testing; the main edge cases I\u2019m check"
+   },
+   {
+    "i": 182,
+    "frac": 0.591,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Analyzing baseIntersection caching logic**"
+   },
+   {
+    "i": 184,
+    "frac": 0.597,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Planning targeted test additions** **Analyzing baseIntersection caching logic** **Assessing getIteratee arity handling**"
+   },
+   {
+    "i": 231,
+    "frac": 0.75,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"npm run lint && git diff --no-index /dev/null /root/lodash/lodash.js >/dev/null 2>&1 || true; git status --short 2>/dev/null || true; rg -n \\\\\\\"differenceBy|intersectionBy|pullAllBy|unionBy|xorBy|i"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__nvQPoEa",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 50,
+  "n_edits": 1,
+  "first_edit": 30,
+  "last_edit": 30,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__PJHzhBK",
+  "task": "svelte-style-directives",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 10807,
+  "n_edits": 24,
+  "first_edit": 673,
+  "last_edit": 10211,
+  "n_hits": 780,
+  "n_shown": 60,
+  "hits": [
+   {
+    "i": 78,
+    "frac": 0.007,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 13832, "
+   },
+   {
+    "i": 80,
+    "frac": 0.007,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 5646, "
+   },
+   {
+    "i": 81,
+    "frac": 0.007,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 13832, "
+   },
+   {
+    "i": 87,
+    "frac": 0.008,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 96,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 13832, "
+   },
+   {
+    "i": 97,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 5646, "
+   },
+   {
+    "i": 98,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 167,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 19478, "
+   },
+   {
+    "i": 169,
+    "frac": 0.016,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 754, "
+   },
+   {
+    "i": 170,
+    "frac": 0.016,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 19478, "
+   },
+   {
+    "i": 176,
+    "frac": 0.016,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 185,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 19478, "
+   },
+   {
+    "i": 698,
+    "frac": 0.065,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 41152, "
+   },
+   {
+    "i": 700,
+    "frac": 0.065,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1351, "
+   },
+   {
+    "i": 701,
+    "frac": 0.065,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 41152, "
+   },
+   {
+    "i": 707,
+    "frac": 0.065,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 716,
+    "frac": 0.066,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 41152, "
+   },
+   {
+    "i": 717,
+    "frac": 0.066,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1351, "
+   },
+   {
+    "i": 718,
+    "frac": 0.066,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 790,
+    "frac": 0.073,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 42503, "
+   },
+   {
+    "i": 792,
+    "frac": 0.073,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 820, "
+   },
+   {
+    "i": 793,
+    "frac": 0.073,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 42503, "
+   },
+   {
+    "i": 799,
+    "frac": 0.074,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 808,
+    "frac": 0.075,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 42503, "
+   },
+   {
+    "i": 3906,
+    "frac": 0.361,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 110299, "
+   },
+   {
+    "i": 3908,
+    "frac": 0.362,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 403, "
+   },
+   {
+    "i": 3909,
+    "frac": 0.362,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 110299, "
+   },
+   {
+    "i": 3915,
+    "frac": 0.362,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 3924,
+    "frac": 0.363,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 110299, "
+   },
+   {
+    "i": 3925,
+    "frac": 0.363,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 403, "
+   },
+   {
+    "i": 3926,
+    "frac": 0.363,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 4038,
+    "frac": 0.374,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 110702, "
+   },
+   {
+    "i": 4040,
+    "frac": 0.374,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 605, "
+   },
+   {
+    "i": 4041,
+    "frac": 0.374,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 110702, "
+   },
+   {
+    "i": 4047,
+    "frac": 0.374,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 4056,
+    "frac": 0.375,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 110702, "
+   },
+   {
+    "i": 7053,
+    "frac": 0.653,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 135170, "
+   },
+   {
+    "i": 7055,
+    "frac": 0.653,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 724, "
+   },
+   {
+    "i": 7056,
+    "frac": 0.653,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 135170, "
+   },
+   {
+    "i": 7062,
+    "frac": 0.653,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 7071,
+    "frac": 0.654,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 135170, "
+   },
+   {
+    "i": 7072,
+    "frac": 0.654,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 724, "
+   },
+   {
+    "i": 7073,
+    "frac": 0.654,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 7141,
+    "frac": 0.661,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 135894, "
+   },
+   {
+    "i": 7143,
+    "frac": 0.661,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 547, "
+   },
+   {
+    "i": 7144,
+    "frac": 0.661,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 135894, "
+   },
+   {
+    "i": 7150,
+    "frac": 0.662,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 7159,
+    "frac": 0.662,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 135894, "
+   },
+   {
+    "i": 10223,
+    "frac": 0.946,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 154552, "
+   },
+   {
+    "i": 10225,
+    "frac": 0.946,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 3742, "
+   },
+   {
+    "i": 10226,
+    "frac": 0.946,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 154552, "
+   },
+   {
+    "i": 10232,
+    "frac": 0.947,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 10241,
+    "frac": 0.948,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 154552, "
+   },
+   {
+    "i": 10242,
+    "frac": 0.948,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 3742, "
+   },
+   {
+    "i": 10243,
+    "frac": 0.948,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 10312,
+    "frac": 0.954,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 158294, "
+   },
+   {
+    "i": 10314,
+    "frac": 0.954,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1322, "
+   },
+   {
+    "i": 10315,
+    "frac": 0.954,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 158294, "
+   },
+   {
+    "i": 10321,
+    "frac": 0.955,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 10330,
+    "frac": 0.956,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 158294, "
+   }
+  ]
+ }
+]

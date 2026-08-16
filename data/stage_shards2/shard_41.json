@@ -1,0 +1,304 @@
+[
+ {
+  "trial": "perfprep-lodash-by-iteratee__tEL8Fs8",
+  "task": "lodash-by-iteratee",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 58,
+  "n_edits": 13,
+  "first_edit": 12,
+  "last_edit": 36,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.052,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"baseDifference\\\\|baseIntersection\\\\|baseUniq\\\\|basePullAll\\\\|baseXor\\\\|function pullAll\\\\|function difference\\\\|function intersection\\\\|function union\\\\|function xor\\\\|isArrayLikeObject\\\\|isObjectLike\\\\|"
+   },
+   {
+    "i": 7,
+    "frac": 0.121,
+    "stage": "plan",
+    "cue": "cacheindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /root/lodash; grep -n \\\"differenceBy\\\\|intersectionBy\\\\|pullAllBy\\\\|unionBy\\\\|xorBy\\\\|isArrayLikeObject\\\" -r test/*.js lodash.js | head -40; echo ==; grep -n \\\"lodash.difference\\\\|lodash.intersection\\\\|lodash.p"
+   },
+   {
+    "i": 12,
+    "frac": 0.207,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array The arr"
+   },
+   {
+    "i": 20,
+    "frac": 0.345,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+   },
+   {
+    "i": 22,
+    "frac": 0.379,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `wrapperValue` which returns the result of\", \"new_string\": \" /**\\n * The base implementation of methods like `_."
+   },
+   {
+    "i": 28,
+    "frac": 0.483,
+    "stage": "late",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+   },
+   {
+    "i": 29,
+    "frac": 0.5,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function pull() {\\n var args = arguments,\\n array = args[0];\\n\\n if (!(array && array.length)) {\\n return array;\\n }\\n var index = 0,\\n indexOf = g"
+   },
+   {
+    "i": 34,
+    "frac": 0.586,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+   },
+   {
+    "i": 57,
+    "frac": 0.983,
+    "stage": "final",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "Done. All 4926 tests pass and `npm run lint` is clean. ## `lodash.js` **New public methods** (each defined next to its non-`By` counterpart, exported via `lodash.<name> = <name>` so they chain like the rest of the API): - `differenceBy(arra"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__8xkA8Lm",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 262,
+  "n_edits": 5,
+  "first_edit": 59,
+  "last_edit": 197,
+  "n_hits": 10,
+  "n_shown": 10,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.038,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,240p' src/blocked.c && sed -n '780,850p' src/server.c && sed -n '1510,1740p' src/networking.c && rg -n \\\\\\\"replyToBlockedClientTimedOut|lookupClient|clients_index|clients.*di"
+   },
+   {
+    "i": 23,
+    "frac": 0.088,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The server already centralizes timeout replies in `replyToBlockedClientTimedOut()`, so the command can reuse that path before the standard unblock cleanup\u2014covering list, sorted-set, stream, WAIT, and module blocking consistently."
+   },
+   {
+    "i": 113,
+    "frac": 0.431,
+    "stage": "mid",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "The suite has reached its final long-running memory-efficiency case; all other 48 test units have completed."
+   },
+   {
+    "i": 119,
+    "frac": 0.454,
+    "stage": "mid",
+    "cue": "efficient",
+    "kind": "cost-word",
+    "text": "**Considering memory-efficient range handling**"
+   },
+   {
+    "i": 123,
+    "frac": 0.469,
+    "stage": "mid",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "**Planning runtime memory efficiency test**"
+   },
+   {
+    "i": 131,
+    "frac": 0.5,
+    "stage": "mid",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "The final memory-efficiency test is still progressing without errors; it emits output only between its larger allocation ranges."
+   },
+   {
+    "i": 166,
+    "frac": 0.634,
+    "stage": "late",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "The retry confirms this is deterministic undefined behavior in the existing signed `BITFIELD` overflow path: it performs the overflowing signed addition before checking it. I\u2019m correcting that narrowly so the requested full-suite verificati"
+   },
+   {
+    "i": 170,
+    "frac": 0.649,
+    "stage": "late",
+    "cue": "duplicated",
+    "kind": "cost-word",
+    "text": "**Inspecting duplicated handler patch**"
+   },
+   {
+    "i": 173,
+    "frac": 0.66,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Inspecting trailing duplicate remnants**"
+   },
+   {
+    "i": 260,
+    "frac": 0.992,
+    "stage": "final",
+    "cue": "twice",
+    "kind": "cost-word",
+    "text": "Implemented `CLIENT UNBLOCK <id>`. - Returns `1` and delivers the normal timeout reply to a blocked client; returns `0` otherwise. - Rejects invalid IDs with Redis\u2019s standard integer error. - Added command help and unit coverage. [networkin"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__QFGLfDR",
+  "task": "redis-client-unblock",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 37,
+  "n_edits": 6,
+  "first_edit": 9,
+  "last_edit": 34,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.108,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"unblockClient\\\\|replyToBlockedClientTimedOut\\\\|lookupClientByID\\\\|BLOCKED_\\\" src/*.c src/*.h\"}"
+   },
+   {
+    "i": 5,
+    "frac": 0.135,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n 120,215p src/blocked.c; echo ===; sed -n 800,845p src/server.c; echo ===; grep -n \\\"clients_index\\\\|rax\\\\b\\\" src/server.h | head\"}"
+   },
+   {
+    "i": 9,
+    "frac": 0.243,
+    "stage": "early",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \"void clientCommand(client *c) {\\n listNode *ln;\\n listIter li;\\n client *client;\\n\", \"new_string\": \"/* Return a client by ID, or NULL if the cl"
+   },
+   {
+    "i": 11,
+    "frac": 0.297,
+    "stage": "early",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"setname\\\") && c->argc == 3) {\", \"new_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"unblock\\\") &"
+   },
+   {
+    "i": 14,
+    "frac": 0.378,
+    "stage": "early",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/server.h\", \"old_string\": \"sds getAllClientsInfoString(void);\", \"new_string\": \"sds getAllClientsInfoString(void);\\nclient *lookupClientByID(uint64_t id);\"}"
+   },
+   {
+    "i": 27,
+    "frac": 0.73,
+    "stage": "late",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cp -r /app/redis /tmp/redis-pristine 2>/dev/null; cd /tmp/redis-pristine && python3 - <<'EOF'\\nimport re\\np='src/networking.c'; s=open(p).read()\\ns=s.replace('''/* Return a client by ID, or NULL if the client ID i"
+   },
+   {
+    "i": 36,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "Done. ## Changes **`src/networking.c`** - Added `lookupClientByID()` \u2014 scans `server.clients` for a matching numeric ID (fake clients with fd -1 aren't registered, so they're naturally excluded). - Added the `CLIENT UNBLOCK <id>` branch in "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__eG3dhi7",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 173,
+  "n_edits": 4,
+  "first_edit": 61,
+  "last_edit": 100,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__qe5X9YB",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 330,
+  "n_edits": 2,
+  "first_edit": 89,
+  "last_edit": 94,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__CPkWyFb",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 43,
+  "n_edits": 2,
+  "first_edit": 20,
+  "last_edit": 37,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__TMK7Gsk",
+  "task": "shapely-split-endpoint",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 15,
+  "n_edits": 2,
+  "first_edit": 5,
+  "last_edit": 9,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

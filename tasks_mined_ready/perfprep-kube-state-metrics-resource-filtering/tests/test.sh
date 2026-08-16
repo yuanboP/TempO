@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+mkdir -p /logs/verifier
 set +e
 mkdir -p /reward
-printf '0.0\n' > /reward/reward.txt
+printf '0.0\n' > "/logs/verifier/reward.txt"
 output_file="$(mktemp)"
 timeout 270s python3 /tests/oracle.py >"$output_file" 2>&1
 runner_status=$?
@@ -21,7 +22,7 @@ fi
 
 cat "$output_file"
 if grep -qx 'PASS(efficient)' "$output_file"; then
-    printf '1.0\n' > /reward/reward.txt
+    printf '1.0\n' > "/logs/verifier/reward.txt"
 fi
 rm -f "$output_file"
 exit 0

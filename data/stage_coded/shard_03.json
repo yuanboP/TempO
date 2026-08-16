@@ -1,0 +1,72 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__94QuML2",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__JVh4SBs",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2wGJtDt",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__bnwArnt",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "confidence": "high",
+  "evidence": "class PyArrowDatasetProxy(TableProxy): ERROR_MESSAGE = \"You are trying to use a PyArrow Dataset with a backend that will require materializing the entire dataset in local memory.\" (item 86; corroborated at item 102: \"Now the DuckDB backend — register the dataset directly so filters/aggregations can push down\")"
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__voA332V",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "command",
+  "confidence": "high",
+  "evidence": "rg -n \"function SetCache|function cachePush|function cacheIndexOf|function arrayMap|function baseUnary\" lodash.js (item 15, before first edit at 37)"
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__9N3khje",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__gvcthhw",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "confidence": "high",
+  "evidence": "**Updating parser and caching style dependencies** (item 137) / **Refining style cache and update conditions** (item 142); the patch at item 151 emits `if (dirty(expression_dependencies) && (style_color !== (style_color = snippet))) { set_style(...) }`"
+ }
+]

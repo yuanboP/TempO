@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-cement-generate-vars__NzA3ueo",
+ "task": "cement-generate-vars",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 50,
+ "n_edits": 5,
+ "first_edit": 22,
+ "last_edit": 48,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 21,
+   "frac": 0.42,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/cement && python3 - <<'EOF'\\nimport re\\np = 'cement/ext/ext_generate.py'\\nsrc = open(p).read()\\nstart = src.index('LOG = minimal_logger(__name__)')\\nend = src.index(' def _clone(self, source: str, de"
+  },
+  {
+   "i": 26,
+   "frac": 0.52,
+   "stage": "early",
+   "cue": "memoized",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Now the test fixtures: Bash {\"command\": \"cd /workspace/cement/tests/data/templates/generate && python3 - <<'PYEOF'\\nimport os, textwrap\\n\\nF = {}\\n\\nF['test8'] = \\\"\\\"\\\"---\\n\\nvariables:\\n\\n- prompt: A Variable With No Name\\n defaul"
+  }
+ ]
+}

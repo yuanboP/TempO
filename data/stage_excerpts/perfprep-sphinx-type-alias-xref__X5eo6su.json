@@ -1,0 +1,142 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__X5eo6su",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 167,
+ "n_edits": 3,
+ "first_edit": 78,
+ "last_edit": 147,
+ "n_hits": 16,
+ "n_shown": 16,
+ "hits": [
+  {
+   "i": 30,
+   "frac": 0.18,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Investigating duplicate lines in source**"
+  },
+  {
+   "i": 33,
+   "frac": 0.198,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Investigating duplicate lines in source** **Analyzing cross-reference resolution logic** **Identifying config affecting type xref specificity**"
+  },
+  {
+   "i": 36,
+   "frac": 0.216,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"_parse_annotation|type_to_xref|parse_reftarget|make_xrefs|refspecific\\\\\\\" sphinx/domains/python sphinx/ext/autodoc sphinx | head -300\\\",\\\"workdir\\\":\\\"/works"
+  },
+  {
+   "i": 46,
+   "frac": 0.275,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Analyzing refspecific behavior in type annotations**"
+  },
+  {
+   "i": 48,
+   "frac": 0.287,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Analyzing refspecific behavior in type annotations** **Designing fallback for class-style xrefs to data and attrs**"
+  },
+  {
+   "i": 61,
+   "frac": 0.365,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning duplicate fallback handling**"
+  },
+  {
+   "i": 64,
+   "frac": 0.383,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning duplicate fallback handling** **Designing fallback for class type aliases** **Preparing baseline test run**"
+  },
+  {
+   "i": 65,
+   "frac": 0.389,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const p = await tools.update_plan({explanation:\\\"The failure mode is confirmed: annotation xrefs carry a `refspecific` attribute and therefore use role-specific lookup; `py:class` lookup excludes `data` and `attribute` objects. I\\"
+  },
+  {
+   "i": 71,
+   "frac": 0.425,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n if not matches and type == 'meth':\\\\n # fallback to attr (for property)\\\\n # this ensures that `:meth:` in the old reST"
+  },
+  {
+   "i": 77,
+   "frac": 0.461,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n # Note: _prop is a secret role only for internal look-up.\\\\n matches = self.find_obj(env, modname, clsname, target, '_p"
+  },
+  {
+   "i": 78,
+   "frac": 0.467,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-fbd776cd-c9a7-4043-b5b1-def819b0eeab\", \"turn_id\": \"019f916a-d24b-7ac1-9662-2da84c39ba42\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  },
+  {
+   "i": 110,
+   "frac": 0.659,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n matches = self.find_obj(env, modname, clsname, target, 'data', searchmode)\\\\n if not matches:\\\\n- matches = self.find_o"
+  },
+  {
+   "i": 111,
+   "frac": 0.665,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-4012eb17-0a4b-4c9a-8b88-671e82d7435e\", \"turn_id\": \"019f916a-d24b-7ac1-9662-2da84c39ba42\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  },
+  {
+   "i": 127,
+   "frac": 0.76,
+   "stage": "late",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Assessing refspecific attribute handling**"
+  },
+  {
+   "i": 129,
+   "frac": 0.772,
+   "stage": "late",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Assessing refspecific attribute handling** **Evaluating class-style cross-reference handling**"
+  },
+  {
+   "i": 155,
+   "frac": 0.928,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The regression also now covers a class attribute alias (`SomeClass.AttributeAlias`), which confirms lookup respects the annotation\u2019s qualified target and links to the attribute definition. That focused test passes; I\u2019m doing the final domai"
+  }
+ ]
+}

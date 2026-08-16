@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-svelte-style-directives__AzVWvH6",
+ "task": "svelte-style-directives",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 123,
+ "n_edits": 35,
+ "first_edit": 40,
+ "last_edit": 104,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 28,
+   "frac": 0.228,
+   "stage": "plan",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"dynamic_dependencies\\\\|manipulate\\\" /workspace/svelte/src/compiler/compile/nodes/shared/Expression.ts | head; echo ===; sed -n '855,910p' /workspace/svelte/src/compiler/compile/render_dom/wrappers/Elemen"
+  },
+  {
+   "i": 34,
+   "frac": 0.276,
+   "stage": "plan",
+   "cue": "cached",
+   "kind": "cost-word",
+   "text": "<<TOOL>> TaskCreate {\"subject\": \"Rewrite DOM add_styles with dirty guards and safe literals\", \"description\": \"Use string_literal for text values, dirty-check guards for expression updates, cached snippet for concatenations, unconditional up"
+  },
+  {
+   "i": 47,
+   "frac": 0.382,
+   "stage": "early",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/svelte/src/compiler/compile/nodes/Style.ts\", \"content\": \"import Node from './shared/Node';\\nimport Expression from './shared/Expression';\\nimport { TemplateNode } from '../../interfaces';\\nimport Te"
+  },
+  {
+   "i": 52,
+   "frac": 0.423,
+   "stage": "early",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\tadd_styles(block: Block) {\\n\\t\\tthis.node.styles.forEach((style_directive) => {\\n\\t\\t\\tconst "
+  },
+  {
+   "i": 122,
+   "frac": 0.992,
+   "stage": "final",
+   "cue": "cached",
+   "kind": "cost-word",
+   "text": "Style directives are now fully implemented, documented, and tested. The repo already contained a partial implementation whose tests passed, but it had several real defects that I found and fixed while completing the feature. **Bugs fixed in"
+  }
+ ]
+}

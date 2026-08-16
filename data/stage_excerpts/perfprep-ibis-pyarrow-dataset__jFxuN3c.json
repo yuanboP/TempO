@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__jFxuN3c",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 110,
+ "n_edits": 2,
+ "first_edit": 66,
+ "last_edit": 71,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 12,
+   "frac": 0.109,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"^def memtable\\\\\\\" ibis && sed -n '1,280p' ibis/expr/api.py && sed -n '830,930p' ibis/backends/duckdb/__init__.py && sed -n '1650,1715p' ibis/backends/duckdb/__init__.py && rg"
+  },
+  {
+   "i": 38,
+   "frac": 0.345,
+   "stage": "plan",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./.venv/bin/python - <<'PY'\\\\nimport ibis\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\n\\\\nsource = ds.dataset(pa.table({\\\\\\\"group\\\\\\\": [\\\\\\\"a\\\\\\\", \\\\\\\"a\\\\\\\", \\\\\\\"b\\\\\\\"], \\\\\\"
+  },
+  {
+   "i": 65,
+   "frac": 0.591,
+   "stage": "plan",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n def to_frame(self):\\\\n return self.obj.to_pandas()\\\\n@@\\\\n df = pl.from_arrow(self.obj)\\\\n retur"
+  },
+  {
+   "i": 66,
+   "frac": 0.6,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-3bc35d70-ab0c-413e-8a64-3241a89d9024\", \"turn_id\": \"019f8dfa-c46f-76e0-8362-f999fe624b41\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/formats/pyarrow.py\\nM /root"
+  }
+ ]
+}

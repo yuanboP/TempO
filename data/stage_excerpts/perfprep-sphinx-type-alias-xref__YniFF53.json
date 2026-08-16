@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__YniFF53",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 128,
+ "n_edits": 3,
+ "first_edit": 59,
+ "last_edit": 100,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 19,
+   "frac": 0.148,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Inspecting test_find_obj and related tests**"
+  },
+  {
+   "i": 37,
+   "frac": 0.289,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,220p' sphinx/domains/python/_object.py && rg -n \\\\\\\"class PyXRefRole|refspecific|reftype\\\\\\\" sphinx/domains/python sphinx/roles.py sphinx -g '*.py' | head -n 180 && sed -n '1,140"
+  },
+  {
+   "i": 42,
+   "frac": 0.328,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The relevant path is `PythonDomain.resolve_xref`: annotation types are emitted as `py:class` references, while autodoc can register aliases under `py:data` (module-level generic aliases) or `py:attribute` (class-level aliases). I\u2019m checking"
+  },
+  {
+   "i": 58,
+   "frac": 0.453,
+   "stage": "plan",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+  },
+  {
+   "i": 59,
+   "frac": 0.461,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-f78ae869-d23b-43a5-9a8a-b5d49adf71d3\", \"turn_id\": \"019f8dfa-e3e9-72e0-bb63-1206836d800f\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  }
+ ]
+}

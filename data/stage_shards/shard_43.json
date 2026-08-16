@@ -1,0 +1,329 @@
+[
+ {
+  "trial": "perfprep-cement-generate-vars__3gSWc4c",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 282,
+  "n_edits": 9,
+  "first_edit": 163,
+  "last_edit": 266,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.014,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 248,
+    "frac": 0.879,
+    "stage": "late",
+    "cue": "redundant",
+    "text": "**Removing redundant validation checks**"
+   },
+   {
+    "i": 250,
+    "frac": 0.887,
+    "stage": "late",
+    "cue": "redundant",
+    "text": "**Removing redundant validation checks** **Planning unit tests for dynamic validation**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__n4UzWBz",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 79,
+  "n_edits": 6,
+  "first_edit": 27,
+  "last_edit": 68,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__DDusaG9",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 232,
+  "n_edits": 5,
+  "first_edit": 26,
+  "last_edit": 105,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 41,
+    "frac": 0.177,
+    "stage": "early",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_21\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,260p' ibis/formats/__init__.py && sed -n '1,260p' ibis/formats/pyarrow.py\\\"\",\"aggregated_output\":\"from __future__ import annotat"
+   },
+   {
+    "i": 56,
+    "frac": 0.241,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_30\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -n \\\\\\\"version\\\\\\\\s*=|__version__|project.version\\\\\\\" pyproject.toml ibis/__init__.py | head -80 && python - <<'PY'\\nimport pyarrow as "
+   },
+   {
+    "i": 63,
+    "frac": 0.272,
+    "stage": "mid",
+    "cue": "materialize",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_35\",\"type\":\"agent_message\",\"text\":\"The current implementation centralizes all inputs into `ops.InMemoryTable` backed by a `TableProxy`; DuckDB already knows how to register Arrow datasets, but `ib"
+   },
+   {
+    "i": 75,
+    "frac": 0.323,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_40\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -n \\\\\\\"class lazy_singledispatch|def lazy_singledispatch|lazy_singledispatch\\\\\\\" ibis/common ibis | head -100 && sed -n '1,260p' ibis/c"
+   },
+   {
+    "i": 83,
+    "frac": 0.358,
+    "stage": "late",
+    "cue": "batch_size",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_47\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"./.venv/bin/python - <<'PY'\\nimport pyarrow.dataset as ds\\nimport pyarrow as pa\\nimport inspect\\nprint(inspect.signature(ds.Dataset.to_tab"
+   },
+   {
+    "i": 88,
+    "frac": 0.379,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_50\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1000,1140p' ibis/backends/__init__.py && sed -n '148,180p' ibis/backends/duckdb/__init__.py && sed -n '920,1015p' ibis/backends/du"
+   },
+   {
+    "i": 90,
+    "frac": 0.388,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_51\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '600,810p' ibis/backends/datafusion/__init__.py && sed -n '600,680p' ibis/backends/polars/__init__.py\\\"\",\"aggregated_output\":\" one "
+   },
+   {
+    "i": 104,
+    "frac": 0.448,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_59\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -n \\\\\\\"to_frame\\\\\\\\(\\\\\\\\)|\\\\\\\\.to_frame\\\\\\\\(\\\\\\\" ibis | head -200\\\"\",\"aggregated_output\":\"ibis/backends/sql/compilers/flink.py:205: tup"
+   },
+   {
+    "i": 105,
+    "frac": 0.453,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_60\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -n \\\\\\\"op\\\\\\\\.data|data\\\\\\\\.to_|\\\\\\\\.data\\\\\\\\.obj|InMemoryTable\\\\\\\" ibis | head -300\\\"\",\"aggregated_output\":\"ibis/backends/duckdb/__ini"
+   },
+   {
+    "i": 109,
+    "frac": 0.47,
+    "stage": "final",
+    "cue": "cache",
+    "text": "{\"type\":\"item.started\",\"item\":{\"id\":\"item_63\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"find /root/.cache /tmp -type f \\\\\\\\( -iname '*ibis*' -o -iname '*api.py*' \\\\\\\\) 2>/dev/null | head -100\\\"\",\"aggregated_output\":\"\",\"exit_code"
+   },
+   {
+    "i": 110,
+    "frac": 0.474,
+    "stage": "final",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_63\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"find /root/.cache /tmp -type f \\\\\\\\( -iname '*ibis*' -o -iname '*api.py*' \\\\\\\\) 2>/dev/null | head -100\\\"\",\"aggregated_output\":\"\",\"exit_co"
+   },
+   {
+    "i": 123,
+    "frac": 0.53,
+    "stage": "final",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_71\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '880,980p' ibis/backends/tests/test_client.py && sed -n '1,115p' ibis/backends/datafusion/tests/test_register.py && sed -n '1,140p'"
+   },
+   {
+    "i": 145,
+    "frac": 0.625,
+    "stage": "final",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_87\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'git diff -- ibis/expr/api.py ibis/expr/schema.py ibis/expr/tests/test_api.py ibis/backends/duckdb/tests/test_register.py; git status --shor"
+   },
+   {
+    "i": 227,
+    "frac": 0.978,
+    "stage": "final",
+    "cue": "performs",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_141\",\"type\":\"agent_message\",\"text\":\"All focused checks pass, including the existing API/schema tests and a direct DuckDB execution test. The backend fixture-based test was avoided because it perfo"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__Ravtip4",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 325,
+  "n_edits": 13,
+  "first_edit": 157,
+  "last_edit": 269,
+  "n_hits": 16,
+  "n_shown": 16,
+  "hits": [
+   {
+    "i": 26,
+    "frac": 0.08,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "This is a monolithic Lodash 4.0-era tree rather than the later per-method source layout. I\u2019m comparing it against the matching upstream release so the new methods inherit the project\u2019s exact shorthand, array-like, caching, and chaining conv"
+   },
+   {
+    "i": 31,
+    "frac": 0.095,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The upstream package lookup is slower than expected, so I\u2019m continuing with the local implementation patterns in parallel conceptually; if the fetch does not complete on the next check, I\u2019ll stop relying on it."
+   },
+   {
+    "i": 84,
+    "frac": 0.258,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"{\\\"cmd\\\":\\\"npm view lodash@4.0.0 dist.tarball --offline 2>&1 | sed -n '1,80p'\\\\nnpm cache add lodash@4.0.0 --offline 2>&1 | sed -n '1,80p'\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":10000}\""
+   },
+   {
+    "i": 88,
+    "frac": 0.271,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Evaluating cache initialization and normalization criteria**"
+   },
+   {
+    "i": 90,
+    "frac": 0.277,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Evaluating cache initialization and normalization criteria** **Comparing array-like checks in intersection methods**"
+   },
+   {
+    "i": 129,
+    "frac": 0.397,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Reviewing cache initialization logic**"
+   },
+   {
+    "i": 131,
+    "frac": 0.403,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Reviewing cache initialization logic** **Searching for unary helper function**"
+   },
+   {
+    "i": 140,
+    "frac": 0.431,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Validating iteratee shorthands and caching**"
+   },
+   {
+    "i": 143,
+    "frac": 0.44,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Validating iteratee shorthands and caching** **Refining array-like object definitions and iteratee behavior** **Reviewing package and distribution versions**"
+   },
+   {
+    "i": 155,
+    "frac": 0.477,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "The baseline is clean: 4,858 tests pass and lint passes. I\u2019ve now isolated the reusable internals needed to keep original values while comparing computed criteria, including large-array caching and custom `_.iteratee`/`_.indexOf` behavior."
+   },
+   {
+    "i": 161,
+    "frac": 0.495,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Refining array caching and scoping**"
+   },
+   {
+    "i": 163,
+    "frac": 0.502,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Refining array caching and scoping** **Planning patches for baseIntersection and basePullAll**"
+   },
+   {
+    "i": 292,
+    "frac": 0.898,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Verifying arrayMap caching behavior**"
+   },
+   {
+    "i": 293,
+    "frac": 0.902,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Reviewing baseIntersection caching and mutation**"
+   },
+   {
+    "i": 295,
+    "frac": 0.908,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Verifying arrayMap caching behavior** **Reviewing baseIntersection caching and mutation** **Confirming basePullAll and baseUniqBy behavior**"
+   },
+   {
+    "i": 303,
+    "frac": 0.932,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"{\\\"cmd\\\":\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\n\\\\nfunction criteria(array) {\\\\n return _.map(array, 'x');\\\\n}\\\\nfor (var seed = 0; seed < 100; seed++) {\\\\n var arrays = [];\\\\n for (var arrayIn"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__th79Ean",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 54,
+  "n_edits": 5,
+  "first_edit": 22,
+  "last_edit": 51,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__Tz57rWe",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 274,
+  "n_edits": 9,
+  "first_edit": 142,
+  "last_edit": 249,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 28,
+    "frac": 0.102,
+    "stage": "plan",
+    "cue": "indexing",
+    "text": "**Investigating test directory indexing rules**"
+   },
+   {
+    "i": 29,
+    "frac": 0.106,
+    "stage": "plan",
+    "cue": "indexing",
+    "text": "**Investigating test directory indexing rules**"
+   }
+  ]
+ }
+]

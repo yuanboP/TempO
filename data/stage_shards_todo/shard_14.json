@@ -1,0 +1,715 @@
+[
+ {
+  "trial": "perfprep-composer-search__bhCrTYu",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 208,
+  "n_edits": 8,
+  "first_edit": 89,
+  "last_edit": 187,
+  "n_hits": 29,
+  "n_shown": 29,
+  "hits": [
+   {
+    "i": 54,
+    "frac": 0.26,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"getVendorNames\\\\\\\" src tests; php -r '$p=new Phar(\\\\\\\"/tmp/composer-inspect.phar\\\\\\\"); echo $p[\\\\\\\"src/Composer/Repository/ComposerRepository.php\\\\\\\"]->getContent()"
+   },
+   {
+    "i": 57,
+    "frac": 0.274,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const commands = [\\n \\\"rg -n \\\\\\\"getVendorNames\\\\\\\" src tests; php -r '$p=new Phar(\\\\\\\"/tmp/composer-inspect.phar\\\\\\\"); echo $p[\\\\\\\"src/Composer/Repository/ComposerRepository.php\\\\\\\"]->getContent();' | rg -n -C 15 \\\\\\\"getVendorNam"
+   },
+   {
+    "i": 76,
+    "frac": 0.365,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing vendor name uniqueness and caching**"
+   },
+   {
+    "i": 78,
+    "frac": 0.375,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning composer command tests** **Analyzing vendor name uniqueness and caching** **Updating repository search API docblock**"
+   },
+   {
+    "i": 83,
+    "frac": 0.399,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Implementing vendorNames caching and adjusting method order**"
+   },
+   {
+    "i": 134,
+    "frac": 0.644,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Adding cache staleness test in ComposerRepository**"
+   },
+   {
+    "i": 135,
+    "frac": 0.649,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Injecting mock cache with getAge and readOnly**"
+   },
+   {
+    "i": 136,
+    "frac": 0.654,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Adding cache staleness test in ComposerRepository** **Injecting mock cache with getAge and readOnly**"
+   },
+   {
+    "i": 137,
+    "frac": 0.659,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/composer/tests/Composer/Test/Repository/ComposerRepositoryTest.php\\n@@\\n public function testSearchWithAbandonedPackages()\\n {\\n@@\\n );\\n }\\n \\n+ public function testSearchVendorReturnsUnique"
+   },
+   {
+    "i": 138,
+    "frac": 0.663,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_BZYyMVoboHAuDxYocI4pcOSW\", \"turn_id\": \"019f8f86-5b84-7512-89dd-bd7acb45fe00\", \"stdout\": \"Success. Updated the following files:\\nM /app/composer/tests/Composer/Test/Repository/ComposerRe"
+   },
+   {
+    "i": 143,
+    "frac": 0.688,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Inspecting Cache API for getAge method**"
+   },
+   {
+    "i": 145,
+    "frac": 0.697,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function getAge|class Cache\\\\\\\" src/Composer/Cache.php; sed -n '1,180p' src/Composer/Cache.php; rg -n \\\\\\\"getAge\\\\\\\\(\\\\\\\" src | head -50\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_tim"
+   },
+   {
+    "i": 146,
+    "frac": 0.702,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Identifying missing Cache getAge method**"
+   },
+   {
+    "i": 148,
+    "frac": 0.712,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await tools.exec_command({cmd:\\\"php -r '$p=new Phar(\\\\\\\"/tmp/composer-inspect.phar\\\\\\\"); echo $p[\\\\\\\"src/Composer/Cache.php\\\\\\\"]->getContent();' | rg -n -C 8 \\\\\\\"getAge\\\\\\\"\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\""
+   },
+   {
+    "i": 149,
+    "frac": 0.716,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning Cache API addition and tests**"
+   },
+   {
+    "i": 151,
+    "frac": 0.726,
+    "stage": "mid",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await tools.exec_command({cmd:\\\"rg -n \\\\\\\"class CacheTest|test.*Age|isReadOnly\\\\\\\" tests/Composer/Test/CacheTest.php; tail -100 src/Composer/Cache.php; tail -120 tests/Composer/Test/CacheTest.php\\\",\\\"workdir\\\":\\\"/app/compo"
+   },
+   {
+    "i": 154,
+    "frac": 0.74,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/composer/src/Composer/Cache.php\\n@@\\n public function gc($ttl, $maxSize)\\n {\\n@@\\n return false;\\n }\\n \\n+ /**\\n+ * @param string $file\\n+ *\\n+ * @return int|false\\n+ */\\n+ public function ge"
+   },
+   {
+    "i": 155,
+    "frac": 0.745,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_KqKCGvxOGHfrKIOwMv0kTgoV\", \"turn_id\": \"019f8f86-5b84-7512-89dd-bd7acb45fe00\", \"stdout\": \"Success. Updated the following files:\\nM /app/composer/src/Composer/Cache.php\\n\", \"stderr\": \"\", "
+   },
+   {
+    "i": 156,
+    "frac": 0.75,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Refining cache age assertions**"
+   },
+   {
+    "i": 158,
+    "frac": 0.76,
+    "stage": "late",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const rs=await Promise.all([\\n tools.exec_command({cmd:\\\"vendor/bin/simple-phpunit tests/Composer/Test/Repository/ComposerRepositoryTest.php tests/Composer/Test/Repository/ArrayRepositoryTest.php tests/Composer/Test/Command/Search"
+   },
+   {
+    "i": 161,
+    "frac": 0.774,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "Focused tests now pass. The vendor-list cache needed one small supporting API (`Cache::getAge`) present in Composer\u2019s reference implementation; I added it so repeated remote repository vendor searches avoid rebuilding large organization lis"
+   },
+   {
+    "i": 163,
+    "frac": 0.784,
+    "stage": "late",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const rs=await Promise.all([\\n tools.exec_command({cmd:\\\"command -v php-cs-fixer || true; command -v phpstan || true; composer validate --no-check-publish --no-interaction\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":30000,\\\""
+   },
+   {
+    "i": 164,
+    "frac": 0.788,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning Cache getAge test**"
+   },
+   {
+    "i": 166,
+    "frac": 0.798,
+    "stage": "late",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/composer/tests/Composer/Test/CacheTest.php\\n@@\\n public function testClearCache()\\n {\\n $io = $this->getMockBuilder('Composer\\\\IO\\\\IOInterface')->getMock();\\n $cache = new Cache($io, $this->r"
+   },
+   {
+    "i": 167,
+    "frac": 0.803,
+    "stage": "late",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_NmZ5WDpP2WCFMFPGE1RiJM5C\", \"turn_id\": \"019f8f86-5b84-7512-89dd-bd7acb45fe00\", \"stdout\": \"Success. Updated the following files:\\nM /app/composer/tests/Composer/Test/CacheTest.php\\n\", \"st"
+   },
+   {
+    "i": 190,
+    "frac": 0.913,
+    "stage": "final",
+    "cue": "cachetest",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await tools.exec_command({cmd:\\\"vendor/bin/simple-phpunit tests/Composer/Test/Command/SearchCommandTest.php && vendor/bin/simple-phpunit tests/Composer/Test/Repository/ArrayRepositoryTest.php && vendor/bin/simple-phpunit t"
+   },
+   {
+    "i": 196,
+    "frac": 0.942,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const rs=await Promise.all([\\n tools.exec_command({cmd:\\\"php -l src/Composer/Cache.php && php -l src/Composer/Command/SearchCommand.php && php -l src/Composer/Repository/RepositoryInterface.php && php -l src/Composer/Repository/Ar"
+   },
+   {
+    "i": 199,
+    "frac": 0.957,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r=await tools.exec_command({cmd:\\\"rg -n \\\\\\\"expectExceptionMessage|expectException\\\\\\\\(\\\\\\\" tests/Composer/Test | head -30; sed -n '315,355p' src/Composer/Cache.php; sed -n '415,430p' doc/03-cli.md\\\",\\\"workdir\\\":\\\"/app/compo"
+   },
+   {
+    "i": 206,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "Implemented `composer search --only-vendor` / `-O`. Key changes: - Added `SEARCH_VENDOR`, unique cross-repository vendor results, and vendor-list caching. - Rejected combining `--only-vendor` with `--only-name`. - Escaped CLI name/vendor qu"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__BfJiU73",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 212,
+  "n_edits": 4,
+  "first_edit": 79,
+  "last_edit": 165,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.014,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.033,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll locate the build interface and existing codec lookup helpers, then add the typed database-name lookup without changing codec discovery."
+   },
+   {
+    "i": 33,
+    "frac": 0.156,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Inspecting index interface details**"
+   },
+   {
+    "i": 78,
+    "frac": 0.368,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ getPgCodecByDatabaseName(\\\\n+ service"
+   },
+   {
+    "i": 79,
+    "frac": 0.373,
+    "stage": "early",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1ae9da8a-39d9-4559-9c84-96b18aec444d\", \"turn_id\": \"019f8de2-395d-7d41-b89a-f81d57a91f1e\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/crystal/graphile-build/graphile-"
+   },
+   {
+    "i": 158,
+    "frac": 0.745,
+    "stage": "late",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The type build initially caught that the build hook receives a partial build object; I corrected that by closing over the newly created codec set. I also added focused coverage for explicit services, the implicit `main` service, and the loo"
+   },
+   {
+    "i": 193,
+    "frac": 0.91,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Finalizing codec lookup logic**"
+   },
+   {
+    "i": 195,
+    "frac": 0.92,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning typed schema-build helper implementation** **Finalizing codec lookup logic** **Verifying runtime codec serviceName handling**"
+   },
+   {
+    "i": 210,
+    "frac": 0.991,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented the typed codec lookup in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:66). It searches existing discovered codecs, treats missing/null service metadata as `main`, and rep"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__h6QmNGc",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 44,
+  "n_edits": 1,
+  "first_edit": 30,
+  "last_edit": 30,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"interface Build|interface SchemaBuilder|pgCodecMetaLookup|getPgCodec|pgCodecs\\\" src --glob '*.ts'\""
+   },
+   {
+    "i": 42,
+    "frac": 0.955,
+    "stage": "final",
+    "cue": "indexing",
+    "kind": "cost-word",
+    "text": "**Confirming helper indexing and test status**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__8ssiQrJ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 136,
+  "n_edits": 4,
+  "first_edit": 59,
+  "last_edit": 110,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.088,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [root, api, ops, backend] = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"pwd && rg --files -g '.git' -g 'pyproject.toml' -g 'setup.cfg' -g 'tox.ini' -g 'noxfile.py' | head -40 && ls -la | head -80\\\",\\\"workdir\\\":\\\"/roo"
+   },
+   {
+    "i": 30,
+    "frac": 0.221,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "The existing path already lets DuckDB register Arrow Datasets, but `memtable` lacks a Dataset dispatch/proxy. I\u2019m checking the proxy contracts so the addition remains compatible with the other backends\u2019 materialization paths."
+   },
+   {
+    "i": 32,
+    "frac": 0.235,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [upstreamApi, upstreamFormat, duckBehavior, dispatch] = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"curl -L --max-time 20 --silent --show-error https://raw.githubusercontent.com/ibis-project/ibis/main/ibis/expr/api.p"
+   },
+   {
+    "i": 35,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [hashable, duckDataset, datafusion, allProxies, projectHistory] = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"sed -n '620,700p' ibis/util.py && sed -n '220,255p' ibis/formats/__init__.py\\\",\\\"workdir\\\":\\\"/root/ibis\\\","
+   },
+   {
+    "i": 58,
+    "frac": 0.426,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\\\n- const"
+   },
+   {
+    "i": 59,
+    "frac": 0.434,
+    "stage": "early",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-7dcc0ab6-1a9f-41af-b97c-4bca28b6a335\", \"turn_id\": \"019f913a-503f-7bf0-ac97-c8dcecfe4fbd\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\nM /root/ibis/i"
+   },
+   {
+    "i": 90,
+    "frac": 0.662,
+    "stage": "mid",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [testPoll, tooling, pyCompile] = await Promise.all([\\n tools.write_stdin({\\\"session_id\\\":5585,\\\"chars\\\":\\\"\\\",\\\"yield_time_ms\\\":30000,\\\"max_output_tokens\\\":12000}),\\n tools.exec_command({\\\"cmd\\\":\\\"command -v poetry || true; c"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__kvpRmL6",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 108,
+  "n_edits": 1,
+  "first_edit": 53,
+  "last_edit": 53,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.065,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"def memtable|memtable\\\\\\\\(\\\\\\\" ibis | head -80 && rg -n \\\\\\\"pyarrow.*Dataset|dataset\\\\\\\\.Dataset|InMemoryTable|MemTable\\\\\\\" ibis tests | head -160\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\\":10000,\\\"max_out"
+   },
+   {
+    "i": 24,
+    "frac": 0.222,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Evaluating lazy dataset proxy strategy**"
+   },
+   {
+    "i": 25,
+    "frac": 0.231,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Analyzing schema and column renaming issues** **Evaluating lazy dataset proxy strategy**"
+   },
+   {
+    "i": 26,
+    "frac": 0.241,
+    "stage": "plan",
+    "cue": "materialized",
+    "kind": "cost-word",
+    "text": "The key compatibility point is the table proxy: every backend consumes memtables through pandas, Arrow, or Polars conversion methods. I\u2019m checking the upstream shape of that abstraction so a dataset remains usable by DuckDB without breaking"
+   },
+   {
+    "i": 34,
+    "frac": 0.315,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow.dataset as ds, pyarrow as pa, duckdb\\\\nx=ds.dataset(pa.table({'a':[1,2]}))\\\\nprint(pa.__version__, duckdb.__version__, type(x), x.schema)\\\\nprint('hashable', getattr(type(x),'_"
+   },
+   {
+    "i": 38,
+    "frac": 0.352,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '670,710p' ibis/backends/snowflake/__init__.py; sed -n '400,435p' ibis/backends/datafusion/__init__.py; .venv/bin/python - <<'PY'\\\\nimport pyarrow as pa, pyarrow.dataset as ds\\\\nimport polars as pl\\\\nx=ds.dataset"
+   },
+   {
+    "i": 40,
+    "frac": 0.37,
+    "stage": "plan",
+    "cue": "pushdown",
+    "kind": "mechanism",
+    "text": "**Designing DuckDB dataset proxy with pushdown**"
+   },
+   {
+    "i": 41,
+    "frac": 0.38,
+    "stage": "plan",
+    "cue": "pushdown",
+    "kind": "mechanism",
+    "text": "**Planning DuckDB proxy handling** **Designing DuckDB dataset proxy with pushdown**"
+   },
+   {
+    "i": 52,
+    "frac": 0.481,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/api.py\\n@@\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n- constructor (e.g. a list o"
+   },
+   {
+    "i": 53,
+    "frac": 0.491,
+    "stage": "early",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_2utGXECnHOD0u1AerYextjkF\", \"turn_id\": \"019f90f9-ac42-7182-b776-30018df7a2c8\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\nM /root/ibis/ibis/expr/sch"
+   },
+   {
+    "i": 54,
+    "frac": 0.5,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Verifying lazy singledispatch with pyarrow.dataset**"
+   },
+   {
+    "i": 56,
+    "frac": 0.519,
+    "stage": "final",
+    "cue": "materializing",
+    "kind": "cost-word",
+    "text": "The implementation now keeps the Dataset object in the expression, infers from its Arrow schema, and lets DuckDB register that Dataset natively; other backends retain their existing conversion paths by materializing only when their adapter "
+   },
+   {
+    "i": 61,
+    "frac": 0.565,
+    "stage": "final",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing fixture loading timing**"
+   },
+   {
+    "i": 106,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. Key changes: - Infers Ibis schemas directly from dataset schemas. - Preserves datasets through a dedicated Arrow dataset proxy. - DuckDB registers datasets natively, support"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__YsUcx8r",
+  "task": "jinja-title-brackets",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 13,
+  "n_edits": 2,
+  "first_edit": 4,
+  "last_edit": 7,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 132,
+  "n_edits": 9,
+  "first_edit": 45,
+  "last_edit": 124,
+  "n_hits": 16,
+  "n_shown": 16,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.03,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 32,
+    "frac": 0.242,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseDifference caching logic**"
+   },
+   {
+    "i": 34,
+    "frac": 0.258,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseDifference caching logic** **Developing custom indexOf with NaN handling**"
+   },
+   {
+    "i": 36,
+    "frac": 0.273,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "**Planning optimized intersectionBy implementation**"
+   },
+   {
+    "i": 39,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "**Planning optimized intersectionBy implementation** **Clarifying iteratee detection in intersectionBy and related functions** **Verifying pullAll exposure and chaining inclusion**"
+   },
+   {
+    "i": 42,
+    "frac": 0.318,
+    "stage": "plan",
+    "cue": "duplicating",
+    "kind": "cost-word",
+    "text": "The codebase already has the key internal primitives (`getIteratee`, criterion-aware uniqueness, and array-like checks), so I\u2019m extending those rather than duplicating shorthand parsing."
+   },
+   {
+    "i": 44,
+    "frac": 0.333,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n@@\\"
+   },
+   {
+    "i": 99,
+    "frac": 0.75,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var differenceBy = restParam(function(array, values) {\\\\n- var iteratee = last(values);\\\\n- if (isArrayLikeObject(iteratee)) {\\\\n+ var iteratee = la"
+   },
+   {
+    "i": 100,
+    "frac": 0.758,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-46d417cd-2e05-46b3-bc1b-0fb5b86dcb16\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/loda"
+   },
+   {
+    "i": 108,
+    "frac": 0.818,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var iteratee = last(values),\\\\n- isArrayShorthand = isArrayIteratee(iteratee, [array, iteratee]);\\\\n+ isArrayShorthand = isArrayIteratee(iteratee, ["
+   },
+   {
+    "i": 109,
+    "frac": 0.826,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-32d68f49-996c-470e-a9d4-9c8de1eb45b5\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 113,
+    "frac": 0.856,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (!isArray(value) || value.length != 2) {\\\\n return false;\\\\n }\\\\n+ var pathType = typeof value[0];\\\\n+ if (pathType != 'number' && pathType != 's"
+   },
+   {
+    "i": 114,
+    "frac": 0.864,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-e7b0a623-9efc-4d53-8506-bb5d0d19dbd0\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 120,
+    "frac": 0.909,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n -C 2 \\\\\\\"iteratee-aware|should compare by an iteratee|should work in a lazy chain sequence\\\\\\\" test/test.js | head -80\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000,\\\"ma"
+   },
+   {
+    "i": 123,
+    "frac": 0.932,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/test/test.js\\\\n@@\\\\n QUnit.test('should compare by an iteratee while preserving original values', function(assert) {\\\\n- assert.expect(6);\\\\n+ assert.expect(7);\\\\n@@\\"
+   },
+   {
+    "i": 124,
+    "frac": 0.939,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c0e6f81e-12ea-4b06-95dd-de04faeb5e88\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/test/test.js\\n\", \"stderr\": \"\","
+   }
+  ]
+ }
+]

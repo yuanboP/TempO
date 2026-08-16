@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-cement-generate-vars__46kQzt3",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 273,
+ "n_edits": 19,
+ "first_edit": 93,
+ "last_edit": 272,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.015,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 84,
+   "frac": 0.308,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n class GenerateTemplateAbstractBase(Controller):\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, Any]],\\\\n- v"
+  },
+  {
+   "i": 92,
+   "frac": 0.337,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n _meta: Meta # type: ignore\\\\n+\\\\n+ @staticmethod\\\\n+ def _is_scalar(value: Any) -> bool:\\\\n+ return not isinstance(value, (dic"
+  },
+  {
+   "i": 135,
+   "frac": 0.495,
+   "stage": "early",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Fixing YAML variable duplication and indentation**"
+  },
+  {
+   "i": 137,
+   "frac": 0.502,
+   "stage": "early",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Fixing YAML variable duplication and indentation** **Adjusting YAML variables indentation for consistency**"
+  },
+  {
+   "i": 156,
+   "frac": 0.571,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing nested duplicate variable resolution**"
+  },
+  {
+   "i": 158,
+   "frac": 0.579,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Clarifying feature requirements evaluation logic** **Designing nested duplicate variable resolution** **Modifying resolver to accept nested definitions**"
+  },
+  {
+   "i": 159,
+   "frac": 0.582,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing nested duplicate validation logic**"
+  },
+  {
+   "i": 160,
+   "frac": 0.586,
+   "stage": "mid",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Extending variable resolution to nested duplicates**"
+  },
+  {
+   "i": 161,
+   "frac": 0.59,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing nested duplicate validation logic** **Extending variable resolution to nested duplicates**"
+  },
+  {
+   "i": 162,
+   "frac": 0.593,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- by_name: dict[str, dict[str, Any]] = {}\\\\n+ by_name: dict[str, dict[str, Any]] = {}\\\\n+ top_level_names: set[str] = set()\\\\n "
+  },
+  {
+   "i": 163,
+   "frac": 0.597,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-fd5639b0-9b2a-43f6-b28a-39871cf535f1\", \"turn_id\": \"019f8dfb-3594-7e81-8d28-c20f0d659e8b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 204,
+   "frac": 0.747,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Add File: /workspace/cement/tests/data/templates/generate/test33/.generate.yml\\\\n+---\\\\n+\\\\n+variables:\\\\n+ - name: list_requires\\\\n+ prompt: false\\\\n+ default: list\\\\n+ requires:\\\\n+ - enable"
+  },
+  {
+   "i": 258,
+   "frac": 0.945,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-db22df2c-d65b-4844-b8be-955092b4df02\", \"turn_id\": \"019f8dfb-3594-7e81-8d28-c20f0d659e8b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

@@ -1,0 +1,474 @@
+[
+ {
+  "trial": "perfprep-shapely-split-endpoint__ioa8DAy",
+  "task": "shapely-split-endpoint",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 18,
+  "n_edits": 4,
+  "first_edit": 11,
+  "last_edit": 16,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.889,
+    "stage": "late",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/shapely/CHANGES.txt\", \"old_string\": \"Bug fixes:\\n\\n- Several issues with duplication and order of vertices in ops.substring have\\n been fixed (#1008).\", \"new_string\": \"Bug fixes"
+   },
+   {
+    "i": 17,
+    "frac": 0.944,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "Done. `shapely/ops.py:432` \u2014 `_split_line_with_line` now: ```python if splitter.relate_pattern(line, '1********'): # The lines overlap at some segment (linear intersection of interiors) raise ValueError('Input geometry segment overlaps with"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__y6Ry2ha",
+  "task": "shapely-split-endpoint",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 8,
+  "n_edits": 2,
+  "first_edit": 2,
+  "last_edit": 3,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__AmDNxnN",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 53,
+  "n_edits": 7,
+  "first_edit": 26,
+  "last_edit": 49,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.057,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|resolve_xref\\\\|resolve_any_xref\\\\|_search_modes\\\\|objtypes\\\" /workspace/sphinx/sphinx/domains/python/__init__.py | head -40\", \"description\": \"Find xref resolution code in Python domain\"}"
+   },
+   {
+    "i": 6,
+    "frac": 0.113,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"reftype\\\\|type_to_xref\\\\|refspecific\\\\|'class'\\\\|'obj'\\\" /workspace/sphinx/sphinx/domains/python/_annotations.py | head -30\", \"description\": \"Find xref creation in annotations module\"}"
+   },
+   {
+    "i": 11,
+    "frac": 0.208,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolve_xref\\\\|find_obj\\\\|warning\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py | head -30; grep -c \\\"\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py\", \"description\": \"Search resolu"
+   },
+   {
+    "i": 13,
+    "frac": 0.245,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/repro && cd /tmp/repro && cat > conf.py <<'EOF'\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\ntest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data:: MyAlias\\n\\n.. py:class:: Holder\\n\\n .. py:attribute:: "
+   },
+   {
+    "i": 16,
+    "frac": 0.302,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "The warnings reproduce. Let me trace why `find_obj` fails to match:"
+   },
+   {
+    "i": 17,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\napp = Sphinx('/tmp/repro', '/tmp/repro', '/tmp/repro/_build2', '/tmp/repro/_build2/.doctrees', 'html', freshenv"
+   },
+   {
+    "i": 18,
+    "frac": 0.34,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && rm -rf _build3 && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nimport sphinx.domains.python as pyd\\nfrom sphinx.domains.python import PythonDomain\\norig = PythonDomain.find_obj\\ndef patched(self,"
+   },
+   {
+    "i": 19,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" /workspace/sphinx/sphinx/ | grep -v \\\".pyc\\\"\", \"description\": \"Find all refspecific usages in Sphinx source\"}"
+   },
+   {
+    "i": 28,
+    "frac": 0.528,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+   },
+   {
+    "i": 34,
+    "frac": 0.642,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 52,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "All tests pass. The change is complete. ## Summary **Root cause.** Type annotations in signatures (e.g. `.. py:function:: f(x: MyAlias)`) are turned into `py:class` pending xrefs by `type_to_xref` in `sphinx/domains/python/_annotations.py`,"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QzDxWcG",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 53,
+  "n_edits": 4,
+  "first_edit": 22,
+  "last_edit": 48,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.038,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"resolve_xref\\\\|find_obj\\\\|objtypes\\\\|'class'\\\\|\\\\\\\"class\\\\\\\"\\\" sphinx/domains/python/__init__.py | head -80\"}"
+   },
+   {
+    "i": 19,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/repro.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.jo"
+   },
+   {
+    "i": 20,
+    "frac": 0.377,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Confirmed the bug: `py:class` xrefs from annotations don't resolve to `py:data`/`py:attribute` targets in nitpicky mode. Now let's check `py:attribute` case too, and implement the fix. Bash {\"command\": \"cat > /tmp/repro2.py << 'EOF"
+   },
+   {
+    "i": 22,
+    "frac": 0.415,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+   },
+   {
+    "i": 24,
+    "frac": 0.453,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Both builds succeed now with no nitpicky warnings. Let's verify the generated signature actually links to the alias definition (not just silently resolved). Bash {\"command\": \"cat > /tmp/repro3.py << 'EOF'\\nimport subprocess, tempfi"
+   },
+   {
+    "i": 33,
+    "frac": 0.623,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"srcdir / 'index.rst'\\\\).write_text\\\\|srcdir/'index.rst'\\\" /workspace/sphinx/tests/test_domains/*.py | head -10\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__YniFF53",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 128,
+  "n_edits": 3,
+  "first_edit": 59,
+  "last_edit": 100,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 19,
+    "frac": 0.148,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Inspecting test_find_obj and related tests**"
+   },
+   {
+    "i": 37,
+    "frac": 0.289,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,220p' sphinx/domains/python/_object.py && rg -n \\\\\\\"class PyXRefRole|refspecific|reftype\\\\\\\" sphinx/domains/python sphinx/roles.py sphinx -g '*.py' | head -n 180 && sed -n '1,140"
+   },
+   {
+    "i": 42,
+    "frac": 0.328,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The relevant path is `PythonDomain.resolve_xref`: annotation types are emitted as `py:class` references, while autodoc can register aliases under `py:data` (module-level generic aliases) or `py:attribute` (class-level aliases). I\u2019m checking"
+   },
+   {
+    "i": 58,
+    "frac": 0.453,
+    "stage": "plan",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__sUFBmkd",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 220,
+  "n_edits": 5,
+  "first_edit": 132,
+  "last_edit": 183,
+  "n_hits": 25,
+  "n_shown": 24,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.032,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace how Python annotation references are resolved, extend that lookup to documented data/attributes without changing existing behavior, then run the focused test suite."
+   },
+   {
+    "i": 25,
+    "frac": 0.114,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Focusing on precise find_obj/resolver approach**"
+   },
+   {
+    "i": 45,
+    "frac": 0.205,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing annotation refspecific behavior**"
+   },
+   {
+    "i": 46,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Designing Python xref role handling** **Planning secret role for annotations** **Analyzing annotation refspecific behavior**"
+   },
+   {
+    "i": 50,
+    "frac": 0.227,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific data failure**"
+   },
+   {
+    "i": 53,
+    "frac": 0.241,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific data failure** **Planning diagnostic Sphinx builds with patches** **Evaluating test modification via apply_patch**"
+   },
+   {
+    "i": 59,
+    "frac": 0.268,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find / -path '*sphinx*' -name '_annotations.py' -o -path '*sphinx*' -name '__init__.py' 2>/dev/null | head -n 80 && find /root/.cache -type f -iname '*sphinx*' 2>/dev/null | head -n 10"
+   },
+   {
+    "i": 107,
+    "frac": 0.486,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the relevant split: signature annotations are emitted as `py:class` references, while legacy/autodoc aliases are often registered as `py:data` or `py:attribute`. I\u2019m validating the lookup paths before making the compatibility change"
+   },
+   {
+    "i": 109,
+    "frac": 0.495,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pytest -q tests/test_domains/test_domain_py.py::test_domain_py_xrefs tests/test_domains/test_domain_py.py::test_domain_py_find_obj tests/test_domains/test_domain_py"
+   },
+   {
+    "i": 111,
+    "frac": 0.505,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Designing regression test for find_obj**"
+   },
+   {
+    "i": 112,
+    "frac": 0.509,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Planning custom domain unit test** **Designing regression test for find_obj**"
+   },
+   {
+    "i": 113,
+    "frac": 0.514,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying role maps and refspecific handling**"
+   },
+   {
+    "i": 116,
+    "frac": 0.527,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying role maps and refspecific handling** **Planning tests for annotation cross-references** **Evaluating alternative role for explicit behavior**"
+   },
+   {
+    "i": 129,
+    "frac": 0.586,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Adding minimal fixture and index with patch**"
+   },
+   {
+    "i": 143,
+    "frac": 0.65,
+    "stage": "early",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Investigating annotation searchmode limitations**"
+   },
+   {
+    "i": 145,
+    "frac": 0.659,
+    "stage": "early",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Investigating annotation searchmode limitations** **Modifying fixture to fully qualified names**"
+   },
+   {
+    "i": 152,
+    "frac": 0.691,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Planning test addition for find_obj inspection**"
+   },
+   {
+    "i": 153,
+    "frac": 0.695,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Investigating missing module context in data directives** **Planning test addition for find_obj inspection**"
+   },
+   {
+    "i": 154,
+    "frac": 0.7,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"task_tmpdir=$(mktemp -d)\\\\n.venv/bin/sphinx-build -q -n -d \\\\\\\"$task_tmpdir/doctrees\\\\\\\" tests/roots/test-domain-py \\\\\\\"$task_tmpdir/html\\\\\\\"\\\\nTASK_TMPDIR=\\\\\\\"$task_tmpdir\\\\\\\" .venv/b"
+   },
+   {
+    "i": 158,
+    "frac": 0.718,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Identifying refspecific attribute bug**"
+   },
+   {
+    "i": 160,
+    "frac": 0.727,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Identifying refspecific attribute bug** **Planning class role mapping patch**"
+   },
+   {
+    "i": 186,
+    "frac": 0.845,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pytest -q tests/test_domains/test_domain_py.py::test_resolve_xref_for_data_and_attribute_type_aliases tests/test_domains/test_domain_py.py::test_domain_py_xrefs tes"
+   },
+   {
+    "i": 197,
+    "frac": 0.895,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The regression is reproduced and fixed locally: annotation references are resolved in the domain\u2019s specific lookup mode, where `py:class` previously excluded `py:data` and `py:attribute`. I added those object kinds to the compatible class-r"
+   },
+   {
+    "i": 218,
+    "frac": 0.991,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented the Python-domain lookup update. - `py:class` references can now resolve `py:data` and `py:attribute` aliases in annotations: [__init__.py](/workspace/sphinx/sphinx/domains/python/__init__.py:737) - Added a nitpicky HTML regress"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__6fVb85p",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 110,
+  "n_edits": 6,
+  "first_edit": 52,
+  "last_edit": 97,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

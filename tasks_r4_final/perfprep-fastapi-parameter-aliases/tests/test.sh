@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
+mkdir -p /logs/verifier
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="${REPO_DIR:-/workspace/fastapi}"
-REWARD_FILE="${REWARD_FILE:-/root/reward.txt}"
+REWARD_FILE="/logs/verifier/reward.txt"}"
 PYTHON_BIN="${REPO_DIR}/.venv/bin/python"
 RAW_OUTPUT="$(mktemp)"
 NORMALIZED_OUTPUT="$(mktemp)"

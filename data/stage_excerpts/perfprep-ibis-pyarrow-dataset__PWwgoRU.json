@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__PWwgoRU",
+ "task": "ibis-pyarrow-dataset",
+ "model": "claude-fable-5",
+ "effort": "xhigh",
+ "n_items": 85,
+ "n_edits": 10,
+ "first_edit": 33,
+ "last_edit": 57,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.106,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "Let me check how DuckDB and other backends handle `InMemoryTable` data."
+  },
+  {
+   "i": 10,
+   "frac": 0.118,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\\|_register_in_memory\\\\|\\\\.data\\\\b\\\" /root/ibis/ibis/backends/duckdb/__init__.py | head -20\", \"description\": \"Find InMemoryTable handling in DuckDB backend\"}"
+  },
+  {
+   "i": 11,
+   "frac": 0.129,
+   "stage": "plan",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"_convert_object\\\\|_register_in_memory_table\\\" /root/ibis/ibis/backends/__init__.py | head -20\", \"description\": \"Find in-memory table registration in base backend\"}"
+  },
+  {
+   "i": 20,
+   "frac": 0.235,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"class InMemoryTable\\\" -A 15 /root/ibis/ibis/expr/operations/relations.py\", \"description\": \"Show InMemoryTable operation definition\"}"
+  },
+  {
+   "i": 29,
+   "frac": 0.341,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"op\\\\.data\\\\.\\\\|\\\\.data\\\\.to_pyarrow\\\\|\\\\.data\\\\.to_frame\\\\|\\\\.data\\\\.to_polars\\\" /root/ibis/ibis/backends/*.py /root/ibis/ibis/backends/*/*.py 2>/dev/null | grep -v tests | head -40\", \"description\": \"Fi"
+  },
+  {
+   "i": 34,
+   "frac": 0.4,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/formats/pyarrow.py\", \"old_string\": \"class PyArrowTableProxy(TableProxy):\\n def to_frame(self):\\n return self.obj.to_pandas()\\n\\n def to_pyarrow(self, schema: Schema) -> pa."
+  },
+  {
+   "i": 35,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/formats/pyarrow.py\", \"old_string\": \"directly by running `ibis.memtable(my_dataset.to_table())`.\\\"\\\"\\\"\\n\\n __slots__ = (\\\"obj\\\", \\\"hash\\\")\\n obj: ds.Dataset\", \"new_string\": "
+  },
+  {
+   "i": 36,
+   "frac": 0.424,
+   "stage": "early",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \"@_memtable.register(\\\"polars.LazyFrame\\\")\", \"new_string\": \"@_memtable.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef _memtable_from_pyarrow_dataset"
+  },
+  {
+   "i": 40,
+   "frac": 0.471,
+   "stage": "early",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \" data\\n A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n co"
+  },
+  {
+   "i": 42,
+   "frac": 0.494,
+   "stage": "mid",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/__init__.py\", \"old_string\": \" def _register_in_memory_table(self, op: ops.InMemoryTable) -> None:\\n self.con.register(op.name, op.data.to_pyarrow(op.schema)"
+  },
+  {
+   "i": 46,
+   "frac": 0.541,
+   "stage": "mid",
+   "cue": "round trip",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python - <<'EOF'\\nimport tempfile, os\\nimport pyarrow as pa\\nimport pyarrow.dataset as ds\\nimport pyarrow.parquet as pq\\nimport ibis\\n\\nd = tempfile.mkdtemp()\\nt = pa.table({\\\"a\\\": [1, 2, 3, 4], \\\"b\\\": ["
+  },
+  {
+   "i": 47,
+   "frac": 0.553,
+   "stage": "mid",
+   "cue": "pushdown",
+   "kind": "mechanism",
+   "text": "All the core paths work. Now test the error paths, a partitioned multi-file dataset, and that pushdown actually reaches the scan:"
+  },
+  {
+   "i": 48,
+   "frac": 0.565,
+   "stage": "mid",
+   "cue": "materializing",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python - <<'EOF'\\nimport tempfile, os\\nimport pyarrow as pa\\nimport pyarrow.dataset as ds\\nimport pyarrow.parquet as pq\\nimport ibis\\nimport ibis.common.exceptions as com\\n\\nd = tempfile.mkdtemp()\\nt = p"
+  },
+  {
+   "i": 57,
+   "frac": 0.671,
+   "stage": "late",
+   "cue": "materializing",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/tests/expr/test_table.py\", \"old_string\": \"def test_memtable_filter():\\n pytest.importorskip(\\\"pandas\\\")\\n # Mostly just a smoketest, this used to error on construction\\n t "
+  }
+ ]
+}

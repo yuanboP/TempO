@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__QzDxWcG",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 53,
+ "n_edits": 4,
+ "first_edit": 22,
+ "last_edit": 48,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.038,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"resolve_xref\\\\|find_obj\\\\|objtypes\\\\|'class'\\\\|\\\\\\\"class\\\\\\\"\\\" sphinx/domains/python/__init__.py | head -80\"}"
+  },
+  {
+   "i": 19,
+   "frac": 0.358,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/repro.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.jo"
+  },
+  {
+   "i": 20,
+   "frac": 0.377,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Confirmed the bug: `py:class` xrefs from annotations don't resolve to `py:data`/`py:attribute` targets in nitpicky mode. Now let's check `py:attribute` case too, and implement the fix. Bash {\"command\": \"cat > /tmp/repro2.py << 'EOF"
+  },
+  {
+   "i": 22,
+   "frac": 0.415,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+  },
+  {
+   "i": 24,
+   "frac": 0.453,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Both builds succeed now with no nitpicky warnings. Let's verify the generated signature actually links to the alias definition (not just silently resolved). Bash {\"command\": \"cat > /tmp/repro3.py << 'EOF'\\nimport subprocess, tempfi"
+  },
+  {
+   "i": 33,
+   "frac": 0.623,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"srcdir / 'index.rst'\\\\).write_text\\\\|srcdir/'index.rst'\\\" /workspace/sphinx/tests/test_domains/*.py | head -10\"}"
+  }
+ ]
+}

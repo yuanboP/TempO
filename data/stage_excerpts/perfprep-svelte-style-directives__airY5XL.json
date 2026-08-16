@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-svelte-style-directives__airY5XL",
+ "task": "svelte-style-directives",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 69,
+ "n_edits": 17,
+ "first_edit": 19,
+ "last_edit": 64,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.072,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Now let me check the runtime internals for `add_styles`, `spread`, and `set_style`. Bash {\"command\": \"cd /workspace/svelte; grep -rn \\\"add_styles\\\\|add_classes\\\\|export function spread\\\\|set_style\\\" src/runtime/internal/*.ts src/co"
+  },
+  {
+   "i": 14,
+   "frac": 0.203,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Confirmed several real bugs. Let me verify the SSR merging/escaping issues at actual render time. Bash {\"command\": \"cd /workspace/svelte; cat > /tmp/p3.js <<'EOF'\\nconst svelte = require('/workspace/svelte/compiler.js');\\nrequire('"
+  },
+  {
+   "i": 35,
+   "frac": 0.507,
+   "stage": "mid",
+   "cue": "renderer.dirty",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now the DOM wrapper \u2014 add dependency guards so updates only fire when state actually changes: Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\"
+  },
+  {
+   "i": 60,
+   "frac": 0.87,
+   "stage": "late",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Let me verify the precedence claim I documented actually holds in both DOM and SSR: Bash {\"command\": \"cd /workspace/svelte; node -e '\\nconst svelte=require(\\\"/workspace/svelte/compiler.js\\\"),fs=require(\\\"fs\\\");\\nfunction ssr(n,src,"
+  },
+  {
+   "i": 68,
+   "frac": 0.986,
+   "stage": "final",
+   "cue": "efficiency",
+   "kind": "cost-word",
+   "text": "The `style:` directive is implemented end-to-end. **4365 passing** (up from 4336 at baseline); the 2 failures are pre-existing environment issues \u2014 both are `Error: Browser is not downloaded` from puppeteer, unrelated to this work and faili"
+  }
+ ]
+}

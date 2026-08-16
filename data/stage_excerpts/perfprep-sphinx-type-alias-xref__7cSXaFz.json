@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__7cSXaFz",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 81,
+ "n_edits": 4,
+ "first_edit": 37,
+ "last_edit": 70,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 24,
+   "frac": 0.296,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Identifying refspecific attribute bug in cross-references**"
+  },
+  {
+   "i": 26,
+   "frac": 0.321,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Analyzing class-style cross-reference resolution** **Identifying refspecific attribute bug in cross-references** **Considering object role mapping adjustment**"
+  },
+  {
+   "i": 34,
+   "frac": 0.42,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The failure is in Python-domain lookup: annotation nodes use the `class` reference type, whose context-aware search filters out `data` and `attribute` objects before resolution. I\u2019m adding a fallback only after normal class lookup fails, so"
+  },
+  {
+   "i": 36,
+   "frac": 0.444,
+   "stage": "plan",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+  },
+  {
+   "i": 37,
+   "frac": 0.457,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_IQedvjpq8GgzDhV3cIJfaie2\", \"turn_id\": \"019f8f86-5c21-7510-9fdd-698ca6cce92c\", \"stdout\": \"Success. Updated the following files:\\nA /workspace/sphinx/tests/roots/test-domain-py-type-alias"
+  },
+  {
+   "i": 40,
+   "frac": 0.494,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"python -m pytest -q tests/test_domains/test_domain_py.py -k 'annotation_xrefs_to_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":300"
+  },
+  {
+   "i": 46,
+   "frac": 0.568,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python -m pytest -q tests/test_domains/test_domain_py.py -k 'annotation_xrefs_to_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_tim"
+  },
+  {
+   "i": 49,
+   "frac": 0.605,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert content.count('href=\\\"#e"
+  },
+  {
+   "i": 50,
+   "frac": 0.617,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_nRS6kz4XpKNJsDZpksSMKJ2J\", \"turn_id\": \"019f8f86-5c21-7510-9fdd-698ca6cce92c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/tests/test_domains/test_domain_py.py\\"
+  },
+  {
+   "i": 58,
+   "frac": 0.716,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n assert (\\n- content.count('class=\\\"reference internal\\\" href=\\\"#exam"
+  },
+  {
+   "i": 67,
+   "frac": 0.827,
+   "stage": "late",
+   "cue": "indexing",
+   "kind": "cost-word",
+   "text": "**Adjusting ObjectEntry indexing and testing class fallback**"
+  },
+  {
+   "i": 68,
+   "frac": 0.84,
+   "stage": "late",
+   "cue": "indexing",
+   "kind": "cost-word",
+   "text": "**Refining assertion formatting style** **Adjusting ObjectEntry indexing and testing class fallback**"
+  },
+  {
+   "i": 69,
+   "frac": 0.852,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert (\\n- content.count(\\n- '"
+  }
+ ]
+}

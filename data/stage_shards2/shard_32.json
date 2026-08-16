@@ -1,0 +1,347 @@
+[
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__kuBjDqg",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 56,
+  "n_edits": 3,
+  "first_edit": 29,
+  "last_edit": 41,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 5,
+    "frac": 0.089,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll locate the existing codec-discovery helpers and build typing, add the lookup without disturbing discovery, then run the package\u2019s type/build check."
+   },
+   {
+    "i": 20,
+    "frac": 0.357,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodec lookup helper addition**"
+   },
+   {
+    "i": 26,
+    "frac": 0.464,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the codec registry assembly in `PgCodecsPlugin`; the lookup belongs alongside `allPgCodecs`, after its full reachability walk. It will match `extensions.pg` identity and normalise missing/null service metadata to `main`."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__5cAoWHJ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 241,
+  "n_edits": 6,
+  "first_edit": 101,
+  "last_edit": 229,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n '^def memtable|^@.*memtable' ibis tests | head -50\\\\nrg -n 'InMemoryTable|Proxy|pyarrow.*Table|RecordBatchReader|RecordBatch' ibis/backends ibis/expr tests | head -250\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\"
+   },
+   {
+    "i": 42,
+    "frac": 0.174,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '620,690p' ibis/util.py\\\\nsed -n '340,375p' ibis/expr/tests/test_schema.py\\\\nsed -n '120,215p' ibis/backends/__init__.py\\\\n.venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nimport "
+   },
+   {
+    "i": 71,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nD=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nS=D.scanner(columns={'x': ds.field('a'), 'y': ds.field('b')})\\\\nprint(S.projected_sc"
+   },
+   {
+    "i": 100,
+    "frac": 0.415,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/api.py\\n@@\\n data\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n- constructor (e.g. a"
+   },
+   {
+    "i": 145,
+    "frac": 0.602,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing schema duplicate handling**"
+   },
+   {
+    "i": 147,
+    "frac": 0.61,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing schema duplicate handling** **Planning file-backed dataset tests**"
+   },
+   {
+    "i": 163,
+    "frac": 0.676,
+    "stage": "mid",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\n@@\\n table = self.obj.to_table()\\n if self.columns is not None:\\n- table = table.rename_columns(self.columns)\\n+ table = table.rename_columns(list(self.columns)"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__AUX4Pwj",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 83,
+  "n_edits": 4,
+  "first_edit": 41,
+  "last_edit": 70,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 9,
+    "frac": 0.108,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"memtable\\\\\\\" ibis/expr ibis/__init__.py | head -60; rg -n \\\\\\\"def _register_in_memory_table|_register_in_memory_table\\\\\\\" ibis/backends/duckdb/__init__.py ibis/backends/__init__."
+   },
+   {
+    "i": 23,
+    "frac": 0.277,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '300,385p' ibis/expr/schema.py; sed -n '120,220p' ibis/formats/__init__.py; rg -n \\\\\\\"class InMemoryTable\\\\\\\" ibis/expr/operations.py\\\"}\\n); text(r.output)\\n\""
+   },
+   {
+    "i": 28,
+    "frac": 0.337,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "The implementation is centralized in `ibis.expr.api`: `InMemoryTable` already lets each backend register a table proxy. I\u2019m adding a Dataset dispatch that uses the dataset\u2019s declared Arrow schema for Ibis inference and materializes through "
+   },
+   {
+    "i": 40,
+    "frac": 0.482,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\\\n- constr"
+   },
+   {
+    "i": 42,
+    "frac": 0.506,
+    "stage": "early",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning DatasetProxy implementation for lazy materialization**"
+   },
+   {
+    "i": 44,
+    "frac": 0.53,
+    "stage": "early",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n return PolarsData.convert_table(df, schema)\\\\n+\\\\n+\\\\n+class PyArrowDatasetProxy(TableProxy"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__Jv7WuGQ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 94,
+  "n_edits": 8,
+  "first_edit": 27,
+  "last_edit": 72,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 6,
+    "frac": 0.064,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,380p' ibis/formats/__init__.py && sed -n '220,370p' ibis/formats/pyarrow.py && sed -n '1,260p' ibis/expr/operations/relations.py && rg -n \\\"InMemoryTable|in_memory_table|memtable|TableProxy\\\" ibis/backends "
+   },
+   {
+    "i": 7,
+    "frac": 0.074,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"class InMemoryTable|class TableProxy|def _register_in_memory_table|def _execute|_register_in_memory_tables\\\" ibis/expr/operations ibis/backends/__init__.py ibis/backends/duckdb/__init__.py ibis/formats && sed"
+   },
+   {
+    "i": 21,
+    "frac": 0.223,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"./.venv/bin/python - <<'PY' import duckdb, pyarrow as pa, pyarrow.dataset as ds con=duckdb.connect() tab=pa.table({'x':[1,2,3], 'g':['a','a','b']}) for obj in [ds.dataset(tab), ds.InMemoryDataset(tab)]: print(type(ob"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__jdQ26EE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 201,
+  "n_edits": 3,
+  "first_edit": 89,
+  "last_edit": 147,
+  "n_hits": 10,
+  "n_shown": 10,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '300,485p' ibis/expr/api.py && rg -n \\\\\\\"InMemoryTable|register.*memtable|_register_in_memory|in_memory\\\\\\\" ibis/backends ibis/expr -g '*.py' | head -n 250\\\",\\\"workdir\\\":\\\"/root"
+   },
+   {
+    "i": 32,
+    "frac": 0.159,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy with pyarrow materialization**"
+   },
+   {
+    "i": 34,
+    "frac": 0.169,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy with pyarrow materialization** **Designing dataset handling with schema inference**"
+   },
+   {
+    "i": 56,
+    "frac": 0.279,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./.venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\n\\\\nfor source in [ds.dataset(pa.table({'a':[1,2]})), ds.dataset(pa.table({'a':[1,2]}), format=None)]"
+   },
+   {
+    "i": 59,
+    "frac": 0.294,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./.venv/bin/pip cache list | rg 'ibis' | head -n 50 || true && find /tmp /root/.cache -type f -iname '*ibis*' 2>/dev/null | head -n 50\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\\":10"
+   },
+   {
+    "i": 80,
+    "frac": 0.398,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "**Confirming dataset handling via to_table()**"
+   },
+   {
+    "i": 81,
+    "frac": 0.403,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "**Exploring custom proxy subclassing** **Confirming dataset handling via to_table()**"
+   },
+   {
+    "i": 88,
+    "frac": 0.438,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n @_memtable.register(\\\\\\\"pyarrow.Table\\\\\\\")\\\\n def _memtable_from_pyarrow_table(\\\\n data: pa.Table,\\\\n@@\\\\n ).to_expr()\\\\n \\\\n \\\\n+@_memtable.re"
+   },
+   {
+    "i": 189,
+    "frac": 0.94,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing test cache cleanup necessity**"
+   },
+   {
+    "i": 191,
+    "frac": 0.95,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing test cache cleanup necessity** **Analyzing pyarrow version and test stability**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__EnGhwjW",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 57,
+  "n_edits": 1,
+  "first_edit": 12,
+  "last_edit": 12,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 44,
+    "frac": 0.772,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing pytest Python2 cache behavior**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__RYvSL2t",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 43,
+  "n_edits": 1,
+  "first_edit": 17,
+  "last_edit": 17,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

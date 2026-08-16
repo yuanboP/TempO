@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__G8hV6LR",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 24,
+  "confidence": "low",
+  "evidence": "Backends that support Arrow datasets can use `obj` directly. Other backends materialize the dataset as an Arrow table."
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__GstFqek",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 15,
+  "confidence": "high",
+  "evidence": "rg -n \"def do_title|_word_beginning_split_re\" jinja2/filters.py"
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__geCXjfA",
+  "task": "jinja-title-brackets",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "stage": "final",
+  "channel": "message",
+  "item": 16,
+  "confidence": "high",
+  "evidence": "do_title now uses that precompiled pattern instead of compiling `([-\\s]+)` inline on every call"
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__FaayaTE",
+  "task": "lodash-by-iteratee",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 7,
+  "confidence": "high",
+  "evidence": "grep -n \"function getIteratee|function restParam|function cacheIndexOf|function SetCache\" lodash.js"
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__voA332V",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "command",
+  "item": 16,
+  "confidence": "high",
+  "evidence": "rg -n \"function SetCache|function cachePush|function cacheIndexOf|function arrayMap|function baseUnary\" lodash.js"
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__dHotHQY",
+  "task": "redis-client-unblock",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 7,
+  "confidence": "high",
+  "evidence": "grep -n \"lookupClientByID|by_id|client_by|getClientById|client->id ==|->id == id\" src/*.c"
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__BwCfZsq",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ }
+]

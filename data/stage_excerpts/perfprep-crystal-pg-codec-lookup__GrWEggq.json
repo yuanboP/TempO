@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__GrWEggq",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 89,
+ "n_edits": 2,
+ "first_edit": 46,
+ "last_edit": 57,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 1,
+   "frac": 0.011,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 32,
+   "frac": 0.36,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The relevant implementation is `PgBasicsPlugin`, while codec discovery separately builds `build.allPgCodecs` from the registry and reachable nested codecs. I\u2019m checking hook ordering and metadata shape so the lookup does not alter discovery"
+  },
+  {
+   "i": 39,
+   "frac": 0.438,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Implementing PgCodec lookup logic**"
+  },
+  {
+   "i": 40,
+   "frac": 0.449,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Defining typed PgCodec helper function** **Implementing PgCodec lookup logic**"
+  },
+  {
+   "i": 45,
+   "frac": 0.506,
+   "stage": "plan",
+   "cue": "resourcebycodeccacheunstrict",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts\\\\n@@\\\\n type SetGraphQLTypeForPgCodec = (\\\\n codec: PgCodec<any, any, any, any, any, any, any>,\\\\"
+  },
+  {
+   "i": 46,
+   "frac": 0.517,
+   "stage": "early",
+   "cue": "resourcebycodeccacheunstrict",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-a0d16f95-62c0-4f1f-8025-51fcbcacda98\", \"turn_id\": \"019f8dc2-f429-74b1-943f-2a3aa5acc521\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/crystal/graphile-build/graphile-"
+  }
+ ]
+}

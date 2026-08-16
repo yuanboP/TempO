@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-svelte-style-directives__uxRPe5Z",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 278,
+ "n_edits": 11,
+ "first_edit": 112,
+ "last_edit": 213,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 91,
+   "frac": 0.327,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Adjusting innerHTML optimization for styles**"
+  },
+  {
+   "i": 92,
+   "frac": 0.331,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Verifying safe style attribute escaping** **Adjusting innerHTML optimization for styles**"
+  },
+  {
+   "i": 95,
+   "frac": 0.342,
+   "stage": "plan",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing style update logic**"
+  },
+  {
+   "i": 111,
+   "frac": 0.399,
+   "stage": "plan",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/parse/state/tag.ts\\n@@\\n-\\t\\tconst firstValue = value[0];\\n+\\t\\tconst firstValue = value[0];\\n \\t\\tlet expression = null;\\n \\t\\tlet text = null;\\n \\n-\\t\\tif (firstVa"
+  },
+  {
+   "i": 112,
+   "frac": 0.403,
+   "stage": "early",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Z4HM6vZdhBlOBKrx9QlBTUNX\", \"turn_id\": \"019f90f9-277b-7d23-9245-b9deb98b3133\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/parse/state/tag.ts\\nM /w"
+  },
+  {
+   "i": 127,
+   "frac": 0.457,
+   "stage": "early",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/compile/internal_exports.ts\\n@@\\n-export default new Set([\\\"HtmlTag\\\",\\\"SvelteComponent\\\",\\\"SvelteComponentDev\\\",\\\"SvelteComponentTyped\\\",\\\"SvelteElement\\\",\\\"action_"
+  },
+  {
+   "i": 160,
+   "frac": 0.576,
+   "stage": "mid",
+   "cue": "twice",
+   "kind": "cost-word",
+   "text": "The core paths now compile cleanly. I\u2019ve also changed SSR generation to serialize directive values as a property map, which avoids evaluating expressions twice and correctly omits nullish values; I\u2019m tightening the merge helper now so a `st"
+  },
+  {
+   "i": 174,
+   "frac": 0.626,
+   "stage": "mid",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\\n@@\\n \\tevent_handlers: EventHandler[];\\n \\tclass_dependencies: string[];\\n+\\tstyle_dependencies: string[];\\n@@\\n \\t\\tth"
+  },
+  {
+   "i": 175,
+   "frac": 0.629,
+   "stage": "mid",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_kUxvQJzklp3wwxxcsbpiFmw3\", \"turn_id\": \"019f90f9-277b-7d23-9245-b9deb98b3133\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/compile/render_dom/wrapp"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__FaayaTE",
+ "task": "lodash-by-iteratee",
+ "model": "claude-fable-5",
+ "effort": "medium",
+ "n_items": 64,
+ "n_edits": 12,
+ "first_edit": 14,
+ "last_edit": 36,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.109,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"differenceBy\\\\|intersectionBy\\\\|pullAllBy\\\\|unionBy\\\\|xorBy\\\\|isArrayLikeObject\\\" test/test.js | head; echo ---; grep -n \\\"function getIteratee\\\\|function restParam\\\\|function cacheIndexOf\\\\|function Set"
+  },
+  {
+   "i": 8,
+   "frac": 0.125,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n '4140,4170p' lodash.js; sed -n '8140,8200p' lodash.js; sed -n '1815,1860p' lodash.js\", \"description\": \"Read getIteratee, restParam, SetCache\"}"
+  },
+  {
+   "i": 14,
+   "frac": 0.219,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array T"
+  },
+  {
+   "i": 17,
+   "frac": 0.266,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.isEqual` which supports partial comparisons\\n * and tracks traversed objects.\\n *\", \"new_string\": \" /**\\n * T"
+  },
+  {
+   "i": 20,
+   "frac": 0.312,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\\n *\", \"new_stri"
+  },
+  {
+   "i": 23,
+   "frac": 0.359,
+   "stage": "mid",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * Performs a binary search of `array` to determine the index at which `value`\\n * should be inserted into `array` in order to maintain its so"
+  },
+  {
+   "i": 26,
+   "frac": 0.406,
+   "stage": "mid",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 31,
+   "frac": 0.484,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+  },
+  {
+   "i": 40,
+   "frac": 0.625,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nvar _ = require('./lodash.js');\\nfunction eq(a, b, msg) {\\n var A = JSON.stringify(a), B = JSON.stringify(b);\\n if (A !== B) { console.log('FAIL', msg, A, '!==', B); process.exitCode = 1; }\\n else cons"
+  },
+  {
+   "i": 57,
+   "frac": 0.891,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'EOF'\\ns = open('test/test.js').read()\\nsep = \\\" /*--------------------------------------------------------------------------*/\\\\n\\\\n\\\"\\n\\ndiffBy = \\\"\\\"\\\" QUnit.module('lodash.differenceBy');\\n\\n (func"
+  },
+  {
+   "i": 63,
+   "frac": 0.984,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "Done. All five iteratee-aware methods plus `isArrayLikeObject` are implemented in `lodash.js`, exported through the normal API (including chaining), and the full test suite (4912 assertions) and `jscs` lint both pass. How it's built \u2014 follo"
+  }
+ ]
+}

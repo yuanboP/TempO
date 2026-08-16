@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__SecwKob",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 86,
+ "n_edits": 3,
+ "first_edit": 45,
+ "last_edit": 77,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 18,
+   "frac": 0.209,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,200p' sphinx/domains/python/_annotations.py; sed -n '900,990p' tests/test_domains/test_domain_py.py; rg -n \\\\\\\"refspecific\\\\\\\" sphinx/domains/python tests/test_domains/test_d"
+  },
+  {
+   "i": 26,
+   "frac": 0.302,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning tests for alias lookup behavior**"
+  },
+  {
+   "i": 27,
+   "frac": 0.314,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Analyzing alias resolution in type annotations** **Planning tests for alias lookup behavior**"
+  },
+  {
+   "i": 32,
+   "frac": 0.372,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"def objtypes_for_role|objtypes_for_role\\\\\\\" sphinx/domains/__init__.py; sed -n '380,450p' sphinx/domains/__init__.py; rg -n \\\\\\\"resolve_xref\\\\\\\\(|find_obj\\\\\\\\(\\\\\\\" tests/test"
+  },
+  {
+   "i": 35,
+   "frac": 0.407,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '90,145p' sphinx/domains/__init__.py; sed -n '250,350p' tests/test_domains/test_domain_py.py; sed -n '1,100p' tests/roots/test-domain-py/roles.rst; rg -n \\\\\\\"domain-py.*type|typ"
+  },
+  {
+   "i": 42,
+   "frac": 0.488,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The annotation parser intentionally emits `py:class` references for most names. The resolver\u2019s restricted lookup currently treats only classes/exceptions as eligible; I\u2019m extending that eligibility to documented data and attributes, then co"
+  },
+  {
+   "i": 44,
+   "frac": 0.512,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n- 'data': ObjType(_('data'), 'data', 'obj'),\\\\n- 'class': ObjType(_('class'), 'class', 'exc', 'obj'),\\\\n+ 'data': ObjTyp"
+  },
+  {
+   "i": 48,
+   "frac": 0.558,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"python -m pytest tests/test_domains/test_domain_py.py -k 'class_xrefs_in_annotations_resolve_type_aliases or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":3"
+  },
+  {
+   "i": 54,
+   "frac": 0.628,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pytest tests/test_domains/test_domain_py.py -k 'class_xrefs_in_annotations_resolve_type_aliases or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_t"
+  },
+  {
+   "i": 56,
+   "frac": 0.651,
+   "stage": "mid",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Analyzing refspecific attribute impact on annotation cross-references**"
+  },
+  {
+   "i": 58,
+   "frac": 0.674,
+   "stage": "mid",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Assessing test behavior for class cross-references** **Analyzing refspecific attribute impact on annotation cross-references** **Clarifying test semantics by removing leading dot**"
+  }
+ ]
+}

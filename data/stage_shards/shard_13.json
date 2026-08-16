@@ -1,0 +1,611 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__drkWr3Y",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 131,
+  "n_edits": 3,
+  "first_edit": 78,
+  "last_edit": 100,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 103,
+    "frac": 0.786,
+    "stage": "final",
+    "cue": "performed",
+    "text": "The focused guard is in place, and the regression coverage now checks both sides of the contract: a gevent pool submission still returns the spawned handle, while revocation tolerates a handle without `.terminate()` because the pool has alr"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__WEjYwr3",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 30,
+  "n_edits": 1,
+  "first_edit": 19,
+  "last_edit": 19,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.067,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 15,
+    "frac": 0.5,
+    "stage": "plan",
+    "cue": "index",
+    "text": "The current extension still has a substantial legacy `features` resolver, while the existing variable loop only partially handles booleans. I\u2019m replacing that path with a schema-validated variable resolver: it will index top-level variables"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 85,
+  "n_edits": 8,
+  "first_edit": 12,
+  "last_edit": 75,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.047,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"I\u2019ll trace the existing PostgreSQL codec discovery and build interfaces, add the typed lookup at the narrowest appropriate layer, then run the package\u2019s relevant "
+   },
+   {
+    "i": 30,
+    "frac": 0.353,
+    "stage": "early",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_14\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '430,510p' src/plugins/PgIntrospectionPlugin.ts; rg -n \\\\\\\"getTypeByName|typeBy.*Name|ByDatabaseName|database type|Could not find.*"
+   },
+   {
+    "i": 39,
+    "frac": 0.459,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_18\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,230p' src/plugins/PgIntrospectionPlugin.ts; sed -n '230,490p' src/plugins/PgIntrospectionPlugin.ts\\\"\",\"aggregated_output\":\"impor"
+   },
+   {
+    "i": 59,
+    "frac": 0.694,
+    "stage": "late",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_29\",\"type\":\"agent_message\",\"text\":\"The lookup belongs in `PgCodecsPlugin`\u2019s schema `build` hook: that hook already assembles `build.allPgCodecs`, so the helper can index the final discovered codec"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__EnGhwjW",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 78,
+  "n_edits": 1,
+  "first_edit": 36,
+  "last_edit": 36,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 62,
+    "frac": 0.795,
+    "stage": "final",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_42\",\"type\":\"reasoning\",\"text\":\"**Assessing pytest Python2 cache behavior**\"}} "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__QFGLfDR",
+  "task": "redis-client-unblock",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 184,
+  "n_edits": 4,
+  "first_edit": 13,
+  "last_edit": 153,
+  "n_hits": 60,
+  "n_shown": 47,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.005,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6PganJxWa5aVWAoxX\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by exploring the codebase structure.\"}],\"stop_reason\":null,\"stop_seq"
+   },
+   {
+    "i": 2,
+    "frac": 0.011,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6PganJxWa5aVWAoxX\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01J4LCytn1mgUUVJJTEyiR5V\",\"name\":\"Bash\",\"input\":{\"command\":\"ls && cat s"
+   },
+   {
+    "i": 4,
+    "frac": 0.022,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6PganJxWa5aVWAoxX\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01FvtvMds7VqFknr4qkpbYDA\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\"C"
+   },
+   {
+    "i": 9,
+    "frac": 0.049,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6a3vWJM4TYQc4BqHC\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISlgIKhwEIEBgCKkD94wuShuTnDtWWW5+IXcbbativQ3UZ4gSWTg94"
+   },
+   {
+    "i": 10,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6a3vWJM4TYQc4BqHC\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BXVAM7dtB1ia1Gegdw5Aa1\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\"c"
+   },
+   {
+    "i": 11,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "index",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01BXVAM7dtB1ia1Gegdw5Aa1\",\"type\":\"tool_result\",\"content\":\"1549:void clientCommand(client *c) {\\n1550- listNode *ln;\\n1551- listIter li;\\n1552- client *client;\\n1553-\\n"
+   },
+   {
+    "i": 12,
+    "frac": 0.065,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6a3vWJM4TYQc4BqHC\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_011WUvnYHHLRzfjbaafd7xmn\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\"u"
+   },
+   {
+    "i": 22,
+    "frac": 0.12,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6nNaoGXHvj9cuFGiq\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISgBMKhwEIEBgCKkDRcgEDwOZQ/TSJCKA85aIthfMPC0CAAjdIB3Ku"
+   },
+   {
+    "i": 23,
+    "frac": 0.125,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6nNaoGXHvj9cuFGiq\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_011SLnheYMHSNU4r2zjeDBFr\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n 120,"
+   },
+   {
+    "i": 25,
+    "frac": 0.136,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ6nNaoGXHvj9cuFGiq\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01WkPfHkjsZ65dP9hidTmTRz\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 26,
+    "frac": 0.141,
+    "stage": "early",
+    "cue": "per call",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01WkPfHkjsZ65dP9hidTmTRz\",\"type\":\"tool_result\",\"content\":\"src/server.c:866:void clientsCron(void) {\\nsrc/server.c-867- /* Make sure to process at least numclients/serv"
+   },
+   {
+    "i": 30,
+    "frac": 0.163,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ7s1fH6vU9D4xYUhX4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS3gUKhwEIEBgCKkAEEQg/tRP4L02r06xrwWxmX+0gSOMevQz9iNl7"
+   },
+   {
+    "i": 31,
+    "frac": 0.168,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ7s1fH6vU9D4xYUhX4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_014Ldx7GQZHegcK7MrYiNjMu\",\"name\":\"Read\",\"input\":{\"file_path\":\"/app/redi"
+   },
+   {
+    "i": 33,
+    "frac": 0.179,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ8Dic3kcvWZYXrvXaH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now the implementation:\"}],\"stop_reason\":null,\"stop_sequence\":null,\"stop_detail"
+   },
+   {
+    "i": 34,
+    "frac": 0.185,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ8Dic3kcvWZYXrvXaH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01WNxZzvw4xujCjHuZqDBDBF\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 35,
+    "frac": 0.19,
+    "stage": "early",
+    "cue": "allocator",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01WNxZzvw4xujCjHuZqDBDBF\",\"type\":\"tool_result\",\"content\":\"The file /app/redis/src/networking.c has been updated successfully. (file state is current in your context \u2014 "
+   },
+   {
+    "i": 36,
+    "frac": 0.196,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ8bWYAYBXD4w3EuTsN\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_014EmdMTk7oiTKHGWryfEDXs\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 37,
+    "frac": 0.201,
+    "stage": "early",
+    "cue": "allocator",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_014EmdMTk7oiTKHGWryfEDXs\",\"type\":\"tool_result\",\"content\":\"The file /app/redis/src/networking.c has been updated successfully. (file state is current in your context \u2014 "
+   },
+   {
+    "i": 38,
+    "frac": 0.207,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQ8bWYAYBXD4w3EuTsN\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01SN4QrtU2vAY3XED84eNDqd\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 64,
+    "frac": 0.348,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQCrXnTavqmN4LYcrbP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS+QMKhwEIEBgCKkC5VnebllIWg/sYd4f9pXWYqcoj9PnmaRg2GVfV"
+   },
+   {
+    "i": 65,
+    "frac": 0.353,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQCrXnTavqmN4LYcrbP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Correct behavior. Now the test suite:\"}],\"stop_reason\":null,\"stop_sequence\":nul"
+   },
+   {
+    "i": 66,
+    "frac": 0.359,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQCrXnTavqmN4LYcrbP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Evvnwv7J1TxBue9C3vuiB6\",\"name\":\"Bash\",\"input\":{\"command\":\"./runtest -"
+   },
+   {
+    "i": 91,
+    "frac": 0.495,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMQyQXMfK23qyHkDLH1U\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01LKRKj6JNiqvZg3o9W2zdQS\",\"name\":\"Bash\",\"input\":{\"command\":\"sleep 420; "
+   },
+   {
+    "i": 115,
+    "frac": 0.625,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRWt6AGY77u4nSj6dBZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS3AYKhwEIEBgCKkBf5Xd5miFQS47AKMO6PGDD4Hakr6/LbyyZsD/7"
+   },
+   {
+    "i": 116,
+    "frac": 0.63,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRWt6AGY77u4nSj6dBZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01LerC8Gw21EVwZwQGKP7zuT\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -c \\\"\\"
+   },
+   {
+    "i": 122,
+    "frac": 0.663,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRXRASb1uBNmrfs9KwP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIShAwKhwEIEBgCKkDtfZU2S7Slz1L2Ne3oDgCQ3o5vXecoi5v+qMGR"
+   },
+   {
+    "i": 123,
+    "frac": 0.668,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRXRASb1uBNmrfs9KwP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_014XjefCcbNB726gx581LyuL\",\"name\":\"Bash\",\"input\":{\"command\":\"cd /tmp && "
+   },
+   {
+    "i": 129,
+    "frac": 0.701,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRYBJnDdgQq2NG7JQ9J\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIShgkKhwEIEBgCKkAUjqkvnlPB/4hlbO0O1LHMvWKZyXenDOOdaF5Q"
+   },
+   {
+    "i": 130,
+    "frac": 0.707,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRYBJnDdgQq2NG7JQ9J\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01UNGhCdYy7Z8XqFyk2cAb6T\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\"c"
+   },
+   {
+    "i": 140,
+    "frac": 0.761,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRYfB5k1sSNHcwfrmJG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuBMKhwEIEBgCKkDRXhSbNTnwDxcICSYQkiTC5G3xUTWlaLDA0KfU"
+   },
+   {
+    "i": 141,
+    "frac": 0.766,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRYfB5k1sSNHcwfrmJG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01GQ5zjZbApy6CJJcq7NmogK\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n 355,"
+   },
+   {
+    "i": 149,
+    "frac": 0.81,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRZgzW2BsChSya6zDUu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISoRAKhwEIEBgCKkCANZafDkJCwd5fKezfC4tXHNpno1aQZCYPnunI"
+   },
+   {
+    "i": 150,
+    "frac": 0.815,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRZgzW2BsChSya6zDUu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Two BITFIELD tests failed. Let me confirm they're pre-existing and unrelated:\"}"
+   },
+   {
+    "i": 151,
+    "frac": 0.821,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRZgzW2BsChSya6zDUu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01ATd6nTSpdanqJpA17gGhzv\",\"name\":\"Bash\",\"input\":{\"command\":\"cp -r /app/"
+   },
+   {
+    "i": 152,
+    "frac": 0.826,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"system\",\"subtype\":\"task_started\",\"task_id\":\"b9bgaigny\",\"tool_use_id\":\"toolu_01ATd6nTSpdanqJpA17gGhzv\",\"description\":\"cp -r /app/redis /tmp/redis-pristine 2>/dev/null; cd /tmp/redis-pristine && python3 - <<'EOF'\\nimport re\\np='src/n"
+   },
+   {
+    "i": 155,
+    "frac": 0.842,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRcpneMoxd9sFzNryPj\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BEjMMPLd84LtWDdj3vJJtb\",\"name\":\"Bash\",\"input\":{\"command\":\"cd /tmp/red"
+   },
+   {
+    "i": 161,
+    "frac": 0.875,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRd1hUGdsFQ3zuNgFqw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISmwgKhwEIEBgCKkCzYmuWTSRUT1vcoKn4TljOS1YJVweg3Dg9Xexs"
+   },
+   {
+    "i": 162,
+    "frac": 0.88,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRd1hUGdsFQ3zuNgFqw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Confirmed: those two BITFIELD failures reproduce on an unmodified build. Let me"
+   },
+   {
+    "i": 163,
+    "frac": 0.886,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRd1hUGdsFQ3zuNgFqw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01M4pEk9v4waVMrb58gU7ing\",\"name\":\"Bash\",\"input\":{\"command\":\"rm -rf /tmp"
+   },
+   {
+    "i": 165,
+    "frac": 0.897,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRdYNSog89iDvPCJTyj\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Hr3AsnbVQyAaJoDt7BX68g\",\"name\":\"Read\",\"input\":{\"file_path\":\"/app/redi"
+   },
+   {
+    "i": 167,
+    "frac": 0.908,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRdjUvxaVqtV41tDP4Y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_017Ksp5UYPEC7SzxV6pbRnhz\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 169,
+    "frac": 0.918,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMReAAVVUm3hrNXDGmT7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_015e3cxgctmvfvHCn4JApXJ1\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 173,
+    "frac": 0.94,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMReJgTacq4NTaWWXdNH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvwIKhwEIEBgCKkBqDH3+WemmPNfhTkWoeslGPWLi4U8Ft2UMwbtU"
+   },
+   {
+    "i": 174,
+    "frac": 0.946,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMReJgTacq4NTaWWXdNH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_0124TunEmaBGokdiWAUhqUvv\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 176,
+    "frac": 0.957,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMRebMKGjA9ymvMrM1eu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018yKLBqNABhdCSed9xR46Au\",\"name\":\"Bash\",\"input\":{\"command\":\"./runtest -"
+   },
+   {
+    "i": 181,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMReq7nkhifDojvEFq2g\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISswYKhwEIEBgCKkDR1q9JV6lRkM6mF274ipAXnu45l1+5UzBilJMy"
+   },
+   {
+    "i": 182,
+    "frac": 0.989,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMReq7nkhifDojvEFq2g\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Done.\\n\\n## Changes\\n\\n**`src/networking.c`**\\n- Added `lookupClientByID()` \u2014 s"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__UgCzsUL",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 81,
+  "n_edits": 5,
+  "first_edit": 36,
+  "last_edit": 72,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 17,
+    "frac": 0.21,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The failing path is now clear: annotation names are emitted as `py:class` references, while aliases produced by `py:data` and `py:attribute` are excluded during role-filtered lookup. I\u2019m checking the surrounding resolver semantics and upstr"
+   },
+   {
+    "i": 43,
+    "frac": 0.531,
+    "stage": "early",
+    "cue": "lookup",
+    "text": "The resolver compatibility table is the narrowest correct fix. It keeps `data`/`attr` as their primary roles, but lets the existing annotation `py:class` lookup consider those object kinds with the same namespace ordering as classes. This a"
+   },
+   {
+    "i": 63,
+    "frac": 0.778,
+    "stage": "late",
+    "cue": "lookup",
+    "text": "The regression now passes: a nitpicky HTML build emits no alias warnings, and both parameter/return references to the data alias plus the attribute-alias reference link to their definition anchors. I\u2019m running the full Python-domain set and"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__BFLm8CJ",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 316,
+  "n_edits": 14,
+  "first_edit": 109,
+  "last_edit": 291,
+  "n_hits": 15,
+  "n_shown": 15,
+  "hits": [
+   {
+    "i": 66,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Examining scoped slot caching with v-if conditions**"
+   },
+   {
+    "i": 67,
+    "frac": 0.212,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Clarifying scoped slots stability and caching logic**"
+   },
+   {
+    "i": 68,
+    "frac": 0.215,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Analyzing parent-child reactive dependencies** **Examining scoped slot caching with v-if conditions** **Clarifying scoped slots stability and caching logic**"
+   },
+   {
+    "i": 88,
+    "frac": 0.278,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Analyzing slots normalization caching**"
+   },
+   {
+    "i": 89,
+    "frac": 0.282,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Assessing scopedSlots normalization strategy** **Analyzing slots normalization caching**"
+   },
+   {
+    "i": 124,
+    "frac": 0.392,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Analyzing slot normalization caching issues**"
+   },
+   {
+    "i": 125,
+    "frac": 0.396,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Verifying slot normalization caching behavior**"
+   },
+   {
+    "i": 127,
+    "frac": 0.402,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Analyzing slot normalization caching issues** **Verifying slot normalization caching behavior** **Confirming forced child re-render with stable slots**"
+   },
+   {
+    "i": 188,
+    "frac": 0.595,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n // cache the normalized slots on the raw slots object. This is only an\\\\n // optimization, so non-extensible hand-wri"
+   },
+   {
+    "i": 252,
+    "frac": 0.797,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Tracing scopedSlots normalization caching issue**"
+   },
+   {
+    "i": 254,
+    "frac": 0.804,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Investigating slot function DOM update issue** **Tracing scopedSlots normalization caching issue** **Testing DOM patch textContent update behavior**"
+   },
+   {
+    "i": 258,
+    "frac": 0.816,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nclass Node {\\\\n constructor (type, tag, text) { this.nodeType = type; this.tagName = tag && tag.toUpperCase(); this.nodeName = this.tagName || (type === 3 ? '#text' : '#commen"
+   },
+   {
+    "i": 262,
+    "frac": 0.829,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nclass Node {\\\\n constructor (type, tag, text) { this.nodeType = type; this.tagName = tag && tag.toUpperCase(); this.nodeName = this.tagName || (type === 3 ? '#text' : '#commen"
+   },
+   {
+    "i": 287,
+    "frac": 0.908,
+    "stage": "late",
+    "cue": "performance",
+    "text": "**Refining slotTargetDynamic assignment to preserve optimizer performance**"
+   },
+   {
+    "i": 289,
+    "frac": 0.915,
+    "stage": "late",
+    "cue": "performance",
+    "text": "**Refining slotTargetDynamic assignment to preserve optimizer performance** **Adjusting slotTargetDynamic setting for safer optimization**"
+   }
+  ]
+ }
+]

@@ -1,0 +1,190 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__9VCbnNZ",
+ "task": "ibis-pyarrow-dataset",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 90,
+ "n_edits": 13,
+ "first_edit": 33,
+ "last_edit": 86,
+ "n_hits": 22,
+ "n_shown": 22,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.044,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\\|class .*Table\\\" /root/ibis/ibis/expr/operations/relations.py | head -40\", \"description\": \"Find InMemoryTable ops\"}"
+  },
+  {
+   "i": 17,
+   "frac": 0.189,
+   "stage": "plan",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"_register_in_memory_table\\\" /root/ibis/ibis --include=*.py | grep -v tests\", \"description\": \"Find backend memtable registration hooks\"}"
+  },
+  {
+   "i": 18,
+   "frac": 0.2,
+   "stage": "plan",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -c \\\"\\nimport pyarrow as pa, pyarrow.dataset as ds, collections.abc as c\\nt = pa.table({'a':[1,2]})\\nprint('table hashable', isinstance(t, c.Hashable))\\nd = ds.dataset(t)\\nprint('ds hashable', isi"
+  },
+  {
+   "i": 26,
+   "frac": 0.289,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\" /root/ibis/ibis/backends/sql/compilers/*.py | head -20; echo ===; sed -n 230,255p /root/ibis/ibis/expr/format.py\", \"description\": \"Check compilers InMemoryTable handling and format\"}"
+  },
+  {
+   "i": 27,
+   "frac": 0.3,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n 1310,1360p /root/ibis/ibis/backends/sql/compilers/base.py\", \"description\": \"Show base visit_InMemoryTable\"}"
+  },
+  {
+   "i": 34,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/formats/pyarrow.py\", \"old_string\": \" def to_polars(self, schema: Schema) -> pl.DataFrame:\\n import polars as pl\\n\\n from ibis.formats.polars import PolarsData\\n\\n df = pl.f"
+  },
+  {
+   "i": 36,
+   "frac": 0.4,
+   "stage": "early",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/schema.py\", \"old_string\": \"@infer.register(\\\"polars.DataFrame\\\")\", \"new_string\": \"@infer.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef infer_pyarrow_dataset(dataset):\\n f"
+  },
+  {
+   "i": 37,
+   "frac": 0.411,
+   "stage": "early",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \"@_memtable.register(\\\"polars.LazyFrame\\\")\", \"new_string\": \"@_memtable.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef _memtable_from_pyarrow_dataset"
+  },
+  {
+   "i": 40,
+   "frac": 0.444,
+   "stage": "early",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \" data\\n A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n co"
+  },
+  {
+   "i": 41,
+   "frac": 0.456,
+   "stage": "early",
+   "cue": "lazily",
+   "kind": "cost-word",
+   "text": "Now the DuckDB backend, so datasets are scanned lazily rather than materialized:"
+  },
+  {
+   "i": 42,
+   "frac": 0.467,
+   "stage": "early",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/__init__.py\", \"old_string\": \" def _register_in_memory_table(self, op: ops.InMemoryTable) -> None:\\n self.con.register(op.name, op.data.to_pyarrow(op.schema)"
+  },
+  {
+   "i": 45,
+   "frac": 0.5,
+   "stage": "early",
+   "cue": "batches",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -c \\\"\\nimport ibis, pyarrow as pa, pyarrow.dataset as ds, pickle\\ntbl = pa.table({'a':[1,2,3]})\\nd = ds.dataset(tbl)\\nt = ibis.memtable(d)\\nt2 = ibis.memtable(d)\\nprint(hash(t.op().data) == hash(t"
+  },
+  {
+   "i": 52,
+   "frac": 0.578,
+   "stage": "mid",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/tests/test_generic.py\", \"old_string\": \"@pytest.mark.parametrize(\\\"lazy\\\", [False, True])\\ndef test_memtable_construct_from_polars(backend, con, lazy):\", \"new_strin"
+  },
+  {
+   "i": 54,
+   "frac": 0.6,
+   "stage": "mid",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cat >> /root/ibis/ibis/backends/duckdb/tests/test_register.py <<'EOF'\\n\\n\\ndef test_memtable_from_pyarrow_dataset(con, tmp_path):\\n ds = pytest.importorskip(\\\"pyarrow.dataset\\\")\\n\\n table = pa.table({\\\"a\\\": list(\\"
+  },
+  {
+   "i": 61,
+   "frac": 0.678,
+   "stage": "mid",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && .venv_test 2>/dev/null; /root/ibis/.venv/bin/python - <<'EOF'\\nimport tempfile, pathlib\\nimport pyarrow as pa, pyarrow.dataset as ds, pytest, ibis\\n\\ncon = ibis.duckdb.connect()\\ntmp_path = pathlib.Path"
+  },
+  {
+   "i": 62,
+   "frac": 0.689,
+   "stage": "mid",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/tests/test_register.py\", \"old_string\": \"def test_memtable_from_pyarrow_dataset_is_not_materialized(con):\\n ds = pytest.importorskip(\\\"pyarrow.dataset\\\")\\n\\n"
+  },
+  {
+   "i": 63,
+   "frac": 0.7,
+   "stage": "mid",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"/root/ibis/.venv/bin/python - <<'EOF'\\nimport pyarrow as pa, pyarrow.dataset as ds, ibis, pytest\\nfrom ibis.formats.pyarrow import PyArrowDatasetProxy\\ncon = ibis.duckdb.connect()\\nmp = pytest.MonkeyPatch()\\ndef f"
+  },
+  {
+   "i": 72,
+   "frac": 0.8,
+   "stage": "late",
+   "cue": "materialized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/test_ds_standalone.py <<'EOF'\\nfrom __future__ import annotations\\n\\nimport pandas as pd\\nimport pandas.testing as tm\\nimport pyarrow as pa\\nimport pytest\\n\\nimport ibis\\nfrom ibis import _\\n\\n\\n@pytest"
+  },
+  {
+   "i": 73,
+   "frac": 0.811,
+   "stage": "late",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n 410,435p /root/ibis/ibis/expr/operations/relations.py; echo ===RUFF===; .venv/bin/python -m ruff check ibis/formats/pyarrow.py ibis/expr/api.py ibis/expr/schema.py ibis/backends/duckdb/__init__.py ibis/test"
+  },
+  {
+   "i": 78,
+   "frac": 0.867,
+   "stage": "late",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/__init__.py\", \"old_string\": \" def _register_in_memory_table(self, op: ops.InMemoryTable) -> None:\\n from ibis.formats.pyarrow import PyArrowDatasetProxy\\n\\n"
+  },
+  {
+   "i": 86,
+   "frac": 0.956,
+   "stage": "late",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \" >>> t = ibis.memtable([(1, \\\"foo\\\"), (2, \\\"baz\\\")])\\n >>> t\\n InMemoryTable\\n data:\\n PandasDataFrameProxy:\\n col0 col1\\n 0 1 foo\\n 1 2 baz\\n\\"
+  },
+  {
+   "i": 89,
+   "frac": 0.989,
+   "stage": "final",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "`ibis.memtable` now accepts a `pyarrow.dataset.Dataset`. **Implementation** - `ibis/formats/pyarrow.py:346` \u2014 new `PyArrowDatasetProxy(TableProxy)`. Datasets are hashable, which `PseudoHashable.__init__` rejects, so it sets `obj`/`hash` its"
+  }
+ ]
+}

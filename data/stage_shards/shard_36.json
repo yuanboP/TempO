@@ -1,0 +1,595 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__bzcF5e4",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 85,
+  "n_edits": 4,
+  "first_edit": 7,
+  "last_edit": 79,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 9,
+    "frac": 0.106,
+    "stage": "early",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_3\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '100,290p' cement/utils/misc.py && sed -n '580,850p' cement/core/foundation.py && sed -n '1,240p' tests/utils/test_misc.py && rg -n "
+   },
+   {
+    "i": 37,
+    "frac": 0.435,
+    "stage": "mid",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_23\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'git status --short; git diff --stat; git diff -- cement/utils/misc.py | head -80; head -8 cement/utils/misc.py; head -8 tests/utils/test_mi"
+   },
+   {
+    "i": 78,
+    "frac": 0.918,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_52\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '660,700p' tests/core/test_foundation.py; sed -n '820,900p' cement/core/foundation.py; sed -n '1,30p' cement/core/foundation.py\\\"\","
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__e87sF6a",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 213,
+  "n_edits": 7,
+  "first_edit": 60,
+  "last_edit": 194,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 169,
+    "frac": 0.793,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Reviewing environment and cache modifications**"
+   },
+   {
+    "i": 172,
+    "frac": 0.808,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Reviewing environment and cache modifications** **Validating PHP 5.3 compatibility and CLI search behavior** **Correcting query escaping in search commands**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__83NTRLu",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 231,
+  "n_edits": 7,
+  "first_edit": 71,
+  "last_edit": 167,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 21,
+    "frac": 0.091,
+    "stage": "plan",
+    "cue": "materialize",
+    "text": "The core issue is that `memtable` currently dispatches Arrow tables to an in-memory proxy, while a dataset is only supported by backend registration APIs. I\u2019m checking the checkout layout and dependency environment now, then I\u2019ll choose whe"
+   },
+   {
+    "i": 47,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Planning direct dataset materialization in memtable**"
+   },
+   {
+    "i": 48,
+    "frac": 0.208,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Evaluating schema-based column renaming** **Planning direct dataset materialization in memtable**"
+   },
+   {
+    "i": 69,
+    "frac": 0.299,
+    "stage": "plan",
+    "cue": "materializes",
+    "text": "I\u2019ll keep the `Dataset` as the expression\u2019s underlying source and add an Arrow dataset proxy that materializes only when a backend requests Arrow/Pandas/Polars data. This preserves dataset schema (including nullability) and lets DuckDB and "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__9jn4w3z",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 208,
+  "n_edits": 8,
+  "first_edit": 93,
+  "last_edit": 186,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 30,
+    "frac": 0.144,
+    "stage": "plan",
+    "cue": "cacheindexof",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"function baseFlatten|function getIteratee|function isObjectLike|function restParam|function arrayMap|function baseUnary|function last\\\\\\\\(|function isLength|function cacheIndexOf\\\\\\\" lodash.js; sed -n '1950,2030p' loda"
+   },
+   {
+    "i": 68,
+    "frac": 0.327,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Refining baseIntersection caching strategy**"
+   },
+   {
+    "i": 69,
+    "frac": 0.332,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Planning helper function compatibility** **Planning baseUnary helper addition** **Refining baseIntersection caching strategy**"
+   },
+   {
+    "i": 85,
+    "frac": 0.409,
+    "stage": "plan",
+    "cue": "cachepush",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"toArrayLikeObject|castArrayLike|function copyArray|function baseSlice|function SetCache|function cachePush\\\\\\\" lodash.js | head -60; sed -n '1250,1315p' lodash.js; sed -n '1810,1855p' lodash.js\\\",\\\"workdir\\\":\\\"/root/lo"
+   },
+   {
+    "i": 160,
+    "frac": 0.769,
+    "stage": "late",
+    "cue": "indexing",
+    "text": "**Validating collection indexing and hasIn behavior**"
+   },
+   {
+    "i": 161,
+    "frac": 0.774,
+    "stage": "late",
+    "cue": "indexing",
+    "text": "**Validating collection indexing and hasIn behavior**"
+   },
+   {
+    "i": 173,
+    "frac": 0.832,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var value = last(values),\\n isShorthand = !isArrayLikeObject(value);\\n \\n if (!isShorthand && isArray(value) && value.length == 2) {\\n- var index = primary ? 1 : values.length "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__UT6WVBn",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 23,
+  "n_edits": 1,
+  "first_edit": 17,
+  "last_edit": 17,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__AzVWvH6",
+  "task": "svelte-style-directives",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "n_items": 789,
+  "n_edits": 7,
+  "first_edit": 105,
+  "last_edit": 768,
+  "n_hits": 175,
+  "n_shown": 55,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.004,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMGztvkEtPavnijAENWQ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvgIKiAEIEBgCKkA9/ewMmRWg0xjRPfIhHwNUg9bT+w8N9tmHaYl"
+   },
+   {
+    "i": 4,
+    "frac": 0.005,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMGztvkEtPavnijAENWQ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by exploring the repository structure to understand the codebase an"
+   },
+   {
+    "i": 5,
+    "frac": 0.006,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMGztvkEtPavnijAENWQ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Jff2wN7PehCU351AfMkrZ8\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 7,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMGztvkEtPavnijAENWQ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_019GmmfTrFHJ4uLVSynAJdmv\",\"name\":\"Bash\",\"input\":{\"command\":\"git log --"
+   },
+   {
+    "i": 85,
+    "frac": 0.108,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH18jxQYVoBxFs5TJ4G\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISpLsBCogBCBAYAipAXBgEhSx6R6VcSWJZtwaDmg+egmiTlPdy8oU"
+   },
+   {
+    "i": 86,
+    "frac": 0.109,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH18jxQYVoBxFs5TJ4G\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISzAMKiQEIEBgCKkA4w3O/JcQyg5FDof7N7j/ThJ+vCtc9RjJk8MR"
+   },
+   {
+    "i": 87,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH18jxQYVoBxFs5TJ4G\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01PzT3cpTdUs1chj3p8p2782\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 89,
+    "frac": 0.113,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH18jxQYVoBxFs5TJ4G\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01YDTk5rTkGPZjTpre5sLXGc\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 90,
+    "frac": 0.114,
+    "stage": "plan",
+    "cue": "index",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01YDTk5rTkGPZjTpre5sLXGc\",\"type\":\"tool_result\",\"content\":\"1\\timport { is_void } from '../../utils/names';\\n2\\timport Node from './shared/Node';\\n3\\timport Attribute fr"
+   },
+   {
+    "i": 94,
+    "frac": 0.119,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH9K5XaUp58a5BqtEmV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISugUKiAEIEBgCKkDqVsCsjsvYVkkBkNSqib7PFatVTROkwcoIlVv"
+   },
+   {
+    "i": 95,
+    "frac": 0.12,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH9K5XaUp58a5BqtEmV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISiQMKiQEIEBgCKkBUv4w5m/cKnkrPva7wlU6+rMPsLKgkIOOIv21"
+   },
+   {
+    "i": 96,
+    "frac": 0.122,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMH9K5XaUp58a5BqtEmV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01K2VJS8A2h2Ef5BEtfoMogH\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 108,
+    "frac": 0.137,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAH8jSTNEZyJ7cKcp5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISjQQKiAEIEBgCKkCx85+xOAYB9xei6UJ9S+Brrd30OqWH7jhy7nd"
+   },
+   {
+    "i": 109,
+    "frac": 0.138,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAH8jSTNEZyJ7cKcp5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The feature is partially implemented already. Let me review the existing DOM/S"
+   },
+   {
+    "i": 112,
+    "frac": 0.142,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAH8jSTNEZyJ7cKcp5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01W1KTuhocvNTC3nWV9D8DYM\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 114,
+    "frac": 0.144,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAH8jSTNEZyJ7cKcp5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BFQAxcAAz2dQVQJobusyHR\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 118,
+    "frac": 0.15,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAgWA9T4gHJJdc6p55\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS/gMKiAEIEBgCKkC91KRLhPoUwMHcY+OhUwgdZLvvTJ+yjBvAWld"
+   },
+   {
+    "i": 119,
+    "frac": 0.151,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAgWA9T4gHJJdc6p55\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Let me look at the DOM `add_styles` implementation and check what tests exist."
+   },
+   {
+    "i": 122,
+    "frac": 0.155,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHAgWA9T4gHJJdc6p55\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01QGPoY4woawRorPcxz11p9J\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 135,
+    "frac": 0.171,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHB8AWR5SfZScc5uM8F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS4xkKiAEIEBgCKkCSVt12IS35pu+nlB1BRQ06H5P8aOt2h2qXp6s"
+   },
+   {
+    "i": 136,
+    "frac": 0.172,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHB8AWR5SfZScc5uM8F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"There's an existing partial implementation with tests already present. Let me "
+   },
+   {
+    "i": 137,
+    "frac": 0.174,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHB8AWR5SfZScc5uM8F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01CrdBmGREa8A8nC4Dg4cD1c\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n '\\"
+   },
+   {
+    "i": 139,
+    "frac": 0.176,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHB8AWR5SfZScc5uM8F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018AZyCBUznhEJ6s1ygKdrbT\",\"name\":\"Bash\",\"input\":{\"command\":\"for d in i"
+   },
+   {
+    "i": 143,
+    "frac": 0.181,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHCZZzw517r6TsEMHdk\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISzwIKiAEIEBgCKkC4EuikUcQgKU4W0e5N5rQG1+CpmaXT8BAbe7A"
+   },
+   {
+    "i": 326,
+    "frac": 0.413,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHMqjqaxCwNW4xFVmUx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01YEvWs952q2DkRxKQfJa1wr\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\""
+   },
+   {
+    "i": 330,
+    "frac": 0.418,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHYcDJWnM7EEMmDZux1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISsAIKiAEIEBgCKkDzp1xWDGWfvx8GF/cwva/X3FkjRVocXMlfasM"
+   },
+   {
+    "i": 331,
+    "frac": 0.42,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHYcDJWnM7EEMmDZux1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01AkdGe86dg2UbdTJvvtgZ2W\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n '50"
+   },
+   {
+    "i": 398,
+    "frac": 0.504,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHYvsxuSaVKCiRzs4ZG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS+6EBCogBCBAYAipAQ9s6gIUWkmA4K/WWrdRkV0iwOClWFQ7HaPW"
+   },
+   {
+    "i": 399,
+    "frac": 0.506,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHYvsxuSaVKCiRzs4ZG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS4wIKiQEIEBgCKkDt1OCvrtdasT8/xVImpAbHQMlokCBMWBpNV5t"
+   },
+   {
+    "i": 406,
+    "frac": 0.515,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHgF1Kk2VfwGU6CCASt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISwAcKiAEIEBgCKkA0cchW9/JTM4d9PFsgDnoz2mfWdx3VpfA6sHT"
+   },
+   {
+    "i": 407,
+    "frac": 0.516,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHgF1Kk2VfwGU6CCASt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Dk1eyhqB8kD2sY8gZzc42a\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n '10"
+   },
+   {
+    "i": 408,
+    "frac": 0.517,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01Dk1eyhqB8kD2sY8gZzc42a\",\"type\":\"tool_result\",\"content\":\"// but for sanity purposes, we need to test dist files\\nexport function loadSvelte(test) {\\n\\tprocess.env.TES"
+   },
+   {
+    "i": 412,
+    "frac": 0.522,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHgj6WzZ3nVAkqHJx4A\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISqwQKiAEIEBgCKkDNu2a03qKV4lGMslh1d7nKxiGaIocdniEiumK"
+   },
+   {
+    "i": 413,
+    "frac": 0.523,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHgj6WzZ3nVAkqHJx4A\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISjwMKiQEIEBgCKkC4SouX31ibmDmJd3NXtY3xQuldbBzx3q9kgSn"
+   },
+   {
+    "i": 414,
+    "frac": 0.525,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHgj6WzZ3nVAkqHJx4A\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BXCtzyRYfvWQVYQXBSgJct\",\"name\":\"ToolSearch\",\"input\":{\"query\":\"select"
+   },
+   {
+    "i": 416,
+    "frac": 0.527,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHh4GgmfNduyGGmvmaA\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01LfVxtDEMCBcqchtbAXMtoF\",\"name\":\"TaskCreate\",\"input\":{\"subject\":\"Fix "
+   },
+   {
+    "i": 547,
+    "frac": 0.693,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_012Q66JopqyHGfgn3gUFTouS\",\"type\":\"tool_result\",\"content\":\"The file /workspace/svelte/site/content/docs/02-template-syntax.md has been updated successfully. (file state"
+   },
+   {
+    "i": 554,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHuHcT6sm1MSPsrKbkG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS/A4KiAEIEBgCKkBH7TBr4ZibA+QAXniLE34hBuL+ImZaixUrCkt"
+   },
+   {
+    "i": 555,
+    "frac": 0.703,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHuHcT6sm1MSPsrKbkG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Docs done. Now let me check the validator sample format, add test samples, the"
+   },
+   {
+    "i": 556,
+    "frac": 0.705,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHuHcT6sm1MSPsrKbkG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01R6kquw5xtszDmZmmoLUBkN\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 558,
+    "frac": 0.707,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHvJZ33ZAzPs8frkVwg\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01UWCUraoaS7MWkkWQ5TFETc\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rln "
+   },
+   {
+    "i": 560,
+    "frac": 0.71,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHvZhMdUBqgM6FeLAqH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01KrWJ3fPzqy92ApdW1Qh1fA\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 589,
+    "frac": 0.747,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHvm8wV5M1cWvtEZ1kM\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS+joKiAEIEBgCKkDF9xrJBj1G4fp5oVk+jwPJSQB7/u8UTC+xO8f"
+   },
+   {
+    "i": 590,
+    "frac": 0.748,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHvm8wV5M1cWvtEZ1kM\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now let me rebuild the bundles so tests pick up the changes:\"}],\"stop_reason\":"
+   },
+   {
+    "i": 591,
+    "frac": 0.749,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHvm8wV5M1cWvtEZ1kM\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01GF8T3cQ3fZz9m3MXf7w4DE\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 59"
+   },
+   {
+    "i": 595,
+    "frac": 0.754,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHzGdJhMgmcuGwJArp2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuwIKiAEIEBgCKkBmDP/XwiZ1HdBDrVwEUtzo2C6J8AjCVaGC4/E"
+   },
+   {
+    "i": 596,
+    "frac": 0.755,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHzGdJhMgmcuGwJArp2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvQIKiQEIEBgCKkBxqsPPI7dBIP2YUxPcra+WrCyTTyKKuHI1bSU"
+   },
+   {
+    "i": 597,
+    "frac": 0.757,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMHzGdJhMgmcuGwJArp2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01GehXhGRvKEzk3CZK1TyNtM\",\"name\":\"Bash\",\"input\":{\"command\":\"node -e \\\""
+   },
+   {
+    "i": 776,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJR3q4kqQksUxk9FgnB\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS0Q8KiAEIEBgCKkCdCKoD/Yg8O2mZ9deXp0Vd8B8IEjq9vr4WNVN"
+   },
+   {
+    "i": 777,
+    "frac": 0.985,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJR3q4kqQksUxk9FgnB\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS7gMKiQEIEBgCKkCqui5HQzlc9pKDaX9riMXmFkxZwCJx8+/xrKG"
+   },
+   {
+    "i": 783,
+    "frac": 0.992,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJS3SHA2BSigoeAChMP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISpwUKiAEIEBgCKkBp18U4EAgJWEBGUF66qwsH7UgPSpAEaO/dcob"
+   },
+   {
+    "i": 784,
+    "frac": 0.994,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJS3SHA2BSigoeAChMP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Chromium simply isn't installed in this environment \u2014 those two suite-level fa"
+   },
+   {
+    "i": 785,
+    "frac": 0.995,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJS3SHA2BSigoeAChMP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01B1UEdEhpwW8Jno7CNjCzub\",\"name\":\"TaskUpdate\",\"input\":{\"taskId\":\"6\",\"s"
+   },
+   {
+    "i": 787,
+    "frac": 0.997,
+    "stage": "final",
+    "cue": "cached",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMJSSGU3cdJWXdYvQkf8\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Style directives are now fully implemented, documented, and tested. The repo a"
+   },
+   {
+    "i": 788,
+    "frac": 0.999,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"is_error\":false,\"duration_api_ms\":975774,\"num_turns\":105,\"stop_reason\":\"end_turn\",\"session_id\":\"c1a557c9-4480-411f-8baa-a8fd26108e04\",\"total_cost_usd\":14.570400999999997,\"usage\":{\"input_tokens\":119,\"cache_creation_input_tokens\":240226,\"ca"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__vWfZ6Qr",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 157,
+  "n_edits": 16,
+  "first_edit": 45,
+  "last_edit": 141,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

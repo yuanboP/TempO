@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-cement-generate-vars__WEjYwr3",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-luna",
+ "effort": "ultra",
+ "n_items": 33,
+ "n_edits": 1,
+ "first_edit": 21,
+ "last_edit": 21,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.061,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 16,
+   "frac": 0.485,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "The current extension still has a substantial legacy `features` resolver, while the existing variable loop only partially handles booleans. I\u2019m replacing that path with a schema-validated variable resolver: it will index top-level variables"
+  },
+  {
+   "i": 18,
+   "frac": 0.545,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n-from collections.abc import Callable\\\\n+from collections.abc import Callable, Mapping\\\\n@@\\\\n class GenerateTemplateAbstractBa"
+  }
+ ]
+}

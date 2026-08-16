@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__t4Qs2Lx",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__83NTRLu",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "message",
+  "item": 22,
+  "confidence": "high",
+  "evidence": "then I'll choose whether to preserve the dataset laziness or materialize it into an Arrow table at expression construction"
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__DDusaG9",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "message",
+  "item": 36,
+  "confidence": "high",
+  "evidence": "DuckDB already knows how to register Arrow datasets, but `ibis.memtable` has no dataset dispatch ... before choosing whether to preserve dataset laziness"
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__bnwArnt",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 15,
+  "confidence": "high",
+  "evidence": "class PyArrowDatasetProxy(TableProxy): ERROR_MESSAGE = \"You are trying to use a PyArrow Dataset with a backend that will require materializing the entire dataset in local memory.\""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__yiVWVE5",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__JdmJSPg",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__WBC2HjM",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ }
+]

@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-svelte-style-directives__Tz57rWe",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-sol",
+ "effort": "high",
+ "n_items": 280,
+ "n_edits": 7,
+ "first_edit": 146,
+ "last_edit": 254,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 30,
+   "frac": 0.107,
+   "stage": "plan",
+   "cue": "indexing",
+   "kind": "cost-word",
+   "text": "**Investigating test directory indexing rules**"
+  },
+  {
+   "i": 114,
+   "frac": 0.407,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "**Planning optimized style directive implementation**"
+  },
+  {
+   "i": 145,
+   "frac": 0.518,
+   "stage": "plan",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/interfaces.ts\\n@@\\n export interface StyleDirective extends BaseDirective {\\n \\ttype: 'Style';\\n-\\ttext: string;\\n+\\ttext?: string;\\n }\\n*** Update File: /workspace/"
+  },
+  {
+   "i": 146,
+   "frac": 0.521,
+   "stage": "early",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_t0SRX6jtlLwLjp9oEQcTGkNi\", \"turn_id\": \"019f8f86-7474-7060-9d8b-d04de2c00013\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/interfaces.ts\\nM /worksp"
+  },
+  {
+   "i": 148,
+   "frac": 0.529,
+   "stage": "early",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Assessing SSR style attribute escaping and duplication**"
+  },
+  {
+   "i": 150,
+   "frac": 0.536,
+   "stage": "early",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Adding missing string_literal import for SSR** **Assessing SSR style attribute escaping and duplication** **Noting SSR style null value handling discrepancy**"
+  },
+  {
+   "i": 211,
+   "frac": 0.754,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "The focused run exposed an important SSR parity issue: simply appending declarations leaves duplicate properties, whereas DOM `setProperty` overwrites them. I\u2019m switching SSR to a property-aware merge so directives truly override ordinary/s"
+  },
+  {
+   "i": 213,
+   "frac": 0.761,
+   "stage": "mid",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/compile/render_ssr/handlers/Element.ts\\n@@\\n-import { x } from 'code-red';\\n+import { p, x } from 'code-red';\\n@@\\n-\\tconst style_expression_list = node.styles.map(s"
+  },
+  {
+   "i": 264,
+   "frac": 0.943,
+   "stage": "final",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "The focused parser/compiler/DOM/hydration/SSR set is now green (34 tests). The directive merge behaves consistently across ordinary attributes and spreads, custom properties override correctly, and nested styled elements no longer disappear"
+  }
+ ]
+}

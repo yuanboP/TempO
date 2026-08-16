@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__CgX6oK4",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__X5eo6su",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__tMR2Bb3",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__9tPMfnN",
+  "task": "svelte-style-directives",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "message",
+  "item": 29,
+  "confidence": "high",
+  "evidence": "[i=29, first_edit=27, last_edit=78] \"Now improve the DOM `add_styles` - use `string_literal` for text safety, and guard updates with dirty checks (unconditional only under spread). First check what the bailout test covers:\" followed by `cat test/runtime/samples/inline-style-optimisation-bailout/...`; realised at i=33/34 as `should_always_update` with the comment \"a spread attribute or a dynamic style attribute can overwrite the entire style attribute on update, so directives must be reapplied\", i.e. the unconditional re-apply is deliberately restricted to the bail-out case"
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__airY5XL",
+  "task": "svelte-style-directives",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "stage": "mid",
+  "channel": "message",
+  "item": 35,
+  "confidence": "high",
+  "evidence": "[i=35, first_edit=19, last_edit=64] \"Now the DOM wrapper - add dependency guards so updates only fire when state actually changes\" (Edit of render_dom/wrappers/Element/index.ts add_styles, replacing the ungated `@set_style(...)` updater); confirmed at i=57 \"Generated code is exactly right - the literal is set once, the expression is dirty-guarded\". The earlier i=5 grep `add_styles|add_classes|export function spread|set_style` is excluded under rule 3: add_classes is bundled with the target helpers the agent was about to read (its own narration names only add_styles/spread/set_style) and it was issued before it had read src/runtime/internal/*.ts"
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__uxRPe5Z",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 95,
+  "confidence": "high",
+  "evidence": "[i=95, first_edit=112] reasoning title **Optimizing style update logic**, issued right after i=93/94 read `get_spread_update` and spread.ts; same stage i=91 **Adjusting innerHTML optimization for styles**, i=85 **Addressing double evaluation in style escaping**, i=99 **Enhancing style serialization and dependency tracking**. Cashed out later at i=170 **Implementing dynamic dependency filtering** and the i=174 patch that adds `style_dependencies` alongside the repository's existing `class_dependencies`, and at i=160 \"...avoids evaluating expressions twice\""
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__ECwnaaR",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "message",
+  "item": 2,
+  "confidence": "high",
+  "evidence": "[i=2, first_edit=14] \"Vue 2.6.0-beta.1. This is the scoped-slot stability optimization. Let me look at the relevant code.\" - names the update-skipping mechanism before any read; independently supported at i=9 (still plan) by the dedicated post-orientation grep `beforeUpdate|\\$stable|_empty_|proxy` over component-scoped-slot.spec.js, issued after it had read resolve-slots.js, lifecycle.js, render.js and the codegen/parser slot paths (i=5-8), and by the first edit's own comment at i=14: \"compiled as scoped slots so that the child can skip updates when the parent re-renders\". The i=4 grep `scopedSlots|needsForceUpdate|\\$stable` is excluded under rule 3 (mechanism names bundled with the target symbol, pre-orientation)"
+ }
+]

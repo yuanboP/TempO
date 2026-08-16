@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__RzeqRGm",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "plan",
+  "channel": "command",
+  "item": 9,
+  "confidence": "high",
+  "evidence": "grep -rn '\\$stable\\|hasDynamicKeys\\|slotTargetDynamic\\|proxy:true\\|_normalized' src test flow dist/vue.runtime.common.dev.js (item 9, before first edit at 23) -- a dedicated, post-orientation search containing only mechanism names and no target symbol, issued after it had already read resolve-slots.js, lifecycle.js, normalize-scoped-slots.js, render.js and the codegen/parser slot paths (items 3-8); it even greps the built dist bundle to see whether the stable-slot machinery already exists"
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__ikyGSvW",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 11,
+  "confidence": "low",
+  "evidence": "el.slotScope = slotBinding.value || emptySlotScopeToken // force it into a scoped slot for perf (item 11, edit span 9-93); corroborated at item 21 \"render.js (pass previous slots) and lifecycle.js (skip force update for stable slots)\" and item 18's isStable = slots ? !!slots.$stable : !hasNormalSlots. The earlier item-3 grep 'needsForceUpdate|hasChildren|scopedSlots' src/core/instance/lifecycle.js is excluded under rule 3: the mechanism name is bundled with the target symbols and issued before the agent had read lifecycle.js (first read at item 4)"
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__3XENUr4",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__JxfBgBz",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__drkWr3Y",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__utc6q6j",
+  "task": "celery-gevent-terminate",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-file-log__BGeSr3z",
+  "task": "cement-file-log",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "early",
+  "channel": "diff",
+  "item": 10,
+  "confidence": "low",
+  "evidence": "In the first write itself: \"# Same idempotency concern as the console handler: the backend logger is shared per namespace, so only attach a file handler if one for this path is not already attached\" followed by the baseFilename scan and early return (item 10 = the first file write; the shard's first_edit=15 is a detection miss, the write at item 10 is prefixed by prose so startswith('<<WRITE>>') failed). Corroborated at item 33: \"Idempotency -- ... skips attach when a FileHandler for that (expanded, absolute) path is already present. Mirrors the existing console guard.\""
+ }
+]

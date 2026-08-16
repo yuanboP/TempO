@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-redis-client-unblock__C9hh3z6",
+ "task": "redis-client-unblock",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 204,
+ "n_edits": 2,
+ "first_edit": 31,
+ "last_edit": 184,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 8,
+   "frac": 0.039,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,225p' src/blocked.c && sed -n '1535,1730p' src/networking.c && rg -n \\\\\\\"lookup.*client|clients.*id|server.clients\\\\\\\" src | head -120 && rg -n \\\\\\\"CLIENT.*KILL|CLIENT.*ID|bl"
+  },
+  {
+   "i": 24,
+   "frac": 0.118,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "The timeout behavior is centralized in `replyToBlockedClientTimedOut()` followed by `unblockClient()`, so the new operation can reuse that exact sequence for every supported blocking type. I\u2019m adding coverage around a blocked `BLPOP` plus e"
+  },
+  {
+   "i": 69,
+   "frac": 0.338,
+   "stage": "early",
+   "cue": "slower",
+   "kind": "cost-word",
+   "text": "The full run is still active and has reached the slower replication/AOF portions; the process remains healthy and no test failure output has been reported."
+  },
+  {
+   "i": 172,
+   "frac": 0.843,
+   "stage": "late",
+   "cue": "slow",
+   "kind": "cost-word",
+   "text": "The full run\u2019s remaining replication data-consistency workload is simply slow in this environment (many synchronous randomized operations); it continues to make progress and has not emitted an assertion failure."
+  }
+ ]
+}

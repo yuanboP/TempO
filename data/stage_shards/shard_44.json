@@ -1,0 +1,288 @@
+[
+ {
+  "trial": "perfprep-cement-generate-vars__46kQzt3",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 269,
+  "n_edits": 25,
+  "first_edit": 91,
+  "last_edit": 268,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__ndvJT5z",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 407,
+  "n_edits": 14,
+  "first_edit": 182,
+  "last_edit": 381,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__G8hV6LR",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 70,
+  "n_edits": 2,
+  "first_edit": 26,
+  "last_edit": 42,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 22,
+    "frac": 0.314,
+    "stage": "plan",
+    "cue": "materialize",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n def to_polars(self, schema: Schema) -> pl.DataFrame:\\\\n import polars as pl\\\\n@@\\\\n df = pl.from_arr"
+   },
+   {
+    "i": 25,
+    "frac": 0.357,
+    "stage": "plan",
+    "cue": "materialize",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n def to_polars(self, schema: Schema) -> pl.DataFrame:\\\\n import polars as pl\\\\n@@\\\\n df = pl.from_arr"
+   },
+   {
+    "i": 41,
+    "frac": 0.586,
+    "stage": "late",
+    "cue": "materialize",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowDatasetProxy(TableProxy):\\\\n@@\\\\n backends materialize the dataset as an Arrow table through the standard\\\\n ``TableProxy`` interfac"
+   },
+   {
+    "i": 66,
+    "frac": 0.943,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '660,690p' ibis/util.py && sed -n '1,100p' pyproject.toml | rg -n \\\\\\\"ruff|lint|dev\\\\\\\" -C 2 && git diff --no-index /dev/null /dev/null >/dev/null; true\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yi"
+   },
+   {
+    "i": 69,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "materializes",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers schema from `dataset.schema`. - Adds a Dataset table proxy that materializes only for backends needing Arrow tables. - DuckDB registers the Dataset directly, enabli"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__XVCAtsJ",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 323,
+  "n_edits": 27,
+  "first_edit": 112,
+  "last_edit": 295,
+  "n_hits": 17,
+  "n_shown": 17,
+  "hits": [
+   {
+    "i": 66,
+    "frac": 0.204,
+    "stage": "plan",
+    "cue": "caches",
+    "text": "**Identifying bug with caches array initialization**"
+   },
+   {
+    "i": 67,
+    "frac": 0.207,
+    "stage": "plan",
+    "cue": "caches",
+    "text": "**Planning helper function restructuring** **Identifying bug with caches array initialization**"
+   },
+   {
+    "i": 69,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Optimizing duplicate detection with conditional cache**"
+   },
+   {
+    "i": 70,
+    "frac": 0.217,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Preserving original primary array while normalizing others** **Optimizing duplicate detection with conditional cache**"
+   },
+   {
+    "i": 71,
+    "frac": 0.22,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Refactoring seen cache initialization**"
+   },
+   {
+    "i": 72,
+    "frac": 0.223,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Clarifying cache creation and index checks**"
+   },
+   {
+    "i": 73,
+    "frac": 0.226,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Refactoring seen cache initialization** **Clarifying cache creation and index checks**"
+   },
+   {
+    "i": 74,
+    "frac": 0.229,
+    "stage": "plan",
+    "cue": "cacheindexof",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function cacheIndexOf|function SetCache|function cachePush|function MapCache\\\\\\\" lodash.js | head -30; sed -n '1780,1885p' lodash.js\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000"
+   },
+   {
+    "i": 75,
+    "frac": 0.232,
+    "stage": "plan",
+    "cue": "caches",
+    "text": "**Designing intersectionBy without caches**"
+   },
+   {
+    "i": 77,
+    "frac": 0.238,
+    "stage": "plan",
+    "cue": "caches",
+    "text": "**Designing intersectionBy without caches** **Planning pullAllBy method with mutation**"
+   },
+   {
+    "i": 87,
+    "frac": 0.269,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Verifying array and cache handling in intersection functions**"
+   },
+   {
+    "i": 89,
+    "frac": 0.276,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Verifying array and cache handling in intersection functions** **Analyzing xorBy array iteration and uniqueness handling**"
+   },
+   {
+    "i": 152,
+    "frac": 0.471,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Reviewing baseIntersection caching logic**"
+   },
+   {
+    "i": 154,
+    "frac": 0.477,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Reviewing baseIntersection caching logic** **Validating difference and pullAllBy behaviors**"
+   },
+   {
+    "i": 247,
+    "frac": 0.765,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Reviewing lint and intersection cache logic**"
+   },
+   {
+    "i": 249,
+    "frac": 0.771,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Reviewing lint and intersection cache logic** **Analyzing edge cases in array methods**"
+   },
+   {
+    "i": 256,
+    "frac": 0.793,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function pullAllBy(array, values, iteratee) {\\\\n if (!(array && array.length)) {\\\\n return array;\\\\n }\\\\n- var result = baseDifference(\\\\n- array,\\\\n- isArra"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__uD3hjC8",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 88,
+  "n_edits": 1,
+  "first_edit": 47,
+  "last_edit": 47,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 68,
+    "frac": 0.773,
+    "stage": "final",
+    "cue": "reuse",
+    "text": "**Evaluating GEOS difference reuse**"
+   },
+   {
+    "i": 71,
+    "frac": 0.807,
+    "stage": "final",
+    "cue": "reuse",
+    "text": "**Evaluating GEOS difference reuse** **Investigating line difference behavior** **Planning difference result normalization**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__XUoPEmR",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 214,
+  "n_edits": 15,
+  "first_edit": 7,
+  "last_edit": 200,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 25,
+    "frac": 0.117,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_14\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'for f in test/parser/samples/attribute-style-directive*/output.json; do echo \\\"--- $f\\\"; sed -n '\\\"'1,120p' \\\\\\\"\\\"'$f\\\"; done\\nfor d in tes"
+   },
+   {
+    "i": 29,
+    "frac": 0.136,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_17\",\"type\":\"reasoning\",\"text\":\"**Investigating git index issue**\"}} "
+   },
+   {
+    "i": 61,
+    "frac": 0.285,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_39\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -ni -C 3 \\\\\\\"style directive|style:|inline style\\\\\\\" CHANGELOG.md | head -240 && find site/content -type f | sort | sed -n '1,160p' && "
+   },
+   {
+    "i": 191,
+    "frac": 0.893,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_127\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"node -e 'delete global.navigator; process.argv = [\\\\\\\"node\\\\\\\", \\\\\\\"mocha\\\\\\\", \\\\\\\"--no-config\\\\\\\", \\\\\\\"--require\\\\\\\", \\\\\\\"sucrase/regist"
+   }
+  ]
+ }
+]

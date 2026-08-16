@@ -1,0 +1,150 @@
+{
+ "trial": "perfprep-cement-generate-vars__7YCsYSC",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 263,
+ "n_edits": 14,
+ "first_edit": 99,
+ "last_edit": 234,
+ "n_hits": 17,
+ "n_shown": 17,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.015,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 38,
+   "frac": 0.144,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing variable scope and duplicate validation**"
+  },
+  {
+   "i": 41,
+   "frac": 0.156,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing variable scope and duplicate validation** **Designing comprehensive variable validation rules** **Refining string type and default handling**"
+  },
+  {
+   "i": 63,
+   "frac": 0.24,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Defining top-level prerequisites and allowing nested duplicates**"
+  },
+  {
+   "i": 66,
+   "frac": 0.251,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Defining top-level prerequisites and allowing nested duplicates** **Validating extend rule structure and nested variable constraints** **Enforcing choice value rules and regex validation**"
+  },
+  {
+   "i": 68,
+   "frac": 0.259,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Enforcing duplicate choice value and label rejection**"
+  },
+  {
+   "i": 70,
+   "frac": 0.266,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining choice and default value validation** **Enforcing duplicate choice value and label rejection** **Requiring boolean defaults and refining prompt behavior**"
+  },
+  {
+   "i": 98,
+   "frac": 0.373,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n import inspect\\n import os\\n import re\\n import shutil\\n-from collections.abc import Callable\\n+from collections.abc import Callable, Mapping\\n f"
+  },
+  {
+   "i": 137,
+   "frac": 0.521,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Evaluating duplicate choice value handling**"
+  },
+  {
+   "i": 138,
+   "frac": 0.525,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning comprehensive test coverage** **Reviewing advanced semantic validation issues** **Evaluating duplicate choice value handling**"
+  },
+  {
+   "i": 161,
+   "frac": 0.612,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\n@@\\n from unittest.mock import patch\\n \\n from cement import Controller, TestApp\\n+from cement.ext.ext_generate import GenerateTemplateAbstractBas"
+  },
+  {
+   "i": 163,
+   "frac": 0.62,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Fixing default index bug**"
+  },
+  {
+   "i": 165,
+   "frac": 0.627,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n values = [item[0] for item in items]\\n labels = [item[1] for item in items]\\n- default_label = labels[values.index(default)]\\n+ default_number = "
+  },
+  {
+   "i": 166,
+   "frac": 0.631,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_vcH3tlBsIq6HR2XchhVDkkFp\", \"turn_id\": \"019f9b5e-a8fc-7d62-bad4-b7e2ba596cb6\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.py\\n\", \"stder"
+  },
+  {
+   "i": 189,
+   "frac": 0.719,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/tests/data/templates/generate/test33/.generate.yml\\n@@\\n - name: gated\\n- prompt: false\\n+ prompt: Gated\\n default: fallback\\n@@\\n type: choice\\n default: 1\\n choices:\\n- - value"
+  },
+  {
+   "i": 190,
+   "frac": 0.722,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_R0eYlS5nAu6VMn9YNeMrfeTe\", \"turn_id\": \"019f9b5e-a8fc-7d62-bad4-b7e2ba596cb6\", \"stdout\": \"Success. Updated the following files:\\nA /workspace/cement/tests/data/templates/generate/test34/"
+  },
+  {
+   "i": 257,
+   "frac": 0.977,
+   "stage": "final",
+   "cue": "cached",
+   "kind": "cost-word",
+   "text": "**Searching cached ruff linter**"
+  }
+ ]
+}

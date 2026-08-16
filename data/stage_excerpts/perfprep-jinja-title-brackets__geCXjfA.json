@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-jinja-title-brackets__geCXjfA",
+ "task": "jinja-title-brackets",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 17,
+ "n_edits": 3,
+ "first_edit": 6,
+ "last_edit": 9,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 6,
+   "frac": 0.353,
+   "stage": "early",
+   "cue": "_word_re",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \"_word_re = re.compile(r'\\\\w+(?u)')\", \"new_string\": \"_word_re = re.compile(r'\\\\w+(?u)')\\n_word_beginning_split_re = re.compile(r'([-\\\\s\\\\"
+  },
+  {
+   "i": 7,
+   "frac": 0.412,
+   "stage": "mid",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \" rv = []\\n for item in re.compile(r'([-\\\\s]+)(?u)').split(soft_unicode(s)):\\n if not item:\\n continue\\n rv.append(item[0].upper() + item"
+  },
+  {
+   "i": 14,
+   "frac": 0.824,
+   "stage": "final",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"python -c \\\"\\nimport re\\n_word_beginning_split_re = re.compile(r'([-\\\\s\\\\(\\\\{\\\\[\\\\<]+)(?u)')\\n\\ndef do_title(s):\\n rv = []\\n for item in _word_beginning_split_re.split(s):\\n if not item:\\n continue\\n rv.append(ite"
+  },
+  {
+   "i": 15,
+   "frac": 0.882,
+   "stage": "final",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"python -c \\\"\\nimport re\\n_word_beginning_split_re = re.compile(r'(?u)([-\\\\s\\\\(\\\\{\\\\[\\\\<]+)')\\n\\ndef do_title(s):\\n rv = []\\n for item in _word_beginning_split_re.split(s):\\n if not item:\\n continue\\n rv.append(ite"
+  },
+  {
+   "i": 16,
+   "frac": 0.941,
+   "stage": "final",
+   "cue": "_word_beginning_split_re",
+   "kind": "mechanism",
+   "text": "Done. The `title` filter now title-cases words after `(`, `{`, `[`, and `<`, with all previous behavior intact. **Changes in `jinja2/filters.py`:** - Added a module-level `_word_beginning_split_re = re.compile(r'([-\\s\\(\\{\\[\\<]+)(?u)')` next"
+  }
+ ]
+}

@@ -1,0 +1,491 @@
+[
+ {
+  "trial": "perfprep-svelte-style-directives__ehvrXFW",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 715,
+  "n_edits": 14,
+  "first_edit": 319,
+  "last_edit": 665,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 79,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Considering GitHub blob caching**"
+   },
+   {
+    "i": 156,
+    "frac": 0.218,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,155p' src/runtime/internal/ssr.ts; sed -n '1,220p' src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts; sed -n '1,240p' src/compiler/compile/nodes/Attribut"
+   },
+   {
+    "i": 160,
+    "frac": 0.224,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing UNPKG Svelte cache issue**"
+   },
+   {
+    "i": 180,
+    "frac": 0.252,
+    "stage": "plan",
+    "cue": "cached",
+    "kind": "cost-word",
+    "text": "**Exploring Google cached JS source links**"
+   },
+   {
+    "i": 258,
+    "frac": 0.361,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying style directive parsing and duplicate handling**"
+   },
+   {
+    "i": 260,
+    "frac": 0.364,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying style directive parsing and duplicate handling** **Planning test scenarios for style directives**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__xRhevdg",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 107,
+  "n_edits": 10,
+  "first_edit": 54,
+  "last_edit": 75,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__D2tszor",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 70,
+  "n_edits": 17,
+  "first_edit": 32,
+  "last_edit": 61,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 6,
+    "frac": 0.086,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"scopedSlots\\\\|\\\\$forceUpdate\\\\|needsForceUpdate\\\" /workspace/vue/src/core/instance/lifecycle.js\", \"description\": \"Find scoped slot handling in lifecycle.js\"}"
+   },
+   {
+    "i": 9,
+    "frac": 0.129,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"genScopedSlots\\\\|genScopedSlot\\\\b\\\\|scopedSlots\\\" /workspace/vue/src/compiler/codegen/index.js | head; grep -rn \\\"normalizeScopedSlots\\\" /workspace/vue/src --include=*.js\", \"description\": \"Locate genScop"
+   },
+   {
+    "i": 39,
+    "frac": 0.557,
+    "stage": "early",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" contentHashKey?: number\\n): { [key: string]: Function } {\", \"new_string\": \" contentHashKey?: number\\n): {"
+   },
+   {
+    "i": 40,
+    "frac": 0.571,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+   },
+   {
+    "i": 42,
+    "frac": 0.6,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 44,
+    "frac": 0.629,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 47,
+    "frac": 0.671,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\", \"new_string\": \" // resolve s"
+   },
+   {
+    "i": 54,
+    "frac": 0.771,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "Now let me check for any other code that iterates over `data.scopedSlots` keys, since `_u` output now carries an enumerable `$stable` property:"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__RBiSNXu",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 113,
+  "n_edits": 20,
+  "first_edit": 27,
+  "last_edit": 102,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"sameVnode\\\\|patchVnode\\\\|forceUpdate\\\\|needsForceUpdate\\\\|prepatch\\\" /workspace/vue/src/core/vdom/patch.js | head -30\"}"
+   },
+   {
+    "i": 64,
+    "frac": 0.566,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"/* @flow */\\n\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\n\\nexport function n"
+   },
+   {
+    "i": 71,
+    "frac": 0.628,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" if (hasChildren) {\", \"new_string\": \" if (needsForceUpdate) {\"}"
+   },
+   {
+    "i": 74,
+    "frac": 0.655,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 102,
+    "frac": 0.903,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" if (contentHashKey) {\\n (res: any).$key = contentHashKey\\n }\\n return res\\n}\", \"new_string\": \" if (conten"
+   },
+   {
+    "i": 112,
+    "frac": 0.991,
+    "stage": "final",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "This looks solid. Everything's implemented and verified. Let me summarize the changes. ## Summary I implemented dependency-based scoped-slot updates in Vue so children with only \"stable\" scoped slots skip forced `beforeUpdate`/`updated` run"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__iYygLMm",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 180,
+  "n_edits": 31,
+  "first_edit": 42,
+  "last_edit": 172,
+  "n_hits": 17,
+  "n_shown": 17,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.011,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolveScopedSlots\\\\|normalizeScopedSlots\\\" -R src/ | sort\"}"
+   },
+   {
+    "i": 33,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Compiler: compute needsForceUpdate and emit stable flag in codegen\", \"description\": \"In src/compiler/codegen/index.js, rewrite genScopedSlots to determine whether the component's scoped slots are structurall"
+   },
+   {
+    "i": 34,
+    "frac": 0.189,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: propagate $stable through resolveScopedSlots/normalizeScopedSlots\", \"description\": \"Update src/core/instance/render-helpers/resolve-slots.js resolveScopedSlots to accept hasDynamicKeys and set res.$"
+   },
+   {
+    "i": 35,
+    "frac": 0.194,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: skip forceUpdate in updateChildComponent when stable\", \"description\": \"In src/core/instance/lifecycle.js updateChildComponent, split the old blanket hasChildren check into: (1) hasNormalSlots (rende"
+   },
+   {
+    "i": 36,
+    "frac": 0.2,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Update flow types for new fields/signatures\", \"description\": \"Add slotTargetDynamic to flow/compiler.js ASTElement, update ScopedSlotsData/_u signature in flow/vnode.js and flow/component.js if needed for th"
+   },
+   {
+    "i": 60,
+    "frac": 0.333,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \" // OR when it is inside another scoped slot or v-for (the reactivity may be\\n // disconnected due to the intermediate scope v"
+   },
+   {
+    "i": 68,
+    "frac": 0.378,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"export function normalizeScopedSlots (\\n slots: { [key: string]: Function } | void,\\n normalSlots: { [key: s"
+   },
+   {
+    "i": 76,
+    "frac": 0.422,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "Good, `needsForceUpdate` is computed before `vm.$options._renderChildren` is overwritten (line 254), so `vm.$options._renderChildren` still reflects the old value at that point. Now update the tail:"
+   },
+   {
+    "i": 77,
+    "frac": 0.428,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 140,
+    "frac": 0.778,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object,\\n // the fo"
+   },
+   {
+    "i": 142,
+    "frac": 0.789,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function };\", \"n"
+   },
+   {
+    "i": 153,
+    "frac": 0.85,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "`def` exists exactly for this. Let's use it for `$stable` in both files."
+   },
+   {
+    "i": 157,
+    "frac": 0.872,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"): { [key: string]: Function, $stable: boolean } {\\n res = res || { $stable: !hasDynamicKeys }\\n for (let "
+   },
+   {
+    "i": 162,
+    "frac": 0.9,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \" res = {}\\n for (const key in slots) {\\n if (slots[key]) {\\n res[key] = normalizeScopedSlot(slots[key])\\n }\\"
+   },
+   {
+    "i": 166,
+    "frac": 0.922,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" hasDynamicKeys?: boolean\\n): { [key: string]: Function, $stable: boolean } {\", \"new_string\": \" hasDynamic"
+   },
+   {
+    "i": 168,
+    "frac": 0.933,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function, $stabl"
+   },
+   {
+    "i": 179,
+    "frac": 0.994,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "Everything is coherent. Here's a summary of the implementation: ## Summary Implemented the \"stable scoped slots\" optimization in Vue 2's core: children whose scoped slots don't structurally depend on anything dynamic no longer run `beforeUp"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__yUAnaEC",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 312,
+  "n_edits": 2,
+  "first_edit": 166,
+  "last_edit": 189,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.074,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "This checkout is Vue 2.6 beta-era code, and the current lifecycle treats the mere presence of scoped slots as an update signal. I\u2019m comparing the compiler metadata, normalization cache, and child update gate together, because fixing only th"
+   },
+   {
+    "i": 33,
+    "frac": 0.106,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"ls node_modules/vue 2>/dev/null || true\\\\nfind /workspace -maxdepth 3 -type d -name .git -print\\\\nrg -n \\\\\\\"\\\\\\\\$stable|\\\\\\\\$key|hasDynamicScopedSlot|containsSlotChild|emptySlotScopeToken\\\\\\\" . -g '!dist/**' -g '!node_m"
+   },
+   {
+    "i": 34,
+    "frac": 0.109,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"site:github.com/vuejs/vue scopedSlots $stable hasDynamicScopedSlot lifecycle 2.6\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/vue \\\\\\\"containsSlotChild\\\\\\\" \\\\\\\"genScopedSlots\\\\\\\"\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/"
+   },
+   {
+    "i": 93,
+    "frac": 0.298,
+    "stage": "plan",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Searching changelog for 2.6.0 performance**"
+   },
+   {
+    "i": 108,
+    "frac": 0.346,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"\\\\\\\"by default scoped slots are considered stable\\\\\\\" Vue commit\\\"},{\\\"q\\\":\\\"\\\\\\\"Static scoped slots compiled from template has the\\\\\\\" Vue\\\"},{\\\"q\\\":\\\"\\\\\\\"$stable marker\\\\\\\" scoped slots Vue 2.6\\\"}],\\\""
+   },
+   {
+    "i": 114,
+    "frac": 0.365,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining slot normalization caching logic**"
+   },
+   {
+    "i": 116,
+    "frac": 0.372,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning stable valueless slot proxy** **Refining slot normalization caching logic** **Ensuring non-enumerable internal slot flags**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__75uMwqr",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 67,
+  "n_edits": 2,
+  "first_edit": 42,
+  "last_edit": 56,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Inspecting terminate_job cleanup defect**"
+   },
+   {
+    "i": 13,
+    "frac": 0.194,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,280p' t/unit/concurrency/test_gevent.py; git -C /workspace/celery rev-parse --show-toplevel 2>&1 || true; rg -n \\\\\\\"terminate_job\\\\\\\\(|_pool_map|on_apply\\\\\\\\(\\\\\\\" t/unit/conc"
+   },
+   {
+    "i": 16,
+    "frac": 0.239,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"python - <<'PY'\\\\ntry:\\\\n import gevent, inspect\\\\n print('gevent', gevent.__version__)\\\\n print(inspect.getsource(gevent.kill))\\\\nexcept Exception as exc: print(type(exc).__name__, ex"
+   },
+   {
+    "i": 29,
+    "frac": 0.433,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Considering switching terminate_job to greenlet.kill**"
+   },
+   {
+    "i": 30,
+    "frac": 0.448,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Planning greenlet termination alias and tests** **Designing safe greenlet terminate wrapper** **Considering switching terminate_job to greenlet.kill**"
+   }
+  ]
+ }
+]

@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__uGVEHR5",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 73,
+ "n_edits": 18,
+ "first_edit": 27,
+ "last_edit": 65,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.068,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"scopedSlots\\\\|hasChildren\\\\|needsForceUpdate\\\" /workspace/vue/src/core/instance/lifecycle.js | head; echo ---; grep -n \\\"scopedSlots\\\\|normalizeScopedSlots\\\" /workspace/vue/src/core/instance/render.js\", "
+  },
+  {
+   "i": 16,
+   "frac": 0.219,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"\\\\$stable\\\\|stable\\\" /workspace/vue/src/ | grep -v node_modules | head; echo ===; grep -rln \\\"v-slot\\\" /workspace/vue/test/unit | head; echo ===; grep -n \\\"forceUpdate\\\\|beforeUpdate\\\\|updated\\\" /worksp"
+  },
+  {
+   "i": 19,
+   "frac": 0.26,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"normalizeScopedSlots\\\\|resolveScopedSlots\\\" /workspace/vue/src/ | grep -v node_modules; echo ===; grep -n \\\"ScopedSlotsData\\\" /workspace/vue/flow/*.js; echo ===; grep -rn \\\"updateChildComponent\\\" /works"
+  },
+  {
+   "i": 33,
+   "frac": 0.452,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 35,
+   "frac": 0.479,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 36,
+   "frac": 0.493,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "Now `normalizeScopedSlots` with the caching fast paths:"
+  },
+  {
+   "i": 37,
+   "frac": 0.507,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+  },
+  {
+   "i": 39,
+   "frac": 0.534,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+  },
+  {
+   "i": 40,
+   "frac": 0.548,
+   "stage": "mid",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 41,
+   "frac": 0.562,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+  },
+  {
+   "i": 43,
+   "frac": 0.589,
+   "stage": "mid",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\", \"new_string\": \" _u: (\\n scopedSlots: ScopedSlotsData,\\"
+  },
+  {
+   "i": 53,
+   "frac": 0.726,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "One fix \u2014 the v-for test needs index keys so component instances are reused (fresh instances would mask the force-update behavior):"
+  },
+  {
+   "i": 70,
+   "frac": 0.959,
+   "stage": "final",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cp src/core/instance/lifecycle.js /tmp/lifecycle.js.bak && python3 - <<'EOF'\\nimport re\\np = 'src/core/instance/lifecycle.js'\\ns = open(p).read()\\ns = s.replace(\\\"\\\"\\\" const needsForceUpdate = !!(\\n renderChildren"
+  },
+  {
+   "i": 72,
+   "frac": 0.986,
+   "stage": "final",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "Done. I implemented the \"stable scoped slots\" optimization in `/workspace/vue` (Vue 2.6.0-beta.1): a child whose scoped slots are provably stable no longer gets `$forceUpdate()`-ed when its parent re-renders for unrelated state, so its `bef"
+  }
+ ]
+}

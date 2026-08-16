@@ -1,0 +1,166 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__bLFLmzc",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 138,
+  "n_edits": 7,
+  "first_edit": 58,
+  "last_edit": 125,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.094,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '245,345p' src/core/instance/lifecycle.js; sed -n '1,100p' src/core/observer/scheduler.js; sed -n '190,255p' src/compiler/codegen/index.js; rg -n \\\\\\\"normalizeScopedSlots|_normalize"
+   },
+   {
+    "i": 25,
+    "frac": 0.181,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"find node_modules -path '*normalize-scoped-slots*' -o -path '*resolve-slots*' | head; rg -n \\\\\\\"genScopedSlots \\\\\\\\(|needsForceUpdate|contentHashKey|\\\\\\\\$hasNormal\\\\\\\" node_modules src --g"
+   },
+   {
+    "i": 30,
+    "frac": 0.217,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const w = await tools.web__run({search_query:[\\n {q:\\\"site:github.com/vuejs/vue normalize-scoped-slots.js $stable $key needsForceUpdate\\\"},\\n {q:\\\"site:github.com/vuejs/vue \\\\\\\"hasDynamicScopedSlot\\\\\\\"\\\"}\\n],response_length:\\\"long"
+   },
+   {
+    "i": 33,
+    "frac": 0.239,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"for f in src/core/vdom/helpers/normalize-scoped-slots.js src/core/instance/lifecycle.js src/core/instance/render-helpers/resolve-slots.js src/compiler/codegen/index.js; do echo \\\\\\\"--- $f\\"
+   },
+   {
+    "i": 51,
+    "frac": 0.37,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"slotTargetDynamic|dynamicArg|slotTarget\\\\\\\" src/compiler/parser/index.js src/compiler -g '*.js' | head -100; sed -n '655,690p' src/compiler/parser/index.js; rg -n \\\\\\\"function ge"
+   },
+   {
+    "i": 97,
+    "frac": 0.703,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n- }]${needsForceUpdate ? ',true' : ''})`\\\\n+ }]${needsForceUpdate ? ',null,true' : ''})`\\\\n@@\\\\n- return `{key:${key},fn:${fn}}"
+   },
+   {
+    "i": 124,
+    "frac": 0.899,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/compiler.js\\\\n@@\\\\n slotName?: ?string;\\\\n slotTarget?: ?string;\\\\n+ slotTargetDynamic?: boolean;\\\\n slotScope?: ?string;\\\\n*** Update File: /workspace/vue/src"
+   },
+   {
+    "i": 136,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "repeated",
+    "kind": "cost-word",
+    "text": "Implemented scoped-slot update optimization. Changes include: - Stable/dynamic scoped-slot metadata and selective child forcing. - Correct updates for dynamic slot names, conditional/repeated slots, ordinary slots, and reactive slot depende"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uyERBQg",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 171,
+  "n_edits": 10,
+  "first_edit": 38,
+  "last_edit": 140,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.041,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg -n \\\\\\\"needsForceUpdate|scopedSlots|hasDynamicScopedSlot\\\\\\\" src test packages 2>/dev/null | head -160\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_t"
+   },
+   {
+    "i": 18,
+    "frac": 0.105,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node -p \\\\\\\"require('./package.json').version\\\\\\\"; sed -n '570,675p' src/compiler/parser/index.js; sed -n '1,130p' flow/vnode.js; rg -n \\\\\\\"v-slot|slotTargetDynamic|slotScope|slot-scop"
+   },
+   {
+    "i": 72,
+    "frac": 0.421,
+    "stage": "mid",
+    "cue": "efficient",
+    "kind": "cost-word",
+    "text": "**Planning efficient unit test runs**"
+   },
+   {
+    "i": 106,
+    "frac": 0.62,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Fixing scopedSlots normalization and $stable handling**"
+   },
+   {
+    "i": 108,
+    "frac": 0.632,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Fixing scopedSlots normalization and $stable handling** **Adding filter to exclude $-prefixed keys in slot normalization**"
+   },
+   {
+    "i": 120,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining slot proxy caching and update logic**"
+   },
+   {
+    "i": 122,
+    "frac": 0.713,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Improving slot normalization and proxy handling** **Refining slot proxy caching and update logic** **Assessing scoped-slot force update triggers**"
+   },
+   {
+    "i": 131,
+    "frac": 0.766,
+    "stage": "late",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n ): string {\\\\n- const isDynamic = Object.keys(slots).some(key => {\\\\n+ let needsForceUpdate = el.for || Object.keys(slots).som"
+   },
+   {
+    "i": 147,
+    "frac": 0.86,
+    "stage": "final",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\ntry { console.log(require.resolve('jsdom')) } catch (e) { console.log('no jsdom') }\\\\ntry { console.log(require.resolve('puppeteer')) } catch (e) { console.log('no pu"
+   }
+  ]
+ }
+]

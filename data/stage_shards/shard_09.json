@@ -1,0 +1,352 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__NWhiQB9",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 173,
+  "n_edits": 2,
+  "first_edit": 133,
+  "last_edit": 138,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 49,
+    "frac": 0.283,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"env | sort | rg -i 'proxy|http|network|github' || true\\\\nfind /tmp /root/.cache /workspace -type f \\\\\\\\( -name 'gevent.py' -o -name '*celery*' \\\\\\\\) 2>/dev/null | head -100\\\",\\\"workdir\\\":\\\"/workspa"
+   },
+   {
+    "i": 53,
+    "frac": 0.306,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,260p' celery/contrib/testing/worker.py && rg -n \\\\\\\"start_worker\\\\\\\\(|pool='gevent'|pool=.?gevent|gevent\\\\\\\" t/smoke t/integration t/unit --glob '*.py' | head -200\\\""
+   },
+   {
+    "i": 57,
+    "frac": 0.329,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"./.venv/bin/python - <<'PY'\\\\nimport gevent.monkey\\\\ngevent.monkey.patch_all()\\\\nimport logging\\\\nimport gevent\\\\nfrom celery import Celery\\\\nfrom celery.contrib.testing.worker import start_worker\\"
+   },
+   {
+    "i": 145,
+    "frac": 0.838,
+    "stage": "final",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"./.venv/bin/python - <<'PY'\\\\nimport gevent.monkey\\\\ngevent.monkey.patch_all()\\\\nimport logging\\\\nimport gevent\\\\nfrom celery import Celery\\\\nfrom celery.contrib.testing.worker import start_worker\\"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__RC3o5EN",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 216,
+  "n_edits": 15,
+  "first_edit": 54,
+  "last_edit": 206,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.019,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 50,
+    "frac": 0.231,
+    "stage": "plan",
+    "cue": "memoized",
+    "text": "**Implementing memoized prerequisite resolution**"
+   },
+   {
+    "i": 52,
+    "frac": 0.241,
+    "stage": "plan",
+    "cue": "memoized",
+    "text": "**Implementing memoized prerequisite resolution** **Validating prompt and condition schemas**"
+   },
+   {
+    "i": 212,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"{\\\"explanation\\\":\\\"Implementation, fixture migration, demo update, and focused verification are complete. The extension-specific suite passes with complete module coverage; bytecode compilation also succeeds. Ruff/mypy binaries were unavai"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 66,
+  "n_edits": 2,
+  "first_edit": 41,
+  "last_edit": 52,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.045,
+    "stage": "plan",
+    "cue": "performing",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.106,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "I\u2019ll trace the existing codec discovery and build-interface augmentation, then add the helper with a focused build/type check. I\u2019ll preserve the current discovery path and only layer the lookup API onto it."
+   },
+   {
+    "i": 20,
+    "frac": 0.303,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema-build hook: that is where the complete recursively discovered `allPgCodecs` set already exists. The codec metadata is `extensions.pg`; I\u2019ll match its `schemaName` and `name`, normalize a missi"
+   },
+   {
+    "i": 44,
+    "frac": 0.667,
+    "stage": "early",
+    "cue": "lookup",
+    "text": "\"{\\\"explanation\\\":\\\"Located the complete codec set in PgCodecsPlugin and added the typed lookup without changing gather/registry discovery.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface patterns\\\",\\\"s"
+   },
+   {
+    "i": 64,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "\"{\\\"explanation\\\":\\\"Formatting, TypeScript package build, emitted declaration inspection, and a focused runtime lookup/error check all passed.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface patterns\\\","
+   },
+   {
+    "i": 65,
+    "frac": 0.985,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "Implemented `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:64). It: - Searches the existing recursively discovered"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__qQJ5Pgc",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 353,
+  "n_edits": 2,
+  "first_edit": 202,
+  "last_edit": 210,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 46,
+    "frac": 0.13,
+    "stage": "plan",
+    "cue": "materialize",
+    "text": "The checkout already knows how DuckDB and DataFusion register Arrow datasets through their general \u201cread in memory\u201d APIs, but `memtable` has no Dataset normalization/proxy. I\u2019m checking the project\u2019s current upstream shape to avoid introduc"
+   },
+   {
+    "i": 95,
+    "frac": 0.269,
+    "stage": "plan",
+    "cue": "materializing",
+    "text": "\"{\\\"search_query\\\":[{\\\"q\\\":\\\"\\\\\\\"You are trying to use a PyArrow Dataset with a backend\\\\\\\"\\\"},{\\\"q\\\":\\\"\\\\\\\"pyarrow_dataset_memtable\\\\\\\" ibis\\\"},{\\\"q\\\":\\\"\\\\\\\"materializing the entire dataset in local memory\\\\\\\" ibis\\\"}],\\\"response_length\\\":"
+   },
+   {
+    "i": 191,
+    "frac": 0.541,
+    "stage": "plan",
+    "cue": "materializing",
+    "text": "\"{\\\"explanation\\\":\\\"The intended implementation is a non-materializing Dataset proxy plus a DuckDB registration fast path; schema comes directly from Dataset.schema.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect memtable normalization, Arrow proxy types,"
+   },
+   {
+    "i": 299,
+    "frac": 0.847,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Testing DuckDB backend caching behavior**"
+   },
+   {
+    "i": 300,
+    "frac": 0.85,
+    "stage": "final",
+    "cue": "caching",
+    "text": "**Verifying PyArrowDatasetProxy behavior** **Testing DuckDB backend caching behavior**"
+   },
+   {
+    "i": 352,
+    "frac": 0.997,
+    "stage": "final",
+    "cue": "materializing",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers the Ibis schema directly from `Dataset.schema`. - Preserves the Dataset lazily through a dedicated [Arrow proxy](/root/ibis/ibis/formats/pyarrow.py:349). - DuckDB n"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__C9hh3z6",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 194,
+  "n_edits": 3,
+  "first_edit": 29,
+  "last_edit": 175,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,225p' src/blocked.c && sed -n '1535,1730p' src/networking.c && rg -n \\\\\\\"lookup.*client|clients.*id|server.clients\\\\\\\" src | head -120 && rg -n \\\\\\\"CLIENT.*KILL|CLIENT.*ID|blocked\\\\\\\""
+   },
+   {
+    "i": 23,
+    "frac": 0.119,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "The timeout behavior is centralized in `replyToBlockedClientTimedOut()` followed by `unblockClient()`, so the new operation can reuse that exact sequence for every supported blocking type. I\u2019m adding coverage around a blocked `BLPOP` plus e"
+   },
+   {
+    "i": 65,
+    "frac": 0.335,
+    "stage": "early",
+    "cue": "slower",
+    "text": "The full run is still active and has reached the slower replication/AOF portions; the process remains healthy and no test failure output has been reported."
+   },
+   {
+    "i": 164,
+    "frac": 0.845,
+    "stage": "late",
+    "cue": "slow",
+    "text": "The full run\u2019s remaining replication data-consistency workload is simply slow in this environment (many synchronous randomized operations); it continues to make progress and has not emitted an assertion failure."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QWUc3ck",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 192,
+  "n_edits": 4,
+  "first_edit": 59,
+  "last_edit": 145,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 39,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The failure is in role filtering, not annotation parsing: annotations intentionally emit `py:class` references, while fuzzy/contextual lookup excludes objects registered as `data` or `attribute`. I\u2019m checking how to mark only annotation-gen"
+   },
+   {
+    "i": 46,
+    "frac": 0.24,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Inspecting domain role lookup for class aliases**"
+   },
+   {
+    "i": 47,
+    "frac": 0.245,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Evaluating cross-reference fallback logic** **Exploring alias resolution for class references** **Inspecting domain role lookup for class aliases**"
+   },
+   {
+    "i": 62,
+    "frac": 0.323,
+    "stage": "early",
+    "cue": "index",
+    "text": "\"{\\\"cmd\\\":\\\"rg -n \\\\\\\"srcdir.*write_text|index\\\\\\\\.rst.*write_text|make_app.*nitpicky|confoverrides.*nitpicky\\\\\\\" tests/test_domains tests -g '*.py' | sed -n '1,320p' && rg -n \\\\\\\"class PyVariable|class PyAttribute|def handle_signature\\\\\\\" "
+   },
+   {
+    "i": 90,
+    "frac": 0.469,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Analyzing lookup priority for alias resolution**"
+   },
+   {
+    "i": 92,
+    "frac": 0.479,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Investigating refspecific flag usage** **Analyzing lookup priority for alias resolution** **Planning to include aliases in primary annotation search**"
+   },
+   {
+    "i": 108,
+    "frac": 0.562,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Designing combined lookup roles for annotations**"
+   },
+   {
+    "i": 109,
+    "frac": 0.568,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Ensuring class precedence in combined lookup**"
+   },
+   {
+    "i": 110,
+    "frac": 0.573,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Inspecting pending_xref attributes** **Designing combined lookup roles for annotations** **Ensuring class precedence in combined lookup**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__xRhevdg",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 221,
+  "n_edits": 19,
+  "first_edit": 13,
+  "last_edit": 196,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 72,
+    "frac": 0.326,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_35\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"find site/content/docs -maxdepth 1 -type f -print | sort && rg -n \\\\\\\"class:|Element directives|Directives|Attributes and props|Attributes"
+   },
+   {
+    "i": 74,
+    "frac": 0.335,
+    "stage": "mid",
+    "cue": "performance",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_36\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '440,830p' site/content/docs/02-template-syntax.md\\\"\",\"aggregated_output\":\"\\n```sv\\n<!-- Compiles -->\\n{@debug user}\\n{@debug user1"
+   },
+   {
+    "i": 188,
+    "frac": 0.851,
+    "stage": "late",
+    "cue": "indexed",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_88\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'NODE_OPTIONS=--no-experimental-global-navigator npm run test:unit'\",\"aggregated_output\":\"\\n> svelte@3.38.3 test:unit\\n> mocha --require suc"
+   }
+  ]
+ }
+]

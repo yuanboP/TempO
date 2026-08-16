@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-svelte-style-directives__JoyhApo",
+ "task": "svelte-style-directives",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 153,
+ "n_edits": 49,
+ "first_edit": 40,
+ "last_edit": 143,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 15,
+   "frac": 0.098,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|classes\\\" src/runtime/internal/ssr.ts; echo \\\"=== set_style\\\"; sed -n '425,445p' src/runtime/internal/dom.ts; echo \\\"=== add_classes\\\"; grep -n \\\"add_classes\\\\|add_styles\\\" src/runtime/internal/"
+  },
+  {
+   "i": 16,
+   "frac": 0.105,
+   "stage": "plan",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|class_dependencies\\\\|add_class\\\\|toggle_class\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts | head -40\", \"description\": \"Check DOM element wrapper for styles\"}"
+  },
+  {
+   "i": 17,
+   "frac": 0.111,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n '860,945p' src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"description\": \"Read add_classes/add_styles in DOM wrapper\"}"
+  },
+  {
+   "i": 27,
+   "frac": 0.176,
+   "stage": "plan",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n '570,615p' src/compiler/compile/render_dom/wrappers/Element/index.ts; echo \\\"=== get_attribute_value.ts\\\"; cat src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts; echo \\\"=== escape_attri"
+  },
+  {
+   "i": 48,
+   "frac": 0.314,
+   "stage": "early",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/svelte/src/compiler/compile/nodes/StyleDirective.ts\", \"content\": \"import Attribute from './Attribute';\\nimport Component from '../Component';\\nimport Node from './shared/Node';\\nimport TemplateScope"
+  },
+  {
+   "i": 59,
+   "frac": 0.386,
+   "stage": "early",
+   "cue": "renderer.dirty",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\tadd_styles(block: Block) {\\n\\t\\tthis.node.styles.forEach((style_directive) => {\\n\\t\\t\\tconst "
+  },
+  {
+   "i": 60,
+   "frac": 0.392,
+   "stage": "early",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\tadd_attributes(block: Block) {\\n\\t\\t// Get all the class dependencies first\\n\\t\\tthis.attribu"
+  },
+  {
+   "i": 62,
+   "frac": 0.405,
+   "stage": "early",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'EOF'\\np = 'src/compiler/compile/render_dom/wrappers/Element/index.ts'\\ns = open(p).read()\\ns = s.replace(\\\"\\\\tclass_dependencies: string[];\\\\n\\\", \\\"\\\\tclass_dependencies: string[];\\\\n\\\\tstyle_dependen"
+  },
+  {
+   "i": 82,
+   "frac": 0.536,
+   "stage": "mid",
+   "cue": "recompile",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"npm run build 2>&1 | grep -iE \\\"error|warn.*ts|Circular\\\" | head -20; echo \\\"BUILD DONE\\\"; node /tmp/t.js 2>&1 | head -80\", \"description\": \"Rebuild and recompile test cases\", \"timeout\": 600000}"
+  },
+  {
+   "i": 88,
+   "frac": 0.575,
+   "stage": "mid",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"ls test/js/samples/ | head -20; echo; ls test/js/samples/inline-style-optimized; cat test/js/samples/inline-style-optimized/input.svelte; sed -n '1,20p' test/js/samples/inline-style-optimized/expected.js\", \"descri"
+  },
+  {
+   "i": 132,
+   "frac": 0.863,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nconst svelte = require('./compiler.js');\\nconst src = \\\\`<script>export let s = 'color: blue';</script><div style={s} style:color={s} />\\\\`;\\nconsole.log(svelte.compile(src, { generate: 'dom' }).js.cod"
+  },
+  {
+   "i": 133,
+   "frac": 0.869,
+   "stage": "late",
+   "cue": "renderer.dirty",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\t\\t\\t} else {\\n\\t\\t\\t\\tconst dependencies = style_directive.get_dependencies().concat(this.sty"
+  },
+  {
+   "i": 152,
+   "frac": 0.993,
+   "stage": "final",
+   "cue": "class_dependencies",
+   "kind": "mechanism",
+   "text": "Done. Here's what I found and what I did. ## Starting state The repo already contained a partial, unfinished `style:` implementation (parser branch, a `Style` node, DOM/SSR skeletons, six runtime samples). It compiled but was substantively "
+  }
+ ]
+}

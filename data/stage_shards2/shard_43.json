@@ -1,0 +1,1012 @@
+[
+ {
+  "trial": "perfprep-svelte-style-directives__JoyhApo",
+  "task": "svelte-style-directives",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 153,
+  "n_edits": 49,
+  "first_edit": 40,
+  "last_edit": 143,
+  "n_hits": 10,
+  "n_shown": 10,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.098,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|classes\\\" src/runtime/internal/ssr.ts; echo \\\"=== set_style\\\"; sed -n '425,445p' src/runtime/internal/dom.ts; echo \\\"=== add_classes\\\"; grep -n \\\"add_classes\\\\|add_styles\\\" src/runtime/internal/"
+   },
+   {
+    "i": 16,
+    "frac": 0.105,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|class_dependencies\\\\|add_class\\\\|toggle_class\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts | head -40\", \"description\": \"Check DOM element wrapper for styles\"}"
+   },
+   {
+    "i": 17,
+    "frac": 0.111,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n '860,945p' src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"description\": \"Read add_classes/add_styles in DOM wrapper\"}"
+   },
+   {
+    "i": 27,
+    "frac": 0.176,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n '570,615p' src/compiler/compile/render_dom/wrappers/Element/index.ts; echo \\\"=== get_attribute_value.ts\\\"; cat src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts; echo \\\"=== escape_attri"
+   },
+   {
+    "i": 60,
+    "frac": 0.392,
+    "stage": "early",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\tadd_attributes(block: Block) {\\n\\t\\t// Get all the class dependencies first\\n\\t\\tthis.attribu"
+   },
+   {
+    "i": 62,
+    "frac": 0.405,
+    "stage": "early",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'EOF'\\np = 'src/compiler/compile/render_dom/wrappers/Element/index.ts'\\ns = open(p).read()\\ns = s.replace(\\\"\\\\tclass_dependencies: string[];\\\\n\\\", \\\"\\\\tclass_dependencies: string[];\\\\n\\\\tstyle_dependen"
+   },
+   {
+    "i": 82,
+    "frac": 0.536,
+    "stage": "mid",
+    "cue": "recompile",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"npm run build 2>&1 | grep -iE \\\"error|warn.*ts|Circular\\\" | head -20; echo \\\"BUILD DONE\\\"; node /tmp/t.js 2>&1 | head -80\", \"description\": \"Rebuild and recompile test cases\", \"timeout\": 600000}"
+   },
+   {
+    "i": 132,
+    "frac": 0.863,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nconst svelte = require('./compiler.js');\\nconst src = \\\\`<script>export let s = 'color: blue';</script><div style={s} style:color={s} />\\\\`;\\nconsole.log(svelte.compile(src, { generate: 'dom' }).js.cod"
+   },
+   {
+    "i": 133,
+    "frac": 0.869,
+    "stage": "late",
+    "cue": "renderer.dirty",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\", \"old_string\": \"\\t\\t\\t} else {\\n\\t\\t\\t\\tconst dependencies = style_directive.get_dependencies().concat(this.sty"
+   },
+   {
+    "i": 152,
+    "frac": 0.993,
+    "stage": "final",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "Done. Here's what I found and what I did. ## Starting state The repo already contained a partial, unfinished `style:` implementation (parser branch, a `Style` node, DOM/SSR skeletons, six runtime samples). It compiled but was substantively "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__airY5XL",
+  "task": "svelte-style-directives",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 69,
+  "n_edits": 17,
+  "first_edit": 19,
+  "last_edit": 64,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.072,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Now let me check the runtime internals for `add_styles`, `spread`, and `set_style`. Bash {\"command\": \"cd /workspace/svelte; grep -rn \\\"add_styles\\\\|add_classes\\\\|export function spread\\\\|set_style\\\" src/runtime/internal/*.ts src/co"
+   },
+   {
+    "i": 14,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Confirmed several real bugs. Let me verify the SSR merging/escaping issues at actual render time. Bash {\"command\": \"cd /workspace/svelte; cat > /tmp/p3.js <<'EOF'\\nconst svelte = require('/workspace/svelte/compiler.js');\\nrequire('"
+   },
+   {
+    "i": 60,
+    "frac": 0.87,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Let me verify the precedence claim I documented actually holds in both DOM and SSR: Bash {\"command\": \"cd /workspace/svelte; node -e '\\nconst svelte=require(\\\"/workspace/svelte/compiler.js\\\"),fs=require(\\\"fs\\\");\\nfunction ssr(n,src,"
+   },
+   {
+    "i": 68,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "The `style:` directive is implemented end-to-end. **4365 passing** (up from 4336 at baseline); the 2 failures are pre-existing environment issues \u2014 both are `Error: Browser is not downloaded` from puppeteer, unrelated to this work and faili"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__mhR4uQo",
+  "task": "svelte-style-directives",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 63,
+  "n_edits": 2,
+  "first_edit": 48,
+  "last_edit": 51,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 20,
+    "frac": 0.317,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"styles\\\\|classes\\\\|add_classes\\\\|add_styles\\\\|class_dependencies\\\" src/compiler/compile/nodes/Element.ts src/compiler/compile/render_dom/wrappers/Element/index.ts | grep -iv \\\"css\\\\|stylesheet\\\\|StyleAtt"
+   },
+   {
+    "i": 21,
+    "frac": 0.333,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"DirectiveType\\\" src/compiler/interfaces.ts src/compiler/compile/nodes/interfaces.ts; echo \\\"===\\\"; grep -n \\\"set_style\\\\|add_styles\\\\|add_classes\\\" src/runtime/internal/dom.ts src/runtime/internal/ssr.t"
+   },
+   {
+    "i": 33,
+    "frac": 0.524,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"set_style\\\\|toggle_class\\\\|add_styles\\\\|add_classes\\\\|StyleDirective\\\" src/runtime/internal/index.ts src/compiler/interfaces.ts; echo \\\"=== ssr exports style handlers list ===\\\"; grep -rn \\\"add_styles\\\\"
+   },
+   {
+    "i": 43,
+    "frac": 0.683,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "All 24 style-directive tests pass (DOM, SSR, hydration). The implementation is functionally complete and passing. The clear remaining gap per the task is **documentation** (docs don't mention `style:`), plus the task explicitly calls out **"
+   },
+   {
+    "i": 44,
+    "frac": 0.698,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/svelte\\necho \\\"=== add_styles + add_classes wrapper ===\\\"\\nsed -n '868,940p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\necho \\\"=== set_style dom.ts ===\\\"\\nsed -n '430,436p' src/runtim"
+   },
+   {
+    "i": 45,
+    "frac": 0.714,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "The feature is fully implemented and passing. The genuine gaps are: (1) documentation is missing, (2) explicit CSS-custom-property coverage, and (3) `add_styles` re-emits on *every* update regardless of dirty state \u2014 unlike `add_classes`, w"
+   },
+   {
+    "i": 47,
+    "frac": 0.746,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "No JS snapshots use style directives (safe to change the wrapper), and there's no CSS-custom-property coverage. Now I'll make three improvements: 1. Gate `add_styles` DOM updates on dirty dependencies (mirroring `add_classes`) so static sty"
+   },
+   {
+    "i": 62,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "The generated code confirms the gating works exactly as intended: - **hydrate (initial mount)**: all three `set_style` calls run once \u2014 `color`, `--x` (custom prop), and `width`. - **update `p(ctx, [dirty])`**: - `color` (expression) \u2192 `if "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__BFLm8CJ",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 325,
+  "n_edits": 9,
+  "first_edit": 111,
+  "last_edit": 299,
+  "n_hits": 18,
+  "n_shown": 18,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.071,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '780,1240p' test/unit/features/component/component-scoped-slot.spec.js\\\\nsed -n '190,290p' test/unit/modules/compiler/codegen.spec.js\\\\nrg -n \\\\\\\"\\\\\\\\$stable|\\\\\\\\$key|\\\\\\\\$hasNo"
+   },
+   {
+    "i": 32,
+    "frac": 0.098,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find node_modules -maxdepth 3 -type d \\\\\\\\( -name 'vue' -o -name 'vue-template-compiler' \\\\\\\\) -print\\\\nfind /workspace -maxdepth 3 -type f -name 'lifecycle.js' -o -name 'normalize-sco"
+   },
+   {
+    "i": 68,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Examining scoped slot caching with v-if conditions**"
+   },
+   {
+    "i": 69,
+    "frac": 0.212,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Clarifying scoped slots stability and caching logic**"
+   },
+   {
+    "i": 70,
+    "frac": 0.215,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing parent-child reactive dependencies** **Examining scoped slot caching with v-if conditions** **Clarifying scoped slots stability and caching logic**"
+   },
+   {
+    "i": 90,
+    "frac": 0.277,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slots normalization caching**"
+   },
+   {
+    "i": 91,
+    "frac": 0.28,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Assessing scopedSlots normalization strategy** **Analyzing slots normalization caching**"
+   },
+   {
+    "i": 126,
+    "frac": 0.388,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slot normalization caching issues**"
+   },
+   {
+    "i": 127,
+    "frac": 0.391,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Verifying slot normalization caching behavior**"
+   },
+   {
+    "i": 129,
+    "frac": 0.397,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slot normalization caching issues** **Verifying slot normalization caching behavior** **Confirming forced child re-render with stable slots**"
+   },
+   {
+    "i": 133,
+    "frac": 0.409,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\\\n@@\\\\n- if (hasDynamicKeys) {\\\\n- res.$key = contentHashByKey\\\\n- }\\\\n res.$stable = !hasDynamicKeys\\\\n+ res.$key"
+   },
+   {
+    "i": 192,
+    "frac": 0.591,
+    "stage": "mid",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n // cache the normalized slots on the raw slots object. This is only an\\\\n // optimization, so non-extensible"
+   },
+   {
+    "i": 219,
+    "frac": 0.674,
+    "stage": "mid",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"^dist|dist/\\\\\\\" .gitignore .npmignore 2>/dev/null\\\\nls -l dist/vue.js\\\\nrg -n \\\\\\\"slot stability|$stable|emptySlotScopeToken\\\\\\\" dist/vue.js | head -50\\\\nfind node_modules -t"
+   },
+   {
+    "i": 258,
+    "frac": 0.794,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Tracing scopedSlots normalization caching issue**"
+   },
+   {
+    "i": 260,
+    "frac": 0.8,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Investigating slot function DOM update issue** **Tracing scopedSlots normalization caching issue** **Testing DOM patch textContent update behavior**"
+   },
+   {
+    "i": 264,
+    "frac": 0.812,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nclass Node {\\\\n constructor (type, tag, text) { this.nodeType = type; this.tagName = tag && tag.toUpperCase(); this.nodeName = this.tagName || (type === 3 ? '#text' :"
+   },
+   {
+    "i": 295,
+    "frac": 0.908,
+    "stage": "late",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Refining slotTargetDynamic assignment to preserve optimizer performance**"
+   },
+   {
+    "i": 297,
+    "frac": 0.914,
+    "stage": "late",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Refining slotTargetDynamic assignment to preserve optimizer performance** **Adjusting slotTargetDynamic setting for safer optimization**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__HFApYey",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 646,
+  "n_edits": 22,
+  "first_edit": 229,
+  "last_edit": 627,
+  "n_hits": 59,
+  "n_shown": 54,
+  "hits": [
+   {
+    "i": 28,
+    "frac": 0.043,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find node_modules -path '*/vue/src/core/instance/lifecycle.js' -o -path '*/vue/dist/vue.js' | head -40; rg -n \\\\\\\"hasDynamicScopedSlot|hasDynamicScopedSlots|\\\\\\\\$stable|\\\\\\\\$key|\\\\\\\\$h"
+   },
+   {
+    "i": 35,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "cached",
+    "kind": "cost-word",
+    "text": "**Locating cached Vue package versions**"
+   },
+   {
+    "i": 71,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"\\\\\\\\$stable|emptySlotScopeToken|hasDynamicScopedSlot\\\\\\\" dist packages | head -100; sed -n '1,120p' scripts/feature-flags.js; rg -n \\\\\\\"slotScope\\\\\\\" src/compiler test/unit/m"
+   },
+   {
+    "i": 83,
+    "frac": 0.128,
+    "stage": "plan",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"export function def|function def\\\\\\\" src/core src/shared; sed -n '1,160p' src/core/util/lang.js; rg -n \\\\\\\"\\\\\\\\$normalized|_normalized\\\\\\\" src flow test | head -200\\\",\\\"workd"
+   },
+   {
+    "i": 85,
+    "frac": 0.132,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Detailing scopedSlots caching and normalization**"
+   },
+   {
+    "i": 86,
+    "frac": 0.133,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing scopedSlots normalization logic** **Detailing scopedSlots caching and normalization**"
+   },
+   {
+    "i": 115,
+    "frac": 0.178,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache search '^node-vue$|vue.js|node-vue' | head -50; find /var/cache/apt -type f | head -50\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":10000});"
+   },
+   {
+    "i": 118,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache policy node-vue; apt-cache show node-vue 2>/dev/null | sed -n '1,120p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20000});\\ntext(r.output)"
+   },
+   {
+    "i": 153,
+    "frac": 0.237,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Updating scoped slots normalization and caching**"
+   },
+   {
+    "i": 154,
+    "frac": 0.238,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning slot syntax fixes and exports** **Updating scoped slots normalization and caching**"
+   },
+   {
+    "i": 162,
+    "frac": 0.251,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Validating normalized slots caching approach**"
+   },
+   {
+    "i": 204,
+    "frac": 0.316,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Assessing $stable property handling**"
+   },
+   {
+    "i": 205,
+    "frac": 0.317,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "**Examining needsKey and needsForceUpdate logic**"
+   },
+   {
+    "i": 206,
+    "frac": 0.319,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Assessing $stable property handling** **Examining needsKey and needsForceUpdate logic**"
+   },
+   {
+    "i": 256,
+    "frac": 0.396,
+    "stage": "early",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\\\n@@\\\\n import type VNode from 'core/vdom/vnode'\\\\n+import { def } from 'core/util/index'\\\\n@@\\\\n export function "
+   },
+   {
+    "i": 259,
+    "frac": 0.401,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Analyzing normalizeScopedSlots backward compatibility**"
+   },
+   {
+    "i": 260,
+    "frac": 0.402,
+    "stage": "early",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Designing refined slots._normalized handling**"
+   },
+   {
+    "i": 261,
+    "frac": 0.404,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Planning Flow type adjustments** **Analyzing normalizeScopedSlots backward compatibility** **Designing refined slots._normalized handling**"
+   },
+   {
+    "i": 265,
+    "frac": 0.41,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining slot normalization caching**"
+   },
+   {
+    "i": 266,
+    "frac": 0.412,
+    "stage": "early",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Applying key-based slot reuse optimization**"
+   },
+   {
+    "i": 267,
+    "frac": 0.413,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining slot normalization caching** **Applying key-based slot reuse optimization**"
+   },
+   {
+    "i": 268,
+    "frac": 0.415,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n import { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\\\n+import { def, emptyObject } from"
+   },
+   {
+    "i": 272,
+    "frac": 0.421,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render.js\\\\n@@\\\\n vm.$scopedSlots = normalizeScopedSlots(\\\\n _parentVnode.data.scopedSlots,\\\\n- vm.$slots\\\\n+ vm.$slots,\\\\n+ vm.$scopedSlots\\\\n )\\"
+   },
+   {
+    "i": 280,
+    "frac": 0.433,
+    "stage": "early",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/component.js\\\\n@@\\\\n- _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\\\\n+ _u: (\\\\n+ scopedSlots: ScopedSlotsData,\\\\n+ res?: Ob"
+   },
+   {
+    "i": 307,
+    "frac": 0.475,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing functional component slot caching issues**"
+   },
+   {
+    "i": 308,
+    "frac": 0.477,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Verifying slot stability handling** **Analyzing functional component slot caching issues**"
+   },
+   {
+    "i": 361,
+    "frac": 0.559,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nclass Node {\\\\n constructor (type) {\\\\n this.nodeType = type\\\\n this.parentNode = null\\\\n this.childNodes = []\\\\n }\\\\n appendChild (node) {\\\\n if (node.parentNode) no"
+   },
+   {
+    "i": 386,
+    "frac": 0.598,
+    "stage": "mid",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"\\\\\\\\$stable|emptySlotScopeToken|should not force update\\\\\\\" dist/vue.js | head -50; NODE_PATH=src:src/platforms NEW_SLOT_SYNTAX=true node -r @babel/register - <<'NODE'\\\\ncons"
+   },
+   {
+    "i": 390,
+    "frac": 0.604,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nconst { resolveScopedSlots } = require('core/instance/render-helpers/resolve-slots')\\\\nconst { normalizeScopedSlots } ="
+   },
+   {
+    "i": 419,
+    "frac": 0.649,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nconst { updateChildComponent } = require('core/instance/lifecycle')\\\\nconst { resolveScopedSlots } = require('core/inst"
+   },
+   {
+    "i": 438,
+    "frac": 0.678,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Investigating Vue.compile caching and options handling**"
+   },
+   {
+    "i": 440,
+    "frac": 0.681,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Investigating Vue.compile caching and options handling** **Preparing to run type tests**"
+   },
+   {
+    "i": 445,
+    "frac": 0.689,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache showsrc vue.js 2>/dev/null | sed -n '1,180p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000});\\ntext(r.output);\\n\""
+   },
+   {
+    "i": 446,
+    "frac": 0.69,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing normalizeScopedSlots function logic**"
+   },
+   {
+    "i": 447,
+    "frac": 0.692,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Comparing normalizeScopedSlots caching differences**"
+   },
+   {
+    "i": 448,
+    "frac": 0.693,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing normalizeScopedSlots function logic** **Comparing normalizeScopedSlots caching differences**"
+   },
+   {
+    "i": 473,
+    "frac": 0.732,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slot caching and reactivity behavior**"
+   },
+   {
+    "i": 475,
+    "frac": 0.735,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning verification of functional child slot caching flow**"
+   },
+   {
+    "i": 476,
+    "frac": 0.737,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slot caching and reactivity behavior** **Verifying child slot updates and key mismatch handling** **Planning verification of functional child slot caching flow**"
+   },
+   {
+    "i": 484,
+    "frac": 0.749,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NEW_SLOT_SYNTAX=true NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nconst { parse } = require('compiler/parser/index')\\\\nconst { optimize } = require('compiler/optimi"
+   },
+   {
+    "i": 496,
+    "frac": 0.768,
+    "stage": "late",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Verifying vnode reuse in v-if branches**"
+   },
+   {
+    "i": 499,
+    "frac": 0.772,
+    "stage": "late",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Verifying vnode reuse in v-if branches** **Analyzing child update triggers and reactivity** **Confirming forced child update on dynamic slot key**"
+   },
+   {
+    "i": 524,
+    "frac": 0.811,
+    "stage": "late",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"slotTargetDynamic =|slot\\\\\\\\.fn\\\\\\\\.proxy|hasDynamicScopedSlot|\\\\\\\\$stable|proxy:true\\\\\\\" dist/vue.js | head -100; rg -n \\\\\\\"should not force update|should update when stable"
+   },
+   {
+    "i": 550,
+    "frac": 0.851,
+    "stage": "late",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/create-functional-component.js\\\\n@@\\\\n this.parent = parent\\\\n this.listeners = data.on || emptyObject\\\\n this.injections = resolveInject(options.inje"
+   },
+   {
+    "i": 559,
+    "frac": 0.865,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing functional context slot caching**"
+   },
+   {
+    "i": 561,
+    "frac": 0.868,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing functional context slot caching** **Verifying slot normalization logic**"
+   },
+   {
+    "i": 570,
+    "frac": 0.882,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing normalized scoped slots caching issue**"
+   },
+   {
+    "i": 573,
+    "frac": 0.887,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing normalized scoped slots caching issue** **Planning proxy handling in scoped slots normalization** **Designing helper to proxy normalized slots**"
+   },
+   {
+    "i": 584,
+    "frac": 0.904,
+    "stage": "late",
+    "cue": "cached",
+    "kind": "cost-word",
+    "text": "I found one more compatibility edge case: a valueless `v-slot` forwarded through a functional render context can encounter a cached normalization. I\u2019m making the proxy installation independent of that cache so `$slots` stays correct in hand"
+   },
+   {
+    "i": 586,
+    "frac": 0.907,
+    "stage": "late",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n if (!slots) {\\\\n res = {}\\\\n } else if (slots._normalized) {\\\\n- return slots._normalized === true ? slots :"
+   },
+   {
+    "i": 621,
+    "frac": 0.961,
+    "stage": "late",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Refining _normalized property handling**"
+   },
+   {
+    "i": 622,
+    "frac": 0.963,
+    "stage": "late",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Deciding to set _normalized as true**"
+   },
+   {
+    "i": 623,
+    "frac": 0.964,
+    "stage": "late",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Assessing proxyScopedSlots timing and safety** **Refining _normalized property handling** **Deciding to set _normalized as true**"
+   },
+   {
+    "i": 626,
+    "frac": 0.969,
+    "stage": "late",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n- def(res, '_normalized', res)\\\\n+ def(res, '_normalized', true)\\\\n*** End Patch\\\";\\nconst r = await tools.ap"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__aTHAn4m",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 101,
+  "n_edits": 18,
+  "first_edit": 18,
+  "last_edit": 98,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.05,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"scopedSlots\\\\|\\\\$scopedSlots\\\\|needsForceUpdate\\\\|hasNormalSlots\\\\|\\\\$slots\\\" src/core/instance/lifecycle.js src/core/vdom/create-component.js src/core/instance/render.js\", \"description\": \"Find scopedSl"
+   },
+   {
+    "i": 8,
+    "frac": 0.079,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"scopedSlots\\\\|_u\\\\|resolveScopedSlots\\\\|\\\\$stable\\\\|\\\\$key\\\" src/core/instance/render-helpers/index.js src/core/instance/render.js src/compiler/codegen/index.js\", \"description\": \"Find scopedSlots codege"
+   },
+   {
+    "i": 20,
+    "frac": 0.198,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+   },
+   {
+    "i": 22,
+    "frac": 0.218,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 25,
+    "frac": 0.248,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 35,
+    "frac": 0.347,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \" // by default scoped slots are considered \\\"stable\\\", this allows child\\n // components with only scoped slots to skip forced"
+   },
+   {
+    "i": 63,
+    "frac": 0.624,
+    "stage": "mid",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"ls test/unit/features/component/ test/unit/features/options/ 2>/dev/null | grep -i \\\"slot\\\\|update\\\" ; echo \\\"---\\\"; grep -rln \\\"beforeUpdate\\\\|\\\\$stable\\\\|needsForceUpdate\\\\|scopedSlots\\\" test/unit/ | head\", \"des"
+   },
+   {
+    "i": 77,
+    "frac": 0.762,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/helpers-test.js <<'EOF'\\n// Inline copies mirroring the runtime helpers to validate the algorithm.\\nconst emptyObject = Object.freeze({})\\nfunction def(o,k,v){ Object.defineProperty(o,k,{value:v,enumera"
+   },
+   {
+    "i": 100,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "All checks pass. Let me give a final summary of what I implemented. ## Summary I implemented the Vue 2.6 \"stable scoped slots\" optimization: a child that only receives scoped slots skips its `beforeUpdate`/`updated` hooks when the parent ch"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uGVEHR5",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "n_items": 73,
+  "n_edits": 18,
+  "first_edit": 27,
+  "last_edit": 65,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.068,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"scopedSlots\\\\|hasChildren\\\\|needsForceUpdate\\\" /workspace/vue/src/core/instance/lifecycle.js | head; echo ---; grep -n \\\"scopedSlots\\\\|normalizeScopedSlots\\\" /workspace/vue/src/core/instance/render.js\", "
+   },
+   {
+    "i": 16,
+    "frac": 0.219,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"\\\\$stable\\\\|stable\\\" /workspace/vue/src/ | grep -v node_modules | head; echo ===; grep -rln \\\"v-slot\\\" /workspace/vue/test/unit | head; echo ===; grep -n \\\"forceUpdate\\\\|beforeUpdate\\\\|updated\\\" /worksp"
+   },
+   {
+    "i": 19,
+    "frac": 0.26,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"normalizeScopedSlots\\\\|resolveScopedSlots\\\" /workspace/vue/src/ | grep -v node_modules; echo ===; grep -n \\\"ScopedSlotsData\\\" /workspace/vue/flow/*.js; echo ===; grep -rn \\\"updateChildComponent\\\" /works"
+   },
+   {
+    "i": 36,
+    "frac": 0.493,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "Now `normalizeScopedSlots` with the caching fast paths:"
+   },
+   {
+    "i": 37,
+    "frac": 0.507,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+   },
+   {
+    "i": 39,
+    "frac": 0.534,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 41,
+    "frac": 0.562,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 43,
+    "frac": 0.589,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\", \"new_string\": \" _u: (\\n scopedSlots: ScopedSlotsData,\\"
+   },
+   {
+    "i": 53,
+    "frac": 0.726,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "One fix \u2014 the v-for test needs index keys so component instances are reused (fresh instances would mask the force-update behavior):"
+   },
+   {
+    "i": 70,
+    "frac": 0.959,
+    "stage": "final",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cp src/core/instance/lifecycle.js /tmp/lifecycle.js.bak && python3 - <<'EOF'\\nimport re\\np = 'src/core/instance/lifecycle.js'\\ns = open(p).read()\\ns = s.replace(\\\"\\\"\\\" const needsForceUpdate = !!(\\n renderChildren"
+   },
+   {
+    "i": 72,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "Done. I implemented the \"stable scoped slots\" optimization in `/workspace/vue` (Vue 2.6.0-beta.1): a child whose scoped slots are provably stable no longer gets `$forceUpdate()`-ed when its parent re-renders for unrelated state, so its `bef"
+   }
+  ]
+ }
+]

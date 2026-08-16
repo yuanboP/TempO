@@ -1,0 +1,78 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__ySbEaVj",
+ "task": "lodash-by-iteratee",
+ "model": "claude-opus-4-8",
+ "effort": "medium",
+ "n_items": 83,
+ "n_edits": 28,
+ "first_edit": 18,
+ "last_edit": 78,
+ "n_hits": 8,
+ "n_shown": 8,
+ "hits": [
+  {
+   "i": 1,
+   "frac": 0.012,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function difference\\\\|function intersection\\\\|function pullAll\\\\|function union\\\\|function xor\\\\|function isArrayLike\\\\b\\\\|function isArrayLikeObject\\\\|baseDifference\\\\|baseIntersection\\\\|basePullAll\\\\|b"
+  },
+  {
+   "i": 14,
+   "frac": 0.169,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function baseUnary\\\\|function arrayMap\\\\|function baseIteratee\\\\|arrayIncludes\\\\|function cacheIndexOf\\\\|function baseIndexOf\\\\b\\\\|LARGE_ARRAY_SIZE =\\\" lodash.js\", \"description\": \"Check helper existence\""
+  },
+  {
+   "i": 20,
+   "frac": 0.241,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array The arr"
+  },
+  {
+   "i": 25,
+   "frac": 0.301,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" else if (indexOf(values, computed, 0) < 0) {\\n result.push(value);\\n }\\n }\\n return result;\\n }\\n\\n /**\\n * The base implementation of `_.forEach` "
+  },
+  {
+   "i": 29,
+   "frac": 0.349,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\\n *\\n * @privat"
+  },
+  {
+   "i": 32,
+   "frac": 0.386,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" else if (indexOf(seen, computed, 0) < 0) {\\n if (iteratee || isLarge) {\\n seen.push(computed);\\n }\\n result.push(value);\\n }\\n }\\n return result;\\n"
+  },
+  {
+   "i": 36,
+   "frac": 0.434,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 42,
+   "frac": 0.506,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+  }
+ ]
+}

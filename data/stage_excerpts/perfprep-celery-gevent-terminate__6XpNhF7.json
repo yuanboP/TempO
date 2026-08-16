@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__6XpNhF7",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-sol",
+ "effort": "ultra",
+ "n_items": 48,
+ "n_edits": 0,
+ "first_edit": null,
+ "last_edit": null,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 11,
+   "frac": 0.229,
+   "stage": "plan",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,180p' celery/concurrency/base.py && sed -n '110,175p' celery/concurrency/eventlet.py && rg -n \\\\\\\"_make_killable_target|_pool_map|GreenletExit|gevent.kill\\\\\\\" . --glob '!*.pyc'\\\",\\\"workdir\\\":\\\"/workspace/celer"
+  },
+  {
+   "i": 17,
+   "frac": 0.354,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"env | rg -i 'proxy|index|github|network'\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":5000}\""
+  },
+  {
+   "i": 25,
+   "frac": 0.521,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"apt-cache policy python3-celery 2>/dev/null | head -n 40; apt-cache showsrc celery 2>/dev/null | head -n 60\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":10000}\""
+  },
+  {
+   "i": 46,
+   "frac": 0.958,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Findings: - Gevent termination support was introduced in Celery 5.5.0b2 via PR `#9083`; this snapshot has no `.git` metadata, and outbound GitHub access is blocked, so no commit SHA/blame was available. - The failure path is in `Request.ter"
+  }
+ ]
+}

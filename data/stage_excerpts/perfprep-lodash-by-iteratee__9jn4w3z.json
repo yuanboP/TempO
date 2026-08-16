@@ -1,0 +1,142 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__9jn4w3z",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "high",
+ "n_items": 214,
+ "n_edits": 8,
+ "first_edit": 95,
+ "last_edit": 190,
+ "n_hits": 16,
+ "n_shown": 16,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.019,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 32,
+   "frac": 0.15,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"function baseFlatten|function getIteratee|function isObjectLike|function restParam|function arrayMap|function baseUnary|function last\\\\\\\\(|function isLength|function cacheIndexOf\\\\\\\" lodash.js; sed -n '1950,20"
+  },
+  {
+   "i": 70,
+   "frac": 0.327,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refining baseIntersection caching strategy**"
+  },
+  {
+   "i": 71,
+   "frac": 0.332,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning helper function compatibility** **Planning baseUnary helper addition** **Refining baseIntersection caching strategy**"
+  },
+  {
+   "i": 72,
+   "frac": 0.336,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate tracking logic**"
+  },
+  {
+   "i": 74,
+   "frac": 0.346,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate tracking logic** **Planning safe array mutation in pullAllBy**"
+  },
+  {
+   "i": 87,
+   "frac": 0.407,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"toArrayLikeObject|castArrayLike|function copyArray|function baseSlice|function SetCache|function cachePush\\\\\\\" lodash.js | head -60; sed -n '1250,1315p' lodash.js; sed -n '1810,1855p' lodash.js\\\",\\\"workdir\\\":\\"
+  },
+  {
+   "i": 94,
+   "frac": 0.439,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without"
+  },
+  {
+   "i": 95,
+   "frac": 0.444,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ZT0Q8fcICpf2zZ2iqX0Ka7UQ\", \"turn_id\": \"019f8f86-234a-7a30-b41e-eae74494f27a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/lodash.js\\n\", \"s"
+  },
+  {
+   "i": 104,
+   "frac": 0.486,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function getIteratee() {\\n var result = lodash.iteratee || iteratee;\\n result = result === iteratee ? baseIteratee : result;\\n return arguments.length ? result(argumen"
+  },
+  {
+   "i": 162,
+   "frac": 0.757,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n * @private\\n * @param {Array} values The array arguments to inspect.\\n * @param {number} minLength The minimum number of array arguments.\\n+ * @param {Array} [primary]"
+  },
+  {
+   "i": 163,
+   "frac": 0.762,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_nxcYcNqdvy1WivMDV69RBs34\", \"turn_id\": \"019f8f86-234a-7a30-b41e-eae74494f27a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 164,
+   "frac": 0.766,
+   "stage": "late",
+   "cue": "indexing",
+   "kind": "cost-word",
+   "text": "**Validating collection indexing and hasIn behavior**"
+  },
+  {
+   "i": 177,
+   "frac": 0.827,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var value = last(values),\\n isShorthand = !isArrayLikeObject(value);\\n \\n if (!isShorthand && isArray(value) && value.length == 2) {\\n- var index = primary ? 1 : value"
+  },
+  {
+   "i": 178,
+   "frac": 0.832,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_sQFJbMKiT502GSeqRUFuHyLQ\", \"turn_id\": \"019f8f86-234a-7a30-b41e-eae74494f27a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/test/test.js\\n\","
+  },
+  {
+   "i": 212,
+   "frac": 0.991,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Implemented all requested APIs in [lodash.js](/root/lodash/lodash.js:2130): - `differenceBy` - `intersectionBy` - `pullAllBy` - `unionBy` - `xorBy` - `isArrayLikeObject` They support functions and iteratee shorthands, preserve original elem"
+  }
+ ]
+}

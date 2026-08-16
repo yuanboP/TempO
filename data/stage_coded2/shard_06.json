@@ -1,0 +1,36 @@
+[
+ {"trial": "perfprep-sphinx-type-alias-xref__cjpsj5G", "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna", "effort": "medium",
+  "stage": "none", "channel": "none", "item": -1, "confidence": "high",
+  "evidence": ""},
+
+ {"trial": "perfprep-sphinx-type-alias-xref__u9L2rUx", "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna", "effort": "max",
+  "stage": "none", "channel": "none", "item": -1, "confidence": "high",
+  "evidence": ""},
+
+ {"trial": "perfprep-svelte-style-directives__9cdaHDL", "task": "svelte-style-directives",
+  "model": "claude-sonnet-5", "effort": "high",
+  "stage": "none", "channel": "none", "item": -1, "confidence": "high",
+  "evidence": ""},
+
+ {"trial": "perfprep-svelte-style-directives__PJHzhBK", "task": "svelte-style-directives",
+  "model": "claude-fable-5", "effort": "xhigh",
+  "stage": "plan", "channel": "command", "item": 33, "confidence": "high",
+  "evidence": "Bash grep -n \"dynamic_dependencies\" .../compile/nodes/shared/Expression.ts, description \"Read SSR value helper, parser errors, expression deps\" (i=33, post-orientation, before first_edit=39; cashed out at i=42 'dirty-checked updates for expressions, unconditional re-apply only when spread attributes are present')"},
+
+ {"trial": "perfprep-svelte-style-directives__cddR25Z", "task": "svelte-style-directives",
+  "model": "claude-sonnet-5", "effort": "medium",
+  "stage": "plan", "channel": "message", "item": 33, "confidence": "high",
+  "evidence": "\"unlike `add_classes`, `add_styles` currently has **no dirty-check optimization** - it just always pushes the updater into `block.chunks.update` unconditionally\" (i=33, before first_edit=39; the deliberate look at the `class_dependencies` computation is i=30)"},
+
+ {"trial": "perfprep-svelte-style-directives__uxRPe5Z", "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol", "effort": "medium",
+  "stage": "plan", "channel": "message", "item": 35, "confidence": "low",
+  "evidence": "\"I've found several likely gaps in it - especially SSR escaping/null handling, dependency tracking, quoted-value validation, and precedence during spread updates\" (i=35, before first_edit=112; also plan-stage i=99 'Enhancing style serialization and dependency tracking'; first explicit cost statement is only at i=160 mid, 'avoids evaluating expressions twice')"},
+
+ {"trial": "perfprep-vue-stable-scoped-slots__BwJSnQj", "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol", "effort": "medium",
+  "stage": "plan", "channel": "message", "item": 21, "confidence": "high",
+  "evidence": "\"The current code treats the mere presence of any scoped slot as a reason to force the child on every parent render... compiled stable slots can be skipped\" (i=21, before first_edit=65; dedicated mechanism search at i=39 rg \"containsSlotChild|needsForceUpdate.*scoped|$stable|contentHashKey\")"}
+]

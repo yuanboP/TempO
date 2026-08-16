@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__ydDFCAc",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-terra",
+ "effort": "ultra",
+ "n_items": 54,
+ "n_edits": 0,
+ "first_edit": null,
+ "last_edit": null,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 8,
+   "frac": 0.148,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"git status --short && rg -n \\\\\\\"memtable|InMemoryTable|PyArrow.*Dataset|pyarrow\\\\\\\\.dataset|Dataset\\\\\\\" ibis/backends/duckdb ibis/expr ibis -g '*.py' | head -n 240\\\",\\\"workdir\\\":\\\"/roo"
+  },
+  {
+   "i": 10,
+   "frac": 0.185,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"memtable|InMemoryTable|PyArrow.*Dataset|pyarrow\\\\\\\\.dataset|Dataset\\\\\\\" ibis/backends/duckdb ibis/expr ibis -g '*.py' | head -n 320\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_"
+  },
+  {
+   "i": 12,
+   "frac": 0.222,
+   "stage": "plan",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"_register_in_memory_table|_finalize_memtable|_run_pre_execute_hooks|InMemoryTable\\\\\\\" ibis/backends ibis -g '*.py' | head -n 400\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\"
+  },
+  {
+   "i": 16,
+   "frac": 0.296,
+   "stage": "plan",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport duckdb, pyarrow as pa, pyarrow.dataset as ds\\\\nimport ibis\\\\nprint('duckdb', duckdb.__version__)\\\\nprint('pa', pa.__version__)\\\\nprint('ibis', ibis._"
+  },
+  {
+   "i": 25,
+   "frac": 0.463,
+   "stage": "plan",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport ibis, pyarrow as pa, pyarrow.dataset as ds\\\\nfrom ibis.expr import operations as ops\\\\nfrom ibis.formats import TableProxy\\\\nclass DatasetProxy(Table"
+  },
+  {
+   "i": 32,
+   "frac": 0.593,
+   "stage": "final",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport os, tempfile\\\\nfrom pathlib import Path\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nimport pyarrow.parquet as pq\\\\nimport ibis\\\\n\\\\n# sch"
+  },
+  {
+   "i": 52,
+   "frac": 0.963,
+   "stage": "final",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "DuckDB already registers memtables via `op.data.to_pyarrow(...)`; materializing a Dataset into the existing PyArrow-table path is sufficient and safest. It preserves normal schema inference and backend behavior, and avoids a direct Dataset "
+  }
+ ]
+}

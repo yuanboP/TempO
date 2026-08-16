@@ -1,0 +1,238 @@
+{
+ "trial": "perfprep-composer-search__di9kHn8",
+ "task": "composer-search",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 395,
+ "n_edits": 13,
+ "first_edit": 142,
+ "last_edit": 276,
+ "n_hits": 28,
+ "n_shown": 28,
+ "hits": [
+  {
+   "i": 85,
+   "frac": 0.215,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Assessing package name retrieval and caching**"
+  },
+  {
+   "i": 88,
+   "frac": 0.223,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Assessing package name retrieval and caching** **Designing query search modes and regex handling** **Clarifying fulltext query handling for remote search**"
+  },
+  {
+   "i": 89,
+   "frac": 0.225,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Evaluating search query handling and caching strategy**"
+  },
+  {
+   "i": 92,
+   "frac": 0.233,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Evaluating search query handling and caching strategy** **Analyzing vendor name parsing and type filtering** **Considering type support for vendor mode**"
+  },
+  {
+   "i": 105,
+   "frac": 0.266,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Clarifying vendor name extraction and caching**"
+  },
+  {
+   "i": 106,
+   "frac": 0.268,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Deciding on caching strategy for vendor names**"
+  },
+  {
+   "i": 108,
+   "frac": 0.273,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Clarifying vendor name extraction and caching** **Deciding on caching strategy for vendor names** **Evaluating deduplication for vendor results**"
+  },
+  {
+   "i": 117,
+   "frac": 0.296,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Inspecting Cache API for getVendorNames**"
+  },
+  {
+   "i": 119,
+   "frac": 0.301,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"class Cache|function (getAge|read|write|isReadOnly)\\\\\\\" src/Composer/Cache.php; sed -n '1,220p' src/Composer/Cache.php\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_tim"
+  },
+  {
+   "i": 120,
+   "frac": 0.304,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '210,300p' src/Composer/Cache.php; sed -n '520,610p' src/Composer/Repository/ComposerRepository.php\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":900"
+  },
+  {
+   "i": 123,
+   "frac": 0.311,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"getAge\\\\\\\" src/Composer/Cache.php src vendor/composer -g '*.php' | head -40\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":5000});\\ntext(r.output);"
+  },
+  {
+   "i": 124,
+   "frac": 0.314,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Analyzing cache version differences**"
+  },
+  {
+   "i": 126,
+   "frac": 0.319,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Analyzing cache version differences** **Comparing local and global composer versions**"
+  },
+  {
+   "i": 130,
+   "frac": 0.329,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "The bundled Composer executable confirms the intended mode semantics: `SEARCH_VENDOR = 2`, vendor results are rows shaped like `{\"name\": \"...\", \"description\": null}`, and CLI name/vendor queries are `preg_quote`-escaped while repository ful"
+  },
+  {
+   "i": 155,
+   "frac": 0.392,
+   "stage": "early",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing regex handling for name-only API queries**"
+  },
+  {
+   "i": 157,
+   "frac": 0.397,
+   "stage": "early",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing regex handling for name-only API queries** **Refining query handling and standardizing description fields**"
+  },
+  {
+   "i": 229,
+   "frac": 0.58,
+   "stage": "mid",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Reviewing search query handling and repository caching**"
+  },
+  {
+   "i": 230,
+   "frac": 0.582,
+   "stage": "mid",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning SearchCommand subclass testing** **Reviewing search query handling and repository caching**"
+  },
+  {
+   "i": 280,
+   "frac": 0.709,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Inspecting test cache and vendor output**"
+  },
+  {
+   "i": 283,
+   "frac": 0.716,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Inspecting test cache and vendor output** **Verifying search command query escaping** **Assessing vendor name retrieval behavior**"
+  },
+  {
+   "i": 285,
+   "frac": 0.722,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Evaluating duplicate vendor handling in CompositeRepository**"
+  },
+  {
+   "i": 287,
+   "frac": 0.727,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing vendor name deduplication** **Evaluating duplicate vendor handling in CompositeRepository** **Planning experimental verification of vendor uniqueness**"
+  },
+  {
+   "i": 288,
+   "frac": 0.729,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing duplicate filtering logic**"
+  },
+  {
+   "i": 291,
+   "frac": 0.737,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing duplicate filtering logic** **Planning deduplication and test additions** **Confirming preserving Composite behavior**"
+  },
+  {
+   "i": 307,
+   "frac": 0.777,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Investigating ComposerRepository URL and caching**"
+  },
+  {
+   "i": 310,
+   "frac": 0.785,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Investigating ComposerRepository URL and caching** **Analyzing vendor name uniqueness and search mode** **Specifying CLI options and output formatting**"
+  },
+  {
+   "i": 337,
+   "frac": 0.853,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning vendor search caching and deduplication**"
+  },
+  {
+   "i": 340,
+   "frac": 0.861,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning vendor search caching and deduplication** **Evaluating vendor query handling and API behavior** **Clarifying vendor result description format**"
+  }
+ ]
+}

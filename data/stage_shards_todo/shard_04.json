@@ -1,0 +1,386 @@
+[
+ {
+  "trial": "perfprep-jinja-title-brackets__u4689wr",
+  "task": "jinja-title-brackets",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 32,
+  "n_edits": 7,
+  "first_edit": 16,
+  "last_edit": 30,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.5,
+    "stage": "early",
+    "cue": "_word_re",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \"_word_re = re.compile(r'\\\\w+(?u)')\", \"new_string\": \"_word_re = re.compile(r'(?u)\\\\w+')\\n_word_beginning_split_re = re.compile(r'(?u)([-\\"
+   },
+   {
+    "i": 17,
+    "frac": 0.531,
+    "stage": "early",
+    "cue": "_word_beginning_split_re",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/jinja/jinja2/filters.py\", \"old_string\": \" rv = []\\n for item in re.compile(r'([-\\\\s]+)(?u)').split(soft_unicode(s)):\\n if not item:\\n continue\\n rv.append(item[0].upper() + item"
+   },
+   {
+    "i": 31,
+    "frac": 0.969,
+    "stage": "final",
+    "cue": "_word_beginning_split_re",
+    "kind": "mechanism",
+    "text": "Done. The `title` filter now capitalizes words after all four opening bracket types, with regression tests and a changelog entry, verified by running the real test method. **Changes** - `jinja2/filters.py:24` \u2014 the split pattern used by `do"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__GANz3fb",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 119,
+  "n_edits": 10,
+  "first_edit": 36,
+  "last_edit": 103,
+  "n_hits": 18,
+  "n_shown": 18,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 24,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function baseFlatten|function baseIndexOf|function getIteratee|function isLength|function basePullAt\\\\\\\" lodash.js; sed -n '2380,2445p' lodash.js; sed -n '4100,4165p' lodash.js; "
+   },
+   {
+    "i": 35,
+    "frac": 0.294,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function baseDifference(array, values) {\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**\\\\n+ * The base implementation of `_.differenceBy` without support f"
+   },
+   {
+    "i": 36,
+    "frac": 0.303,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-09539f7d-d351-4566-8ac7-e63ce94107f6\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 43,
+    "frac": 0.361,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var intersection = restParam(function(arrays) {\\\\n@@\\\\n return result;\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.intersection` except that it "
+   },
+   {
+    "i": 44,
+    "frac": 0.37,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-596d5e46-eefa-426b-bbb5-4f11b625a065\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 45,
+    "frac": 0.378,
+    "stage": "early",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing iteratee calls in intersectionBy and pullAllBy**"
+   },
+   {
+    "i": 47,
+    "frac": 0.395,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function pullAll(array, values) {\\\\n var args = [array];\\\\n push.apply(args, values);\\\\n return pull.apply(undefined, args);\\\\n }\\\\n+\\\\n+ /**\\\\n+ * "
+   },
+   {
+    "i": 48,
+    "frac": 0.403,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-59b8dcbd-d5f4-4a5a-af14-97efdc8e574d\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 51,
+    "frac": 0.429,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var union = restParam(function(arrays) {\\\\n return baseUniq(baseFlatten(arrays, false, true));\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.union"
+   },
+   {
+    "i": 52,
+    "frac": 0.437,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-37583151-9a14-432a-8998-ac386e402e41\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 88,
+    "frac": 0.739,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** Update File: /root/lodash/test/test.js\\\\n@@\\\\n- assert.expect(245);\\\\n+ assert.expect(251);\\\\n*** End Pa"
+   },
+   {
+    "i": 89,
+    "frac": 0.748,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1a38d331-89ad-4427-9e98-a6c59c51ff4f\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/test"
+   },
+   {
+    "i": 95,
+    "frac": 0.798,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- while (++index < length) {\\\\n+ outer:\\\\n+ while (++index < length) {\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** End Patch\\\";\\ntext(await t"
+   },
+   {
+    "i": 96,
+    "frac": 0.807,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-4be5faa6-fa99-407b-a1fc-3fa5c3eabfff\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 102,
+    "frac": 0.857,
+    "stage": "late",
+    "cue": "cacheindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (cache) {\\\\n indexOf = cacheIndexOf;\\\\n isCommon = false;\\\\n values = cache;\\\\n }\\\\n+ outer:\\\\n while (++index < length) {\\\\n@@\\\\n function baseD"
+   },
+   {
+    "i": 103,
+    "frac": 0.866,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b843ba37-641c-42ee-a8cb-0ba263232b32\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 117,
+    "frac": 0.983,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Implemented in [lodash.js](/root/lodash/lodash.js): - Added `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy` - Added and exported `isArrayLikeObject` - Preserved original elements, ordering, duplicate behavior, and `pul"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__65N4rGL",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 78,
+  "n_edits": 1,
+  "first_edit": 26,
+  "last_edit": 26,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 28,
+    "frac": 0.359,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"The implementation now reuses Redis's existing timeout-reply and unblock cleanup functions, with focused coverage for parsing, unknown/nonblocked IDs, successful release, timeout-equivalent reply, and connection"
+   },
+   {
+    "i": 29,
+    "frac": 0.372,
+    "stage": "final",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "The implementation and focused tests are in place. The command scans live clients by numeric ID, only acts when the target has `CLIENT_BLOCKED`, queues the target\u2019s normal timeout reply, performs type-specific cleanup, and returns `1` or `0"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__eG3dhi7",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 173,
+  "n_edits": 4,
+  "first_edit": 61,
+  "last_edit": 100,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 160,
+    "frac": 0.925,
+    "stage": "final",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Evaluating test suite baseline under optimization**"
+   },
+   {
+    "i": 162,
+    "frac": 0.936,
+    "stage": "final",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Evaluating test suite baseline under optimization** **Deciding to mark tests completed with caveats**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__LsPDn2M",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 88,
+  "n_edits": 2,
+  "first_edit": 61,
+  "last_edit": 71,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__nvQPoEa",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 54,
+  "n_edits": 1,
+  "first_edit": 32,
+  "last_edit": 32,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__SecwKob",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 86,
+  "n_edits": 3,
+  "first_edit": 45,
+  "last_edit": 77,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 18,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,200p' sphinx/domains/python/_annotations.py; sed -n '900,990p' tests/test_domains/test_domain_py.py; rg -n \\\\\\\"refspecific\\\\\\\" sphinx/domains/python tests/test_domains/test_d"
+   },
+   {
+    "i": 26,
+    "frac": 0.302,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning tests for alias lookup behavior**"
+   },
+   {
+    "i": 27,
+    "frac": 0.314,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Analyzing alias resolution in type annotations** **Planning tests for alias lookup behavior**"
+   },
+   {
+    "i": 32,
+    "frac": 0.372,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"def objtypes_for_role|objtypes_for_role\\\\\\\" sphinx/domains/__init__.py; sed -n '380,450p' sphinx/domains/__init__.py; rg -n \\\\\\\"resolve_xref\\\\\\\\(|find_obj\\\\\\\\(\\\\\\\" tests/test"
+   },
+   {
+    "i": 35,
+    "frac": 0.407,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '90,145p' sphinx/domains/__init__.py; sed -n '250,350p' tests/test_domains/test_domain_py.py; sed -n '1,100p' tests/roots/test-domain-py/roles.rst; rg -n \\\\\\\"domain-py.*type|typ"
+   },
+   {
+    "i": 42,
+    "frac": 0.488,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The annotation parser intentionally emits `py:class` references for most names. The resolver\u2019s restricted lookup currently treats only classes/exceptions as eligible; I\u2019m extending that eligibility to documented data and attributes, then co"
+   },
+   {
+    "i": 44,
+    "frac": 0.512,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n- 'data': ObjType(_('data'), 'data', 'obj'),\\\\n- 'class': ObjType(_('class'), 'class', 'exc', 'obj'),\\\\n+ 'data': ObjTyp"
+   },
+   {
+    "i": 48,
+    "frac": 0.558,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"python -m pytest tests/test_domains/test_domain_py.py -k 'class_xrefs_in_annotations_resolve_type_aliases or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":3"
+   },
+   {
+    "i": 54,
+    "frac": 0.628,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pytest tests/test_domains/test_domain_py.py -k 'class_xrefs_in_annotations_resolve_type_aliases or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_t"
+   },
+   {
+    "i": 56,
+    "frac": 0.651,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing refspecific attribute impact on annotation cross-references**"
+   },
+   {
+    "i": 58,
+    "frac": 0.674,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing test behavior for class cross-references** **Analyzing refspecific attribute impact on annotation cross-references** **Clarifying test semantics by removing leading dot**"
+   }
+  ]
+ }
+]

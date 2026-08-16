@@ -1,0 +1,329 @@
+[
+ {
+  "trial": "perfprep-redis-client-unblock__h7pzEKV",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 305,
+  "n_edits": 4,
+  "first_edit": 66,
+  "last_edit": 116,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1520,1740p' src/networking.c && sed -n '1,260p' src/blocked.c\\\",\\\"workdir\\\":\\\"/app/redis\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000}),\\n tools.exec"
+   },
+   {
+    "i": 18,
+    "frac": 0.059,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The tree already has a common timeout-reply helper, so the key semantic point is to invoke that helper before the normal unblock cleanup. I\u2019m checking the client lifecycle and command metadata now, especially module-blocked clients and whet"
+   },
+   {
+    "i": 172,
+    "frac": 0.564,
+    "stage": "final",
+    "cue": "slow",
+    "kind": "cost-word",
+    "text": "**Investigating slow test execution**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__AVARU3o",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 28,
+  "n_edits": 1,
+  "first_edit": 20,
+  "last_edit": 20,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__LsPDn2M",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 88,
+  "n_edits": 2,
+  "first_edit": 61,
+  "last_edit": 71,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__evmF2pR",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 42,
+  "n_edits": 1,
+  "first_edit": 27,
+  "last_edit": 27,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 30,
+    "frac": 0.714,
+    "stage": "final",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "The implementation now evaluates the DE-9IM relation once: linear interior overlap still raises first, while either a proper point crossing or a splitter-boundary/target-interior contact performs the difference. I added the endpoint-touch r"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__th79Ean",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 60,
+  "n_edits": 4,
+  "first_edit": 24,
+  "last_edit": 56,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__7cSXaFz",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 81,
+  "n_edits": 4,
+  "first_edit": 37,
+  "last_edit": 70,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 24,
+    "frac": 0.296,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Identifying refspecific attribute bug in cross-references**"
+   },
+   {
+    "i": 26,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing class-style cross-reference resolution** **Identifying refspecific attribute bug in cross-references** **Considering object role mapping adjustment**"
+   },
+   {
+    "i": 34,
+    "frac": 0.42,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The failure is in Python-domain lookup: annotation nodes use the `class` reference type, whose context-aware search filters out `data` and `attribute` objects before resolution. I\u2019m adding a fallback only after normal class lookup fails, so"
+   },
+   {
+    "i": 36,
+    "frac": 0.444,
+    "stage": "plan",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+   },
+   {
+    "i": 40,
+    "frac": 0.494,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"python -m pytest -q tests/test_domains/test_domain_py.py -k 'annotation_xrefs_to_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":300"
+   },
+   {
+    "i": 46,
+    "frac": 0.568,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python -m pytest -q tests/test_domains/test_domain_py.py -k 'annotation_xrefs_to_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_tim"
+   },
+   {
+    "i": 49,
+    "frac": 0.605,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert content.count('href=\\\"#e"
+   },
+   {
+    "i": 58,
+    "frac": 0.716,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n assert (\\n- content.count('class=\\\"reference internal\\\" href=\\\"#exam"
+   },
+   {
+    "i": 67,
+    "frac": 0.827,
+    "stage": "late",
+    "cue": "indexing",
+    "kind": "cost-word",
+    "text": "**Adjusting ObjectEntry indexing and testing class fallback**"
+   },
+   {
+    "i": 68,
+    "frac": 0.84,
+    "stage": "late",
+    "cue": "indexing",
+    "kind": "cost-word",
+    "text": "**Refining assertion formatting style** **Adjusting ObjectEntry indexing and testing class fallback**"
+   },
+   {
+    "i": 69,
+    "frac": 0.852,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert (\\n- content.count(\\n- '"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QWUc3ck",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 197,
+  "n_edits": 2,
+  "first_edit": 139,
+  "last_edit": 148,
+  "n_hits": 17,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.117,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Inspecting refspecific attribute behavior in cross-references**"
+   },
+   {
+    "i": 24,
+    "frac": 0.122,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing cross-reference resolution for annotations** **Inspecting refspecific attribute behavior in cross-references**"
+   },
+   {
+    "i": 28,
+    "frac": 0.142,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"find_obj|resolve_xref|resolve_any_xref|missing-reference|nitpicky|assert.*warning|warning.*empty|pending_xref\\\\\\\" tests/test_domains/test_domain_py.py tests/test_domains -g '*.py' | sed -n '1,420p' && sed -n '"
+   },
+   {
+    "i": 37,
+    "frac": 0.188,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom sphinx import addnodes\\\\nfor kw in ({}, {'refspecific': False}, {'refspecific': True}):\\\\n n=addnodes.pending_xref('', refdomain='py', reftype='class', reftarget='X', **kw)\\\\n print(kw, "
+   },
+   {
+    "i": 40,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The failure is in role filtering, not annotation parsing: annotations intentionally emit `py:class` references, while fuzzy/contextual lookup excludes objects registered as `data` or `attribute`. I\u2019m checking how to mark only annotation-gen"
+   },
+   {
+    "i": 42,
+    "frac": 0.213,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"curl -L --fail --silent https://raw.githubusercontent.com/sphinx-doc/sphinx/master/sphinx/domains/python/_annotations.py | rg -n -C 4 \\\\\\\"type_to_xref|reftype|refspecific|class\\\\\\\" | sed -n '1,180p'; curl -L --fail --si"
+   },
+   {
+    "i": 48,
+    "frac": 0.244,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Inspecting domain role lookup for class aliases**"
+   },
+   {
+    "i": 49,
+    "frac": 0.249,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Evaluating cross-reference fallback logic** **Exploring alias resolution for class references** **Inspecting domain role lookup for class aliases**"
+   },
+   {
+    "i": 54,
+    "frac": 0.274,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"task_tmp=$(mktemp -d) && .venv/bin/python -m pip download --no-deps --disable-pip-version-check -d \\\\\\\"$task_tmp\\\\\\\" 'sphinx' >/tmp/sphinx-pip-download.log 2>&1 && unzip -q \\\\\\\"$task_tmp\\\\\\\"/*.whl -d \\\\\\\"$task_tmp/unpac"
+   },
+   {
+    "i": 60,
+    "frac": 0.305,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"task_tmp=$(mktemp -d) && python -m pip download --no-deps --disable-pip-version-check -d \\\\\\\"$task_tmp\\\\\\\" sphinx >/tmp/sphinx-pip-download.log 2>&1 && python -m zipfile -e \\\\\\\"$task_tmp\\\\\\\"/*.whl \\\\\\\"$task_tmp/unpacked"
+   },
+   {
+    "i": 64,
+    "frac": 0.325,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"srcdir.*write_text|index\\\\\\\\.rst.*write_text|make_app.*nitpicky|confoverrides.*nitpicky\\\\\\\" tests/test_domains tests -g '*.py' | sed -n '1,320p' && rg -n \\\\\\\"class PyVariable|class PyAttribute|def handle_signa"
+   },
+   {
+    "i": 91,
+    "frac": 0.462,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific flag usage**"
+   },
+   {
+    "i": 92,
+    "frac": 0.467,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Analyzing lookup priority for alias resolution**"
+   },
+   {
+    "i": 94,
+    "frac": 0.477,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific flag usage** **Analyzing lookup priority for alias resolution** **Planning to include aliases in primary annotation search**"
+   }
+  ]
+ }
+]

@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__w8TXyVX",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 92,
+ "n_edits": 3,
+ "first_edit": 55,
+ "last_edit": 80,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 54,
+   "frac": 0.587,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/_annotations.py\\\\n@@\\\\n return pending_xref(\\\\n '',\\\\n *contnodes,\\\\n refdomain='py',\\\\n reftype=reftype,\\\\n reftarget=target,\\\\n refspecif"
+  },
+  {
+   "i": 55,
+   "frac": 0.598,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-e0cc642d-b5ac-4d1c-801c-00fde2e437be\", \"turn_id\": \"019f8dcf-ae35-7041-bac6-c630d8334e1b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/_an"
+  },
+  {
+   "i": 60,
+   "frac": 0.652,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Checking for duplicate attribute targets**"
+  },
+  {
+   "i": 65,
+   "frac": 0.707,
+   "stage": "mid",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The implementation now tags annotation-generated references and, only when the normal class lookup fails, retries the same target as Python data and attribute objects. This keeps explicit `py:class` references and existing successful class "
+  },
+  {
+   "i": 79,
+   "frac": 0.859,
+   "stage": "late",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n # behaviour takes precedence.\\\\n for objtype in ('data', 'attr'):\\\\n- matches = self.find_obj(env, modname, clsname, ta"
+  },
+  {
+   "i": 80,
+   "frac": 0.87,
+   "stage": "late",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b324829a-ca0d-41b9-a3fb-66882c7ac07a\", \"turn_id\": \"019f8dcf-ae35-7041-bac6-c630d8334e1b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  }
+ ]
+}

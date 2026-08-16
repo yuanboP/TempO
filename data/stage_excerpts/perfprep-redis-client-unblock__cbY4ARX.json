@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-redis-client-unblock__cbY4ARX",
+ "task": "redis-client-unblock",
+ "model": "claude-fable-5",
+ "effort": "medium",
+ "n_items": 32,
+ "n_edits": 4,
+ "first_edit": 7,
+ "last_edit": 12,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 6,
+   "frac": 0.188,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Now I'll make the edits in `networking.c`. First the lookup helper (placed before `clientCommand`):"
+  },
+  {
+   "i": 7,
+   "frac": 0.219,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \"void clientCommand(client *c) {\\n listNode *ln;\\n listIter li;\\n client *client;\", \"new_string\": \"/* Return the client with the specified ID, o"
+  },
+  {
+   "i": 9,
+   "frac": 0.281,
+   "stage": "mid",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"setname\\\") && c->argc == 3) {\", \"new_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"unblock\\\") &"
+  },
+  {
+   "i": 12,
+   "frac": 0.375,
+   "stage": "late",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/server.h\", \"old_string\": \"char *getClientPeerId(client *client);\\nsds catClientInfoString(sds s, client *client);\", \"new_string\": \"char *getClientPeerId(client *client);\\ncl"
+  },
+  {
+   "i": 26,
+   "frac": 0.812,
+   "stage": "final",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /app/redis/src && python3 - <<'EOF'\\nimport re\\nsrc = open('networking.c').read()\\nsrc = src.replace('''/* Return the client with the specified ID, or NULL if no client\\n * with that ID exists. */\\nclient *look"
+  },
+  {
+   "i": 31,
+   "frac": 0.969,
+   "stage": "final",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "`CLIENT UNBLOCK <id>` is implemented, the server builds cleanly, and the test suite passes at the same level as the unmodified tree. **Changes** (this tree predates upstream's 5.0 CLIENT UNBLOCK, so I added it): - `src/networking.c` \u2014 new `"
+  }
+ ]
+}

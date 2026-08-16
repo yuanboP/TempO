@@ -1,0 +1,508 @@
+[
+ {
+  "trial": "perfprep-shapely-split-endpoint__mveZKjK",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 36,
+  "n_edits": 2,
+  "first_edit": 26,
+  "last_edit": 29,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 27,
+    "frac": 0.75,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pip cache list | rg -i 'shapely' || true; find /tmp -maxdepth 2 -type f \\\\\\\\( -iname '*shapely*' -o -iname '*Shapely*' \\\\\\\\) -printf '%p\\\\\\\\n' 2>/dev/null | head -1"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QzDxWcG",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 53,
+  "n_edits": 4,
+  "first_edit": 22,
+  "last_edit": 48,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.038,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"resolve_xref\\\\|find_obj\\\\|objtypes\\\\|'class'\\\\|\\\\\\\"class\\\\\\\"\\\" sphinx/domains/python/__init__.py | head -80\"}"
+   },
+   {
+    "i": 19,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/repro.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.jo"
+   },
+   {
+    "i": 20,
+    "frac": 0.377,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Confirmed the bug: `py:class` xrefs from annotations don't resolve to `py:data`/`py:attribute` targets in nitpicky mode. Now let's check `py:attribute` case too, and implement the fix. Bash {\"command\": \"cat > /tmp/repro2.py << 'EOF"
+   },
+   {
+    "i": 22,
+    "frac": 0.415,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+   },
+   {
+    "i": 24,
+    "frac": 0.453,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Both builds succeed now with no nitpicky warnings. Let's verify the generated signature actually links to the alias definition (not just silently resolved). Bash {\"command\": \"cat > /tmp/repro3.py << 'EOF'\\nimport subprocess, tempfi"
+   },
+   {
+    "i": 33,
+    "frac": 0.623,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"srcdir / 'index.rst'\\\\).write_text\\\\|srcdir/'index.rst'\\\" /workspace/sphinx/tests/test_domains/*.py | head -10\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__4uXmjf2",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 552,
+  "n_edits": 13,
+  "first_edit": 221,
+  "last_edit": 490,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 44,
+    "frac": 0.08,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "The repository already contains a partial style-directive implementation, so I\u2019m validating its edge cases rather than layering a duplicate feature on top. The main gaps appear to be directive/spread ordering, custom-property handling, depe"
+   },
+   {
+    "i": 157,
+    "frac": 0.284,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,160p' src/compiler/compile/utils/stringify.ts && sed -n '1,180p' src/compiler/compile/render_dom/wrappers/shared/is_dynamic.ts && sed -n '1,260p' src/compiler/compile/nodes/s"
+   },
+   {
+    "i": 218,
+    "frac": 0.395,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "I found a concrete correctness hole: a style directive on a nested element can be swallowed by the compiler\u2019s static `innerHTML` optimization, so it never renders or updates. I\u2019m fixing that alongside literal escaping, SSR style joining, an"
+   },
+   {
+    "i": 220,
+    "frac": 0.399,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/interfaces.ts\\\\n@@\\\\n export interface StyleDirective extends BaseDirective {\\\\n \\\\ttype: 'Style';\\\\n-\\\\ttext: string;\\\\n+\\\\ttext?: string;\\\\n }\\\\n "
+   },
+   {
+    "i": 221,
+    "frac": 0.4,
+    "stage": "early",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-71d61659-b5bd-4ec2-b897-ae5fcb5349a6\", \"turn_id\": \"019f8f9d-245e-79e3-b4be-c863543a86d3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/interfaces.t"
+   },
+   {
+    "i": 280,
+    "frac": 0.507,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Improving style helper to prevent duplicate semicolons**"
+   },
+   {
+    "i": 281,
+    "frac": 0.509,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying style attribute handling** **Reviewing style attribute transformations** **Improving style helper to prevent duplicate semicolons**"
+   },
+   {
+    "i": 521,
+    "frac": 0.944,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find test/runtime/samples -maxdepth 1 -type d -printf '%f\\\\\\\\n' | rg 'slot.*duplicate|duplicate.*slot|slot' | sort | sed -n '1,200p'\\\",\\\"workdir\\\":\\\"/workspace/svelte\\\",\\\"yield_time_ms"
+   },
+   {
+    "i": 524,
+    "frac": 0.949,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"for d in test/runtime/samples/component-slot-duplicate-error* test/runtime/samples/component-slot-nested-error*; do echo \\\\\\\"$d\\\\\\\"; sed -n '1,180p' \\\\\\\"$d/_config.js\\\\\\\"; done\\\",\\\"wor"
+   },
+   {
+    "i": 532,
+    "frac": 0.964,
+    "stage": "final",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing directive type definitions and style handling**"
+   },
+   {
+    "i": 534,
+    "frac": 0.967,
+    "stage": "final",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Verifying test stability and type safety** **Optimizing directive type definitions and style handling** **Confirming style directive behavior on SVG and special elements**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__kSbr3k5",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 236,
+  "n_edits": 24,
+  "first_edit": 67,
+  "last_edit": 220,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 46,
+    "frac": 0.195,
+    "stage": "plan",
+    "cue": "memoization",
+    "kind": "cost-word",
+    "text": "**Clarifying style directive parsing behavior** **Identifying quoting issues in style directive code generation** **Evaluating dependency handling in AST memoization**"
+   },
+   {
+    "i": 59,
+    "frac": 0.25,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Refining style expression escaping** **Analyzing style directive update optimization** **Verifying style directive update behavior**"
+   },
+   {
+    "i": 66,
+    "frac": 0.28,
+    "stage": "plan",
+    "cue": "unconditional",
+    "kind": "cost-word",
+    "text": "The repository already has an early style-directive implementation, but it has several gaps: empty quoted values are mistaken for shorthand, mixed directive values can be silently truncated, SSR values are not escaped, and DOM updates are u"
+   },
+   {
+    "i": 82,
+    "frac": 0.347,
+    "stage": "early",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<<TOOL>> /bin/bash -lc \"find test/js/samples -maxdepth 1 -type d -name '*style*' -print; find test/js/samples -maxdepth 2 -type f -name '_config.js' | head -20; sed -n '1,120p' test/js/samples/inline-style-optimized/_config.js 2>/dev/null |"
+   },
+   {
+    "i": 119,
+    "frac": 0.504,
+    "stage": "mid",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing style text rendering**"
+   },
+   {
+    "i": 139,
+    "frac": 0.589,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Refining add_styles helper for style attributes** **Enhancing style merging to avoid duplicate semicolons**"
+   },
+   {
+    "i": 143,
+    "frac": 0.606,
+    "stage": "mid",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Measuring full SSR performance**"
+   },
+   {
+    "i": 154,
+    "frac": 0.653,
+    "stage": "mid",
+    "cue": "unconditional",
+    "kind": "cost-word",
+    "text": "**Analyzing attribute and style update logic** **Revising style update conditions for spread attributes** **Ensuring unconditional style directive updates**"
+   },
+   {
+    "i": 155,
+    "frac": 0.657,
+    "stage": "mid",
+    "cue": "unconditional",
+    "kind": "cost-word",
+    "text": "**Analyzing style attribute update behavior** **Refining unconditional style updates logic**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__RBiSNXu",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 113,
+  "n_edits": 20,
+  "first_edit": 27,
+  "last_edit": 102,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"sameVnode\\\\|patchVnode\\\\|forceUpdate\\\\|needsForceUpdate\\\\|prepatch\\\" /workspace/vue/src/core/vdom/patch.js | head -30\"}"
+   },
+   {
+    "i": 56,
+    "frac": 0.496,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+   },
+   {
+    "i": 63,
+    "frac": 0.558,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+   },
+   {
+    "i": 64,
+    "frac": 0.566,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"/* @flow */\\n\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\n\\nexport function n"
+   },
+   {
+    "i": 67,
+    "frac": 0.593,
+    "stage": "mid",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+   },
+   {
+    "i": 71,
+    "frac": 0.628,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" if (hasChildren) {\", \"new_string\": \" if (needsForceUpdate) {\"}"
+   },
+   {
+    "i": 74,
+    "frac": 0.655,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 102,
+    "frac": 0.903,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" if (contentHashKey) {\\n (res: any).$key = contentHashKey\\n }\\n return res\\n}\", \"new_string\": \" if (conten"
+   },
+   {
+    "i": 112,
+    "frac": 0.991,
+    "stage": "final",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "This looks solid. Everything's implemented and verified. Let me summarize the changes. ## Summary I implemented dependency-based scoped-slot updates in Vue so children with only \"stable\" scoped slots skip forced `beforeUpdate`/`updated` run"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__W4QCyQr",
+  "task": "celery-gevent-terminate",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 24,
+  "n_edits": 1,
+  "first_edit": 19,
+  "last_edit": 19,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.083,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\\|_pool_map\\\\|_quick_put\\\" --include=*.py celery/ t/ | grep -v \\\".venv\\\"\"}"
+   },
+   {
+    "i": 7,
+    "frac": 0.292,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python3 - <<'EOF'\\nimport gevent.monkey\\ngevent.monkey.patch_all()\\nimport time\\nfrom celery.concurrency.gevent import TaskPool\\n\\ndef long_task():\\n for i in range(100):\\n time.sleep(0.05)\\n return \\\"do"
+   },
+   {
+    "i": 19,
+    "frac": 0.792,
+    "stage": "early",
+    "cue": "_make_killable_target",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" def on_apply(self, target, args=None, kwargs=None, callback=None,\\n accept_callback=None, timeout=None,\\n timeout_callback="
+   },
+   {
+    "i": 23,
+    "frac": 0.958,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "All concurrency unit tests pass. ## Summary `celery/worker/request.py`'s `Request.terminate`/`cancel` call `obj.terminate(signal)` on the handle returned by `pool.apply_async` (aliased `self._apply_result`). The gevent pool's `on_apply` ret"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-file-log__SmvneEe",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 74,
+  "n_edits": 1,
+  "first_edit": 32,
+  "last_edit": 32,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.095,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Identifying git root and clarifying logging requirements** **Designing optional file handler for logging** **Planning file handler idempotency and path handling**"
+   },
+   {
+    "i": 11,
+    "frac": 0.149,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,260p' pyproject.toml && sed -n '1,240p' tests/conftest.py && rg -n \\\"FileHandler|StreamHandler|handlers\\\" tests cement docs README.md\""
+   },
+   {
+    "i": 12,
+    "frac": 0.162,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Inspecting external logging handler idempotency**"
+   },
+   {
+    "i": 15,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning isolated logging tests with fixtures** **Evaluating logging handler file creation behavior** **Designing idempotent file handler tests**"
+   },
+   {
+    "i": 24,
+    "frac": 0.324,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Verifying FileHandler path comparisons** **Assessing logger level idempotence and handler checks** **Adding file_path check and expanding test coverage**"
+   },
+   {
+    "i": 31,
+    "frac": 0.419,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "I found `MinimalLogger` already protects its shared logger from duplicate console handlers. I\u2019m extending that guard per file path so repeated initialization won\u2019t duplicate file output, while the file-path setting itself does not turn logg"
+   },
+   {
+    "i": 40,
+    "frac": 0.541,
+    "stage": "final",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Assessing logger file handling and directory creation** **Analyzing logger handler duplication and propagation** **Planning full test run excluding known failures**"
+   },
+   {
+    "i": 48,
+    "frac": 0.649,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Planning targeted mypy checks** **Identifying test FileHandler cleanup issue** **Planning test FileHandler closure**"
+   },
+   {
+    "i": 69,
+    "frac": 0.932,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Identifying FileHandler test gaps** **Planning precise code line inspection**"
+   },
+   {
+    "i": 72,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Planning environment variable cleanup in tests** **Summarizing MinimalLogger file handler implementation** **Confirming MinimalLogger FileHandler implementation**"
+   },
+   {
+    "i": 73,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "repeated",
+    "kind": "cost-word",
+    "text": "Implemented optional framework file logging in [misc.py](/app/cement/cement/utils/misc.py:177). - `CEMENT_FRAMEWORK_LOG_FILE=/path/to/log` now adds formatted file output alongside console output. - `CEMENT_LOG` and existing debug behavior s"
+   }
+  ]
+ }
+]

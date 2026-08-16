@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-redis-client-unblock__uoJeRUv",
+ "task": "redis-client-unblock",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 208,
+ "n_edits": 2,
+ "first_edit": 62,
+ "last_edit": 66,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 25,
+   "frac": 0.12,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "The blocking subsystem already has exactly the two primitives this feature needs: `replyToBlockedClientTimedOut()` produces the command-specific timeout reply, and `unblockClient()` performs all type-specific cleanup. I\u2019m checking the corre"
+  },
+  {
+   "i": 69,
+   "frac": 0.332,
+   "stage": "final",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Inspection is complete. The implementation now parses the ID with Redis's standard integer parser, finds only a matching blocked client, queues its normal timeout reply, and then performs the existing unblock cl"
+  },
+  {
+   "i": 183,
+   "frac": 0.88,
+   "stage": "final",
+   "cue": "efficiency",
+   "kind": "cost-word",
+   "text": "The final memory-efficiency unit is another long-running file and has not emitted any error output. The harness is still active within its timeout; after it finishes I\u2019ll do the isolated `BITFIELD` rerun and a final source-diff review."
+  },
+  {
+   "i": 193,
+   "frac": 0.928,
+   "stage": "final",
+   "cue": "efficiency",
+   "kind": "cost-word",
+   "text": "**Planning memory efficiency test**"
+  },
+  {
+   "i": 196,
+   "frac": 0.942,
+   "stage": "final",
+   "cue": "efficiency",
+   "kind": "cost-word",
+   "text": "A process check confirms the memory-efficiency test is actively consuming CPU against its Redis instance, so it is slow rather than hung. I\u2019m continuing to wait for its normal completion."
+  }
+ ]
+}

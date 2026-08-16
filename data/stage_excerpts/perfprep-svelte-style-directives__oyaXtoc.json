@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__oyaXtoc",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 190,
+ "n_edits": 10,
+ "first_edit": 76,
+ "last_edit": 172,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 32,
+   "frac": 0.168,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "The repository already contains a partial implementation and some style-directive fixtures, so I\u2019m treating this as a completion/fix task rather than layering a duplicate feature. The key risk areas are merge order with `style`/spread attri"
+  },
+  {
+   "i": 66,
+   "frac": 0.347,
+   "stage": "plan",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,90p' test/js/samples/inline-style-optimized/expected.js; sed -n '1,80p' src/compiler/compile/nodes/shared/Expression.ts; rg -n \\\\\\\"dynamic_dependencies\\\\\\\\(\\\\\\\\)\\\\\\\" src/compiler"
+  },
+  {
+   "i": 75,
+   "frac": 0.395,
+   "stage": "plan",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\n@@\\\\n \\\\tadd_styles(block: Block) {\\\\n+\\\\t\\\\tconst has_spread = this.node.attributes.some(attr => att"
+  },
+  {
+   "i": 76,
+   "frac": 0.4,
+   "stage": "early",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1ef072ca-95d6-412d-900c-cf53635cf3b5\", \"turn_id\": \"019f8dc3-1af9-73c1-bcd6-edfbd7810bc1\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/compile/rend"
+  }
+ ]
+}

@@ -1,0 +1,444 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__VvFqq7S",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 83,
+  "n_edits": 2,
+  "first_edit": 45,
+  "last_edit": 60,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.12,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"pwd; ls -la | head -80; find .. -maxdepth 2 -name .git -print\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:10000,max_output_tokens:4000}),\\n tools.exec_command({cmd:"
+   },
+   {
+    "i": 13,
+    "frac": 0.157,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '300,455p' celery/worker/request.py; sed -n '700,780p' celery/worker/request.py; sed -n '1,230p' celery/concurrency/eventlet.py\\\",workdir:\\\"/workspace/celery\\\""
+   },
+   {
+    "i": 44,
+    "frac": 0.53,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\\\n@@\\\\n import functools\\\\n+import types\\\\n from time import monotonic\\\\n@@\\\\n greenlet = self._quick_put(apply_timeout if timeout e"
+   },
+   {
+    "i": 45,
+    "frac": 0.542,
+    "stage": "early",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-d6ec5448-eb0c-48d8-b67e-3c38737d35b1\", \"turn_id\": \"019f8dfe-47b8-76d3-a238-e58111ef4ce3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent"
+   },
+   {
+    "i": 59,
+    "frac": 0.711,
+    "stage": "late",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/t/unit/concurrency/test_gevent.py\\\\n@@\\\\n def test_terminate_job(self):\\\\n func = Mock()\\\\n pool = TaskPool(10)\\\\n pool.on_start()\\\\n pool.on_apply(func)\\\\n@@\\\\n"
+   },
+   {
+    "i": 60,
+    "frac": 0.723,
+    "stage": "late",
+    "cue": "_make_killable_target",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-2bf1f5a5-35bf-45ad-b9bb-4419da35488a\", \"turn_id\": \"019f8dfe-47b8-76d3-a238-e58111ef4ce3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/t/unit/concurrency/test_g"
+   },
+   {
+    "i": 61,
+    "frac": 0.735,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\".venv/bin/pytest -q t/unit/concurrency/test_gevent.py\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:30000,max_output_tokens:12000}),\\n tools.exec_command({cmd:\\\".venv"
+   },
+   {
+    "i": 73,
+    "frac": 0.88,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"PYTHONPATH=. .venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom gevent.event import Event\\\\n\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = Event()\\\\naccepted = []\\\\nfinishe"
+   },
+   {
+    "i": 81,
+    "frac": 0.976,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "Implemented the focused gevent fix. - Returned greenlets now expose a no-op `.terminate()` method while preserving the normal result handle. - Existing `terminate_job` kill behavior remains unchanged. - Added regression coverage. Tests: 8 g"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-file-log__GfyZ4bv",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 68,
+  "n_edits": 4,
+  "first_edit": 23,
+  "last_edit": 62,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.221,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "The logger is intentionally idempotent because Python reuses named logger instances. I\u2019ll preserve that console behavior and independently deduplicate the optional file handler, so repeated `minimal_logger()` calls don\u2019t duplicate file reco"
+   },
+   {
+    "i": 22,
+    "frac": 0.324,
+    "stage": "plan",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/cement/utils/misc.py\\n@@\\n if not self.backend.handlers:\\n self.backend.addHandler(console)\\n \\n+ log_file = os.environ.get('CEMENT_FRAMEWORK_LOG_FILE')\\n+ if log_file:\\n+ log_file_pat"
+   },
+   {
+    "i": 23,
+    "frac": 0.338,
+    "stage": "early",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_koYinQI3mhBqtT0All6AjlGF\", \"turn_id\": \"019f8f86-47d2-76f0-9a81-d957d3dd675f\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/cement/utils/misc.py\\nM /app/cement/tests/u"
+   },
+   {
+    "i": 29,
+    "frac": 0.426,
+    "stage": "early",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/tests/utils/test_misc.py\\n@@\\n misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\\n \\n+ misc.minimal_logger(ns)\\n+ assert len(backend.handlers) == 1\\n+\\n \\n def test_minimal_l"
+   },
+   {
+    "i": 30,
+    "frac": 0.441,
+    "stage": "early",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_UV3e5uZ4GWvoKigygcRiJBTx\", \"turn_id\": \"019f8f86-47d2-76f0-9a81-d957d3dd675f\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/tests/utils/test_misc.py\\n\", \"stderr\": \"\", "
+   },
+   {
+    "i": 48,
+    "frac": 0.706,
+    "stage": "mid",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/tests/utils/test_misc.py\\n@@\\n def test_minimal_logger_does_not_duplicate_file_handlers(\\n tmp_path, monkeypatch):\\n@@\\n for handler in backend.handlers:\\n handler.close()\\n backend.ha"
+   },
+   {
+    "i": 49,
+    "frac": 0.721,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_9Zva1IcKrNiQgitf9m3kNn2x\", \"turn_id\": \"019f8f86-47d2-76f0-9a81-d957d3dd675f\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/tests/utils/test_misc.py\\n\", \"stderr\": \"\", "
+   },
+   {
+    "i": 55,
+    "frac": 0.809,
+    "stage": "late",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "Focused verification passes: all 11 utility tests, including console+file output, file-handler idempotency, and confirmation that the file variable alone does not enable logging. I\u2019m doing a final diff and compatibility check now; the broad"
+   },
+   {
+    "i": 61,
+    "frac": 0.897,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/tests/utils/test_misc.py\\n@@\\n-def test_minimal_logger_does_not_duplicate_handlers():\\n+def test_minimal_logger_does_not_duplicate_handlers(monkeypatch):\\n@@\\n ns = 'cement.test.minima"
+   },
+   {
+    "i": 62,
+    "frac": 0.912,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_LXKzfsuiWjHHHjjg9xA5kpg6\", \"turn_id\": \"019f8f86-47d2-76f0-9a81-d957d3dd675f\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/tests/utils/test_misc.py\\n\", \"stderr\": \"\", "
+   },
+   {
+    "i": 66,
+    "frac": 0.971,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "Implemented optional framework log file output. - `CEMENT_FRAMEWORK_LOG_FILE` adds a standard-library `FileHandler` alongside console logging. - Existing `CEMENT_LOG` and debug switches still control whether records are emitted. - Repeated "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__MpmWKVt",
+  "task": "cement-generate-vars",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 31,
+  "n_edits": 7,
+  "first_edit": 23,
+  "last_edit": 30,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.742,
+    "stage": "early",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Write {\"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"content\": \"\\\"\\\"\\\"\\nCement generate extension module.\\n\\\"\\\"\\\"\\n\\nimport inspect\\nimport os\\nimport re\\nimport shutil\\nfrom collections.abc import Callable\\nfrom t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__3x7Bpyh",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 239,
+  "n_edits": 7,
+  "first_edit": 98,
+  "last_edit": 218,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 48,
+    "frac": 0.201,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Inspecting ComposerRepository caching methods**"
+   },
+   {
+    "i": 50,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '300,390p' src/Composer/Repository/ComposerRepository.php; sed -n '390,530p' src/Composer/Repository/ComposerRepository.php; sed -n '900,970p' src/Composer/Repository/ComposerReposi"
+   },
+   {
+    "i": 77,
+    "frac": 0.322,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating vendor caching necessity**"
+   },
+   {
+    "i": 80,
+    "frac": 0.335,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating vendor caching necessity** **Refining vendor name parsing and error handling** **Implementing fulltext query escaping**"
+   },
+   {
+    "i": 116,
+    "frac": 0.485,
+    "stage": "early",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Verifying lazy provider loading with vendor search**"
+   },
+   {
+    "i": 117,
+    "frac": 0.49,
+    "stage": "early",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Adding initial Array tests and verifying command descriptions** **Implementing vendor and full-text search tests with package variations** **Verifying lazy provider loading with vendor search**"
+   },
+   {
+    "i": 118,
+    "frac": 0.494,
+    "stage": "early",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Analyzing package search behavior with lazy loading**"
+   },
+   {
+    "i": 120,
+    "frac": 0.502,
+    "stage": "early",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Analyzing package search behavior with lazy loading** **Planning query escaping tests for package search**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__iNtbvZ8",
+  "task": "composer-search",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 64,
+  "n_edits": 17,
+  "first_edit": 19,
+  "last_edit": 60,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 14,
+    "frac": 0.219,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"public static function\\\" /app/composer/vendor/composer/pcre/src/Preg.php 2>/dev/null | head -30; echo ---; grep -n \\\"public function \\\\(getAge\\\\|read\\\\|write\\\\|isReadOnly\\\\|isEnabled\\\\)\\\" /app/composer/s"
+   },
+   {
+    "i": 16,
+    "frac": 0.25,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function \\\" /app/composer/src/Composer/Cache.php\", \"description\": \"Cache methods\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__DAXgo3K",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 86,
+  "n_edits": 2,
+  "first_edit": 53,
+  "last_edit": 77,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.035,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.081,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll locate the existing codec-discovery API and its build typings, add the typed lookup without changing discovery, then run the package\u2019s relevant build/type check."
+   },
+   {
+    "i": 29,
+    "frac": 0.337,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Requesting rest index metadata**"
+   },
+   {
+    "i": 32,
+    "frac": 0.372,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodecsPlugin interface and lookup**"
+   },
+   {
+    "i": 34,
+    "frac": 0.395,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodecsPlugin interface and lookup** **Designing schema build sequence for PgCodecsPlugin**"
+   },
+   {
+    "i": 50,
+    "frac": 0.581,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the consolidated `build.allPgCodecs` set, which already includes registry codecs and nested array/domain/range/attribute codecs. I\u2019ll base the lookup on that set so no discovery or registration logic changes."
+   },
+   {
+    "i": 52,
+    "frac": 0.605,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+\\\\n+ /**\\\\n+ * Returns the codec for t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__kuBjDqg",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 56,
+  "n_edits": 3,
+  "first_edit": 29,
+  "last_edit": 41,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 5,
+    "frac": 0.089,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll locate the existing codec-discovery helpers and build typing, add the lookup without disturbing discovery, then run the package\u2019s type/build check."
+   },
+   {
+    "i": 20,
+    "frac": 0.357,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodec lookup helper addition**"
+   },
+   {
+    "i": 26,
+    "frac": 0.464,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the codec registry assembly in `PgCodecsPlugin`; the lookup belongs alongside `allPgCodecs`, after its full reachability walk. It will match `extensions.pg` identity and normalise missing/null service metadata to `main`."
+   },
+   {
+    "i": 28,
+    "frac": 0.5,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ /**\\\\n+ * Gets a PostgreSQL codec by "
+   }
+  ]
+ }
+]

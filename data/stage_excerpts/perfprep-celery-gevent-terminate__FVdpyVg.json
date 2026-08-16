@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__FVdpyVg",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 64,
+ "n_edits": 1,
+ "first_edit": 27,
+ "last_edit": 27,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.109,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"class TaskPool|terminate_job|on_apply|gevent\\\\\\\" celery tests | head -200 && git status --short\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20000}\""
+  },
+  {
+   "i": 19,
+   "frac": 0.297,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"python - <<'PY'\\\\ntry:\\\\n import gevent\\\\n print('gevent', gevent.__version__, 'module kill?', hasattr(gevent, 'kill'))\\\\n from gevent.pool import Pool\\\\n p=Pool(1)\\\\n g=p.spawn(lambda: None)\\\\n print(type(g), 'greenlet"
+  },
+  {
+   "i": 26,
+   "frac": 0.406,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\n@@\\n def terminate_job(self, pid, signal=None):\\n- import gevent\\n-\\n if pid in self._pool_map:\\n greenlet = self._pool_map[pid]\\n- gevent.kill(gree"
+  },
+  {
+   "i": 27,
+   "frac": 0.422,
+   "stage": "early",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_6yLpg8yFqfIVAFmqRuOUjmHD\", \"turn_id\": \"019f90f8-b9ab-7191-aac3-0f9de28d1467\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent.py\\nM /work"
+  },
+  {
+   "i": 54,
+   "frac": 0.844,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,105p' celery/concurrency/base.py; .venv/bin/python - <<'PY'\\\\nfrom gevent import sleep\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\naccepted = []\\\\nfinished = []\\\\n\\\\ndef task():\\\\n while True:\\\\n sle"
+  }
+ ]
+}

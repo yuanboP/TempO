@@ -1,0 +1,182 @@
+{
+ "trial": "perfprep-cement-generate-vars__UKK5Z2m",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 295,
+ "n_edits": 7,
+ "first_edit": 185,
+ "last_edit": 286,
+ "n_hits": 27,
+ "n_shown": 21,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.007,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 80,
+   "frac": 0.271,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Designing variable resolution with caching and cycle detection**"
+  },
+  {
+   "i": 82,
+   "frac": 0.278,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refining prompt behavior for defaults and tests** **Designing variable resolution with caching and cycle detection** **Enforcing unique variable names and handling overrides**"
+  },
+  {
+   "i": 95,
+   "frac": 0.322,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate variable handling**"
+  },
+  {
+   "i": 96,
+   "frac": 0.325,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing duplicate variable conflict rules**"
+  },
+  {
+   "i": 97,
+   "frac": 0.329,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate variable handling** **Designing duplicate variable conflict rules**"
+  },
+  {
+   "i": 100,
+   "frac": 0.339,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Checking for duplicate choice values and prompts**"
+  },
+  {
+   "i": 101,
+   "frac": 0.342,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Clarifying choice value requirements** **Defining default and choice value validation** **Checking for duplicate choice values and prompts**"
+  },
+  {
+   "i": 102,
+   "frac": 0.346,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Analyzing duplicate choice validation errors**"
+  },
+  {
+   "i": 105,
+   "frac": 0.356,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Analyzing duplicate choice validation errors** **Planning default value type coercion for prompts** **Examining prompt behavior with --defaults and missing defaults**"
+  },
+  {
+   "i": 132,
+   "frac": 0.447,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Evaluating handling of duplicate nested names**"
+  },
+  {
+   "i": 133,
+   "frac": 0.451,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Clarifying condition equality and type enforcement** **Enforcing equality and managing nested activations** **Evaluating handling of duplicate nested names**"
+  },
+  {
+   "i": 134,
+   "frac": 0.454,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning name resolution and duplicate detection**"
+  },
+  {
+   "i": 137,
+   "frac": 0.464,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning name resolution and duplicate detection** **Designing prerequisite resolution with short-circuiting** **Implementing default handling with state assignment**"
+  },
+  {
+   "i": 252,
+   "frac": 0.854,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing duplicate label allowance**"
+  },
+  {
+   "i": 253,
+   "frac": 0.858,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Evaluating handling of duplicate labels in prompts**"
+  },
+  {
+   "i": 255,
+   "frac": 0.864,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing duplicate label allowance** **Evaluating handling of duplicate labels in prompts** **Planning patch for choice prompt default**"
+  },
+  {
+   "i": 256,
+   "frac": 0.868,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n def prompt_choice(definition: Mapping[str, Any]) -> Any:\\\\n values, labels = choice_details(definition)\\\\n default = definitio"
+  },
+  {
+   "i": 257,
+   "frac": 0.871,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-28c87e9a-b7d7-4948-89c8-10aeb68036f7\", \"turn_id\": \"019f8dce-09b8-7cb1-a877-df7d39416689\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 278,
+   "frac": 0.942,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,291p' cement/ext/ext_generate.py\\\",\\\"workdir\\\":\\\"/workspace/cement\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":40000});\\nconst lines = r.output.split(\\\"\\\\n\\\");\\nconst start ="
+  },
+  {
+   "i": 279,
+   "frac": 0.946,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-0f2892fc-5026-44de-92a7-07c1540b6423\", \"turn_id\": \"019f8dce-09b8-7cb1-a877-df7d39416689\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

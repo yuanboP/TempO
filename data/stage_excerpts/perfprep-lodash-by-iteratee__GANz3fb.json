@@ -1,0 +1,158 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__GANz3fb",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 119,
+ "n_edits": 10,
+ "first_edit": 36,
+ "last_edit": 103,
+ "n_hits": 18,
+ "n_shown": 18,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.017,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 24,
+   "frac": 0.202,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"function baseFlatten|function baseIndexOf|function getIteratee|function isLength|function basePullAt\\\\\\\" lodash.js; sed -n '2380,2445p' lodash.js; sed -n '4100,4165p' lodash.js; "
+  },
+  {
+   "i": 35,
+   "frac": 0.294,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function baseDifference(array, values) {\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**\\\\n+ * The base implementation of `_.differenceBy` without support f"
+  },
+  {
+   "i": 36,
+   "frac": 0.303,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-09539f7d-d351-4566-8ac7-e63ce94107f6\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 43,
+   "frac": 0.361,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var intersection = restParam(function(arrays) {\\\\n@@\\\\n return result;\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.intersection` except that it "
+  },
+  {
+   "i": 44,
+   "frac": 0.37,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-596d5e46-eefa-426b-bbb5-4f11b625a065\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 45,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing iteratee calls in intersectionBy and pullAllBy**"
+  },
+  {
+   "i": 47,
+   "frac": 0.395,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function pullAll(array, values) {\\\\n var args = [array];\\\\n push.apply(args, values);\\\\n return pull.apply(undefined, args);\\\\n }\\\\n+\\\\n+ /**\\\\n+ * "
+  },
+  {
+   "i": 48,
+   "frac": 0.403,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-59b8dcbd-d5f4-4a5a-af14-97efdc8e574d\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 51,
+   "frac": 0.429,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var union = restParam(function(arrays) {\\\\n return baseUniq(baseFlatten(arrays, false, true));\\\\n });\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.union"
+  },
+  {
+   "i": 52,
+   "frac": 0.437,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-37583151-9a14-432a-8998-ac386e402e41\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 88,
+   "frac": 0.739,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** Update File: /root/lodash/test/test.js\\\\n@@\\\\n- assert.expect(245);\\\\n+ assert.expect(251);\\\\n*** End Pa"
+  },
+  {
+   "i": 89,
+   "frac": 0.748,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1a38d331-89ad-4427-9e98-a6c59c51ff4f\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/test"
+  },
+  {
+   "i": 95,
+   "frac": 0.798,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- while (++index < length) {\\\\n+ outer:\\\\n+ while (++index < length) {\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** End Patch\\\";\\ntext(await t"
+  },
+  {
+   "i": 96,
+   "frac": 0.807,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-4be5faa6-fa99-407b-a1fc-3fa5c3eabfff\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 102,
+   "frac": 0.857,
+   "stage": "late",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (cache) {\\\\n indexOf = cacheIndexOf;\\\\n isCommon = false;\\\\n values = cache;\\\\n }\\\\n+ outer:\\\\n while (++index < length) {\\\\n@@\\\\n function baseD"
+  },
+  {
+   "i": 103,
+   "frac": 0.866,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b843ba37-641c-42ee-a8cb-0ba263232b32\", \"turn_id\": \"019f8dcc-2683-7b63-bbfb-542937b0b326\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 117,
+   "frac": 0.983,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Implemented in [lodash.js](/root/lodash/lodash.js): - Added `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy` - Added and exported `isArrayLikeObject` - Preserved original elements, ordering, duplicate behavior, and `pul"
+  }
+ ]
+}

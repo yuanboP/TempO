@@ -1,0 +1,772 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__PEP4Ug9",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 171,
+  "n_edits": 7,
+  "first_edit": 58,
+  "last_edit": 154,
+  "n_hits": 12,
+  "n_shown": 12,
+  "hits": [
+   {
+    "i": 9,
+    "frac": 0.053,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"git status --short && rg -n \\\\\\\"scopedSlots|scoped slot|beforeUpdate|hasDynamicScopedSlot|needsForceUpdate\\\\\\\" src test | head -250\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":1"
+   },
+   {
+    "i": 15,
+    "frac": 0.088,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"hasDynamicScopedSlot|needsForceUpdate|scopedSlots\\\\\\\" src test/unit | head -300\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000});\\ntext("
+   },
+   {
+    "i": 32,
+    "frac": 0.187,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.web__run({search_query:[{q:\\\"site:github.com/vuejs/vue v2.6.14 src/compiler/codegen/index.js genScopedSlots emptySlotScopeToken\\\"},{q:\\\"site:github.com/vuejs/vue v2.6.14 normalize-scoped-slots.js $stable $key"
+   },
+   {
+    "i": 57,
+    "frac": 0.333,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/lifecycle.js\\\\n@@\\\\n- // determine whether component has slot children\\\\n- // we need to do this before overwriting $options._renderChildren\\\\n- c"
+   },
+   {
+    "i": 58,
+    "frac": 0.339,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-31c6f861-a369-43f3-87b6-2bbf2ddc2c77\", \"turn_id\": \"019f8f86-a954-7de3-9b85-79766cff5494\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/lifecycle."
+   },
+   {
+    "i": 61,
+    "frac": 0.357,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\\\n@@\\\\n const decodeHTMLCached = cached(he.decode)\\\\n+\\\\n+export const emptySlotScopeToken = `_empty_`\\\\n@@\\\\n const slotTarget = getBi"
+   },
+   {
+    "i": 62,
+    "frac": 0.363,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-29b365d3-755f-4ce7-8f60-f91314fa06b9\", \"turn_id\": \"019f8f86-a954-7de3-9b85-79766cff5494\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/parser/index.js"
+   },
+   {
+    "i": 85,
+    "frac": 0.497,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"declare type ASTElement|slotTarget\\\\\\\" flow src | head -60; rg -n \\\\\\\"normalizeScopedSlots \\\\\\\\(\\\\\\\" src | cat\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_"
+   },
+   {
+    "i": 88,
+    "frac": 0.515,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/compiler.js\\\\n@@\\\\n slotTarget?: ?string;\\\\n+ slotTargetDynamic?: boolean;\\\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\"
+   },
+   {
+    "i": 89,
+    "frac": 0.52,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-512c4539-988a-4be4-bfc8-62e52d17d911\", \"turn_id\": \"019f8f86-a954-7de3-9b85-79766cff5494\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/flow/compiler.js\\nM /workspa"
+   },
+   {
+    "i": 153,
+    "frac": 0.895,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\\\n@@\\\\n- ;(res: any).$key = contentHashKey\\\\n+ (res: any).$key = contentHashKey\\\\n*** Update File: /workspace/vue/"
+   },
+   {
+    "i": 154,
+    "frac": 0.901,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1b381d9d-4043-47fa-a5a9-fd7fb35dc96c\", \"turn_id\": \"019f8f86-a954-7de3-9b85-79766cff5494\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-hel"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uyERBQg",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 171,
+  "n_edits": 10,
+  "first_edit": 38,
+  "last_edit": 140,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.041,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg -n \\\\\\\"needsForceUpdate|scopedSlots|hasDynamicScopedSlot\\\\\\\" src test packages 2>/dev/null | head -160\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_t"
+   },
+   {
+    "i": 18,
+    "frac": 0.105,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node -p \\\\\\\"require('./package.json').version\\\\\\\"; sed -n '570,675p' src/compiler/parser/index.js; sed -n '1,130p' flow/vnode.js; rg -n \\\\\\\"v-slot|slotTargetDynamic|slotScope|slot-scop"
+   },
+   {
+    "i": 37,
+    "frac": 0.216,
+    "stage": "plan",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/compiler.js\\\\n@@\\\\n slotTarget?: ?string;\\\\n+ slotTargetDynamic?: boolean;\\\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\\\n@@\\\\n const slotRE "
+   },
+   {
+    "i": 38,
+    "frac": 0.222,
+    "stage": "early",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c2436eb1-d14d-48e7-970b-d17172dd7bf9\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/flow/compiler.js\\nM /workspa"
+   },
+   {
+    "i": 56,
+    "frac": 0.327,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b835151b-8b3e-403f-9aa2-a71917942ba3\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-hel"
+   },
+   {
+    "i": 72,
+    "frac": 0.421,
+    "stage": "mid",
+    "cue": "efficient",
+    "kind": "cost-word",
+    "text": "**Planning efficient unit test runs**"
+   },
+   {
+    "i": 106,
+    "frac": 0.62,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Fixing scopedSlots normalization and $stable handling**"
+   },
+   {
+    "i": 108,
+    "frac": 0.632,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Fixing scopedSlots normalization and $stable handling** **Adding filter to exclude $-prefixed keys in slot normalization**"
+   },
+   {
+    "i": 120,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining slot proxy caching and update logic**"
+   },
+   {
+    "i": 122,
+    "frac": 0.713,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Improving slot normalization and proxy handling** **Refining slot proxy caching and update logic** **Assessing scoped-slot force update triggers**"
+   },
+   {
+    "i": 131,
+    "frac": 0.766,
+    "stage": "late",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n ): string {\\\\n- const isDynamic = Object.keys(slots).some(key => {\\\\n+ let needsForceUpdate = el.for || Object.keys(slots).som"
+   },
+   {
+    "i": 132,
+    "frac": 0.772,
+    "stage": "late",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-407980d5-6da5-4d26-a502-50ecf49a3cd4\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/codegen/index.j"
+   },
+   {
+    "i": 147,
+    "frac": 0.86,
+    "stage": "final",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\ntry { console.log(require.resolve('jsdom')) } catch (e) { console.log('no jsdom') }\\\\ntry { console.log(require.resolve('puppeteer')) } catch (e) { console.log('no pu"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-file-log__GKtAJMQ",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 94,
+  "n_edits": 3,
+  "first_edit": 46,
+  "last_edit": 55,
+  "n_hits": 10,
+  "n_shown": 10,
+  "hits": [
+   {
+    "i": 8,
+    "frac": 0.085,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"logging\\\\.basicConfig|FileHandler|StreamHandler|logger|log_file|CEMENT_.*LOG\\\" cement tests docs setup.py pyproject.toml tox.ini 2>/dev/null\""
+   },
+   {
+    "i": 11,
+    "frac": 0.117,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "`MinimalLogger` currently creates one console handler per logger namespace and gates emission through `logging_is_enabled`. I\u2019m checking the project\u2019s supported Python/logging conventions now so the new file handler preserves that idempoten"
+   },
+   {
+    "i": 22,
+    "frac": 0.234,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Designing conditional FileHandler integration** **Evaluating delayed FileHandler creation implications**"
+   },
+   {
+    "i": 30,
+    "frac": 0.319,
+    "stage": "plan",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "**Analyzing script execution and output handling** **Planning logger handler management to avoid duplicates** **Identifying logger conflicts in test environment**"
+   },
+   {
+    "i": 31,
+    "frac": 0.33,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Planning dynamic file handler management** **Refining file handler idempotency logic** **Evaluating file handler addition conditions**"
+   },
+   {
+    "i": 35,
+    "frac": 0.372,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Verifying logging FileHandler path handling** **Evaluating logger handler lifecycle management** **Planning dynamic file handler updates**"
+   },
+   {
+    "i": 40,
+    "frac": 0.426,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning idempotent file handler setup** **Designing conditional file handler addition** **Implementing file handler update logic**"
+   },
+   {
+    "i": 59,
+    "frac": 0.628,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "The file sink is now attached only when `CEMENT_FRAMEWORK_LOG_FILE` is non-empty, uses the same formatter/level as the console sink, and avoids duplicate file handlers for repeated logger initialization. I\u2019ve added coverage for enabled outp"
+   },
+   {
+    "i": 79,
+    "frac": 0.84,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"curl -L --max-time 10 -s https://raw.githubusercontent.com/datafolklabs/cement/master/cement/utils/misc.py | rg -n -C 10 'CEMENT_FRAMEWORK_LOG_FILE|FileHandler|class MinimalLogger' || true\""
+   },
+   {
+    "i": 93,
+    "frac": 0.989,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "Implemented optional framework file logging in [misc.py](/app/cement/cement/utils/misc.py:177). `CEMENT_FRAMEWORK_LOG_FILE` now adds a standard-library `FileHandler` alongside console output, without changing `CEMENT_LOG`/debug enablement o"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__JVh4SBs",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 408,
+  "n_edits": 16,
+  "first_edit": 312,
+  "last_edit": 398,
+  "n_hits": 22,
+  "n_shown": 16,
+  "hits": [
+   {
+    "i": 39,
+    "frac": 0.096,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Designing recursive variable resolution** **Implementing duplicate and cycle detection** **Defining and validating requires formats**"
+   },
+   {
+    "i": 56,
+    "frac": 0.137,
+    "stage": "plan",
+    "cue": "memoized",
+    "kind": "mechanism",
+    "text": "I\u2019ve confirmed the intended resolver shape: one lazy, memoized pass over `variables`, with prerequisite resolution before prompting and depth-first nested effects after each matching rule. I\u2019m implementing strict schema validation up front "
+   },
+   {
+    "i": 143,
+    "frac": 0.35,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states: dict[str, bool | str] = {}"
+   },
+   {
+    "i": 144,
+    "frac": 0.353,
+    "stage": "plan",
+    "cue": "_resolve",
+    "kind": "mechanism",
+    "text": "def _resolve(name: str) -> bool | str:"
+   },
+   {
+    "i": 145,
+    "frac": 0.355,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "if name in feature_states:"
+   },
+   {
+    "i": 146,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "return feature_states[name]"
+   },
+   {
+    "i": 149,
+    "frac": 0.365,
+    "stage": "plan",
+    "cue": "_resolve",
+    "kind": "mechanism",
+    "text": "if not _resolve(req):"
+   },
+   {
+    "i": 153,
+    "frac": 0.375,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states[name] = False"
+   },
+   {
+    "i": 165,
+    "frac": 0.404,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states[name] = default"
+   },
+   {
+    "i": 198,
+    "frac": 0.485,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states[name] = ( # pragma: nocover"
+   },
+   {
+    "i": 204,
+    "frac": 0.5,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states[name] = bool_default"
+   },
+   {
+    "i": 214,
+    "frac": 0.525,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "feature_states[name] = bval.lower() == 'y' # pragma: nocover"
+   },
+   {
+    "i": 217,
+    "frac": 0.532,
+    "stage": "plan",
+    "cue": "_resolve",
+    "kind": "mechanism",
+    "text": "_resolve(feature['name'])"
+   },
+   {
+    "i": 223,
+    "frac": 0.547,
+    "stage": "plan",
+    "cue": "feature_states",
+    "kind": "mechanism",
+    "text": "state = feature_states[name]"
+   },
+   {
+    "i": 337,
+    "frac": 0.826,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Investigating duplicate variables in patch**"
+   },
+   {
+    "i": 381,
+    "frac": 0.934,
+    "stage": "late",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "**Refining variable validation logic** **Handling nested and top-level name duplicates**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__uKf83CH",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 137,
+  "n_edits": 8,
+  "first_edit": 38,
+  "last_edit": 122,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.029,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 41,
+    "frac": 0.299,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _generate(self, source: str, dest: str) -> None:\\\\n+ @staticmethod\\\\n+ def _condition_matches(value: Any, condition: Any)"
+   },
+   {
+    "i": 42,
+    "frac": 0.307,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-18945419-cc51-4468-a795-0ebba9419e25\", \"turn_id\": \"019f90f8-c9ed-7280-b1a8-7e9bbef46a1e\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__di9kHn8",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 395,
+  "n_edits": 13,
+  "first_edit": 142,
+  "last_edit": 276,
+  "n_hits": 28,
+  "n_shown": 28,
+  "hits": [
+   {
+    "i": 85,
+    "frac": 0.215,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Assessing package name retrieval and caching**"
+   },
+   {
+    "i": 88,
+    "frac": 0.223,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Assessing package name retrieval and caching** **Designing query search modes and regex handling** **Clarifying fulltext query handling for remote search**"
+   },
+   {
+    "i": 89,
+    "frac": 0.225,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating search query handling and caching strategy**"
+   },
+   {
+    "i": 92,
+    "frac": 0.233,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating search query handling and caching strategy** **Analyzing vendor name parsing and type filtering** **Considering type support for vendor mode**"
+   },
+   {
+    "i": 105,
+    "frac": 0.266,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Clarifying vendor name extraction and caching**"
+   },
+   {
+    "i": 106,
+    "frac": 0.268,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Deciding on caching strategy for vendor names**"
+   },
+   {
+    "i": 108,
+    "frac": 0.273,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Clarifying vendor name extraction and caching** **Deciding on caching strategy for vendor names** **Evaluating deduplication for vendor results**"
+   },
+   {
+    "i": 117,
+    "frac": 0.296,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Inspecting Cache API for getVendorNames**"
+   },
+   {
+    "i": 119,
+    "frac": 0.301,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"class Cache|function (getAge|read|write|isReadOnly)\\\\\\\" src/Composer/Cache.php; sed -n '1,220p' src/Composer/Cache.php\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_tim"
+   },
+   {
+    "i": 120,
+    "frac": 0.304,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '210,300p' src/Composer/Cache.php; sed -n '520,610p' src/Composer/Repository/ComposerRepository.php\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":900"
+   },
+   {
+    "i": 123,
+    "frac": 0.311,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"getAge\\\\\\\" src/Composer/Cache.php src vendor/composer -g '*.php' | head -40\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":5000});\\ntext(r.output);"
+   },
+   {
+    "i": 124,
+    "frac": 0.314,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing cache version differences**"
+   },
+   {
+    "i": 126,
+    "frac": 0.319,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing cache version differences** **Comparing local and global composer versions**"
+   },
+   {
+    "i": 130,
+    "frac": 0.329,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "The bundled Composer executable confirms the intended mode semantics: `SEARCH_VENDOR = 2`, vendor results are rows shaped like `{\"name\": \"...\", \"description\": null}`, and CLI name/vendor queries are `preg_quote`-escaped while repository ful"
+   },
+   {
+    "i": 155,
+    "frac": 0.392,
+    "stage": "early",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing regex handling for name-only API queries**"
+   },
+   {
+    "i": 157,
+    "frac": 0.397,
+    "stage": "early",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing regex handling for name-only API queries** **Refining query handling and standardizing description fields**"
+   },
+   {
+    "i": 229,
+    "frac": 0.58,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Reviewing search query handling and repository caching**"
+   },
+   {
+    "i": 230,
+    "frac": 0.582,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning SearchCommand subclass testing** **Reviewing search query handling and repository caching**"
+   },
+   {
+    "i": 280,
+    "frac": 0.709,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Inspecting test cache and vendor output**"
+   },
+   {
+    "i": 283,
+    "frac": 0.716,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Inspecting test cache and vendor output** **Verifying search command query escaping** **Assessing vendor name retrieval behavior**"
+   },
+   {
+    "i": 285,
+    "frac": 0.722,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Evaluating duplicate vendor handling in CompositeRepository**"
+   },
+   {
+    "i": 287,
+    "frac": 0.727,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing vendor name deduplication** **Evaluating duplicate vendor handling in CompositeRepository** **Planning experimental verification of vendor uniqueness**"
+   },
+   {
+    "i": 288,
+    "frac": 0.729,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Designing duplicate filtering logic**"
+   },
+   {
+    "i": 291,
+    "frac": 0.737,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Designing duplicate filtering logic** **Planning deduplication and test additions** **Confirming preserving Composite behavior**"
+   },
+   {
+    "i": 307,
+    "frac": 0.777,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Investigating ComposerRepository URL and caching**"
+   },
+   {
+    "i": 310,
+    "frac": 0.785,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Investigating ComposerRepository URL and caching** **Analyzing vendor name uniqueness and search mode** **Specifying CLI options and output formatting**"
+   },
+   {
+    "i": 337,
+    "frac": 0.853,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning vendor search caching and deduplication**"
+   },
+   {
+    "i": 340,
+    "frac": 0.861,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning vendor search caching and deduplication** **Evaluating vendor query handling and API behavior** **Clarifying vendor result description format**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__Cm23CxF",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 25,
+  "n_edits": 4,
+  "first_edit": 15,
+  "last_edit": 18,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.64,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts\", \"old_string\": \" setGraphQLTypeForPgCodec: SetGraphQLTypeForPgCodec;\\n\\n /**\\n * pg-sql2 access on Build "
+   },
+   {
+    "i": 17,
+    "frac": 0.68,
+    "stage": "late",
+    "cue": "resourcebycodeccacheunstrict",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Now the implementation in the build hook: Edit {\"replace_all\": false, \"file_path\": \"/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts\", \"old_string\": \" const resourceByCodecCacheUnstrict = new Map<\""
+   }
+  ]
+ }
+]

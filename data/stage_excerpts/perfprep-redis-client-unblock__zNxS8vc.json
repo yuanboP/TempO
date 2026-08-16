@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-redis-client-unblock__zNxS8vc",
+ "task": "redis-client-unblock",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 73,
+ "n_edits": 5,
+ "first_edit": 15,
+ "last_edit": 47,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 8,
+   "frac": 0.11,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rln \\\"blocked_clients\\\\|wait_for_blocked\\\" tests/ ; echo ---; grep -n \\\"clientCommand\\\\|client_id\\\\|CLIENT_ID\\\\|lookupClientByID\\\\|catClientInfoString\\\" src/networking.c | head -40\"}"
+  },
+  {
+   "i": 12,
+   "frac": 0.164,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"lookupClientByID\\\\|clients_index\\\" src/*.c src/*.h\"}"
+  },
+  {
+   "i": 13,
+   "frac": 0.178,
+   "stage": "plan",
+   "cue": "clients_index",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"clients_index\\\\|rax\\\\b\\\\|raxNew\\\\|#include \\\\\\\"rax\\\" src/server.h | head -20\"}"
+  }
+ ]
+}

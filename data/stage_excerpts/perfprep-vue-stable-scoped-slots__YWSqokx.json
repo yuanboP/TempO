@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__YWSqokx",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 119,
+ "n_edits": 5,
+ "first_edit": 46,
+ "last_edit": 87,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 14,
+   "frac": 0.118,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "**Analyzing Vue 2 normalizeScopedSlots behavior**"
+  },
+  {
+   "i": 16,
+   "frac": 0.134,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "**Analyzing Vue 2 normalizeScopedSlots behavior** **Tracing Vue 2 forceUpdate cause with scopedSlots**"
+  },
+  {
+   "i": 17,
+   "frac": 0.143,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '340,375p' src/compiler/codegen/index.js; rg -n \\\\\\\"genScopedSlots|_u\\\\\\\" src/core src/compiler test/unit/features/component/component-scoped-slot.spec.js | head -100; sed -n '1,140"
+  },
+  {
+   "i": 24,
+   "frac": 0.202,
+   "stage": "plan",
+   "cue": "unconditional",
+   "kind": "cost-word",
+   "text": "The update is currently unconditional: any parent render creates a scoped-slot map, and `updateChildComponent` force-updates the child whenever one exists. I\u2019m checking the compiler/runtime metadata already present in this branch so the fix"
+  },
+  {
+   "i": 37,
+   "frac": 0.311,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n '\\\\\\\\$stable|hasDynamic|containsSlotChild|needsForceUpdate' src dist/vue.esm.js packages/vue-server-renderer/build.dev.js | head -100; sed -n '1,80p' src/compiler/codegen/index.js; s"
+  },
+  {
+   "i": 45,
+   "frac": 0.378,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\\\n@@\\\\n export function resolveScopedSlots (\\\\n fns: ScopedSlotsData, // see flow/vnode\\\\n- res?: Object\\\\n+ res?:"
+  },
+  {
+   "i": 46,
+   "frac": 0.387,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-e4cd1cc9-8edd-4eba-97aa-613e4471d094\", \"turn_id\": \"019f90f9-eb3c-72a2-836d-90e3c48e178a\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-hel"
+  },
+  {
+   "i": 49,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "_normalized",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\\\\n@@\\\\n import { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\\\n+import { emptyObject } from 'sha"
+  },
+  {
+   "i": 50,
+   "frac": 0.42,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-49fad21a-fccd-4d90-92fc-93dac5d36821\", \"turn_id\": \"019f90f9-eb3c-72a2-836d-90e3c48e178a\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/vdom/helpers/normal"
+  },
+  {
+   "i": 62,
+   "frac": 0.521,
+   "stage": "mid",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '25,45p' src/compiler/parser/index.js; sed -n '88,135p' flow/compiler.js; sed -n '1,80p' src/core/vdom/helpers/normalize-scoped-slots.js; rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\" src"
+  },
+  {
+   "i": 66,
+   "frac": 0.555,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n let needsForceUpdate = false\\\\n- let needsKey = false\\\\n const generatedSlots = Object.keys(slots).map(key => {\\\\n@@\\\\n- if (s"
+  },
+  {
+   "i": 67,
+   "frac": 0.563,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-042111f5-b3b9-4221-86e7-e5c92de46f14\", \"turn_id\": \"019f90f9-eb3c-72a2-836d-90e3c48e178a\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/codegen/index.j"
+  },
+  {
+   "i": 87,
+   "frac": 0.731,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-0a64d7ad-c102-4427-8cb1-3d3f6d4c4cc3\", \"turn_id\": \"019f90f9-eb3c-72a2-836d-90e3c48e178a\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-hel"
+  },
+  {
+   "i": 117,
+   "frac": 0.983,
+   "stage": "final",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "Implemented scoped-slot update optimization in `/workspace/vue`. Changes include: - Stable compiler-generated scoped slots no longer force child updates for unrelated parent state. - Dynamic slot names and slot structures still force update"
+  }
+ ]
+}

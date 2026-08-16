@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-composer-search__aGE4sAT",
+ "task": "composer-search",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 102,
+ "n_edits": 19,
+ "first_edit": 23,
+ "last_edit": 92,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 61,
+   "frac": 0.598,
+   "stage": "mid",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Now let's add a `ComposerRepositoryTest` for the vendor mode using the `hasProviders()` path (provider-based repos). Let's check an existing test that exercises that provider-name search path. Bash {\"command\": \"grep -n \\\"hasProvide"
+  },
+  {
+   "i": 63,
+   "frac": 0.618,
+   "stage": "mid",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function hasProviders\\\\|function hasPartialPackages\\\\|providers-lazy-url\\\\|function initialize\\\\b\\\" -A 15 /app/composer/src/Composer/Repository/ComposerRepository.php | head -80\"}"
+  },
+  {
+   "i": 65,
+   "frac": 0.637,
+   "stage": "mid",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Good, this confirms `getPackageNames()` returns lowercased names like `foo/bar`. Now let's write the test mirroring `testGetProviderNamesWillReturnPartialPackageNames`. Edit {\"replace_all\": false, \"file_path\": \"/app/composer/tests"
+  }
+ ]
+}

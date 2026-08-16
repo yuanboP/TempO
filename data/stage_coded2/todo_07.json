@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__AUX4Pwj",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "reasoning",
+  "item": 42,
+  "confidence": "high",
+  "evidence": "**Planning DatasetProxy implementation for lazy materialization**"
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__Pk3eGaE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 46,
+  "confidence": "high",
+  "evidence": "# return the dataset directly so that backends that support scanning / datasets (e.g. DuckDB) can push down projections and filters instead / of eagerly materializing the whole thing"
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__CGpdPAH",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__T6zFssA",
+  "task": "jinja-title-brackets",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__qN4DgcC",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__6pwFGAA",
+  "task": "lodash-by-iteratee",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "stage": "plan",
+  "channel": "command",
+  "item": 7,
+  "confidence": "high",
+  "evidence": "grep -n \"function cacheIndexOf\\|function SetCache\\|function cachePush\\|...\\|LARGE_ARRAY_SIZE =\" lodash.js (\"Locate helper functions\"), issued after reading baseDifference/baseUniq/intersection/union/xor"
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__L3W9NE9",
+  "task": "lodash-by-iteratee",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "stage": "plan",
+  "channel": "command",
+  "item": 9,
+  "confidence": "high",
+  "evidence": "grep -n \"function SetCache\\|SetCache.prototype\\|cacheIndexOf\\|function getIndexOf\\|LARGE_ARRAY_SIZE\" /root/lodash/lodash.js, issued after reading baseDifference (2100-2170) and baseUniq (3050-3160), then reads SetCache at 1810-1870"
+ }
+]

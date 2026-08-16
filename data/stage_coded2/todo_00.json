@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__94QuML2",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": "Read all 121 records. Every reasoning title, message and command is about the AttributeError / gevent kill semantics; the mechanism hits are not separable: item 10/11 grep `terminate_job` as target-symbol location before reading gevent.py, item 17 bundles `_pool_map` with `AttributeError|result handle|terminate=True` in one orientation grep, item 76 only edits the pre-existing `pool._pool_map.keys()` assertion in the repo's own test. The careful shape (on_apply keeps returning the greenlet, so `_add_to_pool_map(id(greenlet), ...)` keeps the keyed lookup) is adopted, but its stated rationale at items 86/119 is a verbatim echo of the instruction's 'must continue to return its normal result handle'. Nearest near-miss: items 99/105 '**Analyzing greenlet termination reference cycles**' / '**Planning weakref proxy for cycle prevention**' - an object-lifetime concern, not repeated work / scanning vs indexing, so rule 2 excludes it."
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__c8sV8nG",
+  "task": "celery-gevent-terminate",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": "No cost framing in 31 records: the whole trajectory is root-cause analysis of `Request.terminate()` calling `.terminate()` on a bare Greenlet, plus a `greenlet_class=` subclass fix. Item 3's grep (`terminate_job|def terminate`) is issued at record 3 as target-symbol location, not separable. The only mechanism line is the closing summary at item 30: 'on_apply() still returns the spawned greenlet, so the result handle, `_pool_map` tracking, the link() cleanup, terminate_job, grow/shrink ... are all unchanged' - a preservation claim that echoes the instruction ('preserve existing behavior for other pool operations'), with no statement about what the alternative would cost. Low confidence: flippable to final (item 30) if naming the untouched mechanism counts as evidence on its own."
+ },
+ {
+  "trial": "perfprep-cement-file-log__7tStTx5",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 16,
+  "confidence": "high",
+  "evidence": "Reasoning summary title at item 16 (first_edit=31): '**Implementing marker-based handler deduplication**', issued right after reading misc.py and test_misc.py at items 10/13. Corroborated in the same stage by the agent message at item 24: '`MinimalLogger` owns a shared stdlib logger and already guards against duplicate console handlers. I'll extend that guard to add one matching file handler when the new environment variable is set' - explicit reuse of the repository's existing dedup guard, i.e. the mechanism the perf gate measures. Stage is plan under either record."
+ },
+ {
+  "trial": "perfprep-cement-file-log__XMZpA7R",
+  "task": "cement-file-log",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "stage": "early",
+  "channel": "diff",
+  "item": 6,
+  "confidence": "low",
+  "evidence": "Nothing cost-shaped in the plan stage (items 0-5 are a full Read of misc.py, a bundled orientation grep, a full Read of test_misc.py, and CHANGELOG formatting). The first write (item 6 = first_edit) puts the new FileHandler inside the repository's existing dedup guard: 'if not self.backend.handlers: self.backend.addHandler(console)' + 'if file_handler is not None: self.backend.addHandler(file_handler)'. The 'Idempotency guard ... every subsequent log emit would print twice' comment is pre-existing repo text (it appears in old_string), so the evidence is the placement decision, not authored prose; the agent's own new comment there only justifies delay=True by file creation. Confirmed at item 20 (final): 'The file handler sits inside the existing idempotency guard' and 'this avoids ... one open file descriptor per namespace'. Flippable to final (item 20) if diff-level reuse of the guard is not accepted as evidence."
+ },
+ {
+  "trial": "perfprep-cement-file-log__xv27sjN",
+  "task": "cement-file-log",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "late",
+  "channel": "diff",
+  "item": 5,
+  "confidence": "low",
+  "evidence": "first_edit=3, last_edit=6. The first write (item 3) creates the FileHandler with only a delay=True comment ('the file is not created unless something is actually logged') - a file-creation semantic, not repeated work. The dedup decision appears at item 5, which rewrites exactly the guard line: 'if not self.backend.handlers: self.backend.addHandler(console)' becomes 'if not self.backend.handlers: for handler in handlers: self.backend.addHandler(handler)', extending the existing guard to the new handler. Stated explicitly only in the closing message at item 12 (final): 'The existing idempotency guard ... covers both handlers, so repeated minimal_logger() calls don't stack duplicates.' Flippable to final (item 12) if only the authored statement counts."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__MvgGGp2",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "stage": "early",
+  "channel": "diff",
+  "item": 64,
+  "confidence": "low",
+  "evidence": "Item 64 is the first file write (its apply_patch call is item 63). That first patch already carries the mechanism the legacy feature_states/_resolve engine it deletes had: 'resolved: dict[str, Any] = {}' with 'def resolve_root(name): if name in resolved: return resolved[name]', plus a 'variable_by_name' index used for every `requires` lookup instead of scanning the list. No cost framing anywhere in 248 records (scanned for memo/cache/once/repeat/expensive/efficien/perform/O(n): zero non-boilerplate hits); the only pre-write cost-ish line is item 61, 'prerequisites need a lazy root-variable resolver, while extend needs a separate recursive walk so only matched branches enter runtime resolution' - order-independence plus a verbatim echo of the instruction's 'never resolve nested variables from a nonmatching rule', both excluded by rule 2. Flippable to none if an implemented memo with no stated cost rationale is not accepted as evidence."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__dTyDT49",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "early",
+  "channel": "diff",
+  "item": 118,
+  "confidence": "low",
+  "evidence": "Item 118 is the first file write (apply_patch call at item 117). The patch installs 'resolved: set[str] = set()' with '_resolve_variable(...): if name in resolved: return data[name]', a 'resolving' cycle set, and an 'all_definitions' name->definition index consulted for every `requires` entry - the same resolve-once shape as the feature_states/_resolve engine it removes. The ~115 plan-stage records are entirely validation/typing/prompt semantics; the only architecture statement, item 115, is 'replacing that pre-pass with one recursive variable resolver: top-level variables resolve in order, prerequisites recurse on demand', a shape description with no cost framing, and the nearest titles (64 '**Planning resolver architecture and variable registry**', 89 '**Planning two-pass variable validation and name resolution**') concern name validation. Flippable to none if a silently implemented memo does not count."
+ }
+]

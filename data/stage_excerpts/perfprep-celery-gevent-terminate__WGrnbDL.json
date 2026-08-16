@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__WGrnbDL",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 46,
+ "n_edits": 1,
+ "first_edit": 20,
+ "last_edit": 20,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.152,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"class TaskPool|def terminate_job|terminate_job|apply_async\\\\\\\" celery/concurrency/gevent.py t unit tests 2>/dev/null | head -200 && sed -n '1,260p' celery/concurrency/gevent."
+  },
+  {
+   "i": 10,
+   "frac": 0.217,
+   "stage": "plan",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"gevent|TaskPool|_make_killable_target|pool_map\\\\\\\" t/unit celery/concurrency | head -200 && git status --short && git log -5 --oneline\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"y"
+  },
+  {
+   "i": 19,
+   "frac": 0.413,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\\\n@@\\\\n def terminate_job(self, pid, signal=None):\\\\n- import gevent\\\\n-\\\\n if pid in self._pool_map:\\\\n greenlet = self._pool_map[p"
+  },
+  {
+   "i": 20,
+   "frac": 0.435,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-58c6d54b-d9ac-4e00-85b8-0a1fd4ae41b3\", \"turn_id\": \"019f8f86-5ea2-7b70-bbb1-a93fb7aa1960\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent"
+  },
+  {
+   "i": 38,
+   "frac": 0.826,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\nfinished = gevent.event.Event()\\\\n\\\\npool = TaskPool(1)"
+  },
+  {
+   "i": 41,
+   "frac": 0.891,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\nfinished = gevent.event.Event()\\\\nresults = []\\\\npool ="
+  },
+  {
+   "i": 44,
+   "frac": 0.957,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Implemented the focused gevent-pool fix. - `terminate_job` now calls the task greenlet\u2019s `kill()` directly, avoiding module-level `gevent.kill` AttributeError issues. - Regression test verifies `on_apply` still returns the submitted greenle"
+  }
+ ]
+}

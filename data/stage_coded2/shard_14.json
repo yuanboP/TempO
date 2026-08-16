@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__9TgjdMu",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 17,
+  "confidence": "high",
+  "evidence": "[i=17, first_edit=118] reasoning title **Identifying unnecessary child updates from scoped slots** (right after reading lifecycle.js/render.js/normalize-scoped-slots.js at i=11); corroborated at i=32 **Tracing Vue 2.6 $stable introduction**, i=35 **Assessing Vue normalizeScopedSlots optimization**, and i=115 message \"The update path currently treats every scoped-slot object as a reason to force the child.\""
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__DoZ4ykR",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "message",
+  "item": 14,
+  "confidence": "high",
+  "evidence": "[i=14, first_edit=71] \"The current implementation eagerly forces a child render whenever its parent vnode carries scoped slots, which is the source of the lifecycle noise.\" (post-orientation; corroborated at i=27 rg for needsForceUpdate|$stable|$key|$hasNormal)"
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__YWSqokx",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "message",
+  "item": 24,
+  "confidence": "high",
+  "evidence": "[i=24, first_edit=46] \"The update is currently unconditional: any parent render creates a scoped-slot map, and `updateChildComponent` force-updates the child whenever one exists. I'm checking the compiler/runtime metadata already present in this branch...\" (preceded at i=15 by **Tracing Vue 2 forceUpdate cause with scopedSlots**, same stage)"
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__p8SepSp",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "message",
+  "item": 22,
+  "confidence": "high",
+  "evidence": "[i=22, first_edit=108] \"The current runtime force-updates a child whenever its parent vnode contains scoped slots, regardless of whether the slot function or its dependencies changed. The fix will likely need stable-slot metadata...\" (followed at i=24 by a dedicated rg for $stable|$key|_normalized|genScopedSlots)"
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__75uMwqr",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__NWhiQB9",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__izwd7Ef",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ }
+]

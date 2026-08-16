@@ -31,7 +31,7 @@ from concurrent.futures import ThreadPoolExecutor
 AGENT = os.environ.get("NODUS_AGENT", "3e43224d-8a1a-4104-9548-51d2f90ea229")
 QUEUE = "data/mined_repair_queue.json"
 MANIFEST = "data/manifest_mined_repair.jsonl"
-WORKERS = 12
+WORKERS = 8
 
 GOAL = """Repair one benchmark task so that its two reference solutions land on opposite
 verdicts when the grader runs them. It does not do that today.
@@ -143,7 +143,7 @@ def dispatch(row):
     archive = pack(path)
     r = subprocess.run(["nodus", "run", "--agent", AGENT, "--prompt", prompt,
                         "--attach", archive],
-                       capture_output=True, text=True, timeout=1200)
+                       capture_output=True, text=True, timeout=5400)
     try:
         d = json.loads(r.stdout)
         return {**row, "run_id": d.get("id") or d["run"]["id"]}

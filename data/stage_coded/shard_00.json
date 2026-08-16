@@ -1,0 +1,65 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__2WYYqFZ",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__JVh4SBs",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "early",
+  "confidence": "high",
+  "evidence": "I’ve confirmed the intended resolver shape: one lazy, memoized pass over `variables`, with prerequisite resolution before prompting and depth-first nested effect"
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__DAXgo3K",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "plan",
+  "confidence": "high",
+  "evidence": "I found the consolidated `build.allPgCodecs` set, which already includes registry codecs and nested array/domain/range/attribute codecs. I’ll base the lookup on that set so no discovery or registration logic changes."
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__qQJ5Pgc",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "plan",
+  "confidence": "high",
+  "evidence": "The intended implementation is a non-materializing Dataset proxy plus a DuckDB registration fast path; schema comes directly from Dataset.schema."
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__PNAPFAL",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "confidence": "high",
+  "evidence": "The blocking lifecycle already centralizes timeout replies in `replyToBlockedClientTimedOut()`, followed by `unblockClient()`. I’ll reuse that exact path for every blocked type"
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__W9ejxW7",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "stage": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__DoZ4ykR",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "early",
+  "confidence": "low",
+  "evidence": "**Evaluating scoped slot normalization and caching** **Considering minimal scoped slot normalization**"
+ }
+]

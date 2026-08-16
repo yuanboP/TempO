@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__UgCzsUL",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "ultra",
+ "n_items": 86,
+ "n_edits": 5,
+ "first_edit": 38,
+ "last_edit": 76,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 14,
+   "frac": 0.163,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const calls = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"def resolve_(any_)?xref|resolve_xref|find_obj|ObjType\\\\\\\\(\\\\\\\" sphinx/domains/python tests/test_domains/test_domain_py.py tests -g '*.py'\\\",workdir:\\\"/workspa"
+  },
+  {
+   "i": 18,
+   "frac": 0.209,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The failing path is now clear: annotation names are emitted as `py:class` references, while aliases produced by `py:data` and `py:attribute` are excluded during role-filtered lookup. I\u2019m checking the surrounding resolver semantics and upstr"
+  },
+  {
+   "i": 28,
+   "frac": 0.326,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom sphinx import addnodes\\\\nfor value in (False, True, None, ''):\\\\n node = addnodes.pending_xref('', refspecific=value)\\\\n print(repr(value), node.hasattr('refspecific'), 'refspecific' in "
+  },
+  {
+   "i": 37,
+   "frac": 0.43,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/roots/test-domain-py/index.rst\\n@@\\n canonical\\n type_alias\\n+ annotation_aliases\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py/annotation_aliases.rst\\n+annot"
+  },
+  {
+   "i": 45,
+   "frac": 0.523,
+   "stage": "early",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The resolver compatibility table is the narrowest correct fix. It keeps `data`/`attr` as their primary roles, but lets the existing annotation `py:class` lookup consider those object kinds with the same namespace ordering as classes. This a"
+  },
+  {
+   "i": 66,
+   "frac": 0.767,
+   "stage": "late",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The regression now passes: a nitpicky HTML build emits no alias warnings, and both parameter/return references to the data alias plus the attribute-alias reference link to their definition anchors. I\u2019m running the full Python-domain set and"
+  }
+ ]
+}

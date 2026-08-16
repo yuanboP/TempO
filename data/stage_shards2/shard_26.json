@@ -1,0 +1,596 @@
+[
+ {
+  "trial": "perfprep-lodash-by-iteratee__6P2xsaP",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 164,
+  "n_edits": 5,
+  "first_edit": 57,
+  "last_edit": 148,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 118,
+    "frac": 0.72,
+    "stage": "late",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "The full suite now passes. I also corrected the generic method-contract tests so they recognize `pullAllBy` as a mutating method, then I\u2019m doing a final edge-case pass over duplicates, `NaN`, array-like inputs, self-removal, and shorthand c"
+   },
+   {
+    "i": 120,
+    "frac": 0.732,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node - <<'NODE'\\\\n'use strict';\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\n\\\\nvar first = { x: 1, id: 'first' };\\\\nvar duplicate = { x: 1, id: 'duplicate' };\\\\nvar second = { x: 2, id: 'second' }"
+   },
+   {
+    "i": 162,
+    "frac": 0.988,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Implemented in [lodash.js](/root/lodash/lodash.js): - Added `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. - Supports functions and Lodash iteratee shorthands, including `matchesProperty` pairs. - Preserves original "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__FaayaTE",
+  "task": "lodash-by-iteratee",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 64,
+  "n_edits": 12,
+  "first_edit": 14,
+  "last_edit": 36,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.109,
+    "stage": "plan",
+    "cue": "cacheindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"differenceBy\\\\|intersectionBy\\\\|pullAllBy\\\\|unionBy\\\\|xorBy\\\\|isArrayLikeObject\\\" test/test.js | head; echo ---; grep -n \\\"function getIteratee\\\\|function restParam\\\\|function cacheIndexOf\\\\|function Set"
+   },
+   {
+    "i": 8,
+    "frac": 0.125,
+    "stage": "plan",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n '4140,4170p' lodash.js; sed -n '8140,8200p' lodash.js; sed -n '1815,1860p' lodash.js\", \"description\": \"Read getIteratee, restParam, SetCache\"}"
+   },
+   {
+    "i": 14,
+    "frac": 0.219,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array T"
+   },
+   {
+    "i": 20,
+    "frac": 0.312,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\\n *\", \"new_stri"
+   },
+   {
+    "i": 23,
+    "frac": 0.359,
+    "stage": "mid",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * Performs a binary search of `array` to determine the index at which `value`\\n * should be inserted into `array` in order to maintain its so"
+   },
+   {
+    "i": 26,
+    "frac": 0.406,
+    "stage": "mid",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+   },
+   {
+    "i": 31,
+    "frac": 0.484,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+   },
+   {
+    "i": 63,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "Done. All five iteratee-aware methods plus `isArrayLikeObject` are implemented in `lodash.js`, exported through the normal API (including chaining), and the full test suite (4912 assertions) and `jscs` lint both pass. How it's built \u2014 follo"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__QqGYEmW",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 306,
+  "n_edits": 19,
+  "first_edit": 120,
+  "last_edit": 284,
+  "n_hits": 19,
+  "n_shown": 19,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.013,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 31,
+    "frac": 0.101,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"test -f node_modules/lodash/lodash.js && echo installed-lodash || true\\\\nnode - <<'NODE'\\\\ntry { var current = require('lodash'); console.log('require lodash', current.VERSION, require"
+   },
+   {
+    "i": 35,
+    "frac": 0.114,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"function baseUnary|var baseUnary|function basePull|function base.*By|function arrayIncludes|baseIndexOf\\\\\\\" lodash.js | head -100 && sed -n '470,530p' lodash.js && sed -n '69"
+   },
+   {
+    "i": 37,
+    "frac": 0.121,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseIntersection caching and iteration**"
+   },
+   {
+    "i": 38,
+    "frac": 0.124,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining iteratee invocation in array mapping** **Planning baseIntersection caching and iteration**"
+   },
+   {
+    "i": 40,
+    "frac": 0.131,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Designing separate seen cache handling**"
+   },
+   {
+    "i": 41,
+    "frac": 0.134,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing custom indexOf necessity** **Designing separate seen cache handling**"
+   },
+   {
+    "i": 88,
+    "frac": 0.288,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Implementing caching for array uniqueness**"
+   },
+   {
+    "i": 89,
+    "frac": 0.291,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refactoring array iteration logic** **Implementing caching for array uniqueness**"
+   },
+   {
+    "i": 104,
+    "frac": 0.34,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing caching logic in baseIntersection**"
+   },
+   {
+    "i": 105,
+    "frac": 0.343,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Reviewing array intersection implementation** **Analyzing caching logic in baseIntersection**"
+   },
+   {
+    "i": 117,
+    "frac": 0.382,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "I found this codebase is a pre-`By` Lodash snapshot, so I\u2019m extending its shared comparison primitives rather than bolting on separate behavior. That keeps `NaN`, large-array caching, ordering, and chain exposure aligned with the existing m"
+   },
+   {
+    "i": 123,
+    "frac": 0.402,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function basePickBy(object, paths, predicate) {\\\\n var index = -1,\\\\n length = paths.length,\\\\n result = {};\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**"
+   },
+   {
+    "i": 158,
+    "frac": 0.516,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function xor() {\\\\n var index = -1,\\\\n length = arguments.length;\\\\n@@\\\\n return (result && result.length)\\\\n ? baseUniq(result)\\\\n : [];\\\\n }\\\\n+\\\\"
+   },
+   {
+    "i": 264,
+    "frac": 0.863,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning comprehensive method cache tests**"
+   },
+   {
+    "i": 265,
+    "frac": 0.866,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying mutation and duplicate handling behavior**"
+   },
+   {
+    "i": 266,
+    "frac": 0.869,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning comprehensive method cache tests** **Verifying mutation and duplicate handling behavior**"
+   },
+   {
+    "i": 272,
+    "frac": 0.889,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "The full suite now passes with the new API included in its generic return-type and chaining checks. I\u2019m doing one final edge-case pass around duplicate criteria, `NaN`, and all iteratee forms."
+   },
+   {
+    "i": 274,
+    "frac": 0.895,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\nvar first = { id: 1, active: false };\\\\nvar second = { id: 2, active: true };\\\\nvar duplicate = { id:"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__kkBWHYQ",
+  "task": "lodash-by-iteratee",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 99,
+  "n_edits": 16,
+  "first_edit": 36,
+  "last_edit": 88,
+  "n_hits": 15,
+  "n_shown": 15,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.04,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"baseDifference\\\\|function difference\\\\|function intersection\\\\|function pullAll\\\\|function union\\\\|function xor\\\\|baseXor\\\\|baseUniq\\\\|isArrayLikeObject\\\\|function isArrayLike\\\\|baseIndexOf\\\\|function pu"
+   },
+   {
+    "i": 12,
+    "frac": 0.121,
+    "stage": "plan",
+    "cue": "cacheindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n '8540,8600p' /root/lodash/lodash.js; echo ---; grep -n \\\"function isObjectLike\\\\|function isArrayLike\\\\|lodash.isArrayLike\\\\|lodash.isObjectLike\\\\|function getIteratee\\\\|function getIndexOf\\\\|function cache"
+   },
+   {
+    "i": 38,
+    "frac": 0.384,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array T"
+   },
+   {
+    "i": 47,
+    "frac": 0.475,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+   },
+   {
+    "i": 49,
+    "frac": 0.495,
+    "stage": "early",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" return arrayReduce(actions, function(result, action) {\\n return action.func.apply(action.thisArg, arrayPush([result], action.args));\\n }, result);\\"
+   },
+   {
+    "i": 50,
+    "frac": 0.505,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var index = -1,\\n length = arrays.length;\\n\\n while (++index < length) {\\n var array = arrays[index];\\n var result = result\\n ? arrayPush(baseDiffe"
+   },
+   {
+    "i": 54,
+    "frac": 0.545,
+    "stage": "mid",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+   },
+   {
+    "i": 55,
+    "frac": 0.556,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function pull() {\\n var args = arguments,\\n array = args[0];\\n\\n if (!(array && array.length)) {\\n return array;\\n }\\n var index = 0,\\n indexOf = g"
+   },
+   {
+    "i": 60,
+    "frac": 0.606,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+   },
+   {
+    "i": 67,
+    "frac": 0.677,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\nimport re\\np='lodash.js'\\ns=open(p).read()\\n\\ndef rewrap(header, s):\\n start = s.index(header) + len(header)\\n end = s.index(\\\" *\\\\n\\\", start)\\n body = s[start:end]\\n flat = ' '.join(line.strip()"
+   },
+   {
+    "i": 78,
+    "frac": 0.788,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\np='test/test.js'\\ns=open(p).read()\\n\\nSEP = \\\" /*--------------------------------------------------------------------------*/\\\\n\\\\n\\\"\\n\\ndef insert_before(s, anchor, block):\\n a = \\\" QUnit.module"
+   },
+   {
+    "i": 80,
+    "frac": 0.808,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\np='test/test.js'\\ns=open(p).read()\\n\\ndef insert_before(s, anchor, block):\\n assert s.count(anchor) == 1, anchor[:60]\\n i = s.index(anchor)\\n return s[:i] + block + s[i:]\\n\\n# --- custom `_.itera"
+   },
+   {
+    "i": 85,
+    "frac": 0.859,
+    "stage": "late",
+    "cue": "cachepush",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"push =\\\\|push\\\\b\\\" lodash.js | grep -v \\\"\\\\.push(\\\\|arrayPush\\\\|cachePush\\\\|'push'\\\\|push`\\\" | head\"}"
+   },
+   {
+    "i": 86,
+    "frac": 0.869,
+    "stage": "late",
+    "cue": "cachepush",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"push\\\" lodash.js | grep -v -e \\\"\\\\.push(\\\" -e arrayPush -e cachePush -e \\\"'push'\\\" | head -20\"}"
+   },
+   {
+    "i": 98,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "Done. `npm test` passes 4958 assertions (baseline was 4858, 0 failures) and `jscs lodash.js` is clean. ## What I added (`lodash.js`) **New public methods**, all exported on `lodash` and mixed into the prototype (so they chain like their cou"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__7CeY5KX",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 272,
+  "n_edits": 2,
+  "first_edit": 102,
+  "last_edit": 113,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 18,
+    "frac": 0.066,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,230p' src/blocked.c\\\\nsed -n '1510,1695p' src/networking.c\\\\nsed -n '250,305p' src/server.c\\\\nrg -n 'lookupClientByID|get.*client.*id|next_client_id|CLIENT_BLOCKED|replyToBlockedClientTimedOut|blocked_clients'"
+   },
+   {
+    "i": 46,
+    "frac": 0.169,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Investigating local client lookup implementation**"
+   },
+   {
+    "i": 48,
+    "frac": 0.176,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n 'listAddNodeTail\\\\\\\\(server\\\\\\\\.clients|client_list_node|clients_index|lookupClientByID' src\\\\nrg -n 'void blockForKeys|blockForKeys\\\\\\\\(' src | head -50\\\\nrg -n 'moduleBlockedClientTimedOut|RedisModule_BlockClien"
+   },
+   {
+    "i": 69,
+    "frac": 0.254,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Evaluating client ID lookup implementation**"
+   },
+   {
+    "i": 70,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning patch application without git** **Analyzing client unblock command behavior** **Evaluating client ID lookup implementation**"
+   },
+   {
+    "i": 84,
+    "frac": 0.309,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Evaluating client lookup helper design**"
+   },
+   {
+    "i": 86,
+    "frac": 0.316,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Evaluating client lookup helper design** **Planning client command adjustments in sentinel**"
+   },
+   {
+    "i": 87,
+    "frac": 0.32,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n '^client \\\\\\\\*|client \\\\\\\\*.*\\\\\\\\(' src/networking.c src/*.c | head -120\\\\nrg -n 'lookup.*ByID|ById|ByName' src/*.c src/server.h | head -100\\\\nsed -n '1800,1870p' src/server.h\\\\nsed -n '1500,1575p' src/networking."
+   },
+   {
+    "i": 89,
+    "frac": 0.327,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Designing client lookup helper and test race handling**"
+   },
+   {
+    "i": 91,
+    "frac": 0.335,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning help.h patch and tests** **Designing client lookup helper and test race handling** **Adding boundary and error handling tests**"
+   },
+   {
+    "i": 101,
+    "frac": 0.371,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/redis/src/networking.c\\n@@\\n sds getAllClientsInfoString(void) {\\n listNode *ln;\\n listIter li;\\n client *client;\\n@@\\n return o;\\n }\\n \\n+/* Lookup the client with the specified ID, or retur"
+   },
+   {
+    "i": 211,
+    "frac": 0.776,
+    "stage": "final",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "**Verifying lookupClientByID behavior**"
+   },
+   {
+    "i": 212,
+    "frac": 0.779,
+    "stage": "final",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "**Assessing lookupClientByID public availability**"
+   },
+   {
+    "i": 214,
+    "frac": 0.787,
+    "stage": "final",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "**Verifying lookupClientByID behavior** **Assessing lookupClientByID public availability** **Confirming blocked client handling logic**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__NDkmZWJ",
+  "task": "redis-client-unblock",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 39,
+  "n_edits": 2,
+  "first_edit": 9,
+  "last_edit": 10,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 6,
+    "frac": 0.154,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"lookupClientByID\\\\|clients_index\\\\|client_id\\\\|getLongLongFromObject\\\\|c->id\\\" src/networking.c src/server.h | head -40\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__ciGsbr3",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 94,
+  "n_edits": 1,
+  "first_edit": 40,
+  "last_edit": 40,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 28,
+    "frac": 0.298,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The timeout path already centralizes the operation-specific reply (`replyToBlockedClientTimedOut`) followed by cleanup (`unblockClient`). I\u2019ll reuse that exact sequence for `CLIENT UNBLOCK`, which preserves list/stream/zset, `WAIT`, and mod"
+   }
+  ]
+ }
+]

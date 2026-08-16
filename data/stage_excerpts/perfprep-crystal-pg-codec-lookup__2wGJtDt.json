@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__2wGJtDt",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 92,
+ "n_edits": 2,
+ "first_edit": 64,
+ "last_edit": 76,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 11,
+   "frac": 0.12,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|getCodecFrom(Type|Class)|codecBy(Type|Class)IdByDatabaseName|databaseName|serviceName\\\" src --glob '*.{ts,tsx}'\""
+  },
+  {
+   "i": 26,
+   "frac": 0.283,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecs|allPgCodecs|pgCodecMetaLookup\\\" graphile-build/graphile-build-pg/__tests__ graphile-build/graphile-build-pg --glob '*test*' --glob '\"'!**/dist/**'\"' | head -250\""
+  },
+  {
+   "i": 38,
+   "frac": 0.413,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The helper belongs in `PgCodecsPlugin`\u2019s schema build hook, alongside `allPgCodecs`. I\u2019m checking the codec metadata shape and build lifecycle now so the lookup only uses already-discovered codecs and does not alter gather-time discovery."
+  },
+  {
+   "i": 42,
+   "frac": 0.457,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|build\\\\.pgCodecs|schema\\\\.hooks\\\\.build\\\" graphile-build --glob '*.test.*' --glob '\"'!**/dist/**'\"' | head -250\""
+  }
+ ]
+}

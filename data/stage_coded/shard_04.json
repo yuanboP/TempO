@@ -1,0 +1,72 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__BKZJLp9",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__MvgGGp2",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__BfJiU73",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__hqaYURV",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "message",
+  "confidence": "high",
+  "evidence": "[i=18] “most backends consume pandas/Arrow materializations, while DuckDB can register an Arrow dataset natively. I’m checking whether the change should preserve the dataset lazily for capable backends or intentionally materialize through the existing proxy contract.”"
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__ydBJ5dz",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "command",
+  "confidence": "high",
+  "evidence": "[i=20] rg -n \"function getIteratee|...|function baseIndexOf|function cacheIndexOf|function isObjectLike\" lodash.js  (corroborated at i=100 reasoning title “Noting inefficiency in membership calls”, also plan)"
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__AmDNxnN",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__iZFtiYe",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "diff",
+  "confidence": "low",
+  "evidence": "[i=159, first patch, index < first_edit=160] replaces unconditional `block.chunks.update.push(updater)` with `const condition = block.renderer.dirty(all_dependencies); const any_dynamic_dependencies = all_dependencies.some(...); if (any_dynamic_dependencies) { ... if (${condition}) { ${updater} } }` — reuses the existing class-directive dirty-guard mechanism instead of re-applying set_style on every update"
+ }
+]

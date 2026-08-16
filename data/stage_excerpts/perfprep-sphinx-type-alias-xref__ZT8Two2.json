@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__ZT8Two2",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 75,
+ "n_edits": 8,
+ "first_edit": 16,
+ "last_edit": 54,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.053,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|resolve_xref\\\\|objtypes_for_role\\\\|def resolve\\\" /workspace/sphinx/sphinx/domains/python/__init__.py\"}"
+  },
+  {
+   "i": 8,
+   "frac": 0.107,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && rm -rf tap && mkdir -p tap && cd tap && cat > conf.py <<'EOF'\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:data:: MyAlias\\n\\n An alias.\\n\\n.. py:attribute:: MyAttrAlias\\"
+  },
+  {
+   "i": 11,
+   "frac": 0.147,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/tap && rm -rf _b && /workspace/sphinx/.venv/bin/python -c \\\"\\nimport sphinx.domains.python as p\\norig = p.PythonDomain.find_obj\\ndef patched(self, env, modname, classname, name, type, searchmode=0):\\n r = "
+  },
+  {
+   "i": 12,
+   "frac": 0.16,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/tap && cat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:type:: TA\\n\\n.. py:function:: g(x: TA) -> TA\\nEOF\\nrm -rf _b && /workspace/sphinx/.venv/bin/python -m sphinx -b html /tmp/tap /tmp/tap/_b -q 2>"
+  },
+  {
+   "i": 13,
+   "frac": 0.173,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "Reproduced. `refspecific` search mode restricts `:py:class:` to `class`/`exception` objtypes. Let me check the secret-role precedent:"
+  },
+  {
+   "i": 19,
+   "frac": 0.253,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" matches = self.find_obj(env, modname, clsname, target, '_prop', searchmode)\\n\\n if not matches:\", \"new_string\": \" matc"
+  },
+  {
+   "i": 20,
+   "frac": 0.267,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/tap && cat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:data:: MyAlias\\n\\n.. py:attribute:: MyAttrAlias\\n\\n.. py:function:: f(x: MyAlias, y: MyAttrAlias) -> MyAlias\\n\\n.. py:class:: Cls\\n\\n .. py:att"
+  },
+  {
+   "i": 25,
+   "frac": 0.333,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/sphinx/tests/roots/test-domain-py-xref-warning && ls && cat conf.py && cat index.rst\"}"
+  },
+  {
+   "i": 30,
+   "frac": 0.4,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+  },
+  {
+   "i": 54,
+   "frac": 0.72,
+   "stage": "late",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \" domain = app.env.domains.python_domain\\n\\n # ``class`` cross-references do not resolve to data or attributes direct"
+  },
+  {
+   "i": 72,
+   "frac": 0.96,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cp sphinx/domains/python/__init__.py /tmp/py_dom_new.py && .venv/bin/python - <<'EOF'\\nimport re\\np='sphinx/domains/python/__init__.py'\\ns=open(p).read()\\ns=s.replace(\\\"'data': ObjType(_('data'), 'data', '_alias',"
+  },
+  {
+   "i": 74,
+   "frac": 0.987,
+   "stage": "final",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "Done. The change is in the Python domain. **Root cause:** annotations in signatures generate `pending_xref` nodes with `reftype='class'` (`sphinx/domains/python/_annotations.py:53`), and `PythonDomain.find_obj` restricts refspecific lookups"
+  }
+ ]
+}

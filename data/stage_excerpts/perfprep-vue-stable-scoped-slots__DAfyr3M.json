@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__DAfyr3M",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-sol",
+ "effort": "ultra",
+ "n_items": 124,
+ "n_edits": 11,
+ "first_edit": 38,
+ "last_edit": 97,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 13,
+   "frac": 0.105,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"scopedSlots|scoped slots|forceUpdate|needsForceUpdate|stable\\\\\\\" src test types flow | sed -n '1,260p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000}\""
+  },
+  {
+   "i": 19,
+   "frac": 0.153,
+   "stage": "plan",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"find /workspace -path '*/normalize-scoped-slots.js' -o -path '*/lifecycle.js' | sed -n '1,120p'\\\",workdir:\\\"/workspace/vue\\\",yield_time_ms:10000,max_output_tokens:10000}),\\"
+  },
+  {
+   "i": 24,
+   "frac": 0.194,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"export function def|function def \\\\\\\\(\\\\\\\" src/core src/shared; rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\" src | sed -n '1,160p'; rg -n \\\\\\\"\\\\\\\\$scopedSlots|ScopedSl"
+  },
+  {
+   "i": 33,
+   "frac": 0.266,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"genScopedSlots|resolveScopedSlots|normalizeScopedSlots|data\\\\\\\\.scopedSlots|scopedSlots:_u\\\\\\\" src test/ssr | sed -n '1,240p'; sed -n '1,130p' src/server/optimizing-compiler/codegen.js\\\",\\\"workdir\\\":\\\"/workspa"
+  },
+  {
+   "i": 37,
+   "frac": 0.298,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\n@@\\n const slotRE = /^v-slot(:|$)|^#/\\n \\n+// v-slot without a value shares the same codegen path as scoped slots\\n+// and needs a non-empty placeholde"
+  },
+  {
+   "i": 38,
+   "frac": 0.306,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_uLmcB3AZnhid6d0sohi4K9ee\", \"turn_id\": \"019f8fa7-ed56-7b40-9a6f-a414108229f5\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/parser/index.js\\nM /workspa"
+  },
+  {
+   "i": 55,
+   "frac": 0.444,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\n@@\\n res?: Object,\\n hasDynamicKeys?: boolean,\\n contentHashKey?: number\\n-): { [key: string]: Function } {\\n+): any {\\n@@\\n }\\n i"
+  },
+  {
+   "i": 56,
+   "frac": 0.452,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_NldWbGMvZPJr5WZwdwwzvdEB\", \"turn_id\": \"019f8fa7-ed56-7b40-9a6f-a414108229f5\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-helpers/resolve"
+  },
+  {
+   "i": 80,
+   "frac": 0.645,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\n@@\\n const slotContainer = slots[name] = createASTElement('template', [], el)\\n slotContainer.slotTarget = name\\n slotContainer.slotTargetDynamic = dyn"
+  },
+  {
+   "i": 84,
+   "frac": 0.677,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\n@@\\n- if (\\n- el.scopedSlots &&\\n- Object.keys(el.scopedSlots).some(key => {\\n- return containsSlotChild(el.scopedSlots[key])\\n+ const scopedSlots = e"
+  },
+  {
+   "i": 85,
+   "frac": 0.685,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_FNURhn00Af4MK0chUPbra5uK\", \"turn_id\": \"019f8fa7-ed56-7b40-9a6f-a414108229f5\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/codegen/index.js\\nM /worksp"
+  },
+  {
+   "i": 119,
+   "frac": 0.96,
+   "stage": "final",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const files = [\\n\\\"src/compiler/codegen/index.js\\\",\\n\\\"src/compiler/parser/index.js\\\",\\n\\\"src/core/instance/lifecycle.js\\\",\\n\\\"src/core/instance/render.js\\\",\\n\\\"src/core/instance/render-helpers/resolve-slots.js\\\",\\n\\\"src/core/vdom"
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__CgX6oK4",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 122,
+ "n_edits": 1,
+ "first_edit": 90,
+ "last_edit": 90,
+ "n_hits": 18,
+ "n_shown": 16,
+ "hits": [
+  {
+   "i": 21,
+   "frac": 0.172,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"class PythonDomain|def find_obj|def resolve_xref|def resolve_any_xref|object_types|roles =|initial_data|data =\\\\\\\" sphinx/domains/python/__init__.py\\\",workdir:\\\"/"
+  },
+  {
+   "i": 28,
+   "frac": 0.23,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The failure is in Python-domain lookup, not annotation parsing: annotations intentionally emit `py:class`-style pending references, while aliases documented with `py:data` or `py:attribute` are filtered out during specific lookup. I\u2019m check"
+  },
+  {
+   "i": 30,
+   "frac": 0.246,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"class PyXRefRole|def process_link|refspecific\\\\\\\" sphinx/domains/python/_object.py sphinx/roles.py sphinx/domains | head -n 160; sed -n '390,470p' sphinx/domains/"
+  },
+  {
+   "i": 54,
+   "frac": 0.443,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning unified object type lookup refactor**"
+  },
+  {
+   "i": 55,
+   "frac": 0.451,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Refining annotation fallback logic** **Designing class xref fallback for data and attr** **Planning unified object type lookup refactor**"
+  },
+  {
+   "i": 56,
+   "frac": 0.459,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Refactoring find_obj for alias search**"
+  },
+  {
+   "i": 59,
+   "frac": 0.484,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Refactoring find_obj for alias search** **Designing fallback alias search logic** **Adding private _objtypes parameter**"
+  },
+  {
+   "i": 60,
+   "frac": 0.492,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Refactoring object lookup to helper method**"
+  },
+  {
+   "i": 61,
+   "frac": 0.5,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning combined attribute and data lookup strategy**"
+  },
+  {
+   "i": 63,
+   "frac": 0.516,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '150,290p' sphinx/domains/__init__.py; rg -n \\\\\\\"find_obj\\\\\\\\(\\\\\\\" -g '*.py' | rg 'python_domain|domain\\\\\\\\.find_obj|\\\\\\\\.find_obj' | head -n 100\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":10000,\\\"max_"
+  },
+  {
+   "i": 64,
+   "frac": 0.525,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Planning internal role extension for find_obj**"
+  },
+  {
+   "i": 66,
+   "frac": 0.541,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Planning internal role extension for find_obj** **Designing secret _class fallback role with aliasing**"
+  },
+  {
+   "i": 82,
+   "frac": 0.672,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom docutils import nodes\\\\nn = nodes.Element(refspecific=False)\\\\nprint(n.attributes, n.hasattr('refspecific'), bool(n.get('refspecific')))\\\\nm = nodes.Element()\\\\nprint(m.attributes, m.has"
+  },
+  {
+   "i": 89,
+   "frac": 0.73,
+   "stage": "plan",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n label = 'Python'\\n object_types = {\\n 'function': ObjType(_('function'), 'func', 'obj'),\\n- 'data': ObjType(_('data'), 'data', 'obj'),\\n+ "
+  },
+  {
+   "i": 90,
+   "frac": 0.738,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_HbQUw4D5eI6t1WxTInZrUS9t\", \"turn_id\": \"019f9bed-65ed-7e83-9136-2b480d6aff18\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__init__.py\\nM "
+  },
+  {
+   "i": 91,
+   "frac": 0.746,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Confirmed annotations use specific `py:class` lookup and implemented a post-class fallback limited to data/attribute objects through an internal role. Added nitpicky HTML regression coverage for parameter and re"
+  }
+ ]
+}

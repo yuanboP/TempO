@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__Fy4sTre",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 245,
+ "n_edits": 15,
+ "first_edit": 81,
+ "last_edit": 236,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 74,
+   "frac": 0.302,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"for d in test/js/samples/inline-style-*; do echo \\\\\\\"$d\\\\\\\"; find \\\\\\\"$d\\\\\\\" -maxdepth 1 -type f -printf '%f\\\\\\\\n'; done; sed -n '1,80p' test/js/samples/inline-style-optimized/input.sv"
+  },
+  {
+   "i": 75,
+   "frac": 0.306,
+   "stage": "plan",
+   "cue": "optimizer",
+   "kind": "cost-word",
+   "text": "**Adding inline style optimizer tests**"
+  },
+  {
+   "i": 77,
+   "frac": 0.314,
+   "stage": "plan",
+   "cue": "optimizer",
+   "kind": "cost-word",
+   "text": "**Adding inline style optimizer tests** **Applying initial SSR patch**"
+  },
+  {
+   "i": 231,
+   "frac": 0.943,
+   "stage": "late",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/compile/render_ssr/handlers/Element.ts\\\\n@@\\\\n \\\\t\\\\tconst { name, expression, text } = style_directive;\\\\n \\\\t\\\\tif (text !== null) {\\\\n-\\\\t\\\\t\\\\tr"
+  }
+ ]
+}

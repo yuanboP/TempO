@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__6pwFGAA",
+ "task": "lodash-by-iteratee",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 78,
+ "n_edits": 20,
+ "first_edit": 27,
+ "last_edit": 76,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.09,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function cacheIndexOf\\\\|function SetCache\\\\|function cachePush\\\\|function arrayMap\\\\|function arrayFilter\\\\|function arrayPush\\\\|function restParam\\\\|function getIndexOf\\\\|function isArrayLike\\\\b\\\\|funct"
+  },
+  {
+   "i": 8,
+   "frac": 0.103,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n '1815,1865p' lodash.js; echo ===; sed -n '4125,4160p' lodash.js; echo ===; sed -n '8540,8600p' lodash.js; echo ===; sed -n '4740,4775p' lodash.js; echo ===; sed -n '2255,2290p' lodash.js\", \"description\": \"R"
+  },
+  {
+   "i": 27,
+   "frac": 0.346,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * @private\\n * @param {Array} array The array to inspect.\\n * @param {Array} values The values to exclude.\\n * @returns {Array} Returns the new arr"
+  },
+  {
+   "i": 30,
+   "frac": 0.385,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n\\n /**\\n * The base implementation of `_.isEqual` which su"
+  },
+  {
+   "i": 33,
+   "frac": 0.423,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+  },
+  {
+   "i": 36,
+   "frac": 0.462,
+   "stage": "early",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" return arrayReduce(actions, function(result, action) {\\n return action.func.apply(action.thisArg, arrayPush([result], action.args));\\n }, result);\\"
+  },
+  {
+   "i": 43,
+   "frac": 0.551,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 47,
+   "frac": 0.603,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+  },
+  {
+   "i": 64,
+   "frac": 0.821,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/test/test.js\", \"old_string\": \" /*--------------------------------------------------------------------------*/\\n\\n QUnit.module('lodash.isBoolean');\", \"new_string\": \" /*-------"
+  },
+  {
+   "i": 73,
+   "frac": 0.936,
+   "stage": "late",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nvar _ = require('./lodash.js');\\n// matches-object and matchesProperty shorthands\\nconsole.log(JSON.stringify(_.differenceBy([{x:1,y:2},{x:2,y:1}], [{x:1,y:2}], {x:1})));\\nconsole.log(JSON.stringify(_."
+  },
+  {
+   "i": 76,
+   "frac": 0.974,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Write {\"file_path\": \"/logs/agent/sessions/projects/-root-lodash/memory/MEMORY.md\", \"content\": \"# Memory index\\n\\n- [Hardcoded expect counts in test/test.js](lodash-test-hardcoded-expect-counts.md) \\u2014 adding a public method req"
+  },
+  {
+   "i": 77,
+   "frac": 0.987,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "Done. All five iteratee-aware variants plus `isArrayLikeObject` are implemented and exported, with the full suite passing: **4917 tests, 0 failures** (up from the 4858 baseline) and `jscs` lint clean. ## What was added to `lodash.js` **New "
+  }
+ ]
+}

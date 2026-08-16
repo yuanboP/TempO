@@ -1,0 +1,526 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__jtSVH8n",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 55,
+  "n_edits": 4,
+  "first_edit": 28,
+  "last_edit": 42,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 46,
+    "frac": 0.836,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"python -m compileall -q celery/concurrency/gevent.py t/unit/concurrency/test_gevent.py && (command -v ruff || true) && (command -v flake8 || true) && diff -u <(sed -n '1,220p' celery/concurrency/ge"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__dTyDT49",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 277,
+  "n_edits": 17,
+  "first_edit": 116,
+  "last_edit": 262,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.007,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 99,
+  "n_edits": 5,
+  "first_edit": 12,
+  "last_edit": 37,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.04,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"agent_message\",\"text\":\"I\u2019ll trace the existing codec-discovery helpers and build interfaces, then add the typed lookup with a focused build check.\"}} "
+   },
+   {
+    "i": 39,
+    "frac": 0.394,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_23\",\"type\":\"reasoning\",\"text\":\"**Designing PostgreSQL codec lookup helper**\\n**Planning typed schema-build helper with doc comments**\"}} "
+   },
+   {
+    "i": 47,
+    "frac": 0.475,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_29\",\"type\":\"agent_message\",\"text\":\"I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or regi"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__K9ZhgB8",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 31,
+  "n_edits": 1,
+  "first_edit": 16,
+  "last_edit": 16,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__ciGsbr3",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 89,
+  "n_edits": 1,
+  "first_edit": 38,
+  "last_edit": 38,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 27,
+    "frac": 0.303,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "The timeout path already centralizes the operation-specific reply (`replyToBlockedClientTimedOut`) followed by cleanup (`unblockClient`). I\u2019ll reuse that exact sequence for `CLIENT UNBLOCK`, which preserves list/stream/zset, `WAIT`, and mod"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__W9zYZkP",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 57,
+  "n_edits": 2,
+  "first_edit": 31,
+  "last_edit": 37,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 18,
+    "frac": 0.316,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The failure path is localized: annotations emit `py:class` references, while \u201cspecific\u201d Python-domain lookup filters out objects registered by `py:data` and `py:attribute`. I\u2019m checking the existing fallback conventions and test fixtures so"
+   },
+   {
+    "i": 28,
+    "frac": 0.491,
+    "stage": "plan",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n def test_python_python_use_unqualified_type_names_disabled(app):\\n app.build()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8'"
+   },
+   {
+    "i": 30,
+    "frac": 0.526,
+    "stage": "plan",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n def test_python_python_use_unqualified_type_names_disabled(app):\\n app.build()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8'"
+   },
+   {
+    "i": 33,
+    "frac": 0.579,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "**Clarifying type lookup fallback and search mode behavior**"
+   },
+   {
+    "i": 35,
+    "frac": 0.614,
+    "stage": "late",
+    "cue": "lookup",
+    "text": "**Clarifying type lookup fallback and search mode behavior** **Refining fallback to annotation-generated references**"
+   },
+   {
+    "i": 41,
+    "frac": 0.719,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "The regression now passes: a normal class lookup still wins, and only a failed class lookup falls back to Python data, then attributes. The nitpicky build is warning-free and the signature contains links to both alias anchors. I\u2019m running t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__D2tszor",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 584,
+  "n_edits": 3,
+  "first_edit": 29,
+  "last_edit": 419,
+  "n_hits": 92,
+  "n_shown": 49,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1wtpEXyd6bBbD7DJXZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISgQcKiAEIEBgCKkAXp3XzfdhkawFcfV+Cep6f7OnSVyc+89bm631"
+   },
+   {
+    "i": 6,
+    "frac": 0.01,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1wtpEXyd6bBbD7DJXZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by exploring the repo to understand the codebase state and find the"
+   },
+   {
+    "i": 7,
+    "frac": 0.012,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1wtpEXyd6bBbD7DJXZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01AfnrTpkYPcNL36vNXvj2L6\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 14,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1xRxjCmmNuAaCCgQHx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISwAoKiAEIEBgCKkCmkvq/mA07XuCy7O0OzzoQ/eIylmyH9p95teF"
+   },
+   {
+    "i": 15,
+    "frac": 0.026,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1xRxjCmmNuAaCCgQHx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01M8Jx3MKm8HRmqBMurJSMzi\",\"name\":\"Bash\",\"input\":{\"command\":\"cat /works"
+   },
+   {
+    "i": 26,
+    "frac": 0.045,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1yTUnb7dEatNsQaByx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS6BMKiAEIEBgCKkDeq9mFwBfaESea4ZQ/HyjwgYasohVF3z/TPEJ"
+   },
+   {
+    "i": 27,
+    "frac": 0.046,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1yTUnb7dEatNsQaByx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS0AQKiQEIEBgCKkAZIWoU70B/kU+Dynsk3AWGMhhKJYw1MMe3b03"
+   },
+   {
+    "i": 28,
+    "frac": 0.048,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1yTUnb7dEatNsQaByx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01GLF3YXH37YBn8ukkP4zpLt\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 32,
+    "frac": 0.055,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1zoGSP2Tm3tdAfSBMK\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01AnFv6G1r7eQZHP8YB1QUxG\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 34,
+    "frac": 0.058,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ1zoGSP2Tm3tdAfSBMK\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Vzs2dTSc5DeMKAyqzhfz41\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\""
+   },
+   {
+    "i": 36,
+    "frac": 0.062,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ215NZSwTULR7bpYZt2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01NPo9C4mshVaNuvZNCeP84d\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 40,
+    "frac": 0.068,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ21LHkSLzWshCUPWmKJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISowMKiAEIEBgCKkABKK088ASswyP8gMMScYxTXpcKjt1Ueql2fVY"
+   },
+   {
+    "i": 41,
+    "frac": 0.07,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ21LHkSLzWshCUPWmKJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now the codegen side:\"}],\"stop_reason\":null,\"stop_sequence\":null,\"stop_details"
+   },
+   {
+    "i": 48,
+    "frac": 0.082,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ21yjGKzBspNEs9Nhpu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISlgQKiAEIEBgCKkDxH+155FBBlYOdT3rHgtjQ3AcI+VtbKQ+ggLt"
+   },
+   {
+    "i": 49,
+    "frac": 0.084,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ21yjGKzBspNEs9Nhpu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01YAW9BrqSTD47fGqg8yf1oS\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 55,
+    "frac": 0.094,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ22S7Wr6itADAodYwcE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISgwMKiAEIEBgCKkCop7E+kWpxHjGzUrAkNssRTR89St3X88JsO/d"
+   },
+   {
+    "i": 103,
+    "frac": 0.176,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ22nEEdrp9ff8To5yg5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS/W4KiAEIEBgCKkBXxYUMNb5kYBekILmy/z81r7Uw3DeLjPRx34E"
+   },
+   {
+    "i": 104,
+    "frac": 0.178,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ22nEEdrp9ff8To5yg5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Let me check the existing tests for scoped-slot update behavior to understand "
+   },
+   {
+    "i": 105,
+    "frac": 0.18,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ22nEEdrp9ff8To5yg5\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01GXdheRDjdQHbhbb6K2qCgt\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\"
+   },
+   {
+    "i": 107,
+    "frac": 0.183,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ284HmfJM6FrC7Ytups\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01JNHXy4jMPMEeLT2wpUqbXC\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\""
+   },
+   {
+    "i": 168,
+    "frac": 0.288,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2DYqPjzBLLiTgcMrxE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISghUKiAEIEBgCKkDzk3U5DS8bSKf2Nncz5xNnaSKvKPVcvSCVaub"
+   },
+   {
+    "i": 169,
+    "frac": 0.289,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2DYqPjzBLLiTgcMrxE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Let me check how `genData` handles slotTarget, and what test infrastructure is"
+   },
+   {
+    "i": 174,
+    "frac": 0.298,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2F3HwMC7t8GL3iukF4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISugIKiAEIEBgCKkBstpn0baFAS7+UeL3gGuT8/oot8qzbjScWMKo"
+   },
+   {
+    "i": 175,
+    "frac": 0.3,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2F3HwMC7t8GL3iukF4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_014RVjCraBDzBeRB3sdo9eTD\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 186,
+    "frac": 0.318,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2GVJPzy2KQpcH3TxiC\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS1AQKiAEIEBgCKkCmZEqjif5pEf/khCh0heR5jVpKmFxf16Dot+P"
+   },
+   {
+    "i": 291,
+    "frac": 0.498,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2H1uefeDzVCB1n29Gf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS3/0BCogBCBAYAipAzLIckewII3QY1N8LFtDCSZ6r2T2KbuCVMTs"
+   },
+   {
+    "i": 292,
+    "frac": 0.5,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2H1uefeDzVCB1n29Gf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS9gQKiQEIEBgCKkCSXK/cyPLHV6eYSeimLAN/uMIM5qsYhgcpkxB"
+   },
+   {
+    "i": 293,
+    "frac": 0.502,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2H1uefeDzVCB1n29Gf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01FTRy63gsdSR38dn3uMjjaW\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 295,
+    "frac": 0.505,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2H1uefeDzVCB1n29Gf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_013zKUhVeeBLQaoRaee8WbC9\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\"
+   },
+   {
+    "i": 300,
+    "frac": 0.514,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2VBJ3FbG7VabZnYVBx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIStQcKiAEIEBgCKkD1q8JhVSNwbkM0lG+zgSVU56xv4SVmlt1vdS0"
+   },
+   {
+    "i": 301,
+    "frac": 0.515,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2VBJ3FbG7VabZnYVBx\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01KB6xN61zfJZWosH8kxntUA\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n 205"
+   },
+   {
+    "i": 308,
+    "frac": 0.527,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2Vkz5pAJ7DxXNZ75Nt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISmAsKiAEIEBgCKkAbT9fatsq/CCfBhZjX6mHQiyXT5pvVLV0Sgxr"
+   },
+   {
+    "i": 309,
+    "frac": 0.529,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2Vkz5pAJ7DxXNZ75Nt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS2wcKiQEIEBgCKkCMPNtF3Mke/P9LU+GO0TAvuwvXXmm68p0zKRb"
+   },
+   {
+    "i": 321,
+    "frac": 0.55,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2YM5EiUszm3biGMqR9\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS/AEKiQEIEBgCKkA8o5vGV4n+OCBNmx6s7ZkJSamHMdt2wpcGKeR"
+   },
+   {
+    "i": 329,
+    "frac": 0.563,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2ZhkUPdL2vHaCtaHDZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISjgUKiAEIEBgCKkC4F0xxdraarOXpCK4DTrF56vtS2wknjJ+/kse"
+   },
+   {
+    "i": 330,
+    "frac": 0.565,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2ZhkUPdL2vHaCtaHDZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnwIKiQEIEBgCKkDU+w4Ajq5h8NYkxq5Btxf21zB9R5G0NDnM3Nl"
+   },
+   {
+    "i": 331,
+    "frac": 0.567,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2ZhkUPdL2vHaCtaHDZ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_012ob9qQmoHBFTtEqDzakfQB\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\""
+   },
+   {
+    "i": 422,
+    "frac": 0.723,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2mczp21kQGeKqphyTW\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISpgUKiAEIEBgCKkCu87ZYAfoKuuzHHePqkWOtXS6ZcHWDuswpDWX"
+   },
+   {
+    "i": 423,
+    "frac": 0.724,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2mczp21kQGeKqphyTW\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01K34r3pQKYpZrFqBv2STjD7\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\""
+   },
+   {
+    "i": 466,
+    "frac": 0.798,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2oUgoUFaAtW5riiULj\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISqlsKiAEIEBgCKkBc1foGBxZnifGfDRxIRCoMpvICVFEMKaZhPSZ"
+   },
+   {
+    "i": 467,
+    "frac": 0.8,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2oUgoUFaAtW5riiULj\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now let me check for any other code that iterates over `data.scopedSlots` keys"
+   },
+   {
+    "i": 475,
+    "frac": 0.813,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2tPcbUgEerM5Ukm562\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISygYKiAEIEBgCKkCKO5Wje0oEkEhd9GYXDsGmn6+v8hA2m1zmj9l"
+   },
+   {
+    "i": 476,
+    "frac": 0.815,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2tPcbUgEerM5Ukm562\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIStQIKiQEIEBgCKkDE0zQd0fXRpBvYLWqGjOdFp7GX+c/ceAAgwZv"
+   },
+   {
+    "i": 484,
+    "frac": 0.829,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2vAnENZvLqPsCaDM7o\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuAIKiAEIEBgCKkA47T/pKowjeLh/JJvt91e5jAjg7gX4qt/C9wk"
+   },
+   {
+    "i": 485,
+    "frac": 0.83,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2vAnENZvLqPsCaDM7o\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISqAIKiQEIEBgCKkBQIpOZHM7Hg6TYIqeC3Z//Hd2Zij98TGjEzjN"
+   },
+   {
+    "i": 486,
+    "frac": 0.832,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2vAnENZvLqPsCaDM7o\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018BaoCCQAsveHQof8Gqv1ry\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\""
+   },
+   {
+    "i": 488,
+    "frac": 0.836,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2vg5r5vhbdb9QAf3VJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01J5WVwfJJvPkhEdsEvR8rS8\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\""
+   },
+   {
+    "i": 501,
+    "frac": 0.858,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2xi8vpT389Bns6L4Ws\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvxAKiAEIEBgCKkAhZcACOwruwtPK4eYjXRnyxcvIcEq3jDKFpgY"
+   },
+   {
+    "i": 502,
+    "frac": 0.86,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdQ2xi8vpT389Bns6L4Ws\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISyAIKiQEIEBgCKkD/Uhohd1Je0JInmCcN+Lk2MNqcx2/08mL2C8O"
+   }
+  ]
+ }
+]

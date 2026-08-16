@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__iAUSyeo",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 100,
+ "n_edits": 4,
+ "first_edit": 59,
+ "last_edit": 88,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 34,
+   "frac": 0.34,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Reviewing introspection helper caching**"
+  },
+  {
+   "i": 42,
+   "frac": 0.42,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the existing registry-wide `build.allPgCodecs` set, which already contains the discovered codecs and their PostgreSQL metadata. I\u2019m going to base the lookup on that set so discovery and gather-time caching remain unchanged, while ma"
+  },
+  {
+   "i": 57,
+   "frac": 0.57,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Examining schema hook usage and plugin ordering** **Analyzing plugin hook order and codec availability** **Planning build-time Map cache for helper**"
+  },
+  {
+   "i": 64,
+   "frac": 0.64,
+   "stage": "early",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The helper is now attached to the build object with a `PgCodec` return type. Its lookup uses the complete codec set, requires PostgreSQL metadata, applies `serviceName ?? \"main\"`, and reports the requested `service/schema.type` when absent."
+  },
+  {
+   "i": 80,
+   "frac": 0.8,
+   "stage": "late",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Evaluating helper implementation timing during build phase** **Confirming codec lookup via build.pgCodecs** **Verifying allPgCodecs recursive construction**"
+  },
+  {
+   "i": 91,
+   "frac": 0.91,
+   "stage": "final",
+   "cue": "indexing",
+   "kind": "cost-word",
+   "text": "**Analyzing PgCodecsPlugin codec indexing** **Planning clearer codec error messaging**"
+  },
+  {
+   "i": 99,
+   "frac": 0.99,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Implemented `build.getPgCodecByDatabaseName` with: - Typed `PgCodec` return type - `main` fallback for missing service metadata - Clear missing-type error - Lookup across discovered codecs Verified with: - `yarn workspace graphile-build-pg "
+  }
+ ]
+}

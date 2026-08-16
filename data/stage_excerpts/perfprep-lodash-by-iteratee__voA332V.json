@@ -1,0 +1,182 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__voA332V",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "ultra",
+ "n_items": 163,
+ "n_edits": 29,
+ "first_edit": 39,
+ "last_edit": 153,
+ "n_hits": 21,
+ "n_shown": 21,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.025,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 16,
+   "frac": 0.098,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const calls = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"function SetCache|function cachePush|function cacheIndexOf|function arrayMap|function baseUnary\\\\\\\" lodash.js; sed -n '1550,1705p' lodash.js; sed -n '3330,340"
+  },
+  {
+   "i": 20,
+   "frac": 0.123,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "The repository is a monolithic pre-release Lodash build rather than the later modular source tree. I\u2019ve confirmed the five base methods already centralize the relevant ordering/duplicate semantics, so I\u2019m adapting those internals instead of"
+  },
+  {
+   "i": 38,
+   "frac": 0.233,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- /**\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ /**\\n+ * The base implementation of methods like `_.diffe"
+  },
+  {
+   "i": 39,
+   "frac": 0.239,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ofjYy3twMyykjlQwfRcfOeWX\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 42,
+   "frac": 0.258,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n \\n+ /**\\n+ * The base implementation of methods like `_.intersection`, withou"
+  },
+  {
+   "i": 43,
+   "frac": 0.264,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_3V4c1p0iHVXbyIGtTejjxQsw\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 46,
+   "frac": 0.282,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function basePropertyDeep(path) {\\n return function(object) {\\n return baseGet(object, path);\\n };\\n }\\n \\n+ /**\\n+ * The base implementation of `_.pullAll` and `_.pul"
+  },
+  {
+   "i": 47,
+   "frac": 0.288,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_geNmhLbkUBpcxZa5rVmbofAk\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 52,
+   "frac": 0.319,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function baseWrapperValue(value, actions) {\\n var result = value;\\n if (result instanceof LazyWrapper) {\\n result = result.value();\\n }\\n@@\\n }, result);\\n }\\n \\n+ /**"
+  },
+  {
+   "i": 53,
+   "frac": 0.325,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ZMr31VkGOzsD9kWqxHqY0yhY\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 60,
+   "frac": 0.368,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n * // => [2]\\n */\\n var intersection = restParam(function(arrays) {\\n- var othLength = arrays.length,\\n- othIndex = othLength,\\n- caches = Array(length),\\n- indexOf = g"
+  },
+  {
+   "i": 61,
+   "frac": 0.374,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_o6Qw2cFR0YEQQclH5YV36ROc\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 64,
+   "frac": 0.393,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var union = restParam(function(arrays) {\\n return baseUniq(baseFlatten(arrays, false, true));\\n });\\n \\n+ /**\\n+ * This method is like `_.union` except that it accepts"
+  },
+  {
+   "i": 65,
+   "frac": 0.399,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_f13WS6VNKKQSLcpnrI9aiTdM\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 66,
+   "frac": 0.405,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n * // => [1, 4]\\n */\\n function xor() {\\n- var index = -1,\\n- length = arguments.length;\\n-\\n- while (++index < length) {\\n- var array = arguments[index];\\n- if (isObje"
+  },
+  {
+   "i": 67,
+   "frac": 0.411,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_5HGMNar7x367gwqKwP8iBcUS\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 74,
+   "frac": 0.454,
+   "stage": "early",
+   "cue": "memoize",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_dxtRJ03MQbtMz6q6fC6qNqs3\", \"turn_id\": \"019f8fa7-b134-74c0-ab8d-4a3cdc2ec55b\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 77,
+   "frac": 0.472,
+   "stage": "mid",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "The core implementation and API wiring are now in place. The important internal invariant is preserved: only computed criteria enter membership caches, while result arrays keep the exact original references; `pullAllBy` maintains a parallel"
+  },
+  {
+   "i": 90,
+   "frac": 0.552,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function basePullAll(array, values, iteratee) {\\n var index = -1,\\n indexOf = getIndexOf(),\\n- length = (array && values) ? values.length : 0,\\n+ length = values ? val"
+  },
+  {
+   "i": 94,
+   "frac": 0.577,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const c = await tools.exec_command({cmd:\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\n\\\\nassert.deepStrictEqual(_.differenceBy([1, 2, 3, 4], [2], [3, 4]), [1]);\\\\nassert.deepStrictEqual(_.int"
+  }
+ ]
+}

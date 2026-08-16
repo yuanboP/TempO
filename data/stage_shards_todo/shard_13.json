@@ -1,0 +1,812 @@
+[
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__duXWoUS",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 178,
+  "n_edits": 3,
+  "first_edit": 123,
+  "last_edit": 158,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.129,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific attribute handling**"
+   },
+   {
+    "i": 24,
+    "frac": 0.135,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing Sphinx type alias resolution** **Investigating refspecific attribute handling**"
+   },
+   {
+    "i": 25,
+    "frac": 0.14,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom docutils import nodes\\\\nfrom sphinx import addnodes\\\\nn=addnodes.pending_xref('', refdomain='py', reftype='class', reftarget='X', refspecific=False)\\\\nprint(n.attributes)\\\\nprint(n.hasat"
+   },
+   {
+    "i": 30,
+    "frac": 0.169,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific impact on type xrefs**"
+   },
+   {
+    "i": 31,
+    "frac": 0.174,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific usage rationale**"
+   },
+   {
+    "i": 32,
+    "frac": 0.18,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific impact on type xrefs** **Investigating refspecific usage rationale**"
+   },
+   {
+    "i": 33,
+    "frac": 0.185,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,80p' sphinx/__init__.py\\\\nrg -n \\\\\\\"find_obj\\\\\\\\(\\\\\\\" tests/test_domains/test_domain_py.py sphinx | sed -n '1,200p'\\\\nrg -n \\\\\\\"reftype='class'|reftype=\\\\\\\\\\\\\\\"class\\\\\\\\\\\\\\\"|\\\\\\\\['reftype'\\\\\\\\].*class|refspeci"
+   },
+   {
+    "i": 36,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The failure path is now clear: annotation names are emitted as `py:class` references, while relative-style lookup filters candidates to class/exception objects. That excludes aliases registered by `py:data` and `py:attribute`. I\u2019m checking "
+   },
+   {
+    "i": 51,
+    "frac": 0.287,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"if not matches and type == 'class'\\\\\\\"\\\"},{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"fallback to data\\\\\\\" \\\\\\\"type == 'class'\\\\\\\"\\\"},{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"matches"
+   },
+   {
+    "i": 74,
+    "frac": 0.416,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Planning GitHub PR search optimization**"
+   },
+   {
+    "i": 122,
+    "frac": 0.685,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/conf.py\\n+nitpicky = True\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/index.rst\\n+Type alias cross-refer"
+   },
+   {
+    "i": 139,
+    "frac": 0.781,
+    "stage": "mid",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+   },
+   {
+    "i": 140,
+    "frac": 0.787,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_bOtvrmxpcwKJUTs1oAHyDlGT\", \"turn_id\": \"019f8df4-f4a6-73d3-ab1b-511ffd55251c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__init__.py\\nM "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__K4VRbRY",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 778,
+  "n_edits": 18,
+  "first_edit": 195,
+  "last_edit": 720,
+  "n_hits": 15,
+  "n_shown": 15,
+  "hits": [
+   {
+    "i": 25,
+    "frac": 0.032,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"printf '%s\\\\\\\\n' '--- Style node ---'; sed -n '1,260p' src/compiler/compile/nodes/Style.ts; printf '%s\\\\\\\\n' '--- Attribute node ---'; sed -n '1,360p' src/compiler/compile/nodes/Attribute."
+   },
+   {
+    "i": 28,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '560,735p' src/compiler/compile/render_dom/wrappers/Element/index.ts; printf '\\\\\\\\n--- runtime spread full ---\\\\\\\\n'; sed -n '1,260p' src/runtime/internal/spread.ts; printf '\\\\\\\\n--"
+   },
+   {
+    "i": 52,
+    "frac": 0.067,
+    "stage": "plan",
+    "cue": "duplicating",
+    "kind": "cost-word",
+    "text": "The repository already contains an initial style-directive path, so I\u2019m treating this as a completion/fix pass: I\u2019m checking where that path loses ordering, null/removal, escaping, or custom-property behavior rather than duplicating it."
+   },
+   {
+    "i": 103,
+    "frac": 0.132,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"for d in inline-style-optimized inline-style-optimized-multiple inline-style-unoptimized inline-style-without-updates; do echo ---$d/input; sed -n '1,120p' test/js/samples/$d/input.svelte;"
+   },
+   {
+    "i": 104,
+    "frac": 0.134,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Evaluating style directive optimization**"
+   },
+   {
+    "i": 107,
+    "frac": 0.138,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Evaluating style directive optimization** **Designing conditional style updater logic** **Preserving update order for style directives**"
+   },
+   {
+    "i": 198,
+    "frac": 0.254,
+    "stage": "early",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\n@@\\\\n \\\\tadd_styles(block: Block) {\\\\n+\\\\t\\\\tconst has_spread = this.node.attributes.some(attr => att"
+   },
+   {
+    "i": 199,
+    "frac": 0.256,
+    "stage": "early",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-87fab42b-3b3a-4ddb-8924-dea01c9e67fb\", \"turn_id\": \"019f8f9d-93e8-7f12-929a-3377a35a30b1\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/compile/rend"
+   },
+   {
+    "i": 232,
+    "frac": 0.298,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/parse/state/tag.ts\\\\n@@\\\\n \\\\tlet end = parser.index;\\\\n \\\\n \\\\tparser.allow_whitespace();\\\\n \\\\n \\\\tconst colon_index = name.indexOf(':');\\\\n \\\\tco"
+   },
+   {
+    "i": 553,
+    "frac": 0.711,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Inspecting duplicate conditional statements**"
+   },
+   {
+    "i": 582,
+    "frac": 0.748,
+    "stage": "late",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing dynamic style attribute updates**"
+   },
+   {
+    "i": 585,
+    "frac": 0.752,
+    "stage": "late",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing dynamic style attribute updates** **Verifying style directive update ordering** **Ensuring style directive precedence in SSR spread**"
+   },
+   {
+    "i": 631,
+    "frac": 0.811,
+    "stage": "late",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,280p' src/compiler/compile/nodes/shared/Expression.ts; sed -n '1,220p' src/compiler/compile/render_dom/Block.ts; rg -n \\\\\\\"dynamic_dependencies\\\\\\\\(\\\\\\\" src/compiler/compile | he"
+   },
+   {
+    "i": 648,
+    "frac": 0.833,
+    "stage": "late",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Analyzing style directive static optimization impacts**"
+   },
+   {
+    "i": 650,
+    "frac": 0.835,
+    "stage": "late",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Verifying null style handling in SSR** **Analyzing style directive static optimization impacts** **Confirming mixed style attribute handling in SSR**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__BG9GUZQ",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 380,
+  "n_edits": 9,
+  "first_edit": 93,
+  "last_edit": 327,
+  "n_hits": 21,
+  "n_shown": 21,
+  "hits": [
+   {
+    "i": 35,
+    "frac": 0.092,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"hasDynamicScopedSlot|needsForceUpdate|\\\\\\\\$stable|\\\\\\\\$key|forceUpdate =|contentHashKey|needsKey\\\\\\\" /workspace /tmp /usr/local/lib/node_modules 2>/dev/null | head -300\\\",\\\"w"
+   },
+   {
+    "i": 47,
+    "frac": 0.124,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '520,675p' src/compiler/parser/index.js; rg -n \\\\\\\"emptySlotScopeToken|slotScope\\\\\\\" src/compiler test/unit/modules/compiler | head -150; rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\""
+   },
+   {
+    "i": 73,
+    "frac": 0.192,
+    "stage": "plan",
+    "cue": "$hasnormal",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"currentInstance|setCurrentInstance|proxy:true|fn.proxy|\\\\\\\\$hasNormal\\\\\\\" src flow test || true; sed -n '1,180p' src/core/instance/render-helpers/render-slot.js; sed -n '120,"
+   },
+   {
+    "i": 74,
+    "frac": 0.195,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing normalizeScopedSlots method changes**"
+   },
+   {
+    "i": 75,
+    "frac": 0.197,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Confirming exact normalizeScopedSlots implementation**"
+   },
+   {
+    "i": 77,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing normalizeScopedSlots method changes** **Confirming exact normalizeScopedSlots implementation** **Analyzing scoped slot reactivity with v-if**"
+   },
+   {
+    "i": 92,
+    "frac": 0.242,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\n@@\\n const slotRE = /^v-slot(:|$)|^#/\\n+export const emptySlotScopeToken = `_empty_`\\n@@\\n const slotTarget = getBindingAttr(el, 'slot')\\n if (slotTarg"
+   },
+   {
+    "i": 93,
+    "frac": 0.245,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_fff2wwdUu3RFJSWDm3CYjF23\", \"turn_id\": \"019f9bd4-48f6-79e2-84e4-af6679d0bf3d\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/parser/index.js\\nM /workspa"
+   },
+   {
+    "i": 208,
+    "frac": 0.547,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\n@@\\n res?: Object,\\n hasDynamicKeys?: boolean,\\n contentHashKey?: number\\n-): { [key: string]: Function } {\\n+): any {\\n@@\\n }\\n i"
+   },
+   {
+    "i": 209,
+    "frac": 0.55,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_WCd2SGQNXtmVk1s0qBb74zbr\", \"turn_id\": \"019f9bd4-48f6-79e2-84e4-af6679d0bf3d\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-helpers/resolve"
+   },
+   {
+    "i": 212,
+    "frac": 0.558,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\n@@\\n }\\n if (contentHashKey) {\\n- ;(res: any).$key = contentHashKey\\n+ (res: any).$key = contentHashKey\\n }\\n*** Update File: /wor"
+   },
+   {
+    "i": 213,
+    "frac": 0.561,
+    "stage": "mid",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_BKxTiQ1Y3qsTYSiAvhfk2xjf\", \"turn_id\": \"019f9bd4-48f6-79e2-84e4-af6679d0bf3d\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-helpers/resolve"
+   },
+   {
+    "i": 225,
+    "frac": 0.592,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"2.6 v-slot syntax|if \\\\\\\\(true\\\\\\\\)|NEW_SLOT_SYNTAX\\\\\\\" dist/vue.common.dev.js | head -20; rg -n \\\\\\\"function normalizeScopedSlots|hasDynamicScopedSlot|\\\\\\\\$stable\\\\\\\" dist/v"
+   },
+   {
+    "i": 275,
+    "frac": 0.724,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing slot normalization caching issues**"
+   },
+   {
+    "i": 277,
+    "frac": 0.729,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Inspecting upstream implementation differences** **Analyzing slot normalization caching issues** **Considering manual render function update behavior**"
+   },
+   {
+    "i": 278,
+    "frac": 0.732,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Assessing slot normalization and caching**"
+   },
+   {
+    "i": 281,
+    "frac": 0.739,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Assessing slot normalization and caching** **Tracing slot proxy update conditions** **Analyzing event handler reactivity in slots**"
+   },
+   {
+    "i": 350,
+    "frac": 0.921,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Evaluating slot key reuse in conditional branches**"
+   },
+   {
+    "i": 352,
+    "frac": 0.926,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Analyzing conditional v-if key handling** **Evaluating slot key reuse in conditional branches** **Planning conformity to official Vue behavior**"
+   },
+   {
+    "i": 365,
+    "frac": 0.961,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Confirming component reuse and slot parsing behavior**"
+   },
+   {
+    "i": 367,
+    "frac": 0.966,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Verifying whitespace handling in scoped slots** **Confirming component reuse and slot parsing behavior** **Planning unit tests with Karma and cleanup**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uGVEHR5",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "n_items": 73,
+  "n_edits": 18,
+  "first_edit": 27,
+  "last_edit": 65,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.068,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"scopedSlots\\\\|hasChildren\\\\|needsForceUpdate\\\" /workspace/vue/src/core/instance/lifecycle.js | head; echo ---; grep -n \\\"scopedSlots\\\\|normalizeScopedSlots\\\" /workspace/vue/src/core/instance/render.js\", "
+   },
+   {
+    "i": 16,
+    "frac": 0.219,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"\\\\$stable\\\\|stable\\\" /workspace/vue/src/ | grep -v node_modules | head; echo ===; grep -rln \\\"v-slot\\\" /workspace/vue/test/unit | head; echo ===; grep -n \\\"forceUpdate\\\\|beforeUpdate\\\\|updated\\\" /worksp"
+   },
+   {
+    "i": 19,
+    "frac": 0.26,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"normalizeScopedSlots\\\\|resolveScopedSlots\\\" /workspace/vue/src/ | grep -v node_modules; echo ===; grep -n \\\"ScopedSlotsData\\\" /workspace/vue/flow/*.js; echo ===; grep -rn \\\"updateChildComponent\\\" /works"
+   },
+   {
+    "i": 33,
+    "frac": 0.452,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+   },
+   {
+    "i": 35,
+    "frac": 0.479,
+    "stage": "early",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+   },
+   {
+    "i": 36,
+    "frac": 0.493,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "Now `normalizeScopedSlots` with the caching fast paths:"
+   },
+   {
+    "i": 37,
+    "frac": 0.507,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+   },
+   {
+    "i": 39,
+    "frac": 0.534,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+   },
+   {
+    "i": 40,
+    "frac": 0.548,
+    "stage": "mid",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+   },
+   {
+    "i": 41,
+    "frac": 0.562,
+    "stage": "mid",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 43,
+    "frac": 0.589,
+    "stage": "mid",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\", \"new_string\": \" _u: (\\n scopedSlots: ScopedSlotsData,\\"
+   },
+   {
+    "i": 53,
+    "frac": 0.726,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "One fix \u2014 the v-for test needs index keys so component instances are reused (fresh instances would mask the force-update behavior):"
+   },
+   {
+    "i": 70,
+    "frac": 0.959,
+    "stage": "final",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cp src/core/instance/lifecycle.js /tmp/lifecycle.js.bak && python3 - <<'EOF'\\nimport re\\np = 'src/core/instance/lifecycle.js'\\ns = open(p).read()\\ns = s.replace(\\\"\\\"\\\" const needsForceUpdate = !!(\\n renderChildren"
+   },
+   {
+    "i": 72,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "Done. I implemented the \"stable scoped slots\" optimization in `/workspace/vue` (Vue 2.6.0-beta.1): a child whose scoped slots are provably stable no longer gets `$forceUpdate()`-ed when its parent re-renders for unrelated state, so its `bef"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__yVnfgEg",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 52,
+  "n_edits": 2,
+  "first_edit": 38,
+  "last_edit": 41,
+  "n_hits": 12,
+  "n_shown": 12,
+  "hits": [
+   {
+    "i": 8,
+    "frac": 0.154,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,240p' celery/concurrency/gevent.py\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:10000,max_output_tokens:12000}),\\n tools.exec_command({cmd:\\\"sed -n '1,220p"
+   },
+   {
+    "i": 9,
+    "frac": 0.173,
+    "stage": "plan",
+    "cue": "_make_killable_target",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"python - <<'PY'\\\\nimport celery, gevent\\\\nprint('celery', celery.__version__)\\\\nprint('gevent', gevent.__version__)\\\\nPY\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms"
+   },
+   {
+    "i": 13,
+    "frac": 0.25,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\npool = TaskPool(1)\\\\npool.start()\\\\nstarted = gevent.event.Event()\\\\nfinished = gevent.event"
+   },
+   {
+    "i": 14,
+    "frac": 0.269,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport gevent, traceback\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\npool = TaskPool(1); pool.start(); started=gevent.event.Event()\\\\ndef task(): star"
+   },
+   {
+    "i": 17,
+    "frac": 0.327,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\npool=TaskPool(1); pool.start(); started=gevent.event.Event()\\\\ndef f(): started.set(); gevent.s"
+   },
+   {
+    "i": 27,
+    "frac": 0.519,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"find / -path '*celery/concurrency/gevent.py' -o -path '*celery*5.5*' 2>/dev/null | head -n 30; find /root/.cache /tmp -type f \\\\\\\\( -iname '*celery*.whl' -o -iname 'celery*.tar.gz' \\\\\\\\) 2"
+   },
+   {
+    "i": 29,
+    "frac": 0.558,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery import Celery\\\\nfrom celery.contrib.testing.worker import start_worker\\\\n\\\\napp = Celery('test', broker='memory://', backend='cache+"
+   },
+   {
+    "i": 31,
+    "frac": 0.596,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "The reproduction confirms the root cause: gevent\u2019s normal `Greenlet` result handle has `kill()` but no `terminate()`. The worker already kills the greenlet through `pool.terminate_job`; the later generic result-handle cleanup then dereferen"
+   },
+   {
+    "i": 40,
+    "frac": 0.769,
+    "stage": "late",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/t/unit/worker/test_request.py\\\\n@@\\\\n def test_terminate__pool_ref(self):\\\\n pool = Mock()\\\\n signum = signal.SIGTERM\\\\n job = self.get_request(self.mytask.s(1, "
+   },
+   {
+    "i": 41,
+    "frac": 0.788,
+    "stage": "late",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-ff7d9b22-9fa8-4284-b3ac-a1c0dc10adb7\", \"turn_id\": \"019f8fa7-cf12-7893-9a98-f13743889c6b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/t/unit/worker/test_reques"
+   },
+   {
+    "i": 42,
+    "frac": 0.808,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\".venv/bin/pytest -q t/unit/concurrency/test_gevent.py t/unit/worker/test_request.py\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:30000,max_output_tokens:20000}),\\n t"
+   },
+   {
+    "i": 48,
+    "frac": 0.923,
+    "stage": "final",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"if command -v ruff >/dev/null 2>&1; then ruff check celery/worker/request.py t/unit/worker/test_request.py t/unit/concurrency/test_gevent.py; else .venv/bin/python -m"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__Fyu2nB5",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 229,
+  "n_edits": 9,
+  "first_edit": 140,
+  "last_edit": 226,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 134,
+    "frac": 0.585,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying top-level duplicate rejection and nested update rules**"
+   },
+   {
+    "i": 135,
+    "frac": 0.59,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Refining variable validation and collision checks** **Implementing nested variable override semantics** **Clarifying top-level duplicate rejection and nested update rules**"
+   },
+   {
+    "i": 139,
+    "frac": 0.607,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n class GenerateTemplateAbstractBase(Controller):\\n class Meta(Controller.Meta):\\n pass\\n \\n _meta: Meta # type: ignore\\n \\n- def _process_features"
+   },
+   {
+    "i": 140,
+    "frac": 0.611,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_SQ11BdagUICTv47HGMc533Mz\", \"turn_id\": \"019f8f9d-4b8f-7a30-a70c-52fa98aeb724\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.py\\n\", \"stder"
+   },
+   {
+    "i": 203,
+    "frac": 0.886,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing duplicate choice handling**"
+   },
+   {
+    "i": 205,
+    "frac": 0.895,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying default value type enforcement** **Assessing duplicate choice handling** **Validating empty prompt label allowance**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__kVPbmiu",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 97,
+  "n_edits": 10,
+  "first_edit": 30,
+  "last_edit": 91,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.021,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 27,
+    "frac": 0.278,
+    "stage": "plan",
+    "cue": "lazily",
+    "kind": "cost-word",
+    "text": "The current implementation is still feature-centric, including legacy `features` merging and feature-specific prompt modes. I\u2019m replacing that path with a variable resolver that validates the full variable graph first, resolves prerequisite"
+   },
+   {
+    "i": 29,
+    "frac": 0.299,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, Any]],\\\\n- vars: list[dict[str, Any]],\\\\n- exclude_list: list[str],\\"
+   },
+   {
+    "i": 30,
+    "frac": 0.309,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c74ea356-9514-4c6c-903a-c2b8aa9156ec\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   },
+   {
+    "i": 39,
+    "frac": 0.402,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n class GenerateTemplateAbstractBase(Controller):\\\\n@@\\\\n _meta: Meta # type: ignore\\\\n+\\\\n+ def _process_variables(self, vars: "
+   },
+   {
+    "i": 40,
+    "frac": 0.412,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1bfa1bfb-c85e-4844-8790-7b1ecdcd2c52\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   },
+   {
+    "i": 75,
+    "frac": 0.773,
+    "stage": "late",
+    "cue": "resolved[",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-ed96a5d2-cd67-4a3e-8cc3-62d921171f2b\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   }
+  ]
+ }
+]

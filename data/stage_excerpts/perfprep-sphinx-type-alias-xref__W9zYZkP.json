@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__W9zYZkP",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 61,
+ "n_edits": 2,
+ "first_edit": 33,
+ "last_edit": 39,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 12,
+   "frac": 0.197,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"def resolve_xref|def resolve_any_xref|class PythonDomain|find_obj|PyXRefRole|reftype.*class|py:class\\\\\\\" sphinx/domains/python tests/test_domains/test_domain_py.py tests/test"
+  },
+  {
+   "i": 19,
+   "frac": 0.311,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The failure path is localized: annotations emit `py:class` references, while \u201cspecific\u201d Python-domain lookup filters out objects registered by `py:data` and `py:attribute`. I\u2019m checking the existing fallback conventions and test fixtures so"
+  },
+  {
+   "i": 35,
+   "frac": 0.574,
+   "stage": "mid",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Clarifying type lookup fallback and search mode behavior**"
+  },
+  {
+   "i": 37,
+   "frac": 0.607,
+   "stage": "late",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Clarifying type lookup fallback and search mode behavior** **Refining fallback to annotation-generated references**"
+  },
+  {
+   "i": 38,
+   "frac": 0.623,
+   "stage": "late",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+  },
+  {
+   "i": 39,
+   "frac": 0.639,
+   "stage": "late",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_kUQyP0ZKFXmIQBPtX0ariixp\", \"turn_id\": \"019f90f9-0018-7733-bc02-10023e213c06\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__init__.py\\n\","
+  },
+  {
+   "i": 43,
+   "frac": 0.705,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The regression now passes: a normal class lookup still wins, and only a failed class lookup falls back to Python data, then attributes. The nitpicky build is warning-free and the signature contains links to both alias anchors. I\u2019m running t"
+  }
+ ]
+}

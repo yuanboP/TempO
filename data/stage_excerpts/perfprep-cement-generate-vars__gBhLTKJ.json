@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-cement-generate-vars__gBhLTKJ",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 136,
+ "n_edits": 10,
+ "first_edit": 31,
+ "last_edit": 112,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.029,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 97,
+   "frac": 0.713,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def validate_variables(definitions: Any, nested: bool = False) -> None:\\\\n+ def validate_variables(definitions: Any) -> None:"
+  },
+  {
+   "i": 126,
+   "frac": 0.926,
+   "stage": "final",
+   "cue": "performed",
+   "kind": "cost-word",
+   "text": "The resolver is in place and the legacy key is no longer consulted during generation. I also performed a syntax compilation check; this environment lacks the project\u2019s test dependencies (`pytest`, `PyYAML`, and Jinja2), so I can\u2019t execute t"
+  }
+ ]
+}

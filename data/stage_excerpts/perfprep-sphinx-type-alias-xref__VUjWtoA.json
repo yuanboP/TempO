@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__VUjWtoA",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-terra",
+ "effort": "max",
+ "n_items": 237,
+ "n_edits": 4,
+ "first_edit": 105,
+ "last_edit": 210,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 37,
+   "frac": 0.156,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the annotation parser emits `py:class` references, while aliases can be registered as `py:data` or `py:attribute`. I\u2019m checking the resolver\u2019s context-sensitive lookup so the fix stays limited to annotation links and does not broade"
+  },
+  {
+   "i": 102,
+   "frac": 0.43,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ve confirmed the upstream resolver pattern: it should try `data` and then `attr` only after a `class` lookup fails, which keeps normal class resolution first. I\u2019m adding a focused nitpicky HTML regression fixture for both alias forms befo"
+  },
+  {
+   "i": 104,
+   "frac": 0.439,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/conf.py\\\\n+nitpicky = True\\\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/index.rst\\\\n+Ty"
+  },
+  {
+   "i": 138,
+   "frac": 0.582,
+   "stage": "early",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+  },
+  {
+   "i": 139,
+   "frac": 0.586,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-db1c849b-f967-4eac-9569-8f1ea68f0d21\", \"turn_id\": \"019f8e21-febe-7060-89fe-10abf80599df\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  },
+  {
+   "i": 176,
+   "frac": 0.743,
+   "stage": "late",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing layered test strategy**"
+  },
+  {
+   "i": 209,
+   "frac": 0.882,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n assert app.warning.getvalue() == ''\\\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\\\n- assert '"
+  },
+  {
+   "i": 210,
+   "frac": 0.886,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-0fc2e9f4-929b-4566-b17d-8060530e26fc\", \"turn_id\": \"019f8e21-febe-7060-89fe-10abf80599df\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/tests/test_domains/test_d"
+  },
+  {
+   "i": 212,
+   "frac": 0.895,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Verifying test module execution and file cache status**"
+  }
+ ]
+}

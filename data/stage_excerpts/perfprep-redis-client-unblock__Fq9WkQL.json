@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-redis-client-unblock__Fq9WkQL",
+ "task": "redis-client-unblock",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 153,
+ "n_edits": 3,
+ "first_edit": 36,
+ "last_edit": 58,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 11,
+   "frac": 0.072,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"void unblockClient|unblockClient\\\\\\\\(|blockForKeys|lookupClientById|clientCommand\\\\\\\" src/*.c src/*.h; sed -n '1500,1735p' src/networking.c; sed -n '730,850p' src/server.c\\\",\\\"wo"
+  },
+  {
+   "i": 27,
+   "frac": 0.176,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "The blocking lifecycle already has a single timeout-reply helper covering lists, sorted sets, streams, replica waits, and module blocking commands. I\u2019ll reuse that helper before calling the normal unblock cleanup, which preserves the exact "
+  }
+ ]
+}

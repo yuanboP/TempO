@@ -36,7 +36,7 @@ AGENT = os.environ.get("NODUS_AGENT", "3e43224d-8a1a-4104-9548-51d2f90ea229")
 FAILURES = "data/mined_eval_failures.json"
 READY = "tasks_mined_ready"
 MANIFEST = "data/manifest_eval_stage_fix.jsonl"
-WORKERS = 12
+WORKERS = 8
 
 GOAL = """Make one benchmark task survive the evaluation stage. It already passes
 calibration, so its oracle and both its reference solutions are fine. What fails is
@@ -155,7 +155,7 @@ def dispatch(item):
     archive = pack(os.path.join(READY, task))
     r = subprocess.run(["nodus", "run", "--agent", AGENT, "--prompt", prompt,
                         "--attach", archive],
-                       capture_output=True, text=True, timeout=1200)
+                       capture_output=True, text=True, timeout=5400)
     try:
         d = json.loads(r.stdout)
         return {"task": task, "run_id": d.get("id") or d["run"]["id"]}

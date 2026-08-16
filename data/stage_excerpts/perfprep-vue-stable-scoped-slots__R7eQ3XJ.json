@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__R7eQ3XJ",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-sol",
+ "effort": "high",
+ "n_items": 214,
+ "n_edits": 3,
+ "first_edit": 72,
+ "last_edit": 91,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 24,
+   "frac": 0.112,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"site:github.com/vuejs/vue scopedSlots $stable $key hasDynamicScopedSlot updateChildComponent Vue 2.6\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/vue \\\\\\\"hasDynamicScopedSlot\\\\\\\"\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/"
+  },
+  {
+   "i": 41,
+   "frac": 0.192,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning official resolve-slots lookup**"
+  },
+  {
+   "i": 42,
+   "frac": 0.196,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Analyzing Vue 2.6 resolveScopedSlots helper** **Planning official resolve-slots lookup**"
+  },
+  {
+   "i": 69,
+   "frac": 0.322,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "The key compatibility detail is now clear: compiled templates need a private stability marker, while unmarked objects from hand-written render functions must remain conservatively dynamic. Valueless `v-slot` also needs an internal placehold"
+  },
+  {
+   "i": 71,
+   "frac": 0.332,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/lifecycle.js\\n@@\\n- // determine whether component has slot children\\n- // we need to do this before overwriting $options._renderChildren\\n- const hasChildren = !!"
+  },
+  {
+   "i": 72,
+   "frac": 0.336,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_iRIwQd5cJTe19F1XIBPOGP0o\", \"turn_id\": \"019f8f86-387f-7791-b74a-f22fc90461e3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/lifecycle.js\\nM /works"
+  },
+  {
+   "i": 175,
+   "frac": 0.818,
+   "stage": "final",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nglobal.__WEEX__ = false\\\\nconst { resolveScopedSlots } = require('./src/core/instance/render-helpers/resolve-slots')\\\\nconst { normalizeScopedSlots } = re"
+  }
+ ]
+}

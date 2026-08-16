@@ -1,0 +1,174 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__AEs5kAk",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-sol",
+ "effort": "max",
+ "n_items": 207,
+ "n_edits": 13,
+ "first_edit": 84,
+ "last_edit": 183,
+ "n_hits": 20,
+ "n_shown": 20,
+ "hits": [
+  {
+   "i": 12,
+   "frac": 0.058,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Planning upstream Vue optimization reconstruction** **Analyzing Vue 2.6 scoped slot normalization**"
+  },
+  {
+   "i": 16,
+   "frac": 0.077,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Planning upstream Vue commit replication** **Analyzing Vue scoped slot optimization**"
+  },
+  {
+   "i": 22,
+   "frac": 0.106,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"find / -path '*/vue/src/core/vdom/helpers/normalize-scoped-slots.js' -o -path '*/vue*/src/compiler/codegen/index.js' 2>/dev/null | head -50 rg -n \\\"\\\\\"'$stable|hasDynamicScopedSlot|containsSlotChild|needsForceUpdate\""
+  },
+  {
+   "i": 53,
+   "frac": 0.256,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"head -12 dist/vue.js rg -n \\\"stable scoped|dynamic scoped|force update|slotScopeToken|proxy:true|\\\\\"'$stable|'\"\\\\\"'$key\" README.md src test dist/vue.js | head -200 find . -maxdepth 2 -type f -name '\"'CHANGELOG*' -pri"
+  },
+  {
+   "i": 54,
+   "frac": 0.261,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Analyzing scoped slot update behavior** **Examining scoped slot dependency collection** **Clarifying update optimization for handwritten render functions**"
+  },
+  {
+   "i": 56,
+   "frac": 0.271,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "**Reviewing slots normalization logic** **Validating slot function reuse safety**"
+  },
+  {
+   "i": 57,
+   "frac": 0.275,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "**Reviewing scoped slots reuse issue** **Inspecting slot key generation and dynamic naming** **Confirming dynamic slot target detection**"
+  },
+  {
+   "i": 66,
+   "frac": 0.319,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "**Analyzing vnode reuse issues with v-else components** **Evaluating scoped slot AST child containment logic**"
+  },
+  {
+   "i": 79,
+   "frac": 0.382,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Expanding dynamic slot name tests** **Adding lifecycle optimization tests for slots**"
+  },
+  {
+   "i": 100,
+   "frac": 0.483,
+   "stage": "early",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Addressing stable caching and key logic**"
+  },
+  {
+   "i": 108,
+   "frac": 0.522,
+   "stage": "early",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Analyzing hand render cache normalization issue** **Examining caching inconsistency in hand-rendered slots** **Confirming slot normalization cache assignment method**"
+  },
+  {
+   "i": 109,
+   "frac": 0.527,
+   "stage": "early",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "**Assessing slot normalization stability** **Examining slot proxy reuse limitations** **Planning component runtime testing**"
+  },
+  {
+   "i": 121,
+   "frac": 0.585,
+   "stage": "mid",
+   "cue": "performance",
+   "kind": "cost-word",
+   "text": "**Creating minimal fake DOM with window and document** **Planning event microtask and performance timing**"
+  },
+  {
+   "i": 154,
+   "frac": 0.744,
+   "stage": "late",
+   "cue": "_normalized",
+   "kind": "mechanism",
+   "text": "**Assessing scopedSlots enumeration exposure** **Planning non-enumerable _normalized assignment**"
+  },
+  {
+   "i": 162,
+   "frac": 0.783,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning dynamic scoped slot tests** **Assessing SSR and functional component compatibility** **Evaluating slot caching stability implications**"
+  },
+  {
+   "i": 163,
+   "frac": 0.787,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Improving slot normalization caching strategy** **Refining caching based on slots stability** **Considering normalized object reuse in children**"
+  },
+  {
+   "i": 164,
+   "frac": 0.792,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"normalizeScopedSlots|_normalized|\\\\\"'$stable|'\"\\\\\"'$hasNormal|'\"\\\\\"'$key\" test src | head -200'"
+  },
+  {
+   "i": 174,
+   "frac": 0.841,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"getSlotName\\\\(\\\" src/compiler/parser/index.js rg -n \\\"genScopedSlots\\\\(\\\" src/compiler/codegen/index.js rg -n \\\"normalizeScopedSlots\\\\(\\\" src | cat rg -n \\\"resolveScopedSlots\\\\(\\\" src | cat\""
+  },
+  {
+   "i": 201,
+   "frac": 0.971,
+   "stage": "final",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Assessing handwritten render function compatibility** **Evaluating slot function identity for update optimization** **Reviewing TypeScript baseline type errors**"
+  },
+  {
+   "i": 204,
+   "frac": 0.986,
+   "stage": "final",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"NODE_ENV=test NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE' global.__WEEX__ = false const { resolveScopedSlots } = require('./src/core/instance/render-helpers/resolve-slots') const { normalizeScopedS"
+  }
+ ]
+}

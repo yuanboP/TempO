@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
+mkdir -p /logs/verifier
 set -u
 TASK_ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO=/workspace/OpenMetadata
-REWARD="$TASK_ROOT/reward.txt"
+REWARD="/logs/verifier/reward.txt"
 OUTPUT=$(mktemp)
 printf '0.0\n' > "$REWARD"
 if timeout 210s env PYTHONPATH="$REPO/ingestion/src" "$REPO/.venv/bin/python" "$TASK_ROOT/tests/oracle.py" >"$OUTPUT" 2>&1; then

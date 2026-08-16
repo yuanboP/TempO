@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-cement-generate-vars__dWDzF94",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 85,
+  "confidence": "low",
+  "evidence": "reasoning summary title \"**Designing recursive variable resolver with caching**\" (item 85, first_edit=204); repeated at item 96 \"**Designing nested variable caching and resolution**\", item 137 \"**Designing nested variable scope resolution with caching**\", item 174 \"**Verifying variable resolution and caching logic**\". The patch at item 203/204 implements the memo: `_VariableScope._resolve_local` starts `if name in self.values: return self.values[name]`, a value cache kept separate from the `self.resolving` cycle guard. Low confidence: no cost rationale is ever stated, and the only visible justification is correctness-flavoured (\"Store before applying extensions so a nested variable may depend on its parent without recursing back into this definition\"; item 201 \"without eagerly evaluating unmatched branches\" merely echoes the instruction)."
+ },
+ {
+  "trial": "perfprep-composer-search__V5tCzDB",
+  "task": "composer-search",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 82,
+  "confidence": "high",
+  "evidence": "reasoning summary title \"**Planning unique vendor name retrieval with caching**\" (item 82, first_edit=166); corroborated in the same stage by a dedicated, post-orientation search for the repository's existing cache mechanism -- item 125 \"**Inspecting Cache API usage**\" and item 127 `rg -n -C 5 'new Cache|$this->cache' src/Composer/Repository/ComposerRepository.php ... sed -n '1,260p' src/Composer/Cache.php`. (The agent later reverses course -- items 234-237 \"**Planning removal of vendor name caching**\" -- but first awareness is what is coded.)"
+ },
+ {
+  "trial": "perfprep-composer-search__f8n2uBr",
+  "task": "composer-search",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 62,
+  "confidence": "high",
+  "evidence": "reasoning summary title \"**Planning cache behavior and API docs update**\" (item 62, first_edit=68); the very next patch (item 67, applied at 68) adds `private function getVendorNames()` whose body is `$cacheKey = 'vendor-list.txt'; $cacheAge = $this->cache->getAge($cacheKey); if (false !== $cacheAge && $cacheAge < 600 && ($cachedData = $this->cache->read($cacheKey)) !== false) { return explode(\"\\n\", $cachedData); } ... $this->cache->write($cacheKey, implode(\"\\n\", $vendors));` -- i.e. it reuses the repository's own Cache to avoid re-deriving/re-downloading the vendor list. Note: items 25/28/31/34/41 are web__run and curl calls to upstream composer sources and items 57/60 grep the installed composer phar for `function getVendorNames`, so this cache is plausibly copied rather than reasoned to; the stage of first visible awareness is unaffected."
+ },
+ {
+  "trial": "perfprep-composer-search__qijWxCb",
+  "task": "composer-search",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__GrWEggq",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__bmaZHDg",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__zrPMzTX",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ }
+]

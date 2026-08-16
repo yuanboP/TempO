@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__bmaZHDg",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 78,
+ "n_edits": 2,
+ "first_edit": 58,
+ "last_edit": 72,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.038,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll trace the existing codec-discovery and build-interface code, add the typed lookup at the narrowest integration point, then run the package\u2019s relevant build/tests."
+  },
+  {
+   "i": 10,
+   "frac": 0.128,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"find graphile-build/graphile-build-pg/src -maxdepth 2 -type f -print | sort && rg -n \\\"interface .*Build|type .*Build|pgCodecs|pgRegistry|pgCodecMetaLookup|getPgCodec\\\" graphile-build/graphile-build-pg/src graphile-b"
+  },
+  {
+   "i": 14,
+   "frac": 0.179,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|PgCodecMeta|serviceName|database.*type|namespaceName|schemaName|typeName\\\" src --glob '\"'!**/*.tsbuildinfo'\"'\""
+  },
+  {
+   "i": 57,
+   "frac": 0.731,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The canonical set for this lookup is `build.allPgCodecs`, which includes registry codecs and nested codecs (arrays, domains, ranges, and attribute codecs). I\u2019ll add the helper alongside that set, match `extensions.pg.schemaName`/`name`, def"
+  },
+  {
+   "i": 64,
+   "frac": 0.821,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> /bin/bash -lc 'test -f dist/plugins/PgCodecsPlugin.d.ts && rg -n -C 3 \"getPgCodecByDatabaseName\" dist/plugins/PgCodecsPlugin.d.ts dist/plugins/PgCodecsPlugin.js || true; git diff --no-index /dev/null src/plugins/PgCodecsPlugin.ts >"
+  }
+ ]
+}

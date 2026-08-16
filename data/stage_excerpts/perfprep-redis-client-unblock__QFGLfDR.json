@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-redis-client-unblock__QFGLfDR",
+ "task": "redis-client-unblock",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 37,
+ "n_edits": 6,
+ "first_edit": 9,
+ "last_edit": 34,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.108,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"unblockClient\\\\|replyToBlockedClientTimedOut\\\\|lookupClientByID\\\\|BLOCKED_\\\" src/*.c src/*.h\"}"
+  },
+  {
+   "i": 5,
+   "frac": 0.135,
+   "stage": "plan",
+   "cue": "clients_index",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n 120,215p src/blocked.c; echo ===; sed -n 800,845p src/server.c; echo ===; grep -n \\\"clients_index\\\\|rax\\\\b\\\" src/server.h | head\"}"
+  },
+  {
+   "i": 9,
+   "frac": 0.243,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \"void clientCommand(client *c) {\\n listNode *ln;\\n listIter li;\\n client *client;\\n\", \"new_string\": \"/* Return a client by ID, or NULL if the cl"
+  },
+  {
+   "i": 11,
+   "frac": 0.297,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"setname\\\") && c->argc == 3) {\", \"new_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"unblock\\\") &"
+  },
+  {
+   "i": 14,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/server.h\", \"old_string\": \"sds getAllClientsInfoString(void);\", \"new_string\": \"sds getAllClientsInfoString(void);\\nclient *lookupClientByID(uint64_t id);\"}"
+  },
+  {
+   "i": 27,
+   "frac": 0.73,
+   "stage": "late",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cp -r /app/redis /tmp/redis-pristine 2>/dev/null; cd /tmp/redis-pristine && python3 - <<'EOF'\\nimport re\\np='src/networking.c'; s=open(p).read()\\ns=s.replace('''/* Return a client by ID, or NULL if the client ID i"
+  },
+  {
+   "i": 36,
+   "frac": 0.973,
+   "stage": "final",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "Done. ## Changes **`src/networking.c`** - Added `lookupClientByID()` \u2014 scans `server.clients` for a matching numeric ID (fake clients with fd -1 aren't registered, so they're naturally excluded). - Added the `CLIENT UNBLOCK <id>` branch in "
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__D2tszor",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-fable-5",
+ "effort": "xhigh",
+ "n_items": 70,
+ "n_edits": 17,
+ "first_edit": 32,
+ "last_edit": 61,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 6,
+   "frac": 0.086,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"scopedSlots\\\\|\\\\$forceUpdate\\\\|needsForceUpdate\\\" /workspace/vue/src/core/instance/lifecycle.js\", \"description\": \"Find scoped slot handling in lifecycle.js\"}"
+  },
+  {
+   "i": 9,
+   "frac": 0.129,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"genScopedSlots\\\\|genScopedSlot\\\\b\\\\|scopedSlots\\\" /workspace/vue/src/compiler/codegen/index.js | head; grep -rn \\\"normalizeScopedSlots\\\" /workspace/vue/src --include=*.js\", \"description\": \"Locate genScop"
+  },
+  {
+   "i": 29,
+   "frac": 0.414,
+   "stage": "plan",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"_u(\\\" /workspace/vue/test/unit/modules/compiler/codegen.spec.js | head; echo ---WEEX---; grep -rln \\\"_u(\\\" /workspace/vue/test/weex /workspace/vue/src/platforms/weex 2>/dev/null; echo ---SSR---; grep -n"
+  },
+  {
+   "i": 37,
+   "frac": 0.529,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 38,
+   "frac": 0.543,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 39,
+   "frac": 0.557,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" contentHashKey?: number\\n): { [key: string]: Function } {\", \"new_string\": \" contentHashKey?: number\\n): {"
+  },
+  {
+   "i": 40,
+   "frac": 0.571,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+  },
+  {
+   "i": 42,
+   "frac": 0.6,
+   "stage": "mid",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+  },
+  {
+   "i": 43,
+   "frac": 0.614,
+   "stage": "mid",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 44,
+   "frac": 0.629,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+  },
+  {
+   "i": 47,
+   "frac": 0.671,
+   "stage": "mid",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object) => { [key: string]: Function };\", \"new_string\": \" // resolve s"
+  },
+  {
+   "i": 53,
+   "frac": 0.757,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/test/unit/features/component/component-scoped-slot.spec.js\", \"old_string\": \" it('dynamic slot name', () => {\\n const vm = new Vue({\\n data: {\\n a: 'one',\\n b: 'two'\\n },\\n t"
+  },
+  {
+   "i": 54,
+   "frac": 0.771,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "Now let me check for any other code that iterates over `data.scopedSlots` keys, since `_u` output now carries an enumerable `$stable` property:"
+  }
+ ]
+}

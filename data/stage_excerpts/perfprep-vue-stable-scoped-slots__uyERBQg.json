@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__uyERBQg",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 171,
+ "n_edits": 10,
+ "first_edit": 38,
+ "last_edit": 140,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.041,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg -n \\\\\\\"needsForceUpdate|scopedSlots|hasDynamicScopedSlot\\\\\\\" src test packages 2>/dev/null | head -160\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_t"
+  },
+  {
+   "i": 18,
+   "frac": 0.105,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node -p \\\\\\\"require('./package.json').version\\\\\\\"; sed -n '570,675p' src/compiler/parser/index.js; sed -n '1,130p' flow/vnode.js; rg -n \\\\\\\"v-slot|slotTargetDynamic|slotScope|slot-scop"
+  },
+  {
+   "i": 37,
+   "frac": 0.216,
+   "stage": "plan",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/compiler.js\\\\n@@\\\\n slotTarget?: ?string;\\\\n+ slotTargetDynamic?: boolean;\\\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\\\n@@\\\\n const slotRE "
+  },
+  {
+   "i": 38,
+   "frac": 0.222,
+   "stage": "early",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c2436eb1-d14d-48e7-970b-d17172dd7bf9\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/flow/compiler.js\\nM /workspa"
+  },
+  {
+   "i": 56,
+   "frac": 0.327,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b835151b-8b3e-403f-9aa2-a71917942ba3\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-hel"
+  },
+  {
+   "i": 72,
+   "frac": 0.421,
+   "stage": "mid",
+   "cue": "efficient",
+   "kind": "cost-word",
+   "text": "**Planning efficient unit test runs**"
+  },
+  {
+   "i": 106,
+   "frac": 0.62,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "**Fixing scopedSlots normalization and $stable handling**"
+  },
+  {
+   "i": 108,
+   "frac": 0.632,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "**Fixing scopedSlots normalization and $stable handling** **Adding filter to exclude $-prefixed keys in slot normalization**"
+  },
+  {
+   "i": 120,
+   "frac": 0.702,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refining slot proxy caching and update logic**"
+  },
+  {
+   "i": 122,
+   "frac": 0.713,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Improving slot normalization and proxy handling** **Refining slot proxy caching and update logic** **Assessing scoped-slot force update triggers**"
+  },
+  {
+   "i": 131,
+   "frac": 0.766,
+   "stage": "late",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n ): string {\\\\n- const isDynamic = Object.keys(slots).some(key => {\\\\n+ let needsForceUpdate = el.for || Object.keys(slots).som"
+  },
+  {
+   "i": 132,
+   "frac": 0.772,
+   "stage": "late",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-407980d5-6da5-4d26-a502-50ecf49a3cd4\", \"turn_id\": \"019f90fa-53aa-7930-a258-c0343de9eee4\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/codegen/index.j"
+  },
+  {
+   "i": 147,
+   "frac": 0.86,
+   "stage": "final",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\ntry { console.log(require.resolve('jsdom')) } catch (e) { console.log('no jsdom') }\\\\ntry { console.log(require.resolve('puppeteer')) } catch (e) { console.log('no pu"
+  }
+ ]
+}

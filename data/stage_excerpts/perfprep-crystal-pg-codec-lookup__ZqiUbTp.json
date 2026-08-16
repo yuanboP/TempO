@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__ZqiUbTp",
+ "task": "crystal-pg-codec-lookup",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 33,
+ "n_edits": 3,
+ "first_edit": 22,
+ "last_edit": 27,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 14,
+   "frac": 0.424,
+   "stage": "plan",
+   "cue": "codecbyclassidbydatabasename",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"ByDatabaseName\\\\|byDatabaseName\\\" --include=*.ts --include=*.md graphile-build postgraphile grafast --exclude-dir=node_modules --exclude-dir=dist | grep -v \\\"codecByTypeIdByDatabaseName\\\\|codecByClassId"
+  },
+  {
+   "i": 23,
+   "frac": 0.697,
+   "stage": "early",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\", \"old_string\": \" knownResourceByName.set(resource.name, resource);\\n }\\n }\\n\\n return build;\", \"new_strin"
+  },
+  {
+   "i": 32,
+   "frac": 0.97,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Added the helper in `graphile-build-pg`. **`graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts`** - Declared `getPgCodecByDatabaseName(serviceName, schemaName, typeName): PgCodec` on `GraphileBuild.Build` (alongside the existing"
+  }
+ ]
+}

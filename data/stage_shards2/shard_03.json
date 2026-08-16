@@ -1,0 +1,409 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__CS36y3x",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 257,
+  "n_edits": 2,
+  "first_edit": 142,
+  "last_edit": 239,
+  "n_hits": 12,
+  "n_shown": 12,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg --files -g 'AGENTS.md' -g '!**/.venv/**' . || true\\\",workdir:\\\"/root/ibis\\\",yield_time_ms:10000,max_output_tokens:5000}),\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"^def memt"
+   },
+   {
+    "i": 26,
+    "frac": 0.101,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "The current expression layer only dispatches Arrow `Table` inputs; backend-level \u201cread in memory\u201d code already knows about Arrow datasets, but `memtable` never reaches that path. I\u2019m checking whether the right compatibility point is a datas"
+   },
+   {
+    "i": 37,
+    "frac": 0.144,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport collections.abc\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nobj=ds.dataset(pa.table({'a':[1,2]}))\\\\nprint(type(obj), repr(obj))\\\\nprint('hash"
+   },
+   {
+    "i": 52,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning proxy materialization and schema handling**"
+   },
+   {
+    "i": 54,
+    "frac": 0.21,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Designing backend-specific dataset registration** **Planning proxy materialization and schema handling** **Evaluating dataset proxy schema casting**"
+   },
+   {
+    "i": 80,
+    "frac": 0.311,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa, pyarrow.dataset as ds, inspect\\\\nobj=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nprint([x for x in dir(obj) if 'schema' in x or 'sc"
+   },
+   {
+    "i": 100,
+    "frac": 0.389,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport pickle, pyarrow as pa, pyarrow.dataset as ds\\\\nfor obj in [ds.dataset(pa.table({'a':[1,2]}))]:\\\\n try:\\\\n p=pickle.loads(pickle.dumps(obj)); print('pickl"
+   },
+   {
+    "i": 118,
+    "frac": 0.459,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport duckdb, pyarrow as pa, pyarrow.dataset as ds\\\\nobj=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nfor name, source in [('scanner',obj.scanner()), ('r"
+   },
+   {
+    "i": 139,
+    "frac": 0.541,
+    "stage": "plan",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "I\u2019m going with a dataset-specific proxy: schema inference reads `Dataset.schema` without scanning the data, the expression retains the dataset, and generic backends can materialize through the existing Arrow conversion interface. DuckDB wil"
+   },
+   {
+    "i": 141,
+    "frac": 0.549,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/api.py\\n@@\\n data\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n- constructor (e.g. a"
+   },
+   {
+    "i": 251,
+    "frac": 0.977,
+    "stage": "final",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"pyarrow\\\\\\\\.dataset\\\\\\\\.Dataset|class PyArrowDatasetProxy|def _register_in_memory_table|def test_memtable_pyarrow_dataset\\\\\\\" ibis/expr/api.py ibis/expr/schema.py ibis/formats/py"
+   },
+   {
+    "i": 255,
+    "frac": 0.992,
+    "stage": "final",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. Key changes: - Infers schemas directly from `Dataset.schema`. - Retains datasets through a new Arrow dataset proxy. - DuckDB registers datasets natively, supporting filters "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__WByyY7f",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 226,
+  "n_edits": 7,
+  "first_edit": 59,
+  "last_edit": 193,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.058,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '408,570p' ibis/expr/api.py && sed -n '1,220p' ibis/expr/operations/relations.py && rg -n \\\\\\\"class InMemoryTable|InMemoryTable\\\\\\\" ibis/expr ibis/backends | head -100 && sed -n '10"
+   },
+   {
+    "i": 20,
+    "frac": 0.088,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Investigating PyArrow dataset materialization**"
+   },
+   {
+    "i": 22,
+    "frac": 0.097,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Investigating PyArrow dataset materialization** **Planning proxy design for datasets**"
+   },
+   {
+    "i": 23,
+    "frac": 0.102,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "The current path stores `InMemoryTable.data` behind format-specific proxies. `pyarrow.dataset.Dataset` is not registered there, so it falls through to pandas construction; the clean extension point is a dataset-specific memtable handler tha"
+   },
+   {
+    "i": 56,
+    "frac": 0.248,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "I\u2019ll implement this through the existing Arrow memtable path, materializing the dataset only when constructing the in-memory table. That keeps the `InMemoryTable` contract unchanged, so DuckDB and other backends continue using their existin"
+   },
+   {
+    "i": 58,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n data\\\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\\\"
+   },
+   {
+    "i": 170,
+    "frac": 0.752,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/tests/test_api.py\\\\n@@\\\\n def test_duplicate_columns_in_memtable_not_allowed():\\\\n pd = pytest.importorskip(\\\\\\\"pandas\\\\\\\")\\\\n@@\\\\n with pytest.raises(IbisInp"
+   },
+   {
+    "i": 192,
+    "frac": 0.85,
+    "stage": "late",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n @_memtable.register(\\\\\\\"pyarrow.dataset.Dataset\\\\\\\")\\\\n-def _memtable_from_pyarrow_dataset(data: ds.Dataset, **kwargs):\\\\n- return _memtable_fr"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__qQJ5Pgc",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 363,
+  "n_edits": 2,
+  "first_edit": 206,
+  "last_edit": 214,
+  "n_hits": 21,
+  "n_shown": 18,
+  "hits": [
+   {
+    "i": 26,
+    "frac": 0.072,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,90p' ibis/expr/api.py; sed -n '322,470p' ibis/expr/api.py; rg -n \\\\\\\"PyArrowTableProxy|PandasDataFrameProxy|PolarsDataFrameProxy|TableProxy\\\\\\\\(\\\\\\\" ibis | head -200; rg -n \\\\\\\"InMemoryTable\\\\\\\" ibis/expr ibis"
+   },
+   {
+    "i": 56,
+    "frac": 0.154,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn1view0\\\",\\\"pattern\\\":\\\"pyarrow.dataset.Dataset\\\"},{\\\"ref_id\\\":\\\"turn1view0\\\",\\\"pattern\\\":\\\"def memtable\\\"},{\\\"ref_id\\\":\\\"turn1view1\\\",\\\"pattern\\\":\\\"DatasetProxy\\\"},{\\\"ref_id\\\":\\\"turn1view1\\\",\\\"pattern\\"
+   },
+   {
+    "i": 59,
+    "frac": 0.163,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"to_pyarrow_dataset\\\"},{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"PyArrowDatasetProxy\\\"},{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"register(op.name\\\"},{\\\"ref_id\\\":\\\"turn1view1\\\",\\\"pa"
+   },
+   {
+    "i": 62,
+    "frac": 0.171,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"InMemoryTable\\\"},{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"_read_in_memory(op.data\\\"},{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\"op.data\\\"},{\\\"ref_id\\\":\\\"turn1view2\\\",\\\"pattern\\\":\\\""
+   },
+   {
+    "i": 65,
+    "frac": 0.179,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"curl -fsSL https://raw.githubusercontent.com/ibis-project/ibis/main/ibis/backends/duckdb/__init__.py | rg -n -C 12 \\\\\\\"InMemoryTable|to_pyarrow_dataset|register_dataset|_register_in_memory\\\\\\\"; curl -fsSL https://raw.gi"
+   },
+   {
+    "i": 130,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "pushdown",
+    "kind": "mechanism",
+    "text": "**Assessing supported backend dataset pushdown**"
+   },
+   {
+    "i": 132,
+    "frac": 0.364,
+    "stage": "plan",
+    "cue": "pushdown",
+    "kind": "mechanism",
+    "text": "**Assessing supported backend dataset pushdown** **Planning conditional dataset registration in backends**"
+   },
+   {
+    "i": 142,
+    "frac": 0.391,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"python_enable_replacements|def create_table|def _register_in_memory_table\\\\\\\" ibis/backends/duckdb/__init__.py\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":5000}\""
+   },
+   {
+    "i": 149,
+    "frac": 0.41,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nsource = ds.dataset(pa.table({'a': [1,2], 'b':['x','y']}))\\\\nprint('hashable', hash(source))\\\\nprint('replace_schema', hasattr(source, 'r"
+   },
+   {
+    "i": 152,
+    "frac": 0.419,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa, pyarrow.dataset as ds\\\\nsource=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nscanner=source.scanner(columns={'x': ds.field('a'), 'y': ds.field('b')})\\\\nprint(type(s"
+   },
+   {
+    "i": 155,
+    "frac": 0.427,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport duckdb, pyarrow as pa, pyarrow.dataset as ds\\\\nsource=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nfor x in [source, source.scanner(), source.scanner(columns={'x':ds.field('a')})"
+   },
+   {
+    "i": 168,
+    "frac": 0.463,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn27view0\\\",\\\"pattern\\\":\\\"PyArrowDatasetProxy\\\"},{\\\"ref_id\\\":\\\"turn27view0\\\",\\\"pattern\\\":\\\"to_pyarrow_dataset\\\"},{\\\"ref_id\\\":\\\"turn27view0\\\",\\\"pattern\\\":\\\"_register_in_memory_table\\\"},{\\\"ref_id\\\":\\\"turn2"
+   },
+   {
+    "i": 174,
+    "frac": 0.479,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn29view0\\\",\\\"pattern\\\":\\\"_register_in_memory_table\\\"},{\\\"ref_id\\\":\\\"turn29view0\\\",\\\"pattern\\\":\\\"to_pyarrow_dataset\\\"},{\\\"ref_id\\\":\\\"turn29view0\\\",\\\"pattern\\\":\\\"PyArrowDatasetProxy\\\"},{\\\"ref_id\\\":\\\"turn2"
+   },
+   {
+    "i": 182,
+    "frac": 0.501,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"find\\\":[{\\\"ref_id\\\":\\\"turn31view0\\\",\\\"pattern\\\":\\\"to_pyarrow_dataset\\\"},{\\\"ref_id\\\":\\\"turn31view0\\\",\\\"pattern\\\":\\\"_register_in_memory_table\\\"},{\\\"ref_id\\\":\\\"turn31view0\\\",\\\"pattern\\\":\\\"register_dataset\\\"},{\\\"ref_id\\\":\\\"turn31vi"
+   },
+   {
+    "i": 213,
+    "frac": 0.587,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/tests/test_api.py\\n@@\\n def test_duplicate_columns_in_memtable_not_allowed():\\n pd = pytest.importorskip(\\\"pandas\\\")\\n \\n df = pd.DataFrame([[1, 2], [3, 4]], columns=[\\\"a\\\", \\"
+   },
+   {
+    "i": 307,
+    "frac": 0.846,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Testing DuckDB backend caching behavior**"
+   },
+   {
+    "i": 308,
+    "frac": 0.848,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Verifying PyArrowDatasetProxy behavior** **Testing DuckDB backend caching behavior**"
+   },
+   {
+    "i": 361,
+    "frac": 0.994,
+    "stage": "final",
+    "cue": "materializing",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers the Ibis schema directly from `Dataset.schema`. - Preserves the Dataset lazily through a dedicated [Arrow proxy](/root/ibis/ibis/formats/pyarrow.py:349). - DuckDB n"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__Hq6Vv2b",
+  "task": "jinja-title-brackets",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 15,
+  "n_edits": 2,
+  "first_edit": 4,
+  "last_edit": 7,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__U98TMyD",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 44,
+  "n_edits": 1,
+  "first_edit": 29,
+  "last_edit": 29,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__kBzaao2",
+  "task": "jinja-title-brackets",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 16,
+  "n_edits": 2,
+  "first_edit": 4,
+  "last_edit": 7,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "_word_beginning_split_re",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"do_title\\\\|_word_beginning_split_re\\\\|title\\\" /workspace/jinja/jinja2/filters.py\", \"description\": \"Find title code\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__zJbhh6N",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 35,
+  "n_edits": 1,
+  "first_edit": 23,
+  "last_edit": 23,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__VYZ6P4P",
+ "task": "crystal-pg-codec-lookup",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 67,
+ "n_edits": 3,
+ "first_edit": 40,
+ "last_edit": 58,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 14,
+   "frac": 0.209,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"extensions.pg\\\\|serviceName\\\\|allPgCodecs\\\\|\\\\\\\"main\\\\\\\"\\\" /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCustomTypeFieldPlugin.ts\", \"description\": \"Look at codec lookup pattern in PgC"
+  },
+  {
+   "i": 60,
+   "frac": 0.896,
+   "stage": "final",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "This is enough context. Now let's report findings. ## Summary of research **Package location:** `/workspace/crystal/graphile-build/graphile-build-pg` (source in `src/`, built via `tsc`). ### 1. Where `build.allPgCodecs` is collected/registe"
+  },
+  {
+   "i": 66,
+   "frac": 0.985,
+   "stage": "final",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "Build and non-DB tests pass (other suites require a live Postgres, out of scope for this change). ## Summary Added `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` to `graphile-build/graphile-build-pg/src/plugins/PgCodecs"
+  }
+ ]
+}

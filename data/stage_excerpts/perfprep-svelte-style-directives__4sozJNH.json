@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__4sozJNH",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 114,
+ "n_edits": 5,
+ "first_edit": 64,
+ "last_edit": 101,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 19,
+   "frac": 0.167,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"add_styles\\\\(|add_classes\\\\(|add_directives_in_order\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts sed -n '680,850p' src/compiler/compile/render_dom/wrappers/Element/index.ts rg --files -g '*.md"
+  },
+  {
+   "i": 27,
+   "frac": 0.237,
+   "stage": "plan",
+   "cue": "duplicating",
+   "kind": "cost-word",
+   "text": "The parser and compiler already contain a partial style-directive path, so I\u2019m validating its edge cases rather than duplicating it. The key gap is likely in ordering and serialization around spread/style combinations."
+  },
+  {
+   "i": 33,
+   "frac": 0.289,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> /bin/bash -lc \"sed -n '190,270p' src/runtime/internal/dom.ts sed -n '1,200p' test/runtime/samples/inline-style-directive-spread/_config.js sed -n '1,160p' test/runtime/samples/inline-style-directive-spread/main.svelte sed -n '1,200"
+  },
+  {
+   "i": 56,
+   "frac": 0.491,
+   "stage": "plan",
+   "cue": "unconditional",
+   "kind": "cost-word",
+   "text": "**Refining style expression escaping** **Planning dynamic style directive improvements** **Noticing unconditional static updater output**"
+  }
+ ]
+}

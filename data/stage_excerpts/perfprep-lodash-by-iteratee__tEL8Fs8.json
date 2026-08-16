@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__tEL8Fs8",
+ "task": "lodash-by-iteratee",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 58,
+ "n_edits": 13,
+ "first_edit": 12,
+ "last_edit": 36,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.052,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"baseDifference\\\\|baseIntersection\\\\|baseUniq\\\\|basePullAll\\\\|baseXor\\\\|function pullAll\\\\|function difference\\\\|function intersection\\\\|function union\\\\|function xor\\\\|isArrayLikeObject\\\\|isObjectLike\\\\|"
+  },
+  {
+   "i": 7,
+   "frac": 0.121,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /root/lodash; grep -n \\\"differenceBy\\\\|intersectionBy\\\\|pullAllBy\\\\|unionBy\\\\|xorBy\\\\|isArrayLikeObject\\\" -r test/*.js lodash.js | head -40; echo ==; grep -n \\\"lodash.difference\\\\|lodash.intersection\\\\|lodash.p"
+  },
+  {
+   "i": 12,
+   "frac": 0.207,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array The arr"
+  },
+  {
+   "i": 16,
+   "frac": 0.276,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.isEqual` which supports partial comparisons\", \"new_string\": \" /**\\n * The base implementation of methods like"
+  },
+  {
+   "i": 20,
+   "frac": 0.345,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+  },
+  {
+   "i": 22,
+   "frac": 0.379,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `wrapperValue` which returns the result of\", \"new_string\": \" /**\\n * The base implementation of methods like `_."
+  },
+  {
+   "i": 28,
+   "frac": 0.483,
+   "stage": "late",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 29,
+   "frac": 0.5,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function pull() {\\n var args = arguments,\\n array = args[0];\\n\\n if (!(array && array.length)) {\\n return array;\\n }\\n var index = 0,\\n indexOf = g"
+  },
+  {
+   "i": 34,
+   "frac": 0.586,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+  },
+  {
+   "i": 52,
+   "frac": 0.897,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /root/lodash; python3 - <<'PYEOF'\\np='test/test.js'; s=open(p).read()\\n\\nSEP = \\\" /*--------------------------------------------------------------------------*/\\\\n\\\\n\\\"\\n\\ndifference_by = \\\"\\\"\\\" QUnit.module('l"
+  },
+  {
+   "i": 54,
+   "frac": 0.931,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /root/lodash; python3 - <<'PYEOF'\\np='test/test.js'; s=open(p).read()\\nSEP = \\\" /*--------------------------------------------------------------------------*/\\\\n\\\\n\\\"\\nblocks = {}\\nblocks['difference_by'] = \\\"\\"
+  },
+  {
+   "i": 57,
+   "frac": 0.983,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "Done. All 4926 tests pass and `npm run lint` is clean. ## `lodash.js` **New public methods** (each defined next to its non-`By` counterpart, exported via `lodash.<name> = <name>` so they chain like the rest of the API): - `differenceBy(arra"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__kUFr57g",
+ "task": "celery-gevent-terminate",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 28,
+ "n_edits": 3,
+ "first_edit": 21,
+ "last_edit": 25,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.071,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\\|def terminate\\\" /workspace/celery/celery/concurrency/ /workspace/celery/celery/worker/request.py | head -30\", \"description\": \"Find terminate_job implementations and callers\"}"
+  },
+  {
+   "i": 21,
+   "frac": 0.75,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" def _add_to_pool_map(self, pid, greenlet):\\n self._pool_map[pid] = greenlet\\n greenlet.link(\", \"new_string\": \" def _add_to_"
+  },
+  {
+   "i": 23,
+   "frac": 0.821,
+   "stage": "mid",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/t/unit/concurrency/test_gevent.py\", \"old_string\": \" def test_make_killable_target(self):\", \"new_string\": \" def test_on_apply_returns_terminable_result_handle(self):\\n poo"
+  },
+  {
+   "i": 24,
+   "frac": 0.857,
+   "stage": "late",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "The second no-op assertion in my test is weak \u2014 `terminate_job` always returns `None`. Let me make it actually verify idempotence after the pool-map cleanup runs:"
+  },
+  {
+   "i": 25,
+   "frac": 0.893,
+   "stage": "late",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/t/unit/concurrency/test_gevent.py\", \"old_string\": \" assert greenlet is pool._pool_map[id(greenlet)]\\n greenlet.terminate(15)\\n\\n import gevent\\n gevent.kill.assert_called"
+  },
+  {
+   "i": 27,
+   "frac": 0.964,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "The fix is in place. Here's a summary of what I found and changed. ## The bug `terminate_job` in the gevent pool wasn't the problem \u2014 the crash came from the result handle. When a task is submitted, `Request.execute_using_pool` (`celery/wor"
+  }
+ ]
+}

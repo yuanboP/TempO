@@ -1,0 +1,516 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__nHzDGZX",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 104,
+  "n_edits": 2,
+  "first_edit": 49,
+  "last_edit": 74,
+  "n_hits": 17,
+  "n_shown": 17,
+  "hits": [
+   {
+    "i": 19,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Designing idempotent file handler attachment**"
+   },
+   {
+    "i": 21,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Clarifying logging handler instantiation conditions** **Designing idempotent file handler attachment** **Planning handler addition with error handling**"
+   },
+   {
+    "i": 24,
+    "frac": 0.231,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,240p' tests/conftest.py\\\\nrg -n \\\\\\\"monkeypatch|tmp_path|FileHandler|handlers = \\\\\\\\[\\\\\\\\]|removeHandler|CEMENT_\\\\\\\" tests/utils tests -g '*.py' | sed -n '1,240p'\\\\nhead -n 120 CHANGELOG.md\\\",\\\"workdir\\\":\\\"/ap"
+   },
+   {
+    "i": 29,
+    "frac": 0.279,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning idempotent logging handlers**"
+   },
+   {
+    "i": 32,
+    "frac": 0.308,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning idempotent logging handlers** **Refining handler addition logic** **Planning robust test cleanup**"
+   },
+   {
+    "i": 34,
+    "frac": 0.327,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Testing log handler idempotency and documenting environment vars**"
+   },
+   {
+    "i": 35,
+    "frac": 0.337,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Refactoring handler cleanup and testing logging behavior** **Testing log handler idempotency and documenting environment vars**"
+   },
+   {
+    "i": 36,
+    "frac": 0.346,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "The current logger already gates every emit behind `CEMENT_LOG`/debug logic, so the file destination can be added purely as a second standard-library handler. I\u2019m preserving the existing console handler and its formatter/level, including th"
+   },
+   {
+    "i": 48,
+    "frac": 0.462,
+    "stage": "plan",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/cement/utils/misc.py\\n@@\\n # subsequent log emit would print twice). Only attach when\\n # the backend has no handlers yet.\\n if not self.backend.handlers:\\n self.backend.addHandler(con"
+   },
+   {
+    "i": 49,
+    "frac": 0.471,
+    "stage": "early",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_E0gqCLHSdyl2KLBgLulxCdWm\", \"turn_id\": \"019f8f86-54de-7563-b88d-22963452fd67\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/cement/utils/misc.py\\nM /app/cement/tests/u"
+   },
+   {
+    "i": 73,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/tests/utils/test_misc.py\\n@@\\n misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\\n \\n+ misc.minimal_logger(ns)\\n+ assert len(backend.handlers) == 1\\n+\\n \\n def test_minimal_l"
+   },
+   {
+    "i": 74,
+    "frac": 0.712,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_bKlGRbalDl5ndEtJRbWE7HUG\", \"turn_id\": \"019f8f86-54de-7563-b88d-22963452fd67\", \"stdout\": \"Success. Updated the following files:\\nM /app/cement/tests/utils/test_misc.py\\n\", \"stderr\": \"\", "
+   },
+   {
+    "i": 84,
+    "frac": 0.808,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating FileHandler encoding and logging behavior**"
+   },
+   {
+    "i": 85,
+    "frac": 0.817,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Proposing FileHandler delay=True for safer logging**"
+   },
+   {
+    "i": 86,
+    "frac": 0.827,
+    "stage": "final",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Reviewing handler reuse and test environment isolation**"
+   },
+   {
+    "i": 87,
+    "frac": 0.837,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating FileHandler encoding and logging behavior** **Proposing FileHandler delay=True for safer logging** **Reviewing handler reuse and test environment isolation**"
+   },
+   {
+    "i": 102,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "Implemented optional framework log file output. - `MinimalLogger` now mirrors records to `CEMENT_FRAMEWORK_LOG_FILE` using stdlib `FileHandler`, preserving formatting, levels, console output, and handler idempotency: [misc.py](/app/cement/c"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__d9ryF7z",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 124,
+  "n_edits": 10,
+  "first_edit": 35,
+  "last_edit": 119,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.016,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 34,
+    "frac": 0.274,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, Any]],\\\\n- vars: list[dict[str, Any]],\\\\n- exclude_list: list[str],\\"
+   },
+   {
+    "i": 35,
+    "frac": 0.282,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-395cb525-82bb-4270-b14e-1dc6f260d93f\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   },
+   {
+    "i": 42,
+    "frac": 0.339,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n if typ == 'boolean':\\\\n+ prompt_default = default\\\\n class BoolPrompt(shell.Prompt):\\\\n class Meta:\\\\n- text = f\\\\\\\"{var.get('"
+   },
+   {
+    "i": 46,
+    "frac": 0.371,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-6feebe16-a6da-4a2d-96a6-92ee63af6ec5\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   },
+   {
+    "i": 97,
+    "frac": 0.782,
+    "stage": "late",
+    "cue": "resolved[",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-90d473b5-24c8-4448-8736-4fa18643e102\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__bX5PCqS",
+  "task": "composer-search",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 43,
+  "n_edits": 15,
+  "first_edit": 9,
+  "last_edit": 36,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 42,
+    "frac": 0.977,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "PHPStan isn't installed in this checkout, so I couldn't run static analysis; everything else is verified. ## Changes **`src/Composer/Repository/RepositoryInterface.php`** - Added `SEARCH_VENDOR = 2`. - `search()` contract now documents that"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2wGJtDt",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 92,
+  "n_edits": 2,
+  "first_edit": 64,
+  "last_edit": 76,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.12,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|getCodecFrom(Type|Class)|codecBy(Type|Class)IdByDatabaseName|databaseName|serviceName\\\" src --glob '*.{ts,tsx}'\""
+   },
+   {
+    "i": 26,
+    "frac": 0.283,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecs|allPgCodecs|pgCodecMetaLookup\\\" graphile-build/graphile-build-pg/__tests__ graphile-build/graphile-build-pg --glob '*test*' --glob '\"'!**/dist/**'\"' | head -250\""
+   },
+   {
+    "i": 38,
+    "frac": 0.413,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The helper belongs in `PgCodecsPlugin`\u2019s schema build hook, alongside `allPgCodecs`. I\u2019m checking the codec metadata shape and build lifecycle now so the lookup only uses already-discovered codecs and does not alter gather-time discovery."
+   },
+   {
+    "i": 42,
+    "frac": 0.457,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|build\\\\.pgCodecs|schema\\\\.hooks\\\\.build\\\" graphile-build --glob '*.test.*' --glob '\"'!**/dist/**'\"' | head -250\""
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__ZqiUbTp",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 33,
+  "n_edits": 3,
+  "first_edit": 22,
+  "last_edit": 27,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 14,
+    "frac": 0.424,
+    "stage": "plan",
+    "cue": "codecbyclassidbydatabasename",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"ByDatabaseName\\\\|byDatabaseName\\\" --include=*.ts --include=*.md graphile-build postgraphile grafast --exclude-dir=node_modules --exclude-dir=dist | grep -v \\\"codecByTypeIdByDatabaseName\\\\|codecByClassId"
+   },
+   {
+    "i": 23,
+    "frac": 0.697,
+    "stage": "early",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\", \"old_string\": \" knownResourceByName.set(resource.name, resource);\\n }\\n }\\n\\n return build;\", \"new_strin"
+   },
+   {
+    "i": 32,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Added the helper in `graphile-build-pg`. **`graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts`** - Declared `getPgCodecByDatabaseName(serviceName, schemaName, typeName): PgCodec` on `GraphileBuild.Build` (alongside the existing"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__7CxfXPL",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 67,
+  "n_edits": 3,
+  "first_edit": 33,
+  "last_edit": 41,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,90p' ibis/expr/api.py; sed -n '300,450p' ibis/expr/api.py; rg -n \\\\\\\"class InMemoryTable|InMemoryTable|_memtable\\\\\\\" ibis/expr ibis/backends | head -100\\\",\\\"workdir\\\":\\\"/root/ibi"
+   },
+   {
+    "i": 18,
+    "frac": 0.269,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Planning lazy dataset dispatch and duckdb tests**"
+   },
+   {
+    "i": 19,
+    "frac": 0.284,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Assessing dataset to_table conversion challenges** **Planning lazy dataset dispatch and duckdb tests**"
+   },
+   {
+    "i": 32,
+    "frac": 0.478,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n import pandas as pd\\\\n import polars as pl\\\\n import pyarrow as pa\\\\n+ from pyarrow.dataset import Dataset\\\\n@@\\\\n- A table-like object (`panda"
+   },
+   {
+    "i": 33,
+    "frac": 0.493,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-893b6045-9d92-4b3f-8f40-4c674920140c\", \"turn_id\": \"019f8dca-37ac-7071-96d7-ceb3170dc1a2\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\n\", \"stderr\": \""
+   },
+   {
+    "i": 56,
+    "frac": 0.836,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"command -v ruff || true; command -v pre-commit || true; sed -n '35,60p' ibis/expr/api.py; sed -n '450,500p' ibis/expr/api.py; git diff --no-index /dev/null ibis/expr/api.py | head -5\\\",\\\"w"
+   },
+   {
+    "i": 65,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. Changes: - Dataset inputs are materialized via `Dataset.to_table()` and use the existing Arrow memtable path. - Schema is inferred automatically. - Added schema and DuckDB f"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__jdQ26EE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 201,
+  "n_edits": 3,
+  "first_edit": 89,
+  "last_edit": 147,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '300,485p' ibis/expr/api.py && rg -n \\\\\\\"InMemoryTable|register.*memtable|_register_in_memory|in_memory\\\\\\\" ibis/backends ibis/expr -g '*.py' | head -n 250\\\",\\\"workdir\\\":\\\"/root"
+   },
+   {
+    "i": 32,
+    "frac": 0.159,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy with pyarrow materialization**"
+   },
+   {
+    "i": 34,
+    "frac": 0.169,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy with pyarrow materialization** **Designing dataset handling with schema inference**"
+   },
+   {
+    "i": 56,
+    "frac": 0.279,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./.venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\n\\\\nfor source in [ds.dataset(pa.table({'a':[1,2]})), ds.dataset(pa.table({'a':[1,2]}), format=None)]"
+   },
+   {
+    "i": 59,
+    "frac": 0.294,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"./.venv/bin/pip cache list | rg 'ibis' | head -n 50 || true && find /tmp /root/.cache -type f -iname '*ibis*' 2>/dev/null | head -n 50\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\\":10"
+   },
+   {
+    "i": 80,
+    "frac": 0.398,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "**Confirming dataset handling via to_table()**"
+   },
+   {
+    "i": 81,
+    "frac": 0.403,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "**Exploring custom proxy subclassing** **Confirming dataset handling via to_table()**"
+   },
+   {
+    "i": 88,
+    "frac": 0.438,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n @_memtable.register(\\\\\\\"pyarrow.Table\\\\\\\")\\\\n def _memtable_from_pyarrow_table(\\\\n data: pa.Table,\\\\n@@\\\\n ).to_expr()\\\\n \\\\n \\\\n+@_memtable.re"
+   },
+   {
+    "i": 89,
+    "frac": 0.443,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-a5e133f8-3416-4a85-b523-948337e579c5\", \"turn_id\": \"019f8f9d-064d-74b0-bb1b-88c932c59eb4\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\nM /root/ibis/i"
+   },
+   {
+    "i": 162,
+    "frac": 0.806,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Verifying pyarrow lazy import and dispatch behavior**"
+   },
+   {
+    "i": 163,
+    "frac": 0.811,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Evaluating type hint necessity for data parameters** **Verifying pyarrow lazy import and dispatch behavior**"
+   },
+   {
+    "i": 183,
+    "frac": 0.91,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Testing polars lazy map import timing**"
+   },
+   {
+    "i": 189,
+    "frac": 0.94,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing test cache cleanup necessity**"
+   },
+   {
+    "i": 191,
+    "frac": 0.95,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing test cache cleanup necessity** **Analyzing pyarrow version and test stability**"
+   }
+  ]
+ }
+]

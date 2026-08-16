@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__2WYYqFZ",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 48,
+ "n_edits": 1,
+ "first_edit": 31,
+ "last_edit": 31,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.188,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"class TaskPool|gevent|terminate_job|kill_job|apply_target\\\\\\\" celery tests | head -200\\\",\\\"workdir\\\":\\\"/workspace/celery\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20000}\""
+  },
+  {
+   "i": 10,
+   "frac": 0.208,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,190p' celery/concurrency/gevent.py && sed -n '1,180p' celery/concurrency/eventlet.py && find . -maxdepth 2 -type d | sort | head -80 && rg -n \\\\\\\"concurrency.gevent|test_gevent|terminate_job\\\\\\\" . --glob '*tes"
+  },
+  {
+   "i": 23,
+   "frac": 0.479,
+   "stage": "plan",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"site:github.com/celery/celery gevent terminate AttributeError Greenlet terminate revoke\\\"},{\\\"q\\\":\\\"site:github.com/celery/celery \\\\\\\"_make_killable_target\\\\\\\" \\\\\\\"terminate\\\\\\\" gevent\\\"},{\\\"q\\\":\\\"site:"
+  },
+  {
+   "i": 30,
+   "frac": 0.625,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\n@@\\n import functools\\n+import types\\n from time import monotonic\\n@@\\n greenlet = self._quick_put(apply_timeout if timeout else apply_target,\\n tar"
+  },
+  {
+   "i": 31,
+   "frac": 0.646,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Wouqiy9jdaqGuvjQLPLKgn8c\", \"turn_id\": \"019f8f86-2a7d-7b11-aa72-b360c9ecbcf6\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent.py\\nM /work"
+  },
+  {
+   "i": 37,
+   "frac": 0.771,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "The targeted regression now passes. The returned object remains the exact greenlet result handle, with a no-op `terminate` compatibility method because the actual kill is already performed by `TaskPool.terminate_job`; this prevents the seco"
+  },
+  {
+   "i": 46,
+   "frac": 0.958,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Implemented the focused gevent fix. - Gevent\u2019s returned greenlet now provides a compatible no-op `terminate()` method; actual termination remains handled by `terminate_job`. - `on_apply` still returns the original greenlet result handle. - "
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-cement-generate-vars__g5N3UYt",
+ "task": "cement-generate-vars",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 51,
+ "n_edits": 4,
+ "first_edit": 30,
+ "last_edit": 48,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 30,
+   "frac": 0.588,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Now I have the full picture. Let me implement the new engine in `ext_generate.py`, replacing the `_process_features`/`_generate` pair with a unified typed-variable resolver. Edit {\"replace_all\": false, \"file_path\": \"/workspace/cem"
+  },
+  {
+   "i": 45,
+   "frac": 0.882,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"old_string\": \" chosen_label = ChoicePrompt().prompt() # pragma: nocover # defensive: unreachable\\n return values[labels.index(chosen_label)]"
+  },
+  {
+   "i": 48,
+   "frac": 0.941,
+   "stage": "late",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Now writing all migrated fixtures. Write {\"file_path\": \"/workspace/cement/tests/data/templates/generate/test8/.generate.yml\", \"content\": \"---\\n\\nvariables:\\n\\n- name: app_name\\n prompt: App Name\\n default: myapp\\n\\n- default: true"
+  }
+ ]
+}

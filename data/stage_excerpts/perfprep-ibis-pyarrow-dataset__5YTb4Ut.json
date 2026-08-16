@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__5YTb4Ut",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 76,
+ "n_edits": 3,
+ "first_edit": 30,
+ "last_edit": 62,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.132,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '300,470p' ibis/expr/api.py && rg -n \\\\\\\"class InMemoryTable|InMemoryTable\\\\\\\" ibis/expr ibis/backends | head -100 && sed -n '1650,1710p' ibis/backends/duckdb/__init__.py && sed"
+  },
+  {
+   "i": 29,
+   "frac": 0.382,
+   "stage": "plan",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/schema.py\\\\n@@\\\\n @infer.register(\\\\\\\"pyarrow.Table\\\\\\\")\\\\n def infer_pyarrow_table(table):\\\\n from ibis.formats.pyarrow import PyArrowSchema\\\\n \\\\n return Py"
+  },
+  {
+   "i": 30,
+   "frac": 0.395,
+   "stage": "early",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-7b99f23a-4370-4da6-a831-0105c9f05d54\", \"turn_id\": \"019f90f9-506f-74b3-957e-748c7dc6d53d\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/schema.py\\nM /root/ibi"
+  },
+  {
+   "i": 31,
+   "frac": 0.408,
+   "stage": "early",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "**Planning lazy imports and type checking**"
+  },
+  {
+   "i": 74,
+   "frac": 0.974,
+   "stage": "final",
+   "cue": "materialize",
+   "kind": "cost-word",
+   "text": "Implemented `pyarrow.dataset.Dataset` support in `ibis.memtable`. - Infers the Ibis schema from `dataset.schema`. - Uses a dataset-specific proxy. - DuckDB registers the original dataset directly, enabling filters and aggregations. - Other "
+  }
+ ]
+}

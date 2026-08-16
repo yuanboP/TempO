@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-shapely-split-endpoint__ioa8DAy",
+ "task": "shapely-split-endpoint",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 18,
+ "n_edits": 4,
+ "first_edit": 11,
+ "last_edit": 16,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 16,
+   "frac": 0.889,
+   "stage": "late",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/shapely/CHANGES.txt\", \"old_string\": \"Bug fixes:\\n\\n- Several issues with duplication and order of vertices in ops.substring have\\n been fixed (#1008).\", \"new_string\": \"Bug fixes"
+  },
+  {
+   "i": 17,
+   "frac": 0.944,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "Done. `shapely/ops.py:432` \u2014 `_split_line_with_line` now: ```python if splitter.relate_pattern(line, '1********'): # The lines overlap at some segment (linear intersection of interiors) raise ValueError('Input geometry segment overlaps with"
+  }
+ ]
+}

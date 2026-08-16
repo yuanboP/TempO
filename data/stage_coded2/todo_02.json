@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__PWwgoRU",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "early",
+  "channel": "diff",
+  "item": 34,
+  "confidence": "high",
+  "evidence": "second write (item 34, first_edit=33, last_edit=57) authors PyArrowDatasetProxy whose ERROR_MESSAGE reads \"You are trying to use a PyArrow Dataset with a backend that will require materializing the entire dataset in local memory\", and whose to_pyarrow_dataset docstring says \"Use with backends that can perform pushdowns into dataset scans\"; corroborated at item 42 (mid) `# register the dataset directly so that duckdb can push down filters and projections into the scan` and item 47 \"test ... that pushdown actually reaches the scan\". Plan-stage records 0-32 are orientation only (greps for InMemoryTable / _register_in_memory_table / .data.to_pyarrow bundled with locating the edit sites), no cost framing."
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__B4QbAMd",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__RYvSL2t",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__hhNmQFs",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__6P2xsaP",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": "full log read: no cache/indexOf/perf line anywhere; intersectionBy is hand-rolled with linear indexOf over `seen`/`computed` arrays, bypassing the existing createCache/cacheIndexOf path. Closest candidate is item 54 (plan, message) \"The snapshot already has reusable iteratee and uniqueness machinery ... I'll extend those internals\", but that is a code-reuse/correctness rationale, not cost of its own implementation choice."
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__HvQDCik",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 98,
+  "confidence": "high",
+  "evidence": "reasoning summary title \"**Fixing cache initialization logic**\" (item 98, first_edit=260), in a run of baseIntersection design titles: item 96 \"Refactoring baseIntersection to separate criteria mapping\", item 101 \"Assessing array-like behavior and cache threshold\" (= LARGE_ARRAY_SIZE), item 198 \"Analyzing baseIntersection caching logic\", item 243 \"Replacing custom getIndexOf with cacheIndexOf\", item 257 \"adapting the existing low-level equality, cache, rest-argument ... machinery\". The only earlier mechanism touch (item 23) is a bundled orientation rg listing baseIndexOf/cacheIndexOf alongside getIteratee/isObject, excluded by rule 3 — same stage either way."
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__f5awmKj",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 73,
+  "confidence": "high",
+  "evidence": "reasoning summary title \"**Evaluating iteratee handling and caching**\" (item 73, first_edit=193), immediately after item 72 \"Designing baseDifference with iteratee\" — lodash's internal createCache/cacheIndexOf path, not the npm-cache titles at items 69-71/85-88 or the `cache_integrity` tgz command at item 97. Corroborated at item 130 \"Refining cache and seen handling in intersection\" and item 228 lowering the cache threshold (`values.length >= 120`). Item 18's bundled cacheIndexOf rg is excluded by rule 3; same stage either way."
+ }
+]

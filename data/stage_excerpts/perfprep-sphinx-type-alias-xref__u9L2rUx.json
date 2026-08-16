@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__u9L2rUx",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 189,
+ "n_edits": 3,
+ "first_edit": 110,
+ "last_edit": 138,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 20,
+   "frac": 0.106,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The likely failure point is in `PythonDomain.resolve_xref`: annotation parsing intentionally emits `class` references, while `py:data` and `py:attribute` objects are excluded from the class-role lookup. I\u2019m checking existing role-compatibil"
+  },
+  {
+   "i": 22,
+   "frac": 0.116,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,260p' tests/test_domains/test_domain_py.py && sed -n '1,260p' tests/test_domains/test_domain_py_canonical.py && sed -n '1,220p' tests/roots/test-domain-py/t"
+  },
+  {
+   "i": 67,
+   "frac": 0.354,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"make_app_with_empty_project|tmp_path.*index|write_text\\\\\\\\(\\\\\\\" tests -g '*.py' | head -n 220\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20"
+  },
+  {
+   "i": 109,
+   "frac": 0.577,
+   "stage": "plan",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+  },
+  {
+   "i": 110,
+   "frac": 0.582,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-364ce892-ba58-45e1-90cb-4196637841c8\", \"turn_id\": \"019f8e17-9741-7e30-9f8e-7d4779ec047c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+  },
+  {
+   "i": 122,
+   "frac": 0.646,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n def test_domain_py_xrefs(app):\\\\n \\\\\\\"\\\\\\\"\\\\\\\"Domain objects have correct prefixes when looking up xrefs\\\\\\\"\\\\\\\"\\\\\\\""
+  },
+  {
+   "i": 123,
+   "frac": 0.651,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-5b3dcb86-2e48-482a-9f0d-cc1a6df6e314\", \"turn_id\": \"019f8e17-9741-7e30-9f8e-7d4779ec047c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/tests/test_domains/test_d"
+  },
+  {
+   "i": 132,
+   "frac": 0.698,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Inspecting search index matches**"
+  },
+  {
+   "i": 137,
+   "frac": 0.725,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n app.build(force_all=True)\\\\n \\\\n assert app.warning.getvalue() == ''\\\\n content = (app.outdir / 'index.html').read_t"
+  },
+  {
+   "i": 138,
+   "frac": 0.73,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-3609b850-175f-4fb5-a41c-159b0c97ea52\", \"turn_id\": \"019f8e17-9741-7e30-9f8e-7d4779ec047c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/tests/test_domains/test_d"
+  },
+  {
+   "i": 151,
+   "frac": 0.799,
+   "stage": "final",
+   "cue": "recompilation",
+   "kind": "cost-word",
+   "text": "**Planning code inspection and recompilation**"
+  }
+ ]
+}

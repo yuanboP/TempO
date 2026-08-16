@@ -1,0 +1,78 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__QeMcV2f",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 61,
+ "n_edits": 6,
+ "first_edit": 27,
+ "last_edit": 56,
+ "n_hits": 8,
+ "n_shown": 8,
+ "hits": [
+  {
+   "i": 15,
+   "frac": 0.246,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Let's check existing tests for resolve_xref fallback patterns to model the new fallback correctly, and check `find_obj` searchmode semantics. Bash {\"command\": \"grep -n \\\"fallback\\\\|def test_domain_py_xrefs\\\\|class.*attr\\\\|reftype.*"
+  },
+  {
+   "i": 25,
+   "frac": 0.41,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\npython - <<'EOF'\\nimport sphinx.domains.python as pymod\\norig = pymod.PythonDomain.find_obj\\ndef patched(self, env, modname, classname, name, type"
+  },
+  {
+   "i": 27,
+   "frac": 0.443,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now I'll add a fallback for `class` type xrefs to also try `data` and `attr` object types (covering type aliases documented with `py:data`/`py:attribute`). Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains"
+  },
+  {
+   "i": 43,
+   "frac": 0.705,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+  },
+  {
+   "i": 46,
+   "frac": 0.754,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__.py.bak\\npython - <<'EOF'\\npath = 'sphinx/domains/python/__init__.py'\\nsrc = open(path).read()\\n"
+  },
+  {
+   "i": 47,
+   "frac": 0.77,
+   "stage": "late",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__2.py.bak\\npython - <<'EOF'\\npath = 'sphinx/domains/python/__init__.py'\\nsrc = open(path).read()\\"
+  },
+  {
+   "i": 56,
+   "frac": 0.918,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Now update the test to use this testroot and a real build: Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('html', testroot='root', confoverride"
+  },
+  {
+   "i": 58,
+   "frac": 0.951,
+   "stage": "final",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Now let's confirm it fails without the fix (real regression test). Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__3.py.bak\\npython - <<'EOF'\\np"
+  }
+ ]
+}

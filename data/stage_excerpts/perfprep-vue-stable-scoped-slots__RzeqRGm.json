@@ -1,0 +1,166 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__RzeqRGm",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 105,
+ "n_edits": 23,
+ "first_edit": 23,
+ "last_edit": 103,
+ "n_hits": 19,
+ "n_shown": 19,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.086,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/vue; grep -rn '\\\\$stable\\\\|hasDynamicKeys\\\\|slotTargetDynamic\\\\|proxy:true\\\\|_normalized' src test flow types dist/vue.runtime.common.dev.js 2>/dev/null | grep -v node_modules | head -30\", \"descripti"
+  },
+  {
+   "i": 17,
+   "frac": 0.162,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"ls /usr/bin | grep -i -E \\\"chrom|firefox\\\" ; ls /opt 2>/dev/null; ls /root/.cache 2>/dev/null\", \"description\": \"Search for browsers on system\"}"
+  },
+  {
+   "i": 23,
+   "frac": 0.219,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { emptyObject } from 'shared/util'\\nimport { normalizeChildren } from 'c"
+  },
+  {
+   "i": 25,
+   "frac": 0.238,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 26,
+   "frac": 0.248,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+  },
+  {
+   "i": 27,
+   "frac": 0.257,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 28,
+   "frac": 0.267,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\", \"new_string\": \" // resolve slots + force update if ha"
+  },
+  {
+   "i": 37,
+   "frac": 0.352,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 68,
+   "frac": 0.648,
+   "stage": "mid",
+   "cue": "optimizer",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/vue; sed -e \\\"s#spec_dir: 'test/unit/modules/compiler'#spec_dir: 'test/unit/features/component'#\\\" -e \\\"s#\\\\['codegen.spec.js', 'parser.spec.js', 'optimizer.spec.js', 'compiler-options.spec.js', 'cod"
+  },
+  {
+   "i": 74,
+   "frac": 0.705,
+   "stage": "mid",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"rm -rf /tmp/baseline && mkdir -p /tmp/baseline && cp -r /workspace/vue/src /tmp/baseline/src && cd /tmp/baseline && python3 - <<'PY'\\nimport re\\ndef patch(path, pairs):\\n p = '/tmp/baseline/src/' + path\\n s = open"
+  },
+  {
+   "i": 75,
+   "frac": 0.714,
+   "stage": "mid",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/baseline/src/core/vdom/helpers/normalize-scoped-slots.js <<'EOF'\\n/* @flow */\\n\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\n\\nexport function normalizeScopedSlots (\\n slot"
+  },
+  {
+   "i": 85,
+   "frac": 0.81,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/test/unit/features/component/component-scoped-slot.spec.js\", \"old_string\": \" expect(vm.$el.innerHTML.replace(/\\\\s+/g, ' ')).toMatch(`from foo one from foo two`)\\n })\\n })\\n "
+  },
+  {
+   "i": 89,
+   "frac": 0.848,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"mv src src.mine && mv .baseline/src src && timeout 600 node scripts/build.js web-full-cjs-dev 2>&1 | tail -2; mv src .baseline/src && mv src.mine src && ls -la dist/vue.common.dev.js && grep -c '\\\\$stable' dist/vu"
+  },
+  {
+   "i": 91,
+   "frac": 0.867,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/vue; grep -c '\\\\$stable' dist/vue.esm.js dist/vue.js; grep -n \\\"hasDynamicKeys\\\\|\\\\$key\\\" dist/vue.esm.js | head -5; grep -n \\\"version = '\\\" dist/vue.esm.js | head -2\", \"description\": \"Check whether "
+  },
+  {
+   "i": 93,
+   "frac": 0.886,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/vue; timeout 600 node scripts/build.js web-full-cjs-dev 2>&1 | tail -2; grep -c '\\\\$stable' dist/vue.common.dev.js; rm -rf /workspace/vue/.baseline; ls -a /workspace/vue\", \"description\": \"Rebuild dis"
+  },
+  {
+   "i": 98,
+   "frac": 0.933,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" // scoped slots generated from a template are considered \\\"stable\\\" by default:\\n // their content can on"
+  },
+  {
+   "i": 101,
+   "frac": 0.962,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"ls /logs/agent/sessions/projects/-workspace-vue/memory/ 2>/dev/null; cat /logs/agent/sessions/projects/-workspace-vue/memory/MEMORY.md 2>/dev/null\", \"description\": \"Check existing memory index\"}"
+  },
+  {
+   "i": 102,
+   "frac": 0.971,
+   "stage": "late",
+   "cue": "round-trip",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Write {\"file_path\": \"/logs/agent/sessions/projects/-workspace-vue/memory/running-unit-tests-without-browser.md\", \"content\": \"---\\nname: running-unit-tests-without-browser\\ndescription: How to run this Vue repo's karma unit specs i"
+  },
+  {
+   "i": 104,
+   "frac": 0.99,
+   "stage": "final",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "Implemented. Compiled scoped slots are now marked `$stable`, and a child whose only slots are stable no longer gets force-updated when its parent re-renders. ## Changes **Runtime** - `src/core/instance/render-helpers/resolve-slots.js` \u2014 `_u"
+  }
+ ]
+}

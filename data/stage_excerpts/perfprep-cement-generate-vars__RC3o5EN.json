@@ -1,0 +1,150 @@
+{
+ "trial": "perfprep-cement-generate-vars__RC3o5EN",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 221,
+ "n_edits": 15,
+ "first_edit": 56,
+ "last_edit": 210,
+ "n_hits": 17,
+ "n_shown": 17,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.018,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 52,
+   "frac": 0.235,
+   "stage": "plan",
+   "cue": "memoized",
+   "kind": "mechanism",
+   "text": "**Implementing memoized prerequisite resolution**"
+  },
+  {
+   "i": 54,
+   "frac": 0.244,
+   "stage": "plan",
+   "cue": "memoized",
+   "kind": "mechanism",
+   "text": "**Implementing memoized prerequisite resolution** **Validating prompt and condition schemas**"
+  },
+  {
+   "i": 55,
+   "frac": 0.249,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n class GenerateTemplateAbstractBase(Controller):\\n@@\\n- def _process_features(self,\\n- features: list[dict[str, Any]],\\n- vars: list[dict[str, Any"
+  },
+  {
+   "i": 59,
+   "frac": 0.267,
+   "stage": "early",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"The legacy feature processor has been replaced with a validated, lazy variable resolver. Next I\\u2019m exercising it against the existing suite, then I\\u2019ll migrate stale fixtures and add coverage for the exa"
+  },
+  {
+   "i": 90,
+   "frac": 0.407,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\n@@\\n- with raises(ValueError, match='Required feature config key missing: name'):\\n+ with raises(ValueError, match='Required variable config key m"
+  },
+  {
+   "i": 98,
+   "frac": 0.443,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Designing duplicate handling parameters**"
+  },
+  {
+   "i": 100,
+   "frac": 0.452,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n- def validate_var(raw_var: Any) -> None:\\n+ def validate_var(raw_var: Any, nested: bool = False) -> None:\\n@@\\n if not isinstance(name, str) or n"
+  },
+  {
+   "i": 101,
+   "frac": 0.457,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_cVJ0O4VrUWEdaw9PkPHcwDwM\", \"turn_id\": \"019f90f8-e62e-76e3-b1b3-2f6f3541f9ab\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.py\\n\", \"stder"
+  },
+  {
+   "i": 123,
+   "frac": 0.557,
+   "stage": "mid",
+   "cue": "_resolve",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Add File: /workspace/cement/tests/data/templates/generate/test33/.generate.yml\\n+---\\n+\\n+variables:\\n+ - name: dependent\\n+ prompt: false\\n+ default: fallback\\n+ requires:\\n+ selector:\\n+ regex: '^beta'\\n+ ex"
+  },
+  {
+   "i": 124,
+   "frac": 0.561,
+   "stage": "mid",
+   "cue": "_resolve",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_kNx6rNBegQLwCtdfHQ4c85RL\", \"turn_id\": \"019f90f8-e62e-76e3-b1b3-2f6f3541f9ab\", \"stdout\": \"Success. Updated the following files:\\nA /workspace/cement/tests/data/templates/generate/test33/"
+  },
+  {
+   "i": 138,
+   "frac": 0.624,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Handling duplicate variables and nested prerequisites**"
+  },
+  {
+   "i": 139,
+   "frac": 0.629,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Fixing type annotations and config validation** **Refining default handling and validation logic** **Handling duplicate variables and nested prerequisites**"
+  },
+  {
+   "i": 185,
+   "frac": 0.837,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_fX4lLMJflj36o6RAD7iMnBLd\", \"turn_id\": \"019f90f8-e62e-76e3-b1b3-2f6f3541f9ab\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.py\\n\", \"stder"
+  },
+  {
+   "i": 190,
+   "frac": 0.86,
+   "stage": "late",
+   "cue": "_resolve",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n- elif isinstance(condition, (dict, list)):\\n- raise ValueError(\\n- f\\\"{context} must be a scalar, list, or regex condition\\\")\\n-\\n def validate_l"
+  },
+  {
+   "i": 191,
+   "frac": 0.864,
+   "stage": "late",
+   "cue": "_resolve",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_nfopda10eJQt7KDrzF6tJUxU\", \"turn_id\": \"019f90f8-e62e-76e3-b1b3-2f6f3541f9ab\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.py\\nM /worksp"
+  },
+  {
+   "i": 216,
+   "frac": 0.977,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Implementation, fixture migration, demo update, and focused verification are complete. The extension-specific suite passes with complete module coverage; bytecode compilation also succeeds. Ruff/mypy binaries we"
+  }
+ ]
+}

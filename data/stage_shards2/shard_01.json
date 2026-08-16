@@ -1,0 +1,508 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__tGn7DRs",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 200,
+  "n_edits": 4,
+  "first_edit": 95,
+  "last_edit": 131,
+  "n_hits": 28,
+  "n_shown": 26,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.035,
+    "stage": "plan",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the current `MinimalLogger` setup and its tests, then add the file handler without changing the existing enable/disable gates. I\u2019ll also run the focused test suite and check for handler duplication or resource leaks."
+   },
+   {
+    "i": 14,
+    "frac": 0.07,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning idempotent file handler integration**"
+   },
+   {
+    "i": 15,
+    "frac": 0.075,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Assessing logger initialization and file handler addition** **Planning idempotent file handler integration**"
+   },
+   {
+    "i": 16,
+    "frac": 0.08,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "The current logger has one shared backend per namespace and an idempotency guard built around a single console handler. I\u2019m checking how the environment switches are applied over an app lifecycle so the new file handler follows those exact "
+   },
+   {
+    "i": 18,
+    "frac": 0.09,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"git status --short && sed -n '600,850p' cement/core/foundation.py && sed -n '130,260p' tests/core/test_foundation.py && sed -n '1,240p' pyproject.toml && rg -n \\\\\\\"tmp_path|FileHandler|capfd|capsys|monkeypatch.setenv|pa"
+   },
+   {
+    "i": 21,
+    "frac": 0.105,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"ls -la /app/cement | sed -n '1,100p'; find /app/cement -maxdepth 2 -name .git -type d -print; sed -n '600,850p' cement/core/foundation.py; sed -n '130,260p' tests/core/test_foundation.py; sed -n '1,260p' pyproject.toml;"
+   },
+   {
+    "i": 27,
+    "frac": 0.135,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning idempotent logger handler additions**"
+   },
+   {
+    "i": 28,
+    "frac": 0.14,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating delayed FileHandler usage**"
+   },
+   {
+    "i": 29,
+    "frac": 0.145,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Analyzing logger handler identity challenges** **Planning idempotent logger handler additions** **Evaluating delayed FileHandler usage**"
+   },
+   {
+    "i": 33,
+    "frac": 0.165,
+    "stage": "plan",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,280p' tests/conftest.py 2>/dev/null || true; rg -n \\\\\\\"backend.handlers|logging.shutdown|loggerDict|CEMENT_\\\\\\\" tests/conftest.py tests | head -240; find . -maxdepth 3 -type f \\\\\\\\( -name 'AGENTS.md' -o -name "
+   },
+   {
+    "i": 88,
+    "frac": 0.44,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Verifying FileHandler error handling**"
+   },
+   {
+    "i": 89,
+    "frac": 0.445,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating logger subclass necessity** **Deciding on handler subclass for unique naming** **Verifying FileHandler error handling**"
+   },
+   {
+    "i": 92,
+    "frac": 0.46,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "I\u2019m implementing the file destination as a standard-library `FileHandler` in append mode, tagged by a private handler subtype so repeated construction stays idempotent. It will be delayed until an actual enabled record is emitted, which pre"
+   },
+   {
+    "i": 94,
+    "frac": 0.47,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/cement/utils/misc.py\\n@@\\n def wrap(text: str,\\n width: int = 77,\\n indent: str = '',\\n long_words: bool = False,\\n hyphens: bool = False) -> str:\\n@@\\n return wrapper.fill(text)\\n \\n "
+   },
+   {
+    "i": 106,
+    "frac": 0.53,
+    "stage": "early",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Patching argv for idempotency testing**"
+   },
+   {
+    "i": 107,
+    "frac": 0.535,
+    "stage": "mid",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Refining handler removal tests** **Implementing environment path switch test** **Patching argv for idempotency testing**"
+   },
+   {
+    "i": 112,
+    "frac": 0.56,
+    "stage": "mid",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Refactoring test to use logging.FileHandler**"
+   },
+   {
+    "i": 114,
+    "frac": 0.57,
+    "stage": "mid",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/tests/utils/test_misc.py\\n@@\\n old_file_handler = next(\\n handler for handler in backend.handlers\\n- if isinstance(handler, misc._FrameworkFileHandler)\\n+ if isinstance(handler, loggin"
+   },
+   {
+    "i": 149,
+    "frac": 0.745,
+    "stage": "final",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Reviewing file handler idempotency check**"
+   },
+   {
+    "i": 150,
+    "frac": 0.75,
+    "stage": "final",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Auditing logging test implementation** **Evaluating file handler creation behavior** **Reviewing file handler idempotency check**"
+   },
+   {
+    "i": 170,
+    "frac": 0.85,
+    "stage": "final",
+    "cue": "caches",
+    "kind": "cost-word",
+    "text": "**Planning cleanup of test caches and artifacts**"
+   },
+   {
+    "i": 171,
+    "frac": 0.855,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Defining precise cache and coverage removal commands**"
+   },
+   {
+    "i": 172,
+    "frac": 0.86,
+    "stage": "final",
+    "cue": "caches",
+    "kind": "cost-word",
+    "text": "**Planning cleanup of test caches and artifacts** **Defining precise cache and coverage removal commands**"
+   },
+   {
+    "i": 192,
+    "frac": 0.96,
+    "stage": "final",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Evaluating logging handler duplication risks**"
+   },
+   {
+    "i": 194,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Assessing file handler attachment logic** **Evaluating logging handler duplication risks** **Considering shared file handler optimization**"
+   },
+   {
+    "i": 198,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "Implemented optional framework file logging. - [misc.py](/app/cement/cement/utils/misc.py:181) now appends enabled records to `CEMENT_FRAMEWORK_LOG_FILE` in UTF-8 while retaining console output. - File handlers are idempotent and safely rep"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__7YCsYSC",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 263,
+  "n_edits": 14,
+  "first_edit": 99,
+  "last_edit": 234,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 38,
+    "frac": 0.144,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing variable scope and duplicate validation**"
+   },
+   {
+    "i": 41,
+    "frac": 0.156,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing variable scope and duplicate validation** **Designing comprehensive variable validation rules** **Refining string type and default handling**"
+   },
+   {
+    "i": 63,
+    "frac": 0.24,
+    "stage": "plan",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "**Defining top-level prerequisites and allowing nested duplicates**"
+   },
+   {
+    "i": 66,
+    "frac": 0.251,
+    "stage": "plan",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "**Defining top-level prerequisites and allowing nested duplicates** **Validating extend rule structure and nested variable constraints** **Enforcing choice value rules and regex validation**"
+   },
+   {
+    "i": 68,
+    "frac": 0.259,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Enforcing duplicate choice value and label rejection**"
+   },
+   {
+    "i": 70,
+    "frac": 0.266,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Refining choice and default value validation** **Enforcing duplicate choice value and label rejection** **Requiring boolean defaults and refining prompt behavior**"
+   },
+   {
+    "i": 137,
+    "frac": 0.521,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Evaluating duplicate choice value handling**"
+   },
+   {
+    "i": 138,
+    "frac": 0.525,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Planning comprehensive test coverage** **Reviewing advanced semantic validation issues** **Evaluating duplicate choice value handling**"
+   },
+   {
+    "i": 161,
+    "frac": 0.612,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\n@@\\n from unittest.mock import patch\\n \\n from cement import Controller, TestApp\\n+from cement.ext.ext_generate import GenerateTemplateAbstractBas"
+   },
+   {
+    "i": 163,
+    "frac": 0.62,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Fixing default index bug**"
+   },
+   {
+    "i": 165,
+    "frac": 0.627,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n values = [item[0] for item in items]\\n labels = [item[1] for item in items]\\n- default_label = labels[values.index(default)]\\n+ default_number = "
+   },
+   {
+    "i": 257,
+    "frac": 0.977,
+    "stage": "final",
+    "cue": "cached",
+    "kind": "cost-word",
+    "text": "**Searching cached ruff linter**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__NzA3ueo",
+  "task": "cement-generate-vars",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 50,
+  "n_edits": 5,
+  "first_edit": 22,
+  "last_edit": 48,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 21,
+    "frac": 0.42,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /workspace/cement && python3 - <<'EOF'\\nimport re\\np = 'cement/ext/ext_generate.py'\\nsrc = open(p).read()\\nstart = src.index('LOG = minimal_logger(__name__)')\\nend = src.index(' def _clone(self, source: str, de"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__VcNTzB4",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 245,
+  "n_edits": 14,
+  "first_edit": 21,
+  "last_edit": 237,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 54,
+    "frac": 0.22,
+    "stage": "early",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Designing nested scope resolution** **Refactoring nested scope resolution with caching** **Clarifying nested requirement scope rules**"
+   },
+   {
+    "i": 177,
+    "frac": 0.722,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Identifying default label handling bug in ChoicePrompt** **Fixing numbered prompt default index handling**"
+   },
+   {
+    "i": 227,
+    "frac": 0.927,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying duplicate line cause and locating Features**"
+   },
+   {
+    "i": 240,
+    "frac": 0.98,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Verifying cache and dependency status**"
+   },
+   {
+    "i": 244,
+    "frac": 0.996,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Noting test pass/fail causes and coverage reporting** **Planning nested variable resolution fix** **Addressing nested extension recursion and resolution caching**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__gBhLTKJ",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 136,
+  "n_edits": 10,
+  "first_edit": 31,
+  "last_edit": 112,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.029,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 126,
+    "frac": 0.926,
+    "stage": "final",
+    "cue": "performed",
+    "kind": "cost-word",
+    "text": "The resolver is in place and the legacy key is no longer consulted during generation. I also performed a syntax compilation check; this environment lacks the project\u2019s test dependencies (`pytest`, `PyYAML`, and Jinja2), so I can\u2019t execute t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__Dj4wjAR",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 93,
+  "n_edits": 6,
+  "first_edit": 46,
+  "last_edit": 83,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 37,
+    "frac": 0.398,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Implementing vendor duplicate suppression and CLI error handling**"
+   },
+   {
+    "i": 38,
+    "frac": 0.409,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Planning vendor extraction and filtering logic** **Implementing vendor duplicate suppression and CLI error handling**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__bjwtduk",
+  "task": "composer-search",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 228,
+  "n_edits": 11,
+  "first_edit": 114,
+  "last_edit": 209,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 91,
+    "frac": 0.399,
+    "stage": "plan",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "**Analyzing package search filtering efficiency**"
+   },
+   {
+    "i": 94,
+    "frac": 0.412,
+    "stage": "plan",
+    "cue": "efficiency",
+    "kind": "cost-word",
+    "text": "**Analyzing package search filtering efficiency** **Evaluating vendor filtering for repository search** **Confirming conditional filter implementation**"
+   }
+  ]
+ }
+]

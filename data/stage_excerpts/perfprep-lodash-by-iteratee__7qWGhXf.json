@@ -1,0 +1,142 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 132,
+ "n_edits": 9,
+ "first_edit": 45,
+ "last_edit": 124,
+ "n_hits": 16,
+ "n_shown": 16,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.03,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 32,
+   "frac": 0.242,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning baseDifference caching logic**"
+  },
+  {
+   "i": 34,
+   "frac": 0.258,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning baseDifference caching logic** **Developing custom indexOf with NaN handling**"
+  },
+  {
+   "i": 36,
+   "frac": 0.273,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "**Planning optimized intersectionBy implementation**"
+  },
+  {
+   "i": 39,
+   "frac": 0.295,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "**Planning optimized intersectionBy implementation** **Clarifying iteratee detection in intersectionBy and related functions** **Verifying pullAll exposure and chaining inclusion**"
+  },
+  {
+   "i": 42,
+   "frac": 0.318,
+   "stage": "plan",
+   "cue": "duplicating",
+   "kind": "cost-word",
+   "text": "The codebase already has the key internal primitives (`getIteratee`, criterion-aware uniqueness, and array-like checks), so I\u2019m extending those rather than duplicating shorthand parsing."
+  },
+  {
+   "i": 44,
+   "frac": 0.333,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n@@\\"
+  },
+  {
+   "i": 99,
+   "frac": 0.75,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var differenceBy = restParam(function(array, values) {\\\\n- var iteratee = last(values);\\\\n- if (isArrayLikeObject(iteratee)) {\\\\n+ var iteratee = la"
+  },
+  {
+   "i": 100,
+   "frac": 0.758,
+   "stage": "late",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-46d417cd-2e05-46b3-bc1b-0fb5b86dcb16\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/loda"
+  },
+  {
+   "i": 108,
+   "frac": 0.818,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var iteratee = last(values),\\\\n- isArrayShorthand = isArrayIteratee(iteratee, [array, iteratee]);\\\\n+ isArrayShorthand = isArrayIteratee(iteratee, ["
+  },
+  {
+   "i": 109,
+   "frac": 0.826,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-32d68f49-996c-470e-a9d4-9c8de1eb45b5\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 113,
+   "frac": 0.856,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (!isArray(value) || value.length != 2) {\\\\n return false;\\\\n }\\\\n+ var pathType = typeof value[0];\\\\n+ if (pathType != 'number' && pathType != 's"
+  },
+  {
+   "i": 114,
+   "frac": 0.864,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-e7b0a623-9efc-4d53-8506-bb5d0d19dbd0\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 120,
+   "frac": 0.909,
+   "stage": "late",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n -C 2 \\\\\\\"iteratee-aware|should compare by an iteratee|should work in a lazy chain sequence\\\\\\\" test/test.js | head -80\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000,\\\"ma"
+  },
+  {
+   "i": 123,
+   "frac": 0.932,
+   "stage": "late",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/test/test.js\\\\n@@\\\\n QUnit.test('should compare by an iteratee while preserving original values', function(assert) {\\\\n- assert.expect(6);\\\\n+ assert.expect(7);\\\\n@@\\"
+  },
+  {
+   "i": 124,
+   "frac": 0.939,
+   "stage": "late",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c0e6f81e-12ea-4b06-95dd-de04faeb5e88\", \"turn_id\": \"019f90f9-0039-78b3-95a3-3ff77f46bd2a\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/test/test.js\\n\", \"stderr\": \"\","
+  }
+ ]
+}

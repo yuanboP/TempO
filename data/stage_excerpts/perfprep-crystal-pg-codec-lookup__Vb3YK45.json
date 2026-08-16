@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 68,
+ "n_edits": 4,
+ "first_edit": 32,
+ "last_edit": 61,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.029,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll trace the existing codec-discovery helpers and build interfaces, then add the typed lookup with a focused build check."
+  },
+  {
+   "i": 11,
+   "frac": 0.162,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc 'rg -n \"allPgCodecs|pgCodecMetaLookup|findPgCodec|codecByType\" graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts git status --short git log -"
+  },
+  {
+   "i": 25,
+   "frac": 0.368,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Designing PostgreSQL codec lookup helper** **Planning typed schema-build helper with doc comments**"
+  },
+  {
+   "i": 27,
+   "frac": 0.397,
+   "stage": "plan",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "**Planning PgCodecs plugin integration** **Clarifying PostgreSQL codec metadata handling** **Planning lazy codec finder test**"
+  },
+  {
+   "i": 31,
+   "frac": 0.456,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or registered."
+  }
+ ]
+}

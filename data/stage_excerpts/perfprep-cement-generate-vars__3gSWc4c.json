@@ -1,0 +1,150 @@
+{
+ "trial": "perfprep-cement-generate-vars__3gSWc4c",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-sol",
+ "effort": "max",
+ "n_items": 287,
+ "n_edits": 9,
+ "first_edit": 166,
+ "last_edit": 270,
+ "n_hits": 17,
+ "n_shown": 17,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.014,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 68,
+   "frac": 0.237,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Analyzing nested variable name duplicates**"
+  },
+  {
+   "i": 69,
+   "frac": 0.24,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Planning variable config validation** **Detailing variable validation errors** **Analyzing nested variable name duplicates**"
+  },
+  {
+   "i": 91,
+   "frac": 0.317,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Validating choice prompts and duplicate labels**"
+  },
+  {
+   "i": 92,
+   "frac": 0.321,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Defining scalar choice mappings and defaults** **Enforcing strict scalar types and choices validation** **Validating choice prompts and duplicate labels**"
+  },
+  {
+   "i": 103,
+   "frac": 0.359,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing duplicate variable name conflicts**"
+  },
+  {
+   "i": 104,
+   "frac": 0.362,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Enforcing valid config keys and rules** **Enforcing strict null validations and unique variables** **Assessing duplicate variable name conflicts**"
+  },
+  {
+   "i": 116,
+   "frac": 0.404,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Implementing variable preparation and duplicate checks**"
+  },
+  {
+   "i": 117,
+   "frac": 0.408,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning initial implementation and tests** **Designing variable validation and normalization methods** **Implementing variable preparation and duplicate checks**"
+  },
+  {
+   "i": 126,
+   "frac": 0.439,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Normalizing choice labels and handling duplicates**"
+  },
+  {
+   "i": 128,
+   "frac": 0.446,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Normalizing choice labels and handling duplicates** **Verifying case-insensitive label matching**"
+  },
+  {
+   "i": 165,
+   "frac": 0.575,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n LOG = minimal_logger(__name__)\\n+_MISSING = object()\\n \\n \\n class GenerateTemplateAbstractBase(Controller):\\n@@\\n \\n _meta: Meta # type: ignore\\"
+  },
+  {
+   "i": 228,
+   "frac": 0.794,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\n@@\\n def test_generate_features_select_duplicate_labels(tmp):\\n@@\\n with GenerateApp(argv=argv) as app:\\n with raises(ValueError, match=\\\"duplicat"
+  },
+  {
+   "i": 252,
+   "frac": 0.878,
+   "stage": "late",
+   "cue": "redundant",
+   "kind": "cost-word",
+   "text": "**Removing redundant validation checks**"
+  },
+  {
+   "i": 254,
+   "frac": 0.885,
+   "stage": "late",
+   "cue": "redundant",
+   "kind": "cost-word",
+   "text": "**Removing redundant validation checks** **Planning unit tests for dynamic validation**"
+  },
+  {
+   "i": 269,
+   "frac": 0.937,
+   "stage": "late",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n if name in resolved:\\n return resolved[name]\\n if name in resolving:\\n- raise ValueError(\\n+ raise ValueError( # pragma: nocover # defensive: unr"
+  },
+  {
+   "i": 270,
+   "frac": 0.941,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_N8OX3wOAr6u4FEBLqOEAuu3m\", \"turn_id\": \"019f8df4-da17-7de2-a4c7-4a5fd15c23d4\", \"stdout\": \"Success. Updated the following files:\\nA /workspace/cement/tests/data/templates/generate/test35/"
+  }
+ ]
+}

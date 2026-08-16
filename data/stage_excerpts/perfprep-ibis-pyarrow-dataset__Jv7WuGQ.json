@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__Jv7WuGQ",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-luna",
+ "effort": "ultra",
+ "n_items": 94,
+ "n_edits": 8,
+ "first_edit": 27,
+ "last_edit": 72,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 6,
+   "frac": 0.064,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,380p' ibis/formats/__init__.py && sed -n '220,370p' ibis/formats/pyarrow.py && sed -n '1,260p' ibis/expr/operations/relations.py && rg -n \\\"InMemoryTable|in_memory_table|memtable|TableProxy\\\" ibis/backends "
+  },
+  {
+   "i": 7,
+   "frac": 0.074,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"class InMemoryTable|class TableProxy|def _register_in_memory_table|def _execute|_register_in_memory_tables\\\" ibis/expr/operations ibis/backends/__init__.py ibis/backends/duckdb/__init__.py ibis/formats && sed"
+  },
+  {
+   "i": 21,
+   "frac": 0.223,
+   "stage": "plan",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"./.venv/bin/python - <<'PY' import duckdb, pyarrow as pa, pyarrow.dataset as ds con=duckdb.connect() tab=pa.table({'x':[1,2,3], 'g':['a','a','b']}) for obj in [ds.dataset(tab), ds.InMemoryDataset(tab)]: print(type(ob"
+  }
+ ]
+}

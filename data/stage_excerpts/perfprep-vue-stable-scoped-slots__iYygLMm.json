@@ -1,0 +1,174 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__iYygLMm",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 180,
+ "n_edits": 31,
+ "first_edit": 42,
+ "last_edit": 172,
+ "n_hits": 20,
+ "n_shown": 20,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.011,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolveScopedSlots\\\\|normalizeScopedSlots\\\" -R src/ | sort\"}"
+  },
+  {
+   "i": 33,
+   "frac": 0.183,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> TaskCreate {\"subject\": \"Compiler: compute needsForceUpdate and emit stable flag in codegen\", \"description\": \"In src/compiler/codegen/index.js, rewrite genScopedSlots to determine whether the component's scoped slots are structurall"
+  },
+  {
+   "i": 34,
+   "frac": 0.189,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: propagate $stable through resolveScopedSlots/normalizeScopedSlots\", \"description\": \"Update src/core/instance/render-helpers/resolve-slots.js resolveScopedSlots to accept hasDynamicKeys and set res.$"
+  },
+  {
+   "i": 35,
+   "frac": 0.194,
+   "stage": "plan",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: skip forceUpdate in updateChildComponent when stable\", \"description\": \"In src/core/instance/lifecycle.js updateChildComponent, split the old blanket hasChildren check into: (1) hasNormalSlots (rende"
+  },
+  {
+   "i": 36,
+   "frac": 0.2,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> TaskCreate {\"subject\": \"Update flow types for new fields/signatures\", \"description\": \"Add slotTargetDynamic to flow/compiler.js ASTElement, update ScopedSlotsData/_u signature in flow/vnode.js and flow/component.js if needed for th"
+  },
+  {
+   "i": 55,
+   "frac": 0.306,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 60,
+   "frac": 0.333,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \" // OR when it is inside another scoped slot or v-for (the reactivity may be\\n // disconnected due to the intermediate scope v"
+  },
+  {
+   "i": 67,
+   "frac": 0.372,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 68,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"export function normalizeScopedSlots (\\n slots: { [key: string]: Function } | void,\\n normalSlots: { [key: s"
+  },
+  {
+   "i": 72,
+   "frac": 0.4,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 76,
+   "frac": 0.422,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "Good, `needsForceUpdate` is computed before `vm.$options._renderChildren` is overwritten (line 254), so `vm.$options._renderChildren` still reflects the old value at that point. Now update the tail:"
+  },
+  {
+   "i": 77,
+   "frac": 0.428,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+  },
+  {
+   "i": 140,
+   "frac": 0.778,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object,\\n // the fo"
+  },
+  {
+   "i": 142,
+   "frac": 0.789,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function };\", \"n"
+  },
+  {
+   "i": 153,
+   "frac": 0.85,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "`def` exists exactly for this. Let's use it for `$stable` in both files."
+  },
+  {
+   "i": 157,
+   "frac": 0.872,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"): { [key: string]: Function, $stable: boolean } {\\n res = res || { $stable: !hasDynamicKeys }\\n for (let "
+  },
+  {
+   "i": 162,
+   "frac": 0.9,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \" res = {}\\n for (const key in slots) {\\n if (slots[key]) {\\n res[key] = normalizeScopedSlot(slots[key])\\n }\\"
+  },
+  {
+   "i": 166,
+   "frac": 0.922,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" hasDynamicKeys?: boolean\\n): { [key: string]: Function, $stable: boolean } {\", \"new_string\": \" hasDynamic"
+  },
+  {
+   "i": 168,
+   "frac": 0.933,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function, $stabl"
+  },
+  {
+   "i": 179,
+   "frac": 0.994,
+   "stage": "final",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "Everything is coherent. Here's a summary of the implementation: ## Summary Implemented the \"stable scoped slots\" optimization in Vue 2's core: children whose scoped slots don't structurally depend on anything dynamic no longer run `beforeUp"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-redis-client-unblock__gh2tXyo",
+ "task": "redis-client-unblock",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 120,
+ "n_edits": 2,
+ "first_edit": 44,
+ "last_edit": 105,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 17,
+   "frac": 0.142,
+   "stage": "plan",
+   "cue": "clients_index",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,230p' src/blocked.c; sed -n '1540,1735p' src/networking.c; sed -n '760,850p' src/server.c; rg -n \\\\\\\"lookupClient|client.*id|next_client_id|clients_index\\\\\\\" src/*.c src/*.h | head -160\\\",\\\"workdir\\\":\\\"/app/re"
+  },
+  {
+   "i": 40,
+   "frac": 0.333,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '3460,3590p' src/module.c; rg -n \\\\\\\"RedisModule_BlockClient\\\\\\\" src/module.c tests/modules | head -80; rg -n \\\\\\\"lookupClientByID\\\\\\\" /usr/include /usr/share 2>/dev/null | head\\\"}\""
+  },
+  {
+   "i": 48,
+   "frac": 0.4,
+   "stage": "early",
+   "cue": "repeated",
+   "kind": "cost-word",
+   "text": "Implementation and coverage are in place. The tests exercise successful release and timeout-style nil reply, repeated/unknown/unblocked IDs returning `0`, and the standard integer parsing error; I\u2019m building now before running the focused t"
+  },
+  {
+   "i": 86,
+   "frac": 0.717,
+   "stage": "late",
+   "cue": "efficiency",
+   "kind": "cost-word",
+   "text": "**Planning memory efficiency inspection**"
+  }
+ ]
+}

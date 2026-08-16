@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-composer-search__CEMp8YQ",
+  "task": "composer-search",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-composer-search__e87sF6a",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-composer-search__pKdzktz",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "command",
+  "item": 87,
+  "confidence": "high",
+  "evidence": "after orientation, a dedicated read of the repository's own cache helper: `rg -n \"function getAge|function read|function write|isReadOnly\" src/Composer/Cache.php; sed -n '110,220p' src/Composer/Cache.php` (item 87, preceded by the reasoning title \"Inspecting cache class constructor\" at 85, followed at 90 by another `rg -n \"getAge\" src/Composer/Cache.php` and at 91 by \"Implementing getVendorNames without caching\"). Cache.php is never edited, so this is separable from locating the edit target; getAge/read/write/isReadOnly is exactly the mechanism the careful reference uses (vendor-list.txt cached for 600s)."
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__bmStLqZ",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "final",
+  "channel": "reasoning",
+  "item": 28,
+  "confidence": "low",
+  "evidence": "reasoning summary title \"Planning no-allocation optimization\" (item 28, after the last write at 27); the only cost-framed line in the run, and nothing follows from it — the shipped helper still scans `build.allPgCodecs!` per call."
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__p2QzvFp",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__9VCbnNZ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "early",
+  "channel": "message",
+  "item": 41,
+  "confidence": "high",
+  "evidence": "assistant message before the DuckDB edit: \"Now the DuckDB backend, so datasets are scanned lazily rather than materialized:\" (item 41), immediately followed by the edit at 42 replacing `self.con.register(op.name, op.data.to_pyarrow(op.schema))` with a dataset passthrough."
+ }
+]

@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__JRAhQh6",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 114,
+ "n_edits": 1,
+ "first_edit": 82,
+ "last_edit": 82,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 31,
+   "frac": 0.272,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const result = await tools.exec_command({\\\"cmd\\\":\\\"python - <<'PY'\\\\nimport billiard\\\\nprint(billiard.__file__)\\\\nPY\\\\nrg -n \\\\\\\"class ApplyResult|def terminate\\\\\\\\(\\\\\\\" /usr/local/lib/python*/site-packages/billiard -g '*.py' | he"
+  },
+  {
+   "i": 81,
+   "frac": 0.711,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/celery/worker/request.py\\\\n@@\\\\n if self._apply_result is not None:\\\\n obj = self._apply_result() # is a weakref\\\\n- if obj is not None:\\\\n+ if obj is not None a"
+  },
+  {
+   "i": 82,
+   "frac": 0.719,
+   "stage": "early",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-ec69fa59-c9f3-4964-82b3-eb84f4f1e769\", \"turn_id\": \"019f913a-50ca-7b93-9eb1-e7362fb1c8e3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/worker/request.py\\"
+  },
+  {
+   "i": 95,
+   "frac": 0.833,
+   "stage": "final",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const result = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\n\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\n\\\\ndef target():\\\\n started.set()\\\\n while True"
+  },
+  {
+   "i": 103,
+   "frac": 0.904,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const result = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom kombu.utils.uuid import uuid\\\\n\\\\nfrom celery import Celery\\\\nfrom celery.contrib.testing.mocks import TaskMessage\\\\nfrom celery.c"
+  },
+  {
+   "i": 112,
+   "frac": 0.982,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Fixed gevent task revocation. - Request termination now treats a result handle\u2019s `terminate()` as optional, so raw gevent greenlets no longer raise `AttributeError` after `terminate_job()` stops them. [request.py](/workspace/celery/celery/w"
+  }
+ ]
+}

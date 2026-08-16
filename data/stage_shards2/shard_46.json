@@ -1,0 +1,347 @@
+[
+ {
+  "trial": "perfprep-composer-search__qijWxCb",
+  "task": "composer-search",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 35,
+  "n_edits": 9,
+  "first_edit": 11,
+  "last_edit": 31,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__DAXgo3K",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 86,
+  "n_edits": 2,
+  "first_edit": 53,
+  "last_edit": 77,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.035,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.081,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll locate the existing codec-discovery API and its build typings, add the typed lookup without changing discovery, then run the package\u2019s relevant build/type check."
+   },
+   {
+    "i": 29,
+    "frac": 0.337,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Requesting rest index metadata**"
+   },
+   {
+    "i": 32,
+    "frac": 0.372,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodecsPlugin interface and lookup**"
+   },
+   {
+    "i": 34,
+    "frac": 0.395,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning PgCodecsPlugin interface and lookup** **Designing schema build sequence for PgCodecsPlugin**"
+   },
+   {
+    "i": 50,
+    "frac": 0.581,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the consolidated `build.allPgCodecs` set, which already includes registry codecs and nested array/domain/range/attribute codecs. I\u2019ll base the lookup on that set so no discovery or registration logic changes."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 44,
+  "n_edits": 2,
+  "first_edit": 31,
+  "last_edit": 36,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.045,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the existing PostgreSQL codec discovery and build interfaces, add the typed lookup at the narrowest appropriate layer, then run the package\u2019s relevant build/tests."
+   },
+   {
+    "i": 30,
+    "frac": 0.682,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema `build` hook: that hook already assembles `build.allPgCodecs`, so the helper can index the final discovered codecs without changing gather-time discovery or registry behaviour. I\u2019ll match only"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__dEreXMz",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 130,
+  "n_edits": 2,
+  "first_edit": 71,
+  "last_edit": 86,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.023,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 43,
+    "frac": 0.331,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning codec lookup fallback**"
+   },
+   {
+    "i": 45,
+    "frac": 0.346,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning codec lookup fallback** **Analyzing error message format**"
+   },
+   {
+    "i": 50,
+    "frac": 0.385,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The existing schema hook already walks every reachable codec into `build.allPgCodecs`; I\u2019m keeping that traversal unchanged and basing the new lookup on each codec\u2019s `extensions.pg` identity, including the `null`/missing-service fallback to"
+   },
+   {
+    "i": 61,
+    "frac": 0.469,
+    "stage": "plan",
+    "cue": "duplicated",
+    "kind": "cost-word",
+    "text": "**Inspecting duplicated helper logic in graphile-utils**"
+   },
+   {
+    "i": 70,
+    "frac": 0.538,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\n@@\\n }\\n \\n interface Build {\\n allPgCodecs: Set<PgCodec>;\\n+ getPgCodecByDatabaseName(\\n+ serviceName: string,\\n"
+   },
+   {
+    "i": 128,
+    "frac": 0.985,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented `build.getPgCodecByDatabaseName(...)` in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:64). It: - Matches codecs using `extensions.pg` service, schema, and type names. - Tr"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__p2QzvFp",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 23,
+  "n_edits": 2,
+  "first_edit": 16,
+  "last_edit": 17,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 22,
+    "frac": 0.957,
+    "stage": "final",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "Done. I added `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` to `graphile-build-pg`, and the package builds cleanly with the helper present in both the compiled JS and the emitted type declarations. Both changes live in"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__7CxfXPL",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 67,
+  "n_edits": 3,
+  "first_edit": 33,
+  "last_edit": 41,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,90p' ibis/expr/api.py; sed -n '300,450p' ibis/expr/api.py; rg -n \\\\\\\"class InMemoryTable|InMemoryTable|_memtable\\\\\\\" ibis/expr ibis/backends | head -100\\\",\\\"workdir\\\":\\\"/root/ibi"
+   },
+   {
+    "i": 32,
+    "frac": 0.478,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n import pandas as pd\\\\n import polars as pl\\\\n import pyarrow as pa\\\\n+ from pyarrow.dataset import Dataset\\\\n@@\\\\n- A table-like object (`panda"
+   },
+   {
+    "i": 56,
+    "frac": 0.836,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"command -v ruff || true; command -v pre-commit || true; sed -n '35,60p' ibis/expr/api.py; sed -n '450,500p' ibis/expr/api.py; git diff --no-index /dev/null ibis/expr/api.py | head -5\\\",\\\"w"
+   },
+   {
+    "i": 65,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. Changes: - Dataset inputs are materialized via `Dataset.to_table()` and use the existing Arrow memtable path. - Schema is inferred automatically. - Added schema and DuckDB f"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__BuFnUvE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 161,
+  "n_edits": 7,
+  "first_edit": 65,
+  "last_edit": 133,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.075,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"^def memtable\\\\\\\" ibis; rg -n \\\\\\\"class .*Data|PyArrow|to_pyarrow|RecordBatchReader|InMemoryTable\\\\\\\" ibis/formats ibis/expr ibis/backends/duckdb | head -300\\\",\\\"workdir\\\":\\\""
+   },
+   {
+    "i": 14,
+    "frac": 0.087,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Evaluating DatasetProxy materialization strategy**"
+   },
+   {
+    "i": 16,
+    "frac": 0.099,
+    "stage": "plan",
+    "cue": "materializing",
+    "kind": "cost-word",
+    "text": "The core path uses format-specific proxies, while DuckDB currently converts every memtable proxy to an Arrow table before registration. A dataset-specific proxy can preserve the dataset for DuckDB (allowing its Arrow scan path) while still "
+   },
+   {
+    "i": 40,
+    "frac": 0.248,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nx=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nprint(type(x), hasattr(x,'__len__'))\\\\ntry: print"
+   },
+   {
+    "i": 43,
+    "frac": 0.267,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"len\\\\\\\\([^\\\\\\\\n]*\\\\\\\\.data\\\\\\\\)|len\\\\\\\\(data\\\\\\\\)|len\\\\\\\\(self\\\\\\\\.obj\\\\\\\\)\\\\\\\" ibis | head -100; sed -n '220,255p' ibis/expr/format.py; sed -n '320,385p' ibis/expr/types/pre"
+   },
+   {
+    "i": 62,
+    "frac": 0.385,
+    "stage": "plan",
+    "cue": "materializes",
+    "kind": "cost-word",
+    "text": "I found one important proxy-contract detail: Arrow datasets are hashable and do not implement `len`, unlike the current table-like inputs. I\u2019ll give them a dedicated proxy that uses identity hashing, keeps the dataset lazy, and materializes"
+   },
+   {
+    "i": 64,
+    "frac": 0.398,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/schema.py\\\\n@@\\\\n @infer.register(\\\\\\\"pyarrow.Table\\\\\\\")\\\\n+@infer.register(\\\\\\\"pyarrow.dataset.Dataset\\\\\\\")\\\\n def infer_pyarrow_table(table):\\\\n from ibis.f"
+   },
+   {
+    "i": 84,
+    "frac": 0.522,
+    "stage": "early",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n return ops.InMemoryTable(\\\\n name=name if name is not None else util.gen_name(\\\\\\\"pyarrow_dataset_memtable\\\\\\\"),\\\\n schema=inferred_schema if s"
+   },
+   {
+    "i": 119,
+    "frac": 0.739,
+    "stage": "late",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n table = self.obj.to_table()\\\\n if table.column_names != list(schema.names):\\\\n- table = table.rename_columns(schema.names)\\\\n+ table = t"
+   },
+   {
+    "i": 121,
+    "frac": 0.752,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing duplicate column handling**"
+   },
+   {
+    "i": 159,
+    "frac": 0.988,
+    "stage": "final",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "Implemented direct `pyarrow.dataset.Dataset` support for `ibis.memtable`. Key changes: - Dataset schema inference and `memtable` dispatch in [api.py](/root/ibis/ibis/expr/api.py:483) and [schema.py](/root/ibis/ibis/expr/schema.py:361). - De"
+   }
+  ]
+ }
+]

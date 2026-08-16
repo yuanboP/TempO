@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-cement-generate-vars__PBhYCsS",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 295,
+ "n_edits": 17,
+ "first_edit": 108,
+ "last_edit": 290,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.014,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 44,
+   "frac": 0.149,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Deciding duplicate variable name handling**"
+  },
+  {
+   "i": 47,
+   "frac": 0.159,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Deciding duplicate variable name handling** **Designing variable shadowing and test strategy** **Planning legacy feature test cleanup**"
+  },
+  {
+   "i": 100,
+   "frac": 0.339,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning root resolution caching and cycle detection**"
+  },
+  {
+   "i": 103,
+   "frac": 0.349,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning root resolution caching and cycle detection** **Designing nested variable resolution and extension application** **Handling interactive prompt text extraction**"
+  },
+  {
+   "i": 107,
+   "frac": 0.363,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n-import re\\\\n-import shutil\\\\n-from collections.abc import Callable\\\\n+import re\\\\n+import shutil\\\\n+from collections.abc impor"
+  },
+  {
+   "i": 143,
+   "frac": 0.485,
+   "stage": "early",
+   "cue": "lazily",
+   "kind": "cost-word",
+   "text": "The new resolver now validates declarations before prompting and resolves prerequisites lazily, so later declarations are available without changing template order. I\u2019m updating the extension\u2019s tests away from the now-obsolete `features` co"
+  },
+  {
+   "i": 147,
+   "frac": 0.498,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Adding duplicate prompt to label B**"
+  },
+  {
+   "i": 189,
+   "frac": 0.641,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\\\n@@\\\\n def test_generate_choice_duplicate_prompts(tmp):\\\\n@@\\\\n with GenerateApp(argv=argv) as app:\\\\n with raises(ValueError, ma"
+  },
+  {
+   "i": 236,
+   "frac": 0.8,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n def _matches_condition(self, value: Any, condition: Any) -> bool:\\\\n \\\\\\\"\\\\\\\"\\\\\\\"Return whether a resolved value satisfies a p"
+  },
+  {
+   "i": 237,
+   "frac": 0.803,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-d25e5b3a-c8f9-4224-b0fd-b95a3677b214\", \"turn_id\": \"019f913a-5585-7661-a384-9d0824491a62\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 260,
+   "frac": 0.881,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n class BooleanPrompt(shell.Prompt): # pragma: nocover\\\\n class Meta:\\\\n text = f\\\\\\\"{prompt_text} [{default_hint}]:\\\\\\\"\\\\n opti"
+  },
+  {
+   "i": 261,
+   "frac": 0.885,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-9602493f-e366-457f-9741-9f45f20282a3\", \"turn_id\": \"019f913a-5585-7661-a384-9d0824491a62\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

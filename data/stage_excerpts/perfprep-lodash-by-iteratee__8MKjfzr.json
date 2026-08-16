@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__8MKjfzr",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 102,
+ "n_edits": 8,
+ "first_edit": 39,
+ "last_edit": 80,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.039,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 14,
+   "frac": 0.137,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"function (baseDifference|baseIntersection|baseUniq|difference\\\\\\\\(|intersection\\\\\\\\(|union\\\\\\\\(|basePullAll|baseIndexOf)|var (difference|intersection|union)\\\\\\\" lodash.js && "
+  },
+  {
+   "i": 27,
+   "frac": 0.265,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "**Designing baseIndexOfBy and refining baseDifference**"
+  },
+  {
+   "i": 28,
+   "frac": 0.275,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "**Implementing baseDifference and baseIntersection** **Designing baseIndexOfBy and refining baseDifference**"
+  },
+  {
+   "i": 38,
+   "frac": 0.373,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n \\\\"
+  },
+  {
+   "i": 39,
+   "frac": 0.382,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-67526e5a-ff7b-483c-a0d3-5b3135b6b0de\", \"turn_id\": \"019f8f86-9d68-7a13-b5e1-a81bceae25bd\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 40,
+   "frac": 0.392,
+   "stage": "early",
+   "cue": "repeated",
+   "kind": "cost-word",
+   "text": "**Refactoring repeated iteratee calls**"
+  },
+  {
+   "i": 42,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function baseIntersection(arrays, iteratee) {\\\\n@@\\\\n while (--othIndex) {\\\\n- var other = arrays[othIndex],\\\\n- otherIndex = other.length;\\\\n-\\\\n- "
+  },
+  {
+   "i": 43,
+   "frac": 0.422,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-354d158b-da8b-412f-b75a-063146ac09ed\", \"turn_id\": \"019f8f86-9d68-7a13-b5e1-a81bceae25bd\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  },
+  {
+   "i": 47,
+   "frac": 0.461,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var difference = restParam(function(array, values) {\\\\n return (isObject(array) && isArrayLike(array))\\\\n ? baseDifference(array, baseFlatten(values"
+  },
+  {
+   "i": 48,
+   "frac": 0.471,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-5896e1ad-0912-4f44-bb5a-51a20a93ed5d\", \"turn_id\": \"019f8f86-9d68-7a13-b5e1-a81bceae25bd\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+  }
+ ]
+}

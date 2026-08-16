@@ -1,0 +1,166 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__5A4QEBM",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "max",
+ "n_items": 369,
+ "n_edits": 8,
+ "first_edit": 145,
+ "last_edit": 267,
+ "n_hits": 19,
+ "n_shown": 19,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.011,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 108,
+   "frac": 0.293,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Analyzing array deduplication caching**"
+  },
+  {
+   "i": 109,
+   "frac": 0.295,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Refining cache use with iteratee and indexOf**"
+  },
+  {
+   "i": 111,
+   "frac": 0.301,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Analyzing array deduplication caching** **Refining cache use with iteratee and indexOf** **Adjusting iteratee invocation arity**"
+  },
+  {
+   "i": 142,
+   "frac": 0.385,
+   "stage": "plan",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "I\u2019ve now matched the intended early-v4 design: shared criterion-aware internals for difference/intersection/pull/xor, with `baseUniqBy` reused for union and final de-duplication. I\u2019m integrating those helpers in a way that preserves this br"
+  },
+  {
+   "i": 144,
+   "frac": 0.39,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- /**\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n- *\\n- * @private\\n- * @param {Array} array The array to in"
+  },
+  {
+   "i": 145,
+   "frac": 0.393,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_TCQdaDNlGVwy4z8RlzFuHIqS\", \"turn_id\": \"019f8df4-e929-7890-b392-2a9efd4b1efe\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/lodash.js\\nM /ro"
+  },
+  {
+   "i": 155,
+   "frac": 0.42,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var difference = restParam(function(array, values) {\\n return (isObject(array) && isArrayLike(array))\\n ? baseDifference(array, baseFlatten(values, false, true))\\n : ["
+  },
+  {
+   "i": 228,
+   "frac": 0.618,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var index = -1,\\n indexOf = getIndexOf(),\\n length = values.length,\\n seen = array;\\n \\n+ if (array === values) {\\n+ values = copyArray(values);\\n+ }\\n if (iteratee) {"
+  },
+  {
+   "i": 229,
+   "frac": 0.621,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Xb52S7KnxtPrQeDSQPKMcZ5l\", \"turn_id\": \"019f8df4-e929-7890-b392-2a9efd4b1efe\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 241,
+   "frac": 0.653,
+   "stage": "late",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "The first integration passes lint and the core examples. I found one expected suite bookkeeping failure: exporting six new functions expands an existing dynamic \u201caccept falsey values\u201d assertion count. I\u2019m adding focused coverage for criteri"
+  },
+  {
+   "i": 243,
+   "frac": 0.659,
+   "stage": "late",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.differenceBy');\\n+\\n+ (function() {\\n+ v"
+  },
+  {
+   "i": 295,
+   "frac": 0.799,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "**Assessing custom index behavior and SetCache issues**"
+  },
+  {
+   "i": 296,
+   "frac": 0.802,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Identifying baseIntersection iteratee and cache issues**"
+  },
+  {
+   "i": 298,
+   "frac": 0.808,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "**Assessing custom index behavior and SetCache issues** **Identifying baseIntersection iteratee and cache issues** **Verifying dense array handling and splice behavior**"
+  },
+  {
+   "i": 318,
+   "frac": 0.862,
+   "stage": "final",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Planning tests for criteria caches**"
+  },
+  {
+   "i": 322,
+   "frac": 0.873,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash').runInContext();\\\\nvar size = 260;\\\\nvar first = _.times(size, function(index) { return { key: index % 23, index: index }; });\\\\nvar second "
+  },
+  {
+   "i": 325,
+   "frac": 0.881,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash').runInContext();\\\\nfunction Foo(id) { this.id = id; }\\\\nvar original = _.indexOf;\\\\n_.indexOf = function(array, value, fromIndex) {\\\\n var i"
+  },
+  {
+   "i": 367,
+   "frac": 0.995,
+   "stage": "final",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "Implemented in [lodash.js](/root/lodash/lodash.js:4930): - Added and exported `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. - Added `isArrayLikeObject`. - Preserved source elements, ordering, duplicates, array-like "
+  }
+ ]
+}

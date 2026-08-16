@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__c8sV8nG",
+ "task": "celery-gevent-terminate",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 31,
+ "n_edits": 6,
+ "first_edit": 16,
+ "last_edit": 28,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.097,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\\|def terminate\\\" celery/worker/request.py celery/concurrency/*.py | head -50\"}"
+  },
+  {
+   "i": 20,
+   "frac": 0.645,
+   "stage": "mid",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/t/unit/concurrency/test_gevent.py\", \"old_string\": \" def test_make_killable_target(self):\", \"new_string\": \" def test_pool_uses_terminable_greenlets(self):\\n x = TaskPool(1"
+  },
+  {
+   "i": 22,
+   "frac": 0.71,
+   "stage": "mid",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/check_gevent.py <<'EOF'\\nimport sys, types, weakref\\nfrom unittest.mock import Mock\\n\\nclass MockModule(types.ModuleType):\\n def __getattr__(self, attr):\\n setattr(self, attr, Mock())\\n return types.Mod"
+  },
+  {
+   "i": 25,
+   "frac": 0.806,
+   "stage": "late",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/check_gevent.py <<'EOF'\\n\\\"\\\"\\\"Exercise celery/concurrency/gevent.py with stubbed gevent + celery deps.\\\"\\\"\\\"\\nimport importlib.util\\nimport sys\\nimport types\\nimport weakref\\nfrom unittest.mock import "
+  },
+  {
+   "i": 26,
+   "frac": 0.839,
+   "stage": "late",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && sed -i \\\"s/^assert gevent_pool.TaskPool._make_killable_target.*$//\\\" check_gevent.py && python check_gevent.py\"}"
+  },
+  {
+   "i": 30,
+   "frac": 0.968,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Fixed. Here's what was wrong and what changed. **Root cause.** `Request.terminate()` (`celery/worker/request.py:413`) does two things: it calls `pool.terminate_job(worker_pid, signal)`, and then calls `.terminate(signal)` on the handle retu"
+  }
+ ]
+}

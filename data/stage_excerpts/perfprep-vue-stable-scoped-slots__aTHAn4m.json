@@ -1,0 +1,134 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__aTHAn4m",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-opus-4-8",
+ "effort": "medium",
+ "n_items": 101,
+ "n_edits": 18,
+ "first_edit": 18,
+ "last_edit": 98,
+ "n_hits": 15,
+ "n_shown": 15,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.05,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"scopedSlots\\\\|\\\\$scopedSlots\\\\|needsForceUpdate\\\\|hasNormalSlots\\\\|\\\\$slots\\\" src/core/instance/lifecycle.js src/core/vdom/create-component.js src/core/instance/render.js\", \"description\": \"Find scopedSl"
+  },
+  {
+   "i": 8,
+   "frac": 0.079,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"scopedSlots\\\\|_u\\\\|resolveScopedSlots\\\\|\\\\$stable\\\\|\\\\$key\\\" src/core/instance/render-helpers/index.js src/core/instance/render.js src/compiler/codegen/index.js\", \"description\": \"Find scopedSlots codege"
+  },
+  {
+   "i": 18,
+   "frac": 0.178,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 20,
+   "frac": 0.198,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+  },
+  {
+   "i": 22,
+   "frac": 0.218,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+  },
+  {
+   "i": 24,
+   "frac": 0.238,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" if (process.env.NODE_ENV !== 'production') {\\n isUpdatingChildComponent = true\\n }\\n\\n // determine whether component has sl"
+  },
+  {
+   "i": 25,
+   "frac": 0.248,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+  },
+  {
+   "i": 32,
+   "frac": 0.317,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 35,
+   "frac": 0.347,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \" // by default scoped slots are considered \\\"stable\\\", this allows child\\n // components with only scoped slots to skip forced"
+  },
+  {
+   "i": 63,
+   "frac": 0.624,
+   "stage": "mid",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"ls test/unit/features/component/ test/unit/features/options/ 2>/dev/null | grep -i \\\"slot\\\\|update\\\" ; echo \\\"---\\\"; grep -rln \\\"beforeUpdate\\\\|\\\\$stable\\\\|needsForceUpdate\\\\|scopedSlots\\\" test/unit/ | head\", \"des"
+  },
+  {
+   "i": 77,
+   "frac": 0.762,
+   "stage": "late",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cat > /tmp/helpers-test.js <<'EOF'\\n// Inline copies mirroring the runtime helpers to validate the algorithm.\\nconst emptyObject = Object.freeze({})\\nfunction def(o,k,v){ Object.defineProperty(o,k,{value:v,enumera"
+  },
+  {
+   "i": 78,
+   "frac": 0.772,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "All 12 algorithm checks pass. Now let me add a behavior test to the spec suite documenting the optimization:"
+  },
+  {
+   "i": 81,
+   "frac": 0.802,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "Let me find the end of the describe block to add the optimization tests:"
+  },
+  {
+   "i": 86,
+   "frac": 0.851,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "I'll add the optimization tests right before the `// 2.6 new slot syntax` block:"
+  },
+  {
+   "i": 100,
+   "frac": 0.99,
+   "stage": "final",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "All checks pass. Let me give a final summary of what I implemented. ## Summary I implemented the Vue 2.6 \"stable scoped slots\" optimization: a child that only receives scoped slots skips its `beforeUpdate`/`updated` hooks when the parent ch"
+  }
+ ]
+}

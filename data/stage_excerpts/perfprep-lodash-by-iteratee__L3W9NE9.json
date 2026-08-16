@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__L3W9NE9",
+ "task": "lodash-by-iteratee",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 148,
+ "n_edits": 26,
+ "first_edit": 50,
+ "last_edit": 138,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.061,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function SetCache\\\\|SetCache.prototype\\\\|cacheIndexOf\\\\|function getIndexOf\\\\|LARGE_ARRAY_SIZE\\\" /root/lodash/lodash.js\"}"
+  },
+  {
+   "i": 31,
+   "frac": 0.209,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function baseIndexOf\\\\|function indexOfNaN\\\\|function eq(\\\" /root/lodash/lodash.js\"}"
+  },
+  {
+   "i": 35,
+   "frac": 0.236,
+   "stage": "plan",
+   "cue": "cached",
+   "kind": "cost-word",
+   "text": "Good, `push` and `splice` are cached natives. Now let's look at the exports section (around line 12280-12400) to see where to add new entries alphabetically/logically."
+  },
+  {
+   "i": 46,
+   "frac": 0.311,
+   "stage": "plan",
+   "cue": "memoize",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nvar _ = require('./lodash.js');\\nvar rejectFalsey = ['flow','flowRight','tap','thru','after','ary','before','bind','curry','curryRight','debounce','defer','delay','flip','memoize','negate','once','part"
+  },
+  {
+   "i": 50,
+   "frac": 0.338,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array T"
+  },
+  {
+   "i": 63,
+   "frac": 0.426,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n\\n /**\\n * The base implementation of `_.isEqual` which su"
+  },
+  {
+   "i": 69,
+   "frac": 0.466,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 72,
+   "frac": 0.486,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function pullAll(array, values) {\\n var args = [array];\\n push.apply(args, values);\\n return pull.apply(undefined, args);\\n }\\n\\n /**\\n * Removes e"
+  },
+  {
+   "i": 75,
+   "frac": 0.507,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var union = restParam(function(arrays) {\\n return baseUniq(baseFlatten(arrays, false, true));\\n });\\n\\n /**\\n * Creates a duplicate-free version of"
+  },
+  {
+   "i": 79,
+   "frac": 0.534,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" return (result && result.length)\\n ? baseUniq(result)\\n : [];\\n }\\n\\n /**\\n * Creates an array of grouped elements, the first of which contains the"
+  },
+  {
+   "i": 98,
+   "frac": 0.662,
+   "stage": "mid",
+   "cue": "memoize",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"node -e \\\"\\nvar _ = require('./lodash.js');\\nvar rejectFalseyBase = ['flow','flowRight','tap','thru'];\\nvar checkFuncs = ['after','ary','before','bind','curry','curryRight','debounce','defer','delay','flip','memoi"
+  }
+ ]
+}

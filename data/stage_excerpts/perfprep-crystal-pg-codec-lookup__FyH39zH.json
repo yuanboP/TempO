@@ -1,0 +1,78 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 70,
+ "n_edits": 2,
+ "first_edit": 43,
+ "last_edit": 55,
+ "n_hits": 8,
+ "n_shown": 8,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.043,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 7,
+   "frac": 0.1,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll trace the existing codec discovery and build-interface augmentation, then add the helper with a focused build/type check. I\u2019ll preserve the current discovery path and only layer the lookup API onto it."
+  },
+  {
+   "i": 21,
+   "frac": 0.3,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema-build hook: that is where the complete recursively discovered `allPgCodecs` set already exists. The codec metadata is `extensions.pg`; I\u2019ll match its `schemaName` and `name`, normalize a missi"
+  },
+  {
+   "i": 42,
+   "frac": 0.6,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\n@@\\n interface Build {\\n allPgCodecs: Set<PgCodec>;\\n+ /**\\n+ * Get the codec for the PostgreSQL type with the gi"
+  },
+  {
+   "i": 46,
+   "frac": 0.657,
+   "stage": "early",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Located the complete codec set in PgCodecsPlugin and added the typed lookup without changing gather/registry discovery.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface patte"
+  },
+  {
+   "i": 64,
+   "frac": 0.914,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n -A10 \\\\\\\"getPgCodecByDatabaseName\\\\\\\" graphile-build/graphile-build-pg/dist/plugins/PgCodecsPlugin.d.ts graphile-build/graphile-build-pg/dist/plugins/PgCodecsPlugin.js && node - <<'NODE'\\\\nconst { PgCodecsPlugin }"
+  },
+  {
+   "i": 67,
+   "frac": 0.957,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Formatting, TypeScript package build, emitted declaration inspection, and a focused runtime lookup/error check all passed.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface pa"
+  },
+  {
+   "i": 68,
+   "frac": 0.971,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Implemented `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:64). It: - Searches the existing recursively discovered"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__AUX4Pwj",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 83,
+ "n_edits": 4,
+ "first_edit": 41,
+ "last_edit": 70,
+ "n_hits": 8,
+ "n_shown": 8,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.108,
+   "stage": "plan",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"memtable\\\\\\\" ibis/expr ibis/__init__.py | head -60; rg -n \\\\\\\"def _register_in_memory_table|_register_in_memory_table\\\\\\\" ibis/backends/duckdb/__init__.py ibis/backends/__init__."
+  },
+  {
+   "i": 23,
+   "frac": 0.277,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '300,385p' ibis/expr/schema.py; sed -n '120,220p' ibis/formats/__init__.py; rg -n \\\\\\\"class InMemoryTable\\\\\\\" ibis/expr/operations.py\\\"}\\n); text(r.output)\\n\""
+  },
+  {
+   "i": 28,
+   "frac": 0.337,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "The implementation is centralized in `ibis.expr.api`: `InMemoryTable` already lets each backend register a table proxy. I\u2019m adding a Dataset dispatch that uses the dataset\u2019s declared Arrow schema for Ibis inference and materializes through "
+  },
+  {
+   "i": 40,
+   "frac": 0.482,
+   "stage": "plan",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\\\n- constr"
+  },
+  {
+   "i": 41,
+   "frac": 0.494,
+   "stage": "early",
+   "cue": "register(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-2200b0ca-c6e5-4672-8b74-6e7ea6461494\", \"turn_id\": \"019f90f9-5a74-71f3-9c17-24b249124d70\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\n\", \"stderr\": \""
+  },
+  {
+   "i": 42,
+   "frac": 0.506,
+   "stage": "early",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "**Planning DatasetProxy implementation for lazy materialization**"
+  },
+  {
+   "i": 44,
+   "frac": 0.53,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n return PolarsData.convert_table(df, schema)\\\\n+\\\\n+\\\\n+class PyArrowDatasetProxy(TableProxy"
+  },
+  {
+   "i": 45,
+   "frac": 0.542,
+   "stage": "early",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1579fdfd-49cc-4556-a6ea-cf97846d6d76\", \"turn_id\": \"019f90f9-5a74-71f3-9c17-24b249124d70\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/formats/pyarrow.py\\nM /root"
+  }
+ ]
+}

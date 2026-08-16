@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-cement-generate-vars__9iKMsgd",
+ "task": "cement-generate-vars",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 53,
+ "n_edits": 12,
+ "first_edit": 17,
+ "last_edit": 51,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 17,
+   "frac": 0.321,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Now I'll rewrite the extension engine. Write {\"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"content\": \"\\\"\\\"\\\"\\nCement generate extension module.\\n\\\"\\\"\\\"\\n\\nimport inspect\\nimport os\\nimport re\\nimport shutil\\nfrom "
+  },
+  {
+   "i": 45,
+   "frac": 0.849,
+   "stage": "late",
+   "cue": "memo",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"old_string\": \" #: Template rendering context; also the resolved-variable memo.\\n self.data = data\\n #: Top level variables by name (the `req"
+  },
+  {
+   "i": 46,
+   "frac": 0.868,
+   "stage": "late",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"old_string\": \" name = var['name']\\n if name in ctx.data:\\n return ctx.data[name]\\n if name in ctx.resolving:\", \"new_string\": \" name = var['n"
+  },
+  {
+   "i": 47,
+   "frac": 0.887,
+   "stage": "late",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/cement/cement/ext/ext_generate.py\", \"old_string\": \" ctx.data[name] = value\\n\\n if satisfied:\", \"new_string\": \" ctx.resolved[name] = value\\n ctx.data[name] = value\\n\\n if satisfi"
+  }
+ ]
+}

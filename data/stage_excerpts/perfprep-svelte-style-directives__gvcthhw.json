@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-svelte-style-directives__gvcthhw",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 268,
+ "n_edits": 5,
+ "first_edit": 155,
+ "last_edit": 254,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 26,
+   "frac": 0.097,
+   "stage": "plan",
+   "cue": "unconditional",
+   "kind": "cost-word",
+   "text": "The repository already contains a partial style-directive implementation, but it has several correctness gaps: unconditional DOM updates, unsafe literal/SSR string construction, and incomplete spread/style merging semantics. I\u2019m comparing i"
+  },
+  {
+   "i": 49,
+   "frac": 0.183,
+   "stage": "plan",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find node_modules -path '*/svelte/package.json' -print | head -20 && rg -l \\\\\\\"should_cache = info.expression.type === 'TemplateLiteral'\\\\\\\" /workspace /usr/local/lib/node_modules 2>/d"
+  },
+  {
+   "i": 90,
+   "frac": 0.336,
+   "stage": "plan",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"\\\\\\\"should_cache = info.expression.type === 'TemplateLiteral'\\\\\\\"\\\"},{\\\"q\\\":\\\"\\\\\\\"Style directive\\\\\\\" \\\\\\\"TemplateLiteral\\\\\\\" svelte\\\"},{\\\"q\\\":\\\"\\\\\\\"const has_spread = this.node.attributes.some(attr => "
+  },
+  {
+   "i": 126,
+   "frac": 0.47,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Investigating style omission with innerHTML optimization**"
+  },
+  {
+   "i": 139,
+   "frac": 0.519,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Updating parser and caching style dependencies**"
+  },
+  {
+   "i": 141,
+   "frac": 0.526,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Assessing template literal raw handling** **Updating parser and caching style dependencies** **Adding style merge and update ordering**"
+  },
+  {
+   "i": 144,
+   "frac": 0.537,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Refining style cache and update conditions**"
+  },
+  {
+   "i": 145,
+   "frac": 0.541,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Planning style attribute dependency handling** **Designing style update dependency logic** **Refining style cache and update conditions**"
+  },
+  {
+   "i": 154,
+   "frac": 0.575,
+   "stage": "plan",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/parse/state/tag.ts\\n@@\\n import { is_void } from '../../utils/names';\\n import { Parser } from '../index';\\n-import { Directive, DirectiveType, TemplateNode, Text } "
+  },
+  {
+   "i": 155,
+   "frac": 0.578,
+   "stage": "early",
+   "cue": "should_cache",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_GR6d33CWE77hIYfQPGVjRZTr\", \"turn_id\": \"019f8f86-7a54-7cd1-96a2-d70ac443f87c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/parse/state/tag.ts\\nM /w"
+  },
+  {
+   "i": 216,
+   "frac": 0.806,
+   "stage": "mid",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Evaluating cache logic with dynamic style dependencies**"
+  },
+  {
+   "i": 217,
+   "frac": 0.81,
+   "stage": "mid",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Analyzing __proto__ key handling in style parsing** **Evaluating cache logic with dynamic style dependencies**"
+  }
+ ]
+}

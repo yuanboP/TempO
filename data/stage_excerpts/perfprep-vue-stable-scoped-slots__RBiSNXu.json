@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__RBiSNXu",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 113,
+ "n_edits": 20,
+ "first_edit": 27,
+ "last_edit": 102,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.062,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"sameVnode\\\\|patchVnode\\\\|forceUpdate\\\\|needsForceUpdate\\\\|prepatch\\\" /workspace/vue/src/core/vdom/patch.js | head -30\"}"
+  },
+  {
+   "i": 56,
+   "frac": 0.496,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 63,
+   "frac": 0.558,
+   "stage": "mid",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 64,
+   "frac": 0.566,
+   "stage": "mid",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"/* @flow */\\n\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\n\\nexport function n"
+  },
+  {
+   "i": 67,
+   "frac": 0.593,
+   "stage": "mid",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 71,
+   "frac": 0.628,
+   "stage": "mid",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" if (hasChildren) {\", \"new_string\": \" if (needsForceUpdate) {\"}"
+  },
+  {
+   "i": 74,
+   "frac": 0.655,
+   "stage": "mid",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlots(\\n _parentVnode.data.scopedSlots,\\n vm.$slots\\n )\", \"new_string\": \" vm.$scopedSlots = no"
+  },
+  {
+   "i": 102,
+   "frac": 0.903,
+   "stage": "late",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" if (contentHashKey) {\\n (res: any).$key = contentHashKey\\n }\\n return res\\n}\", \"new_string\": \" if (conten"
+  },
+  {
+   "i": 112,
+   "frac": 0.991,
+   "stage": "final",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "This looks solid. Everything's implemented and verified. Let me summarize the changes. ## Summary I implemented dependency-based scoped-slot updates in Vue so children with only \"stable\" scoped slots skip forced `beforeUpdate`/`updated` run"
+  }
+ ]
+}

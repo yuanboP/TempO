@@ -1,0 +1,521 @@
+[
+ {
+  "trial": "perfprep-composer-search__n4UzWBz",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 85,
+  "n_edits": 6,
+  "first_edit": 29,
+  "last_edit": 72,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 44,
+  "n_edits": 2,
+  "first_edit": 31,
+  "last_edit": 36,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.045,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the existing PostgreSQL codec discovery and build interfaces, add the typed lookup at the narrowest appropriate layer, then run the package\u2019s relevant build/tests."
+   },
+   {
+    "i": 30,
+    "frac": 0.682,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema `build` hook: that hook already assembles `build.allPgCodecs`, so the helper can index the final discovered codecs without changing gather-time discovery or registry behaviour. I\u2019ll match only"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__5cAoWHJ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 241,
+  "n_edits": 6,
+  "first_edit": 101,
+  "last_edit": 229,
+  "n_hits": 21,
+  "n_shown": 21,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n '^def memtable|^@.*memtable' ibis tests | head -50\\\\nrg -n 'InMemoryTable|Proxy|pyarrow.*Table|RecordBatchReader|RecordBatch' ibis/backends ibis/expr tests | head -250\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\"
+   },
+   {
+    "i": 37,
+    "frac": 0.154,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,210p' ibis/expr/tests/test_api.py\\\\nsed -n '1820,1865p' ibis/tests/expr/test_table.py\\\\nsed -n '330,385p' ibis/backends/duckdb/tests/test_register.py\\\\nsed -n '1,120p' ibis/expr/api.py\\\\nrg -n 'pyarrow' pyproj"
+   },
+   {
+    "i": 42,
+    "frac": 0.174,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '620,690p' ibis/util.py\\\\nsed -n '340,375p' ibis/expr/tests/test_schema.py\\\\nsed -n '120,215p' ibis/backends/__init__.py\\\\n.venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nimport "
+   },
+   {
+    "i": 47,
+    "frac": 0.195,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Planning lazy DatasetProxy initialization**"
+   },
+   {
+    "i": 49,
+    "frac": 0.203,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Planning lazy DatasetProxy initialization** **Identifying data type incompatibilities**"
+   },
+   {
+    "i": 54,
+    "frac": 0.224,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy optimization**"
+   },
+   {
+    "i": 56,
+    "frac": 0.232,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Planning dataset proxy optimization** **Checking DuckDB pyarrow dataset import**"
+   },
+   {
+    "i": 71,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nD=ds.dataset(pa.table({'a':[1,2], 'b':['x','y']}))\\\\nS=D.scanner(columns={'x': ds.field('a'), 'y': ds.field('b')})\\\\nprint(S.projected_sc"
+   },
+   {
+    "i": 100,
+    "frac": 0.415,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/api.py\\n@@\\n data\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n- constructor (e.g. a"
+   },
+   {
+    "i": 101,
+    "frac": 0.419,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_TPgYlwjMR8bmAzIPHWaMoi6P\", \"turn_id\": \"019f9ba4-a7ca-7151-b41a-54d5d143456b\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\nM /root/ibis/ibis/expr/sch"
+   },
+   {
+    "i": 145,
+    "frac": 0.602,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing schema duplicate handling**"
+   },
+   {
+    "i": 147,
+    "frac": 0.61,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing schema duplicate handling** **Planning file-backed dataset tests**"
+   },
+   {
+    "i": 150,
+    "frac": 0.622,
+    "stage": "mid",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/expr/api.py\\n@@\\n import pandas as pd\\n import polars as pl\\n import pyarrow as pa\\n+ import pyarrow.dataset as ds\\n@@\\n def _memtable_from_pyarrow_dataset(\\n- data,\\n+ data: ds.Da"
+   },
+   {
+    "i": 151,
+    "frac": 0.627,
+    "stage": "mid",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Stwj9xXMz9n5jRbGxTpz4SUI\", \"turn_id\": \"019f9ba4-a7ca-7151-b41a-54d5d143456b\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/expr/api.py\\nM /root/ibis/ibis/formats/"
+   },
+   {
+    "i": 158,
+    "frac": 0.656,
+    "stage": "mid",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "The full expression API and schema suites pass (41 passed, 4 skipped, 1 expected failure). I also tightened `columns=` handling for datasets: renamed dataset columns now execute correctly, while native DuckDB/DataFusion registration remains"
+   },
+   {
+    "i": 163,
+    "frac": 0.676,
+    "stage": "mid",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\n@@\\n table = self.obj.to_table()\\n if self.columns is not None:\\n- table = table.rename_columns(self.columns)\\n+ table = table.rename_columns(list(self.columns)"
+   },
+   {
+    "i": 186,
+    "frac": 0.772,
+    "stage": "mid",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Verifying lazy pyarrow import behavior**"
+   },
+   {
+    "i": 187,
+    "frac": 0.776,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Testing lazy dispatch with pyarrow subclasses**"
+   },
+   {
+    "i": 188,
+    "frac": 0.78,
+    "stage": "late",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Verifying lazy pyarrow import behavior** **Testing lazy dispatch with pyarrow subclasses**"
+   },
+   {
+    "i": 233,
+    "frac": 0.967,
+    "stage": "final",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Dataset schema inference, proxy conversions, native lazy registration, renamed-column handling, and DuckDB execution are all implemented and verified. Targeted expression, Arrow format, and DuckDB regression tes"
+   },
+   {
+    "i": 239,
+    "frac": 0.992,
+    "stage": "final",
+    "cue": "lazily",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers Ibis schemas directly from dataset schemas. - Adds a dataset proxy supporting Arrow, pandas, and Polars conversions. - Registers datasets lazily with DuckDB and Dat"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__Jv7WuGQ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 94,
+  "n_edits": 8,
+  "first_edit": 27,
+  "last_edit": 72,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 6,
+    "frac": 0.064,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,380p' ibis/formats/__init__.py && sed -n '220,370p' ibis/formats/pyarrow.py && sed -n '1,260p' ibis/expr/operations/relations.py && rg -n \\\"InMemoryTable|in_memory_table|memtable|TableProxy\\\" ibis/backends "
+   },
+   {
+    "i": 7,
+    "frac": 0.074,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"class InMemoryTable|class TableProxy|def _register_in_memory_table|def _execute|_register_in_memory_tables\\\" ibis/expr/operations ibis/backends/__init__.py ibis/backends/duckdb/__init__.py ibis/formats && sed"
+   },
+   {
+    "i": 21,
+    "frac": 0.223,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"./.venv/bin/python - <<'PY' import duckdb, pyarrow as pa, pyarrow.dataset as ds con=duckdb.connect() tab=pa.table({'x':[1,2,3], 'g':['a','a','b']}) for obj in [ds.dataset(tab), ds.InMemoryDataset(tab)]: print(type(ob"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__K9ZhgB8",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 35,
+  "n_edits": 1,
+  "first_edit": 18,
+  "last_edit": 18,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__y2s9XDw",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 39,
+  "n_edits": 1,
+  "first_edit": 25,
+  "last_edit": 25,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__QqGYEmW",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 306,
+  "n_edits": 19,
+  "first_edit": 120,
+  "last_edit": 284,
+  "n_hits": 27,
+  "n_shown": 27,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.013,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 31,
+    "frac": 0.101,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"test -f node_modules/lodash/lodash.js && echo installed-lodash || true\\\\nnode - <<'NODE'\\\\ntry { var current = require('lodash'); console.log('require lodash', current.VERSION, require"
+   },
+   {
+    "i": 35,
+    "frac": 0.114,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"function baseUnary|var baseUnary|function basePull|function base.*By|function arrayIncludes|baseIndexOf\\\\\\\" lodash.js | head -100 && sed -n '470,530p' lodash.js && sed -n '69"
+   },
+   {
+    "i": 37,
+    "frac": 0.121,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseIntersection caching and iteration**"
+   },
+   {
+    "i": 38,
+    "frac": 0.124,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining iteratee invocation in array mapping** **Planning baseIntersection caching and iteration**"
+   },
+   {
+    "i": 40,
+    "frac": 0.131,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Designing separate seen cache handling**"
+   },
+   {
+    "i": 41,
+    "frac": 0.134,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Assessing custom indexOf necessity** **Designing separate seen cache handling**"
+   },
+   {
+    "i": 88,
+    "frac": 0.288,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Implementing caching for array uniqueness**"
+   },
+   {
+    "i": 89,
+    "frac": 0.291,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refactoring array iteration logic** **Implementing caching for array uniqueness**"
+   },
+   {
+    "i": 104,
+    "frac": 0.34,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing caching logic in baseIntersection**"
+   },
+   {
+    "i": 105,
+    "frac": 0.343,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Reviewing array intersection implementation** **Analyzing caching logic in baseIntersection**"
+   },
+   {
+    "i": 117,
+    "frac": 0.382,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "I found this codebase is a pre-`By` Lodash snapshot, so I\u2019m extending its shared comparison primitives rather than bolting on separate behavior. That keeps `NaN`, large-array caching, ordering, and chain exposure aligned with the existing m"
+   },
+   {
+    "i": 119,
+    "frac": 0.389,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- * The base implementation of `_.difference` without support for individual\\\\n- * values to exclude.\\\\n+ * The base implementation of methods like `"
+   },
+   {
+    "i": 120,
+    "frac": 0.392,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-d5dc16ae-b2c3-4f99-a383-d1afddf219c7\", \"turn_id\": \"019f913a-6d87-7563-80aa-9bbdd32d5e3e\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 123,
+    "frac": 0.402,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function basePickBy(object, paths, predicate) {\\\\n var index = -1,\\\\n length = paths.length,\\\\n result = {};\\\\n@@\\\\n return result;\\\\n }\\\\n+\\\\n+ /**"
+   },
+   {
+    "i": 130,
+    "frac": 0.425,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function basePropertyDeep(path) {\\\\n return function(object) {\\\\n return baseGet(object, path);\\\\n };\\\\n }\\\\n+\\\\n+ /**\\\\n+ * The base implementation"
+   },
+   {
+    "i": 131,
+    "frac": 0.428,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-fe56cb6d-dbcb-4020-a40f-813ee3598759\", \"turn_id\": \"019f913a-6d87-7563-80aa-9bbdd32d5e3e\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 155,
+    "frac": 0.507,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-d15fb021-1fb3-4347-9307-d63c64f58bf0\", \"turn_id\": \"019f913a-6d87-7563-80aa-9bbdd32d5e3e\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 158,
+    "frac": 0.516,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function xor() {\\\\n var index = -1,\\\\n length = arguments.length;\\\\n@@\\\\n return (result && result.length)\\\\n ? baseUniq(result)\\\\n : [];\\\\n }\\\\n+\\\\"
+   },
+   {
+    "i": 159,
+    "frac": 0.52,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-37285cfa-00d1-45fc-a7a4-a56f6d271bdc\", \"turn_id\": \"019f913a-6d87-7563-80aa-9bbdd32d5e3e\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 176,
+    "frac": 0.575,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- * @param {Array} array The primary array.\\\\n+ * @param {Array} array The primary array.\\\\n+ * @param {boolean} [allowArrayShorthand] Specify whethe"
+   },
+   {
+    "i": 177,
+    "frac": 0.578,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-fb7c8486-e5a2-4322-a778-4ac411366693\", \"turn_id\": \"019f913a-6d87-7563-80aa-9bbdd32d5e3e\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"s"
+   },
+   {
+    "i": 264,
+    "frac": 0.863,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning comprehensive method cache tests**"
+   },
+   {
+    "i": 265,
+    "frac": 0.866,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying mutation and duplicate handling behavior**"
+   },
+   {
+    "i": 266,
+    "frac": 0.869,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning comprehensive method cache tests** **Verifying mutation and duplicate handling behavior**"
+   },
+   {
+    "i": 272,
+    "frac": 0.889,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "The full suite now passes with the new API included in its generic return-type and chaining checks. I\u2019m doing one final edge-case pass around duplicate criteria, `NaN`, and all iteratee forms."
+   },
+   {
+    "i": 274,
+    "frac": 0.895,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\nvar first = { id: 1, active: false };\\\\nvar second = { id: 2, active: true };\\\\nvar duplicate = { id:"
+   }
+  ]
+ }
+]

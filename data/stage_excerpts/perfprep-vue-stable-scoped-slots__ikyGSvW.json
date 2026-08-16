@@ -1,0 +1,134 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__ikyGSvW",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-fable-5",
+ "effort": "medium",
+ "n_items": 98,
+ "n_edits": 31,
+ "first_edit": 9,
+ "last_edit": 93,
+ "n_hits": 15,
+ "n_shown": 15,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.031,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n 320,420p src/compiler/codegen/index.js; grep -n \\\"needsForceUpdate\\\\|hasChildren\\\\|scopedSlots\\\" src/core/instance/lifecycle.js\", \"description\": \"Show codegen scoped slots and lifecycle update logic\"}"
+  },
+  {
+   "i": 4,
+   "frac": 0.041,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n 200,290p src/core/instance/lifecycle.js && grep -n \\\"normalizeScopedSlots\\\" -r src/ | grep -v node_modules\", \"description\": \"Show updateChildComponent and normalizeScopedSlots usages\"}"
+  },
+  {
+   "i": 16,
+   "frac": 0.163,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 17,
+   "frac": 0.173,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now the runtime `_u` helper: Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnod"
+  },
+  {
+   "i": 18,
+   "frac": 0.184,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now the normalization layer: Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpe"
+  },
+  {
+   "i": 20,
+   "frac": 0.204,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+  },
+  {
+   "i": 21,
+   "frac": 0.214,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now render.js (pass previous slots) and lifecycle.js (skip force update for stable slots): Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render.js\", \"old_string\": \" vm.$scopedSlots = normalizeScopedSlo"
+  },
+  {
+   "i": 22,
+   "frac": 0.224,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 23,
+   "frac": 0.235,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\", \"new_string\": \" // resolve slots + force update if ha"
+  },
+  {
+   "i": 24,
+   "frac": 0.245,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now update the flow type declarations: Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/vnode.js\", \"old_string\": \"declare type ScopedSlotsData = Array<{ key: string, fn: Function } | ScopedSlotsData>;\", \"new_string\": "
+  },
+  {
+   "i": 27,
+   "frac": 0.276,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"scopedSlots\\\\|_u(\\\" src/server | head; grep -rn \\\"normalizeScopedSlots\\\\|\\\\$scopedSlots\\\" src/core/vdom/create-functional-component.js\", \"description\": \"Check SSR and functional component usage\"}"
+  },
+  {
+   "i": 52,
+   "frac": 0.531,
+   "stage": "mid",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" hasDynamicKeys?: boolean,\\n contentHashKey?: number\\n): { [key: string]: Function } {\", \"new_string\": \" h"
+  },
+  {
+   "i": 71,
+   "frac": 0.724,
+   "stage": "late",
+   "cue": "performance",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/tmp/domshim.js\", \"old_string\": \"global.performance = undefined\", \"new_string\": \"global.performance = undefined\\nglobal.triggerEvent = (target, event, process) => {\\n const e = { type: eve"
+  },
+  {
+   "i": 96,
+   "frac": 0.98,
+   "stage": "final",
+   "cue": "_normalized",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"_normalized\\\" src/ | grep -v node_modules; grep -rn \\\"\\\\$stable\\\\|\\\\$hasNormal\\\\|\\\\$key\\\" src/ --include=*.js | grep -v node_modules\", \"description\": \"Check for other _normalized/$stable references\"}"
+  },
+  {
+   "i": 97,
+   "frac": 0.99,
+   "stage": "final",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "Done and fully verified. Here's a summary of what I implemented and how it's tested. ## What was implemented The \"stable scoped slots\" optimization: a child component whose parent re-renders no longer runs `beforeUpdate`/`updated` when the "
+  }
+ ]
+}

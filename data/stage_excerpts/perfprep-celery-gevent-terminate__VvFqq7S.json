@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__VvFqq7S",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 83,
+ "n_edits": 2,
+ "first_edit": 45,
+ "last_edit": 60,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.12,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"pwd; ls -la | head -80; find .. -maxdepth 2 -name .git -print\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:10000,max_output_tokens:4000}),\\n tools.exec_command({cmd:"
+  },
+  {
+   "i": 13,
+   "frac": 0.157,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '300,455p' celery/worker/request.py; sed -n '700,780p' celery/worker/request.py; sed -n '1,230p' celery/concurrency/eventlet.py\\\",workdir:\\\"/workspace/celery\\\""
+  },
+  {
+   "i": 44,
+   "frac": 0.53,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\\\n@@\\\\n import functools\\\\n+import types\\\\n from time import monotonic\\\\n@@\\\\n greenlet = self._quick_put(apply_timeout if timeout e"
+  },
+  {
+   "i": 45,
+   "frac": 0.542,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-d6ec5448-eb0c-48d8-b67e-3c38737d35b1\", \"turn_id\": \"019f8dfe-47b8-76d3-a238-e58111ef4ce3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent"
+  },
+  {
+   "i": 59,
+   "frac": 0.711,
+   "stage": "late",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/t/unit/concurrency/test_gevent.py\\\\n@@\\\\n def test_terminate_job(self):\\\\n func = Mock()\\\\n pool = TaskPool(10)\\\\n pool.on_start()\\\\n pool.on_apply(func)\\\\n@@\\\\n"
+  },
+  {
+   "i": 60,
+   "frac": 0.723,
+   "stage": "late",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-2bf1f5a5-35bf-45ad-b9bb-4419da35488a\", \"turn_id\": \"019f8dfe-47b8-76d3-a238-e58111ef4ce3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/t/unit/concurrency/test_g"
+  },
+  {
+   "i": 61,
+   "frac": 0.735,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\".venv/bin/pytest -q t/unit/concurrency/test_gevent.py\\\",workdir:\\\"/workspace/celery\\\",yield_time_ms:30000,max_output_tokens:12000}),\\n tools.exec_command({cmd:\\\".venv"
+  },
+  {
+   "i": 73,
+   "frac": 0.88,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"PYTHONPATH=. .venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom gevent.event import Event\\\\n\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = Event()\\\\naccepted = []\\\\nfinishe"
+  },
+  {
+   "i": 81,
+   "frac": 0.976,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Implemented the focused gevent fix. - Returned greenlets now expose a no-op `.terminate()` method while preserving the normal result handle. - Existing `terminate_job` kill behavior remains unchanged. - Added regression coverage. Tests: 8 g"
+  }
+ ]
+}

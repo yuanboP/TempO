@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__T6R2kP9",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "ultra",
+ "n_items": 44,
+ "n_edits": 2,
+ "first_edit": 31,
+ "last_edit": 36,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.045,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll trace the existing PostgreSQL codec discovery and build interfaces, add the typed lookup at the narrowest appropriate layer, then run the package\u2019s relevant build/tests."
+  },
+  {
+   "i": 30,
+   "frac": 0.682,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema `build` hook: that hook already assembles `build.allPgCodecs`, so the helper can index the final discovered codecs without changing gather-time discovery or registry behaviour. I\u2019ll match only"
+  }
+ ]
+}

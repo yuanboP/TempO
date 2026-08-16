@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__txGCkai",
+ "task": "celery-gevent-terminate",
+ "model": "claude-fable-5",
+ "effort": "medium",
+ "n_items": 17,
+ "n_edits": 3,
+ "first_edit": 7,
+ "last_edit": 9,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 1,
+   "frac": 0.059,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\" /workspace/celery/celery/ | head -20; grep -n \\\"celery\\\" /workspace/celery/celery/__init__.py | head -5\", \"description\": \"Find terminate_job usages and version\"}"
+  },
+  {
+   "i": 7,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now I'll apply the fix in `celery/concurrency/gevent.py`: Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" greenlet = self._quick_put(apply_timeout if timeout else apply_ta"
+  },
+  {
+   "i": 8,
+   "frac": 0.471,
+   "stage": "mid",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" def terminate_job(self, pid, signal=None):\\n import gevent\\n\\n if pid in self._pool_map:\\n greenlet = self._pool_map[pid]\\n"
+  },
+  {
+   "i": 9,
+   "frac": 0.529,
+   "stage": "late",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Now add a test covering the result handle's `terminate`: Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/t/unit/concurrency/test_gevent.py\", \"old_string\": \" def test_make_killable_target(self):\", \"new_string\": \" def te"
+  },
+  {
+   "i": 13,
+   "frac": 0.765,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> All unit tests pass. Let me also verify against real gevent (not mocks) that attribute assignment and the kill path work end-to-end: Bash {\"command\": \".venv/bin/python - <<'EOF'\\nimport gevent.monkey\\ngevent.monkey.patch_all()\\nfro"
+  },
+  {
+   "i": 14,
+   "frac": 0.824,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python - <<'EOF'\\nimport gevent.monkey\\ngevent.monkey.patch_all()\\nfrom celery.concurrency.gevent import TaskPool\\n\\npool = TaskPool(4)\\npool.on_start()\\n\\nstate = {'done': False, 'accepted_pid': None}\\n"
+  },
+  {
+   "i": 16,
+   "frac": 0.941,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Fixed. Revoking a running task with `terminate=True` on the gevent pool now kills the greenlet cleanly instead of raising `AttributeError`. **The bug:** When a revoke arrives, `Request.terminate` does two things: it calls `pool.terminate_jo"
+  }
+ ]
+}

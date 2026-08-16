@@ -1,0 +1,643 @@
+[
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__W9zYZkP",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 61,
+  "n_edits": 2,
+  "first_edit": 33,
+  "last_edit": 39,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.197,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"def resolve_xref|def resolve_any_xref|class PythonDomain|find_obj|PyXRefRole|reftype.*class|py:class\\\\\\\" sphinx/domains/python tests/test_domains/test_domain_py.py tests/test"
+   },
+   {
+    "i": 19,
+    "frac": 0.311,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The failure path is localized: annotations emit `py:class` references, while \u201cspecific\u201d Python-domain lookup filters out objects registered by `py:data` and `py:attribute`. I\u2019m checking the existing fallback conventions and test fixtures so"
+   },
+   {
+    "i": 30,
+    "frac": 0.492,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n def test_python_python_use_unqualified_type_names_disabled(app):\\n app.build()\\n content = (app.outdir / 'index.html').read_text(encodi"
+   },
+   {
+    "i": 35,
+    "frac": 0.574,
+    "stage": "mid",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Clarifying type lookup fallback and search mode behavior**"
+   },
+   {
+    "i": 37,
+    "frac": 0.607,
+    "stage": "late",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Clarifying type lookup fallback and search mode behavior** **Refining fallback to annotation-generated references**"
+   },
+   {
+    "i": 38,
+    "frac": 0.623,
+    "stage": "late",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+   },
+   {
+    "i": 43,
+    "frac": 0.705,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The regression now passes: a normal class lookup still wins, and only a failed class lookup falls back to Python data, then attributes. The nitpicky build is warning-free and the signature contains links to both alias anchors. I\u2019m running t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__qUpBWas",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 53,
+  "n_edits": 5,
+  "first_edit": 25,
+  "last_edit": 42,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.094,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/ta/src && cd /tmp/ta/src && cat > conf.py <<'EOF'\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:data:: MyAlias\\n\\n A type alias.\\n\\n.. py:class:: Klass\\n\\n .. py:attri"
+   },
+   {
+    "i": 12,
+    "frac": 0.226,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/ta && /workspace/sphinx/.venv/bin/python -c \\\"\\nimport sphinx, sphinx.domains.python as P\\nprint(sphinx.__file__)\\norig = P.PythonDomain.find_obj\\ndef patched(self, env, modname, classname, name, type, sea"
+   },
+   {
+    "i": 13,
+    "frac": 0.245,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" sphinx/ --include=*.py\"}"
+   },
+   {
+    "i": 19,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/ta/src && cat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:type:: TAlias\\n\\n.. py:function:: h(x: mymod.TAlias)\\n\\n.. py:function:: h2(x: TAlias)\\nEOF\\ncd /tmp/ta && /workspace/sphinx/.venv/bin/pytho"
+   },
+   {
+    "i": 26,
+    "frac": 0.491,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" # Note: _prop is a secret role only for internal look-up.\\n matches = self.find_obj(env, modname, clsname, target, '_p"
+   },
+   {
+    "i": 29,
+    "frac": 0.547,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Now let me add tests covering the new behavior: Bash {\"command\": \"grep -n \\\"def test_domain_py_objects\\\\|def test_resolve_xref\\\\|def test_domain_py_find_obj\\\" -A 40 tests/test_domains/test_domain_py.py | sed -n '1,20p'; echo ===; s"
+   },
+   {
+    "i": 32,
+    "frac": 0.604,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"srcdir / 'index.rst').write_text\\\" tests/ | head -8\"}"
+   },
+   {
+    "i": 37,
+    "frac": 0.698,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \" assert find_obj(None, 'NestedParentA.NestedChildA', 'subchild_1', 'meth') == [\\n (\\n 'NestedParentA.NestedChildA.su"
+   },
+   {
+    "i": 46,
+    "frac": 0.868,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cp sphinx/domains/python/__init__.py /tmp/py_domain_new.py && python3 - <<'EOF'\\nimport re\\np='sphinx/domains/python/__init__.py'\\ns=open(p).read()\\ns=s.replace(\\\"'data': ObjType(_('data'), 'data', '_type_alias', "
+   },
+   {
+    "i": 49,
+    "frac": 0.925,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'EOF'\\np='sphinx/domains/python/__init__.py'\\ns=open(p).read()\\ni=s.index(\\\" if not matches and type == 'class':\\\")\\nj=s.index(\\\"\\\\n if not matches:\\\\n\\\", i)\\nopen('/tmp/rev.py','w').write(s[:i]+s[j+1:"
+   },
+   {
+    "i": 52,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "Done. Here's what changed and why. ## The problem Annotation cross-references generated by `type_to_xref` always carry a `refspecific` attribute (even when `False`), so `PythonDomain.resolve_xref` always uses `searchmode=1`, which filters c"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__4sozJNH",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 114,
+  "n_edits": 5,
+  "first_edit": 64,
+  "last_edit": 101,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 19,
+    "frac": 0.167,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"add_styles\\\\(|add_classes\\\\(|add_directives_in_order\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts sed -n '680,850p' src/compiler/compile/render_dom/wrappers/Element/index.ts rg --files -g '*.md"
+   },
+   {
+    "i": 27,
+    "frac": 0.237,
+    "stage": "plan",
+    "cue": "duplicating",
+    "kind": "cost-word",
+    "text": "The parser and compiler already contain a partial style-directive path, so I\u2019m validating its edge cases rather than duplicating it. The key gap is likely in ordering and serialization around spread/style combinations."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__Fy4sTre",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 245,
+  "n_edits": 15,
+  "first_edit": 81,
+  "last_edit": 236,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__XUoPEmR",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 147,
+  "n_edits": 5,
+  "first_edit": 74,
+  "last_edit": 133,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 19,
+    "frac": 0.129,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Investigating git index issue**"
+   },
+   {
+    "i": 24,
+    "frac": 0.163,
+    "stage": "plan",
+    "cue": "duplicating",
+    "kind": "cost-word",
+    "text": "The parser and DOM path already contain a partial implementation, so I\u2019m validating the gaps rather than duplicating it. The key issue so far is SSR\u2019s handling of literal style-directive values, plus coverage for ordering and custom propert"
+   },
+   {
+    "i": 30,
+    "frac": 0.204,
+    "stage": "plan",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Fixing parser for static style directives** **Designing style directive parsing and SSR handling** **Inspecting expression manipulation duplication**"
+   },
+   {
+    "i": 31,
+    "frac": 0.211,
+    "stage": "plan",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,200p' src/compiler/compile/nodes/Class.ts && sed -n '835,930p' src/compiler/compile/render_dom/wrappers/Element/index.ts && sed -n '1,280p' src/compiler/compile/nodes/shared/Expression.ts && sed -n '1,160p'"
+   },
+   {
+    "i": 104,
+    "frac": 0.707,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Investigating CSS style duplication**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__iZFtiYe",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 287,
+  "n_edits": 8,
+  "first_edit": 163,
+  "last_edit": 263,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 34,
+    "frac": 0.118,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"find test -maxdepth 2 -type f -name 'index.*' -o -name 'README*' | sort\\\\nrg -n \\\\\\\"runtime/samples|parser/samples|hydrate|generate: 'ssr'|generate: \\\\\\\\\\\\\\\"ssr\\\\\\\\\\\\\\\"\\\\\\\" test | sed -n '1,300p'\\\\nrg -n \\\\\\\"style direc"
+   },
+   {
+    "i": 92,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,140p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\nsed -n '1,210p' src/compiler/compile/render_dom/wrappers/Element/Attribute.ts\\\\nsed -n '210,430p' src/compiler/compile/render_dom/wrappers/Elem"
+   },
+   {
+    "i": 202,
+    "frac": 0.704,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Recognizing SSR style duplication as expected**"
+   },
+   {
+    "i": 203,
+    "frac": 0.707,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Accepting generated expected.js file** **Fixing style attribute semicolon handling** **Recognizing SSR style duplication as expected**"
+   },
+   {
+    "i": 249,
+    "frac": 0.868,
+    "stage": "late",
+    "cue": "redundant",
+    "kind": "cost-word",
+    "text": "**Noticing redundant test execution with npm script**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__9TgjdMu",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 490,
+  "n_edits": 12,
+  "first_edit": 118,
+  "last_edit": 433,
+  "n_hits": 38,
+  "n_shown": 38,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.027,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing Vue normalizeScopedSlots implementation**"
+   },
+   {
+    "i": 15,
+    "frac": 0.031,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Investigating Vue 2.6 commit history** **Reviewing Vue normalizeScopedSlots implementation** **Analyzing slot normalization proxy flag**"
+   },
+   {
+    "i": 31,
+    "frac": 0.063,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"\\\\\\\\$stable|\\\\\\\\$key|\\\\\\\\$hasNormal|normalizeScopedSlot|_normalized\\\\\\\" src dist packages | head -220\\\",workdir:\\\"/workspace/vue\\\",yield_time_ms:10000,max_output_"
+   },
+   {
+    "i": 32,
+    "frac": 0.065,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Tracing Vue 2.6 $stable introduction**"
+   },
+   {
+    "i": 33,
+    "frac": 0.067,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Reviewing Vue 2.6 normalizeScopedSlots implementation**"
+   },
+   {
+    "i": 34,
+    "frac": 0.069,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Tracing Vue 2.6 $stable introduction** **Reviewing Vue 2.6 normalizeScopedSlots implementation**"
+   },
+   {
+    "i": 35,
+    "frac": 0.071,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "**Assessing Vue normalizeScopedSlots optimization**"
+   },
+   {
+    "i": 50,
+    "frac": 0.102,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"find /workspace /tmp /usr -type f \\\\\\\\( -name 'normalize-scoped-slots.js' -o -name 'vue.common.js' \\\\\\\\) 2>/dev/null | head -80\\\",workdir:\\\"/workspace/vue\\\",yield_time_ms:1"
+   },
+   {
+    "i": 72,
+    "frac": 0.147,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Evaluating scoped slot wrapper reuse**"
+   },
+   {
+    "i": 73,
+    "frac": 0.149,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Preserving scoped slot update behavior** **Planning scoped slot normalization tests** **Evaluating scoped slot wrapper reuse**"
+   },
+   {
+    "i": 105,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Examining normal slots caching behavior**"
+   },
+   {
+    "i": 106,
+    "frac": 0.216,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning scoped slot test implementation** **Analyzing scoped slot normalization logic** **Examining normal slots caching behavior**"
+   },
+   {
+    "i": 117,
+    "frac": 0.239,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/core/instance/render.js\\\\n@@\\\\n vm.$scopedSlots = normalizeScopedSlots(\\\\n _parentVnode.data.scopedSlots,\\\\n- vm.$slots\\\\n+ vm.$slots,\\\\n+ vm.$scopedSlots\\\\n )\\"
+   },
+   {
+    "i": 133,
+    "frac": 0.271,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,90p' test/unit/features/component/component-scoped-slot.spec.js && sed -n '1,220p' test/unit/helpers/next-tick.js 2>/dev/null || true && rg -n \\\\\\\"waitForUpdate|c"
+   },
+   {
+    "i": 146,
+    "frac": 0.298,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/flow/compiler.js\\\\n@@\\\\n slotName?: ?string;\\\\n slotTarget?: ?string;\\\\n+ slotTargetDynamic?: boolean;\\\\n slotScope?: ?string;\\\\n*** Update File: /workspace/vue/src"
+   },
+   {
+    "i": 251,
+    "frac": 0.512,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Identifying normalization caching inconsistency**"
+   },
+   {
+    "i": 252,
+    "frac": 0.514,
+    "stage": "mid",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Tracing Vue normalized slots handling** **Identifying normalization caching inconsistency**"
+   },
+   {
+    "i": 254,
+    "frac": 0.518,
+    "stage": "mid",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Confirming _normalized flag usage**"
+   },
+   {
+    "i": 256,
+    "frac": 0.522,
+    "stage": "mid",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Verifying normalized result marker** **Confirming _normalized flag usage** **Analyzing Vue 2.6 normalization logic**"
+   },
+   {
+    "i": 259,
+    "frac": 0.529,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n -C 8 \\\\\\\"function normalizeScopedSlots|normalizeScopedSlots \\\\\\\\(\\\\\\\" dist/vue.common.js packages/vue-server-renderer/basic.js | head -180\\\",workdir:\\\"/workspace/vue\\"
+   },
+   {
+    "i": 260,
+    "frac": 0.531,
+    "stage": "mid",
+    "cue": "_normalized",
+    "kind": "mechanism",
+    "text": "**Extracting string around _normalized using node**"
+   },
+   {
+    "i": 262,
+    "frac": 0.535,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"node - <<'NODE'\\\\nconst fs=require('fs')\\\\nfor (const file of ['dist/vue.common.js','dist/vue.runtime.common.js']) {\\\\n const s=fs.readFileSync(file,'utf8')\\\\n const i=s.indexOf('function "
+   },
+   {
+    "i": 263,
+    "frac": 0.537,
+    "stage": "mid",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Evaluating slot cache mutation risks**"
+   },
+   {
+    "i": 288,
+    "frac": 0.588,
+    "stage": "mid",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"resolveScopedSlots|installRenderHelpers|_u\\\\\\\" src/server src/platforms/weex src | head -180\\\",workdir:\\\"/workspace/vue\\\",yield_time_ms:10000,max_output_tokens:10"
+   },
+   {
+    "i": 354,
+    "frac": 0.722,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Fixing slot removal cache handling**"
+   },
+   {
+    "i": 355,
+    "frac": 0.724,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing Vue slot proxy omission** **Planning slot proxy compatibility tests** **Fixing slot removal cache handling**"
+   },
+   {
+    "i": 357,
+    "frac": 0.729,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Improving slot normalization cache logic**"
+   },
+   {
+    "i": 359,
+    "frac": 0.733,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing scopedSlots rendering logic** **Improving slot normalization cache logic** **Evaluating lifecycle force update conditions**"
+   },
+   {
+    "i": 388,
+    "frac": 0.792,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Confirming slot cache handling and stability**"
+   },
+   {
+    "i": 390,
+    "frac": 0.796,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Verifying slot function closure safety** **Confirming slot cache handling and stability** **Evaluating need for dynamic v-slot name test**"
+   },
+   {
+    "i": 396,
+    "frac": 0.808,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Verifying $stable presence in dist files**"
+   },
+   {
+    "i": 397,
+    "frac": 0.81,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Planning detailed Vue update hook audit** **Mapping Vue 2.6 scoped slots updates** **Verifying $stable presence in dist files**"
+   },
+   {
+    "i": 400,
+    "frac": 0.816,
+    "stage": "late",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Evaluating key absence effects on scoped slot reuse**"
+   },
+   {
+    "i": 401,
+    "frac": 0.818,
+    "stage": "late",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "**Reviewing Vue 2.6 scoped slots codegen** **Analyzing Vue v-for impact on scoped slots update** **Evaluating key absence effects on scoped slot reuse**"
+   },
+   {
+    "i": 409,
+    "frac": 0.835,
+    "stage": "late",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/vue/src/compiler/codegen/index.js\\\\n@@\\\\n // scoped slots\\\\n if (el.scopedSlots) {\\\\n- data += `${genScopedSlots(el.scopedSlots, state)},`\\\\n+ data += `${genScopedSlots"
+   },
+   {
+    "i": 461,
+    "frac": 0.941,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Analyzing $stable flag compatibility risks**"
+   },
+   {
+    "i": 462,
+    "frac": 0.943,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Evaluating default $stable flag behavior**"
+   },
+   {
+    "i": 463,
+    "frac": 0.945,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "**Assessing slotTargetDynamic handling** **Analyzing $stable flag compatibility risks** **Evaluating default $stable flag behavior**"
+   }
+  ]
+ }
+]

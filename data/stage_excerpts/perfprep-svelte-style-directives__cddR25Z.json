@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-svelte-style-directives__cddR25Z",
+ "task": "svelte-style-directives",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 92,
+ "n_edits": 11,
+ "first_edit": 39,
+ "last_edit": 88,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 20,
+   "frac": 0.217,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> This confirms full SSR support already exists too. Let's check the runtime internal helpers (`set_style`, `add_styles`, `toggle_class`, `spread`). Bash {\"command\": \"grep -n \\\"export function set_style\\\\|export function add_styles\\\\"
+  },
+  {
+   "i": 30,
+   "frac": 0.326,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Now let's check the `add_styles` call site and where `add_classes`/`add_styles` are invoked relative to spread attrs in the DOM wrapper, plus the `class_dependencies` computation context (lines ~590-600) for completeness. Read {\"fi"
+  },
+  {
+   "i": 33,
+   "frac": 0.359,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "## Key finding first Before the detailed breakdown: **this codebase (svelte 3.38.3) already has a full, working `style:` directive implementation** \u2014 parser, AST types, compile-time `Style` node, DOM renderer, SSR renderer, runtime helpers,"
+  },
+  {
+   "i": 76,
+   "frac": 0.826,
+   "stage": "late",
+   "cue": "round-trip",
+   "kind": "cost-word",
+   "text": "<<WRITE>> So config.html is checked against the compiled DOM (jsdom), where `!important` doesn't round-trip through `outerHTML`. Adjust expected html accordingly; the important behavior is still verified via `getComputedStyle`. Edit {\"repla"
+  }
+ ]
+}

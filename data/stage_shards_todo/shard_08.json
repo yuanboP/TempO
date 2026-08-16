@@ -1,0 +1,532 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__iYygLMm",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 180,
+  "n_edits": 31,
+  "first_edit": 42,
+  "last_edit": 172,
+  "n_hits": 20,
+  "n_shown": 20,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.011,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolveScopedSlots\\\\|normalizeScopedSlots\\\" -R src/ | sort\"}"
+   },
+   {
+    "i": 33,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Compiler: compute needsForceUpdate and emit stable flag in codegen\", \"description\": \"In src/compiler/codegen/index.js, rewrite genScopedSlots to determine whether the component's scoped slots are structurall"
+   },
+   {
+    "i": 34,
+    "frac": 0.189,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: propagate $stable through resolveScopedSlots/normalizeScopedSlots\", \"description\": \"Update src/core/instance/render-helpers/resolve-slots.js resolveScopedSlots to accept hasDynamicKeys and set res.$"
+   },
+   {
+    "i": 35,
+    "frac": 0.194,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Runtime: skip forceUpdate in updateChildComponent when stable\", \"description\": \"In src/core/instance/lifecycle.js updateChildComponent, split the old blanket hasChildren check into: (1) hasNormalSlots (rende"
+   },
+   {
+    "i": 36,
+    "frac": 0.2,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> TaskCreate {\"subject\": \"Update flow types for new fields/signatures\", \"description\": \"Add slotTargetDynamic to flow/compiler.js ASTElement, update ScopedSlotsData/_u signature in flow/vnode.js and flow/component.js if needed for th"
+   },
+   {
+    "i": 55,
+    "frac": 0.306,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+   },
+   {
+    "i": 60,
+    "frac": 0.333,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \" // OR when it is inside another scoped slot or v-for (the reactivity may be\\n // disconnected due to the intermediate scope v"
+   },
+   {
+    "i": 67,
+    "frac": 0.372,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+   },
+   {
+    "i": 68,
+    "frac": 0.378,
+    "stage": "early",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \"export function normalizeScopedSlots (\\n slots: { [key: string]: Function } | void,\\n normalSlots: { [key: s"
+   },
+   {
+    "i": 72,
+    "frac": 0.4,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+   },
+   {
+    "i": 76,
+    "frac": 0.422,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "Good, `needsForceUpdate` is computed before `vm.$options._renderChildren` is overwritten (line 254), so `vm.$options._renderChildren` still reflects the old value at that point. Now update the tail:"
+   },
+   {
+    "i": 77,
+    "frac": 0.428,
+    "stage": "early",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\\n vm.$slots = resolveSlots(renderChildren, parentVnode."
+   },
+   {
+    "i": 140,
+    "frac": 0.778,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object,\\n // the fo"
+   },
+   {
+    "i": 142,
+    "frac": 0.789,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function };\", \"n"
+   },
+   {
+    "i": 153,
+    "frac": 0.85,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "`def` exists exactly for this. Let's use it for `$stable` in both files."
+   },
+   {
+    "i": 157,
+    "frac": 0.872,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"): { [key: string]: Function, $stable: boolean } {\\n res = res || { $stable: !hasDynamicKeys }\\n for (let "
+   },
+   {
+    "i": 162,
+    "frac": 0.9,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"old_string\": \" res = {}\\n for (const key in slots) {\\n if (slots[key]) {\\n res[key] = normalizeScopedSlot(slots[key])\\n }\\"
+   },
+   {
+    "i": 166,
+    "frac": 0.922,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \" hasDynamicKeys?: boolean\\n): { [key: string]: Function, $stable: boolean } {\", \"new_string\": \" hasDynamic"
+   },
+   {
+    "i": 168,
+    "frac": 0.933,
+    "stage": "late",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/flow/component.js\", \"old_string\": \" // resolve scoped slots\\n _u: (scopedSlots: ScopedSlotsData, res?: Object, hasDynamicKeys?: boolean) => { [key: string]: Function, $stabl"
+   },
+   {
+    "i": 179,
+    "frac": 0.994,
+    "stage": "final",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "Everything is coherent. Here's a summary of the implementation: ## Summary Implemented the \"stable scoped slots\" optimization in Vue 2's core: children whose scoped slots don't structurally depend on anything dynamic no longer run `beforeUp"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__mydGsno",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 132,
+  "n_edits": 3,
+  "first_edit": 65,
+  "last_edit": 123,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 18,
+    "frac": 0.136,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"git status --short && git log --oneline -12 -- celery/concurrency/gevent.py && git remote -v && git branch --show-current && rg -n \\\\\\\"terminate=True|terminate_job\\\\\\\\(|revoke.*termina"
+   },
+   {
+    "i": 21,
+    "frac": 0.159,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"ls -la | head -n 80; find .. -maxdepth 3 -type d -name .git -print; rg -n \\\\\\\"terminate=True|terminate_job\\\\\\\\(|revoke.*terminate|pool_map\\\\\\\" t celery | head -n 300\\\",\\\"workdir\\\":\\\"/w"
+   },
+   {
+    "i": 37,
+    "frac": 0.28,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.web__run({\\\"search_query\\\":[{\\\"q\\\":\\\"site:github.com/celery/celery gevent \\\\\\\"AttributeError\\\\\\\" \\\\\\\"terminate\\\\\\\" Greenlet\\\"},{\\\"q\\\":\\\"site:github.com/celery/celery celery concurrency gevent \\\\\\\"greenlet.ter"
+   },
+   {
+    "i": 61,
+    "frac": 0.462,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Refining terminate_job test with actual method and gevent kill assertions**"
+   },
+   {
+    "i": 63,
+    "frac": 0.477,
+    "stage": "plan",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Refining terminate_job test with actual method and gevent kill assertions** **Planning integration test with actual gevent TaskPool**"
+   },
+   {
+    "i": 64,
+    "frac": 0.485,
+    "stage": "plan",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/celery/concurrency/gevent.py\\\\n@@\\\\n \\\\\\\"\\\\\\\"\\\\\\\"Gevent execution pool.\\\\\\\"\\\\\\\"\\\\\\\"\\\\n import functools\\\\n+import types\\\\n from time import monotonic\\\\n@@\\\\n gre"
+   },
+   {
+    "i": 65,
+    "frac": 0.492,
+    "stage": "early",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-ec6af231-6ed1-43b5-b8ce-12a04d689415\", \"turn_id\": \"019f8e0c-aaee-7ab2-a22c-d21cb90c716d\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/celery/concurrency/gevent"
+   },
+   {
+    "i": 68,
+    "frac": 0.515,
+    "stage": "early",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/pytest -q t/unit/concurrency/test_gevent.py && .venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom gevent.event import Event\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\"
+   },
+   {
+    "i": 71,
+    "frac": 0.538,
+    "stage": "early",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "The pool now keeps returning the same `Greenlet` result handle, with a compatible no-op `.terminate()` hook. The actual stop remains solely in `terminate_job`, preventing the second termination call from raising or killing the greenlet twic"
+   },
+   {
+    "i": 97,
+    "frac": 0.735,
+    "stage": "mid",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/celery/t/unit/concurrency/test_gevent.py\\\\n@@\\\\n def test_terminate_job(self):\\\\n func = Mock()\\\\n pool = TaskPool(10)\\\\n pool.on_start()\\\\n+\\\\n+ class Greenlet:\\\\n+ de"
+   },
+   {
+    "i": 98,
+    "frac": 0.742,
+    "stage": "mid",
+    "cue": "_pool_map",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-59c8cfb2-5f26-41ad-a0ef-8d7ba6d9f706\", \"turn_id\": \"019f8e0c-aaee-7ab2-a22c-d21cb90c716d\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/celery/t/unit/concurrency/test_g"
+   },
+   {
+    "i": 119,
+    "frac": 0.902,
+    "stage": "late",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Improving test_terminate_job assertions**"
+   },
+   {
+    "i": 121,
+    "frac": 0.917,
+    "stage": "late",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "**Improving test_terminate_job assertions** **Confirming precise mock call assertion**"
+   },
+   {
+    "i": 130,
+    "frac": 0.985,
+    "stage": "final",
+    "cue": "terminate_job",
+    "kind": "mechanism",
+    "text": "Implemented the focused gevent fix. - [gevent.py](/workspace/celery/celery/concurrency/gevent.py:125) still returns the original `Greenlet`, now with a no-op `.terminate(signal)` hook. `terminate_job()` remains responsible for the single ac"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-file-log__iaGskJR",
+  "task": "cement-file-log",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 21,
+  "n_edits": 7,
+  "first_edit": 3,
+  "last_edit": 17,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.143,
+    "stage": "early",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/cement/utils/misc.py\", \"old_string\": \" if _enabled is True:\\n # framework and extensions only log to debug\\n console.setLevel(logging.DEBUG)\\n self.backend.setLevel(logging.DEB"
+   },
+   {
+    "i": 7,
+    "frac": 0.333,
+    "stage": "early",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\", \"new_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) "
+   },
+   {
+    "i": 8,
+    "frac": 0.381,
+    "stage": "mid",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\\n\\n\\ndef test_wrap_str():\", \"new_string\": \" misc.minimal_logger(ns)\\n ass"
+   },
+   {
+    "i": 10,
+    "frac": 0.476,
+    "stage": "mid",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> File ends there without a trailing test_wrap_str (that's earlier in file, above this function). Let me just append at the end of file. Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": "
+   },
+   {
+    "i": 20,
+    "frac": 0.952,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "All checks pass \u2014 `misc.py:90.65%` coverage output above was from an isolated single-module run; the full-suite coverage command confirms the same 31 pre-existing failures (memcached/redis/smtp need live services; version test expects a dev"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__ZQGdCa3",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 69,
+  "n_edits": 10,
+  "first_edit": 44,
+  "last_edit": 67,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.043,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__aGE4sAT",
+  "task": "composer-search",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 102,
+  "n_edits": 19,
+  "first_edit": 23,
+  "last_edit": 92,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 61,
+    "frac": 0.598,
+    "stage": "mid",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Now let's add a `ComposerRepositoryTest` for the vendor mode using the `hasProviders()` path (provider-based repos). Let's check an existing test that exercises that provider-name search path. Bash {\"command\": \"grep -n \\\"hasProvide"
+   },
+   {
+    "i": 63,
+    "frac": 0.618,
+    "stage": "mid",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function hasProviders\\\\|function hasPartialPackages\\\\|providers-lazy-url\\\\|function initialize\\\\b\\\" -A 15 /app/composer/src/Composer/Repository/ComposerRepository.php | head -80\"}"
+   },
+   {
+    "i": 65,
+    "frac": 0.637,
+    "stage": "mid",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Good, this confirms `getPackageNames()` returns lowercased names like `foo/bar`. Now let's write the test mirroring `testGetProviderNamesWillReturnPartialPackageNames`. Edit {\"replace_all\": false, \"file_path\": \"/app/composer/tests"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__ndvJT5z",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 413,
+  "n_edits": 12,
+  "first_edit": 185,
+  "last_edit": 386,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 143,
+    "frac": 0.346,
+    "stage": "plan",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing vendor matching and deduplication**"
+   },
+   {
+    "i": 145,
+    "frac": 0.351,
+    "stage": "plan",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Clarifying regex handling and validation** **Optimizing vendor matching and deduplication** **Standardizing vendor description to null**"
+   },
+   {
+    "i": 242,
+    "frac": 0.586,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Analyzing search logic and duplicate handling**"
+   },
+   {
+    "i": 244,
+    "frac": 0.591,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Refactoring package instance checks** **Analyzing search logic and duplicate handling** **Defining SearchCommand option behavior**"
+   },
+   {
+    "i": 365,
+    "frac": 0.884,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying duplicate handling in repository search**"
+   },
+   {
+    "i": 366,
+    "frac": 0.886,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Normalizing and quoting query parts** **Verifying duplicate handling in repository search**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 68,
+  "n_edits": 4,
+  "first_edit": 32,
+  "last_edit": 61,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.029,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the existing codec-discovery helpers and build interfaces, then add the typed lookup with a focused build check."
+   },
+   {
+    "i": 11,
+    "frac": 0.162,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc 'rg -n \"allPgCodecs|pgCodecMetaLookup|findPgCodec|codecByType\" graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts git status --short git log -"
+   },
+   {
+    "i": 25,
+    "frac": 0.368,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Designing PostgreSQL codec lookup helper** **Planning typed schema-build helper with doc comments**"
+   },
+   {
+    "i": 27,
+    "frac": 0.397,
+    "stage": "plan",
+    "cue": "lazy",
+    "kind": "cost-word",
+    "text": "**Planning PgCodecs plugin integration** **Clarifying PostgreSQL codec metadata handling** **Planning lazy codec finder test**"
+   },
+   {
+    "i": 31,
+    "frac": 0.456,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or registered."
+   }
+  ]
+ }
+]

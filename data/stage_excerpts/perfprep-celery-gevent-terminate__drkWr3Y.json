@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__drkWr3Y",
+ "task": "celery-gevent-terminate",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 137,
+ "n_edits": 2,
+ "first_edit": 82,
+ "last_edit": 103,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.073,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,220p' celery/concurrency/gevent.py && sed -n '1,210p' celery/concurrency/base.py && sed -n '320,455p' celery/worker/request.py\\\",\\\"workdir\\\":\\\"/workspace/ce"
+  },
+  {
+   "i": 45,
+   "frac": 0.328,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"./.venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery.concurrency.gevent import TaskPool\\\\n\\\\nstarted = gevent.event.Event()\\\\nfinished = gevent.event.Event()\\\\nerrors = []\\\\n\\\\ndef ta"
+  },
+  {
+   "i": 76,
+   "frac": 0.555,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "The failure is now concrete: `Request.terminate()` correctly calls `pool.terminate_job()`\u2014which kills the gevent greenlet\u2014but then assumes every pool result handle also has `.terminate(signal)`. A gevent `Greenlet` has no such method, causi"
+  },
+  {
+   "i": 106,
+   "frac": 0.774,
+   "stage": "final",
+   "cue": "performed",
+   "kind": "cost-word",
+   "text": "The focused guard is in place, and the regression coverage now checks both sides of the contract: a gevent pool submission still returns the spawned handle, while revocation tolerates a handle without `.terminate()` because the pool has alr"
+  }
+ ]
+}

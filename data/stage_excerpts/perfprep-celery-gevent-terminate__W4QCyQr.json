@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__W4QCyQr",
+ "task": "celery-gevent-terminate",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 24,
+ "n_edits": 1,
+ "first_edit": 19,
+ "last_edit": 19,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.083,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\\|_pool_map\\\\|_quick_put\\\" --include=*.py celery/ t/ | grep -v \\\".venv\\\"\"}"
+  },
+  {
+   "i": 7,
+   "frac": 0.292,
+   "stage": "plan",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python3 - <<'EOF'\\nimport gevent.monkey\\ngevent.monkey.patch_all()\\nimport time\\nfrom celery.concurrency.gevent import TaskPool\\n\\ndef long_task():\\n for i in range(100):\\n time.sleep(0.05)\\n return \\\"do"
+  },
+  {
+   "i": 19,
+   "frac": 0.792,
+   "stage": "early",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" def on_apply(self, target, args=None, kwargs=None, callback=None,\\n accept_callback=None, timeout=None,\\n timeout_callback="
+  },
+  {
+   "i": 23,
+   "frac": 0.958,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "All concurrency unit tests pass. ## Summary `celery/worker/request.py`'s `Request.terminate`/`cancel` call `obj.terminate(signal)` on the handle returned by `pool.apply_async` (aliased `self._apply_result`). The gevent pool's `on_apply` ret"
+  }
+ ]
+}

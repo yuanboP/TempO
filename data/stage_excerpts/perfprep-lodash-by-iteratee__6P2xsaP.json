@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__6P2xsaP",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 164,
+ "n_edits": 5,
+ "first_edit": 57,
+ "last_edit": 148,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.024,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 56,
+   "frac": 0.341,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without"
+  },
+  {
+   "i": 118,
+   "frac": 0.72,
+   "stage": "late",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "The full suite now passes. I also corrected the generic method-contract tests so they recognize `pullAllBy` as a mutating method, then I\u2019m doing a final edge-case pass over duplicates, `NaN`, array-like inputs, self-removal, and shorthand c"
+  },
+  {
+   "i": 120,
+   "frac": 0.732,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node - <<'NODE'\\\\n'use strict';\\\\nvar assert = require('assert');\\\\nvar _ = require('./lodash');\\\\n\\\\nvar first = { x: 1, id: 'first' };\\\\nvar duplicate = { x: 1, id: 'duplicate' };\\\\nvar second = { x: 2, id: 'second' }"
+  },
+  {
+   "i": 142,
+   "frac": 0.866,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n function getIteratee() {\\n var result = lodash.iteratee || iteratee;\\n result = result === iteratee ? baseIteratee : result;\\n return arguments.length ? result(argumen"
+  },
+  {
+   "i": 162,
+   "frac": 0.988,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Implemented in [lodash.js](/root/lodash/lodash.js): - Added `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. - Supports functions and Lodash iteratee shorthands, including `matchesProperty` pairs. - Preserves original "
+  }
+ ]
+}

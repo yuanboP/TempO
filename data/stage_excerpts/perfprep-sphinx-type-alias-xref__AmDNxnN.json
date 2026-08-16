@@ -1,0 +1,102 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__AmDNxnN",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-fable-5",
+ "effort": "xhigh",
+ "n_items": 53,
+ "n_edits": 7,
+ "first_edit": 26,
+ "last_edit": 49,
+ "n_hits": 11,
+ "n_shown": 11,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.057,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|resolve_xref\\\\|resolve_any_xref\\\\|_search_modes\\\\|objtypes\\\" /workspace/sphinx/sphinx/domains/python/__init__.py | head -40\", \"description\": \"Find xref resolution code in Python domain\"}"
+  },
+  {
+   "i": 6,
+   "frac": 0.113,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"reftype\\\\|type_to_xref\\\\|refspecific\\\\|'class'\\\\|'obj'\\\" /workspace/sphinx/sphinx/domains/python/_annotations.py | head -30\", \"description\": \"Find xref creation in annotations module\"}"
+  },
+  {
+   "i": 11,
+   "frac": 0.208,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolve_xref\\\\|find_obj\\\\|warning\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py | head -30; grep -c \\\"\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py\", \"description\": \"Search resolu"
+  },
+  {
+   "i": 13,
+   "frac": 0.245,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/repro && cd /tmp/repro && cat > conf.py <<'EOF'\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\ntest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data:: MyAlias\\n\\n.. py:class:: Holder\\n\\n .. py:attribute:: "
+  },
+  {
+   "i": 16,
+   "frac": 0.302,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "The warnings reproduce. Let me trace why `find_obj` fails to match:"
+  },
+  {
+   "i": 17,
+   "frac": 0.321,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\napp = Sphinx('/tmp/repro', '/tmp/repro', '/tmp/repro/_build2', '/tmp/repro/_build2/.doctrees', 'html', freshenv"
+  },
+  {
+   "i": 18,
+   "frac": 0.34,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && rm -rf _build3 && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nimport sphinx.domains.python as pyd\\nfrom sphinx.domains.python import PythonDomain\\norig = PythonDomain.find_obj\\ndef patched(self,"
+  },
+  {
+   "i": 19,
+   "frac": 0.358,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" /workspace/sphinx/sphinx/ | grep -v \\\".pyc\\\"\", \"description\": \"Find all refspecific usages in Sphinx source\"}"
+  },
+  {
+   "i": 28,
+   "frac": 0.528,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+  },
+  {
+   "i": 34,
+   "frac": 0.642,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+  },
+  {
+   "i": 52,
+   "frac": 0.981,
+   "stage": "final",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "All tests pass. The change is complete. ## Summary **Root cause.** Type annotations in signatures (e.g. `.. py:function:: f(x: MyAlias)`) are turned into `py:class` pending xrefs by `type_to_xref` in `sphinx/domains/python/_annotations.py`,"
+  }
+ ]
+}

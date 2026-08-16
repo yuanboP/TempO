@@ -1,0 +1,456 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__yVnfgEg",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "ultra",
+  "n_items": 47,
+  "n_edits": 3,
+  "first_edit": 34,
+  "last_edit": 38,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 25,
+    "frac": 0.532,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"find / -path '*celery/concurrency/gevent.py' -o -path '*celery*5.5*' 2>/dev/null | head -n 30; find /root/.cache /tmp -type f \\\\\\\\( -iname '*celery*.whl' -o -iname 'celery*.tar.gz' \\\\\\\\) 2>/dev/nul"
+   },
+   {
+    "i": 27,
+    "frac": 0.574,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nimport gevent\\\\nfrom celery import Celery\\\\nfrom celery.contrib.testing.worker import start_worker\\\\n\\\\napp = Celery('test', broker='memory://', backend='cache+memory://"
+   },
+   {
+    "i": 44,
+    "frac": 0.936,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"if command -v ruff >/dev/null 2>&1; then ruff check celery/worker/request.py t/unit/worker/test_request.py t/unit/concurrency/test_gevent.py; else .venv/bin/python -m flake8 c"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__kVPbmiu",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 92,
+  "n_edits": 12,
+  "first_edit": 28,
+  "last_edit": 87,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.022,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__dEreXMz",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 125,
+  "n_edits": 2,
+  "first_edit": 69,
+  "last_edit": 83,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "performing",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 42,
+    "frac": 0.336,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Planning codec lookup fallback**"
+   },
+   {
+    "i": 44,
+    "frac": 0.352,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Planning codec lookup fallback** **Analyzing error message format**"
+   },
+   {
+    "i": 49,
+    "frac": 0.392,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The existing schema hook already walks every reachable codec into `build.allPgCodecs`; I\u2019m keeping that traversal unchanged and basing the new lookup on each codec\u2019s `extensions.pg` identity, including the `null`/missing-service fallback to"
+   },
+   {
+    "i": 124,
+    "frac": 0.992,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "Implemented `build.getPgCodecByDatabaseName(...)` in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:64). It: - Matches codecs using `extensions.pg` service, schema, and type names. - Tr"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__U98TMyD",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 40,
+  "n_edits": 1,
+  "first_edit": 27,
+  "last_edit": 27,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__fRVKDxp",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 177,
+  "n_edits": 7,
+  "first_edit": 23,
+  "last_edit": 61,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.028,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "I\u2019ll add the command in the client-command path, reuse Redis\u2019s timeout-unblock behavior, then build and run the relevant/full tests available in this tree."
+   },
+   {
+    "i": 7,
+    "frac": 0.04,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,220p' src/blocked.c && sed -n '1530,1745p' src/networking.c && sed -n '80,120p' src/help.h && rg -n \\\\\\\"lookup.*Client|clients.*id|client.*id\\\\\\\" src/networking.c src/server.c src/ser"
+   },
+   {
+    "i": 108,
+    "frac": 0.61,
+    "stage": "final",
+    "cue": "performing",
+    "text": "The orphaned servers from the interrupted runs did not honor the graceful stop and contaminated the next run\u2019s ports. I\u2019m terminating those exact test-only processes, then performing one final clean run."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__cjpsj5G",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 65,
+  "n_edits": 1,
+  "first_edit": 44,
+  "last_edit": 44,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 17,
+    "frac": 0.262,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The key path is `PythonDomain.resolve_xref`: annotation nodes use `reftype='class'`, while autodoc/API docs may register aliases under `data` or `attribute`. I\u2019m checking the exact lookup modes and test conventions so the fallback only appl"
+   },
+   {
+    "i": 43,
+    "frac": 0.662,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n if not matches and type == 'meth':\\\\n@@\\\\n # Note: _prop is a secret role only for internal look-up.\\\\n matches = self.find_obj("
+   },
+   {
+    "i": 47,
+    "frac": 0.723,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "I\u2019ve added a narrowly scoped fallback: only unresolved `class` references try `data`, then `attribute`, leaving all existing successful lookups and other roles unchanged. The regression test uses nitpicky mode and relative annotation refere"
+   },
+   {
+    "i": 55,
+    "frac": 0.846,
+    "stage": "final",
+    "cue": "lookup",
+    "text": "The focused regression and neighboring Python-domain lookup tests pass (3 passed). I\u2019m running the complete Python domain test modules now, then I\u2019ll inspect the diff and run the repository\u2019s formatting/lint checks relevant to the changed f"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__HFApYey",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 639,
+  "n_edits": 36,
+  "first_edit": 224,
+  "last_edit": 622,
+  "n_hits": 36,
+  "n_shown": 35,
+  "hits": [
+   {
+    "i": 34,
+    "frac": 0.053,
+    "stage": "plan",
+    "cue": "cached",
+    "text": "**Locating cached Vue package versions**"
+   },
+   {
+    "i": 35,
+    "frac": 0.055,
+    "stage": "plan",
+    "cue": "cached",
+    "text": "**Locating cached Vue package versions**"
+   },
+   {
+    "i": 84,
+    "frac": 0.131,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Detailing scopedSlots caching and normalization**"
+   },
+   {
+    "i": 85,
+    "frac": 0.133,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Analyzing scopedSlots normalization logic** **Detailing scopedSlots caching and normalization**"
+   },
+   {
+    "i": 114,
+    "frac": 0.178,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache search '^node-vue$|vue.js|node-vue' | head -50; find /var/cache/apt -type f | head -50\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":10000});\\ntext(r."
+   },
+   {
+    "i": 117,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache policy node-vue; apt-cache show node-vue 2>/dev/null | sed -n '1,120p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20000});\\ntext(r.output);\\n\""
+   },
+   {
+    "i": 151,
+    "frac": 0.236,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Updating scoped slots normalization and caching**"
+   },
+   {
+    "i": 152,
+    "frac": 0.238,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Planning slot syntax fixes and exports** **Updating scoped slots normalization and caching**"
+   },
+   {
+    "i": 160,
+    "frac": 0.25,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Validating normalized slots caching approach**"
+   },
+   {
+    "i": 161,
+    "frac": 0.252,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Clarifying slot update conditions** **Analyzing scopedSlots normalization logic** **Validating normalized slots caching approach**"
+   },
+   {
+    "i": 190,
+    "frac": 0.297,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "**Verifying scoped slot reuse under parent v-if**"
+   },
+   {
+    "i": 191,
+    "frac": 0.299,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "**Assigning slotTargetDynamic on slot container** **Planning compiler scope detection logic** **Verifying scoped slot reuse under parent v-if**"
+   },
+   {
+    "i": 263,
+    "frac": 0.412,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Refining slot normalization caching**"
+   },
+   {
+    "i": 264,
+    "frac": 0.413,
+    "stage": "early",
+    "cue": "reuse",
+    "text": "**Applying key-based slot reuse optimization**"
+   },
+   {
+    "i": 265,
+    "frac": 0.415,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Refining slot normalization caching** **Applying key-based slot reuse optimization**"
+   },
+   {
+    "i": 304,
+    "frac": 0.476,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Analyzing functional component slot caching issues**"
+   },
+   {
+    "i": 305,
+    "frac": 0.477,
+    "stage": "early",
+    "cue": "caching",
+    "text": "**Verifying slot stability handling** **Analyzing functional component slot caching issues**"
+   },
+   {
+    "i": 358,
+    "frac": 0.56,
+    "stage": "mid",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nclass Node {\\\\n constructor (type) {\\\\n this.nodeType = type\\\\n this.parentNode = null\\\\n this.childNodes = []\\\\n }\\\\n appendChild (node) {\\\\n if (node.parentNode) node.parent"
+   },
+   {
+    "i": 435,
+    "frac": 0.681,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Investigating Vue.compile caching and options handling**"
+   },
+   {
+    "i": 437,
+    "frac": 0.684,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Investigating Vue.compile caching and options handling** **Preparing to run type tests**"
+   },
+   {
+    "i": 441,
+    "frac": 0.69,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"apt-cache showsrc vue.js 2>/dev/null | sed -n '1,180p'\\\",\\\"workdir\\\":\\\"/workspace/vue\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000});\\ntext(r.output);\\n\""
+   },
+   {
+    "i": 443,
+    "frac": 0.693,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Comparing normalizeScopedSlots caching differences**"
+   },
+   {
+    "i": 444,
+    "frac": 0.695,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Reviewing normalizeScopedSlots function logic** **Comparing normalizeScopedSlots caching differences**"
+   },
+   {
+    "i": 469,
+    "frac": 0.734,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Analyzing slot caching and reactivity behavior**"
+   },
+   {
+    "i": 471,
+    "frac": 0.737,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Planning verification of functional child slot caching flow**"
+   },
+   {
+    "i": 472,
+    "frac": 0.739,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Analyzing slot caching and reactivity behavior** **Verifying child slot updates and key mismatch handling** **Planning verification of functional child slot caching flow**"
+   },
+   {
+    "i": 492,
+    "frac": 0.77,
+    "stage": "late",
+    "cue": "reuse",
+    "text": "**Verifying vnode reuse in v-if branches**"
+   },
+   {
+    "i": 495,
+    "frac": 0.775,
+    "stage": "late",
+    "cue": "reuse",
+    "text": "**Verifying vnode reuse in v-if branches** **Analyzing child update triggers and reactivity** **Confirming forced child update on dynamic slot key**"
+   },
+   {
+    "i": 555,
+    "frac": 0.869,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Analyzing functional context slot caching**"
+   },
+   {
+    "i": 557,
+    "frac": 0.872,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Analyzing functional context slot caching** **Verifying slot normalization logic**"
+   },
+   {
+    "i": 566,
+    "frac": 0.886,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Analyzing normalized scoped slots caching issue**"
+   },
+   {
+    "i": 569,
+    "frac": 0.89,
+    "stage": "late",
+    "cue": "caching",
+    "text": "**Analyzing normalized scoped slots caching issue** **Planning proxy handling in scoped slots normalization** **Designing helper to proxy normalized slots**"
+   },
+   {
+    "i": 580,
+    "frac": 0.908,
+    "stage": "late",
+    "cue": "cached",
+    "text": "I found one more compatibility edge case: a valueless `v-slot` forwarded through a functional render context can encounter a cached normalization. I\u2019m making the proxy installation independent of that cache so `$slots` stays correct in hand"
+   },
+   {
+    "i": 619,
+    "frac": 0.969,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Verifying raw cache handling logic**"
+   },
+   {
+    "i": 620,
+    "frac": 0.97,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Verifying raw cache handling logic**"
+   }
+  ]
+ }
+]

@@ -1,0 +1,166 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__BwJSnQj",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 185,
+ "n_edits": 6,
+ "first_edit": 65,
+ "last_edit": 150,
+ "n_hits": 19,
+ "n_shown": 19,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.054,
+   "stage": "plan",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg --files -g 'AGENTS.md' -g '!node_modules' -g '!packages/*/node_modules' | head -20 && git status --short && rg -n \\\\\\\"scopedSlots|scoped slots|beforeUpdate|hasDynamicScopedSl"
+  },
+  {
+   "i": 16,
+   "frac": 0.086,
+   "stage": "plan",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"hasDynamicScopedSlot|newScopedSlots|oldScopedSlots|scopedSlots|_u\\\\\\\\(\\\\\\\" src test/unit/features/component/component-scoped-slot.spec.js test/unit/modules/compiler | head -3"
+  },
+  {
+   "i": 37,
+   "frac": 0.2,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Planning local cache inspection**"
+  },
+  {
+   "i": 39,
+   "frac": 0.211,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find / -path '*/node_modules/vue/src/compiler/codegen/index.js' -o -path '*/vue.esm.browser.js' 2>/dev/null | head -30; rg -n \\\\\\\"containsSlotChild|needsForceUpdate.*scoped|\\\\\\\\$stable"
+  },
+  {
+   "i": 50,
+   "frac": 0.27,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"export function def|function def\\\\\\\" src; rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\" src | cat; rg -n \\\\\\\"ScopedSlotsData|ScopedSlot\\\\\\\" flow src | head -80; sed -n '1,70p' src/"
+  },
+  {
+   "i": 51,
+   "frac": 0.276,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Evaluating slot normalization caching**"
+  },
+  {
+   "i": 54,
+   "frac": 0.292,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Evaluating slot normalization caching** **Exploring dynamic slot target detection** **Planning universal slot key detection**"
+  },
+  {
+   "i": 58,
+   "frac": 0.314,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\n@@\\n const slotRE = /^v-slot(:|$)|^#/\\n const dynamicArgRE = /^\\\\[.*\\\\]$/\\n+export const emptySlotScopeToken = `_empty_`\\n@@\\n const slotTarget = getBi"
+  },
+  {
+   "i": 64,
+   "frac": 0.346,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/compiler/parser/index.js\\n@@\\n const slotRE = /^v-slot(:|$)|^#/\\n+export const emptySlotScopeToken = `_empty_`\\n@@\\n const slotTarget = getBindingAttr(el, 'slot')\\n if (slotTarg"
+  },
+  {
+   "i": 65,
+   "frac": 0.351,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_JWfjVTG45d0pA9xhy1Xpy8ZE\", \"turn_id\": \"019f90f9-ea29-7b61-9e17-3b3a1678b714\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/compiler/parser/index.js\\nM /workspa"
+  },
+  {
+   "i": 68,
+   "frac": 0.368,
+   "stage": "early",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/lifecycle.js\\n@@\\n- // determine whether component has slot children\\n- // we need to do this before overwriting $options._renderChildren\\n- const hasChildren = !!"
+  },
+  {
+   "i": 69,
+   "frac": 0.373,
+   "stage": "early",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_if14NHCzojtpiCmfwARN8uGw\", \"turn_id\": \"019f90f9-ea29-7b61-9e17-3b3a1678b714\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/lifecycle.js\\nM /works"
+  },
+  {
+   "i": 123,
+   "frac": 0.665,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Diagnosing scopedSlots caching bug**"
+  },
+  {
+   "i": 125,
+   "frac": 0.676,
+   "stage": "late",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Planning compiler output tests with fake DOM** **Diagnosing scopedSlots caching bug** **Assessing compiler stable detection types**"
+  },
+  {
+   "i": 137,
+   "frac": 0.741,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nconst assert = require('assert')\\\\nconst { compile } = require('./src/platforms/web/compiler/index')\\\\nconst { resolveS"
+  },
+  {
+   "i": 140,
+   "frac": 0.757,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nprocess.env.NEW_SLOT_SYNTAX = 'true'\\\\nconst assert = require('assert')\\\\nconst { compile } = require('./src/platforms/"
+  },
+  {
+   "i": 149,
+   "frac": 0.805,
+   "stage": "late",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\n@@\\n res?: Object,\\n hasDynamicKeys?: boolean,\\n contentHashKey?: number\\n-): { [key: string]: Function } {\\n+): any {\\n*** Update"
+  },
+  {
+   "i": 150,
+   "frac": 0.811,
+   "stage": "late",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_OjZpHAUpYKxe0pfFsBjzsClK\", \"turn_id\": \"019f90f9-ea29-7b61-9e17-3b3a1678b714\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/render-helpers/resolve"
+  },
+  {
+   "i": 182,
+   "frac": 0.984,
+   "stage": "final",
+   "cue": "hasdynamicscopedslot",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"emptySlotScopeToken|function genScopedSlots|hasDynamicScopedSlot|normalizeScopedSlots|does not update a child|updates scoped slots supplied|keeps valueless\\\\\\\" src test/unit/"
+  }
+ ]
+}

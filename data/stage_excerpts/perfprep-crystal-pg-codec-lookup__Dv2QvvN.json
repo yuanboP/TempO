@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__Dv2QvvN",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "ultra",
+ "n_items": 68,
+ "n_edits": 3,
+ "first_edit": 37,
+ "last_edit": 51,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.044,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 25,
+   "frac": 0.368,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the codec registry\u2019s canonical collection (`build.allPgCodecs`) and its PostgreSQL identity metadata. I\u2019m adding the lookup alongside that collection so it only reads existing discovery results rather than changing discovery."
+  },
+  {
+   "i": 33,
+   "frac": 0.485,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.update_plan({explanation:\\\"Located the canonical codec set and PostgreSQL extension metadata; implementing the lookup without changing codec collection.\\\",plan:[{step:\\\"Add typed build helper backed by discov"
+  },
+  {
+   "i": 63,
+   "frac": 0.926,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.update_plan({explanation:\\\"Implemented and verified the typed codec lookup without altering the existing codec walk.\\\",plan:[{step:\\\"Add typed build helper backed by discovered codecs\\\",\\\"status\\\":\\\"completed"
+  }
+ ]
+}

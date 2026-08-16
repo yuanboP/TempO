@@ -1,0 +1,356 @@
+[
+ {
+  "trial": "perfprep-shapely-split-endpoint__AVARU3o",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 28,
+  "n_edits": 1,
+  "first_edit": 20,
+  "last_edit": 20,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__ktbU22D",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 52,
+  "n_edits": 1,
+  "first_edit": 40,
+  "last_edit": 40,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QeMcV2f",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 61,
+  "n_edits": 6,
+  "first_edit": 27,
+  "last_edit": 56,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.246,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Let's check existing tests for resolve_xref fallback patterns to model the new fallback correctly, and check `find_obj` searchmode semantics. Bash {\"command\": \"grep -n \\\"fallback\\\\|def test_domain_py_xrefs\\\\|class.*attr\\\\|reftype.*"
+   },
+   {
+    "i": 25,
+    "frac": 0.41,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\npython - <<'EOF'\\nimport sphinx.domains.python as pymod\\norig = pymod.PythonDomain.find_obj\\ndef patched(self, env, modname, classname, name, type"
+   },
+   {
+    "i": 27,
+    "frac": 0.443,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Now I'll add a fallback for `class` type xrefs to also try `data` and `attr` object types (covering type aliases documented with `py:data`/`py:attribute`). Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains"
+   },
+   {
+    "i": 43,
+    "frac": 0.705,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 46,
+    "frac": 0.754,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__.py.bak\\npython - <<'EOF'\\npath = 'sphinx/domains/python/__init__.py'\\nsrc = open(path).read()\\n"
+   },
+   {
+    "i": 47,
+    "frac": 0.77,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__2.py.bak\\npython - <<'EOF'\\npath = 'sphinx/domains/python/__init__.py'\\nsrc = open(path).read()\\"
+   },
+   {
+    "i": 56,
+    "frac": 0.918,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Now update the test to use this testroot and a real build: Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('html', testroot='root', confoverride"
+   },
+   {
+    "i": 58,
+    "frac": 0.951,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Now let's confirm it fails without the fix (real regression test). Bash {\"command\": \"source /workspace/sphinx/.venv/bin/activate\\ncd /workspace/sphinx\\ncp sphinx/domains/python/__init__.py /tmp/__init__3.py.bak\\npython - <<'EOF'\\np"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__w8TXyVX",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 92,
+  "n_edits": 3,
+  "first_edit": 55,
+  "last_edit": 80,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 54,
+    "frac": 0.587,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/_annotations.py\\\\n@@\\\\n return pending_xref(\\\\n '',\\\\n *contnodes,\\\\n refdomain='py',\\\\n reftype=reftype,\\\\n reftarget=target,\\\\n refspecif"
+   },
+   {
+    "i": 55,
+    "frac": 0.598,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-e0cc642d-b5ac-4d1c-801c-00fde2e437be\", \"turn_id\": \"019f8dcf-ae35-7041-bac6-c630d8334e1b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/_an"
+   },
+   {
+    "i": 60,
+    "frac": 0.652,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Checking for duplicate attribute targets**"
+   },
+   {
+    "i": 65,
+    "frac": 0.707,
+    "stage": "mid",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The implementation now tags annotation-generated references and, only when the normal class lookup fails, retries the same target as Python data and attribute objects. This keeps explicit `py:class` references and existing successful class "
+   },
+   {
+    "i": 79,
+    "frac": 0.859,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n # behaviour takes precedence.\\\\n for objtype in ('data', 'attr'):\\\\n- matches = self.find_obj(env, modname, clsname, ta"
+   },
+   {
+    "i": 80,
+    "frac": 0.87,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-b324829a-ca0d-41b9-a3fb-66882c7ac07a\", \"turn_id\": \"019f8dcf-ae35-7041-bac6-c630d8334e1b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/sphinx/sphinx/domains/python/__i"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__ehvrXFW",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 715,
+  "n_edits": 14,
+  "first_edit": 319,
+  "last_edit": 665,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 79,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Considering GitHub blob caching**"
+   },
+   {
+    "i": 156,
+    "frac": 0.218,
+    "stage": "plan",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,155p' src/runtime/internal/ssr.ts; sed -n '1,220p' src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts; sed -n '1,240p' src/compiler/compile/nodes/Attribut"
+   },
+   {
+    "i": 160,
+    "frac": 0.224,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Analyzing UNPKG Svelte cache issue**"
+   },
+   {
+    "i": 180,
+    "frac": 0.252,
+    "stage": "plan",
+    "cue": "cached",
+    "kind": "cost-word",
+    "text": "**Exploring Google cached JS source links**"
+   },
+   {
+    "i": 212,
+    "frac": 0.297,
+    "stage": "plan",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Optimizing style attribute updates**"
+   },
+   {
+    "i": 213,
+    "frac": 0.298,
+    "stage": "plan",
+    "cue": "optimizing",
+    "kind": "cost-word",
+    "text": "**Planning styles dependency inclusion** **Extending style dependency tracking** **Optimizing style attribute updates**"
+   },
+   {
+    "i": 258,
+    "frac": 0.361,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying style directive parsing and duplicate handling**"
+   },
+   {
+    "i": 260,
+    "frac": 0.364,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying style directive parsing and duplicate handling** **Planning test scenarios for style directives**"
+   },
+   {
+    "i": 262,
+    "frac": 0.366,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Analyzing innerHTML optimization with dynamic styles**"
+   },
+   {
+    "i": 264,
+    "frac": 0.369,
+    "stage": "plan",
+    "cue": "optimization",
+    "kind": "cost-word",
+    "text": "**Analyzing innerHTML optimization with dynamic styles** **Planning test compilation**"
+   },
+   {
+    "i": 316,
+    "frac": 0.442,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "I\u2019ve isolated the real gaps: quoted/interpolated values are parsed incorrectly, directives inside each-blocks don\u2019t reliably update, and nested elements can be optimized away. I\u2019m fixing those paths together so DOM and SSR stay in sync."
+   },
+   {
+    "i": 318,
+    "frac": 0.445,
+    "stage": "plan",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/interfaces.ts\\\\n@@\\\\n export interface StyleDirective extends BaseDirective {\\\\n \\\\ttype: 'Style';\\\\n-\\\\ttext: string;\\\\n+\\\\ttext?: string;\\\\n+\\\\tch"
+   },
+   {
+    "i": 319,
+    "frac": 0.446,
+    "stage": "early",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-55b01c67-9af3-4b7d-a5af-2e2a3dc49368\", \"turn_id\": \"019f8de8-53ae-7552-92a6-bc1c8360ff17\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/interfaces.t"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__R7eQ3XJ",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 214,
+  "n_edits": 3,
+  "first_edit": 72,
+  "last_edit": 91,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 24,
+    "frac": 0.112,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"site:github.com/vuejs/vue scopedSlots $stable $key hasDynamicScopedSlot updateChildComponent Vue 2.6\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/vue \\\\\\\"hasDynamicScopedSlot\\\\\\\"\\\"},{\\\"q\\\":\\\"site:github.com/vuejs/"
+   },
+   {
+    "i": 41,
+    "frac": 0.192,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning official resolve-slots lookup**"
+   },
+   {
+    "i": 42,
+    "frac": 0.196,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Analyzing Vue 2.6 resolveScopedSlots helper** **Planning official resolve-slots lookup**"
+   },
+   {
+    "i": 69,
+    "frac": 0.322,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "The key compatibility detail is now clear: compiled templates need a private stability marker, while unmarked objects from hand-written render functions must remain conservatively dynamic. Valueless `v-slot` also needs an internal placehold"
+   },
+   {
+    "i": 71,
+    "frac": 0.332,
+    "stage": "plan",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/lifecycle.js\\n@@\\n- // determine whether component has slot children\\n- // we need to do this before overwriting $options._renderChildren\\n- const hasChildren = !!"
+   },
+   {
+    "i": 72,
+    "frac": 0.336,
+    "stage": "early",
+    "cue": "$stable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_iRIwQd5cJTe19F1XIBPOGP0o\", \"turn_id\": \"019f8f86-387f-7791-b74a-f22fc90461e3\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/vue/src/core/instance/lifecycle.js\\nM /works"
+   },
+   {
+    "i": 175,
+    "frac": 0.818,
+    "stage": "final",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nglobal.__WEEX__ = false\\\\nconst { resolveScopedSlots } = require('./src/core/instance/render-helpers/resolve-slots')\\\\nconst { normalizeScopedSlots } = re"
+   }
+  ]
+ }
+]

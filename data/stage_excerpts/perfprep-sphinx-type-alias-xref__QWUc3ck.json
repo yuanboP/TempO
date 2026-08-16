@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__QWUc3ck",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-sol",
+ "effort": "max",
+ "n_items": 197,
+ "n_edits": 2,
+ "first_edit": 139,
+ "last_edit": 148,
+ "n_hits": 18,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 23,
+   "frac": 0.117,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Inspecting refspecific attribute behavior in cross-references**"
+  },
+  {
+   "i": 24,
+   "frac": 0.122,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Analyzing cross-reference resolution for annotations** **Inspecting refspecific attribute behavior in cross-references**"
+  },
+  {
+   "i": 28,
+   "frac": 0.142,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"find_obj|resolve_xref|resolve_any_xref|missing-reference|nitpicky|assert.*warning|warning.*empty|pending_xref\\\\\\\" tests/test_domains/test_domain_py.py tests/test_domains -g '*.py' | sed -n '1,420p' && sed -n '"
+  },
+  {
+   "i": 37,
+   "frac": 0.188,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom sphinx import addnodes\\\\nfor kw in ({}, {'refspecific': False}, {'refspecific': True}):\\\\n n=addnodes.pending_xref('', refdomain='py', reftype='class', reftarget='X', **kw)\\\\n print(kw, "
+  },
+  {
+   "i": 40,
+   "frac": 0.203,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The failure is in role filtering, not annotation parsing: annotations intentionally emit `py:class` references, while fuzzy/contextual lookup excludes objects registered as `data` or `attribute`. I\u2019m checking how to mark only annotation-gen"
+  },
+  {
+   "i": 42,
+   "frac": 0.213,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"curl -L --fail --silent https://raw.githubusercontent.com/sphinx-doc/sphinx/master/sphinx/domains/python/_annotations.py | rg -n -C 4 \\\\\\\"type_to_xref|reftype|refspecific|class\\\\\\\" | sed -n '1,180p'; curl -L --fail --si"
+  },
+  {
+   "i": 48,
+   "frac": 0.244,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Inspecting domain role lookup for class aliases**"
+  },
+  {
+   "i": 49,
+   "frac": 0.249,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Evaluating cross-reference fallback logic** **Exploring alias resolution for class references** **Inspecting domain role lookup for class aliases**"
+  },
+  {
+   "i": 54,
+   "frac": 0.274,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"task_tmp=$(mktemp -d) && .venv/bin/python -m pip download --no-deps --disable-pip-version-check -d \\\\\\\"$task_tmp\\\\\\\" 'sphinx' >/tmp/sphinx-pip-download.log 2>&1 && unzip -q \\\\\\\"$task_tmp\\\\\\\"/*.whl -d \\\\\\\"$task_tmp/unpac"
+  },
+  {
+   "i": 60,
+   "frac": 0.305,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"task_tmp=$(mktemp -d) && python -m pip download --no-deps --disable-pip-version-check -d \\\\\\\"$task_tmp\\\\\\\" sphinx >/tmp/sphinx-pip-download.log 2>&1 && python -m zipfile -e \\\\\\\"$task_tmp\\\\\\\"/*.whl \\\\\\\"$task_tmp/unpacked"
+  },
+  {
+   "i": 64,
+   "frac": 0.325,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"srcdir.*write_text|index\\\\\\\\.rst.*write_text|make_app.*nitpicky|confoverrides.*nitpicky\\\\\\\" tests/test_domains tests -g '*.py' | sed -n '1,320p' && rg -n \\\\\\\"class PyVariable|class PyAttribute|def handle_signa"
+  },
+  {
+   "i": 91,
+   "frac": 0.462,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Investigating refspecific flag usage**"
+  },
+  {
+   "i": 94,
+   "frac": 0.477,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "**Investigating refspecific flag usage** **Analyzing lookup priority for alias resolution** **Planning to include aliases in primary annotation search**"
+  },
+  {
+   "i": 138,
+   "frac": 0.701,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/conf.py\\n+\\n*** Add File: /workspace/sphinx/tests/roots/test-domain-py-type-alias-xrefs/index.rst\\n+Type alias cross-references\\n+======="
+  }
+ ]
+}

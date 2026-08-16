@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__2WYYqFZ",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__JRAhQh6",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__dobJFzF",
+  "task": "celery-gevent-terminate",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__txGCkai",
+  "task": "celery-gevent-terminate",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-file-log__AZsz8mQ",
+  "task": "cement-file-log",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 3,
+  "confidence": "low",
+  "evidence": "first edit nests the whole new FileHandler block inside the repository's existing dedup guard `if not self.backend.handlers:` (misc.py), reusing it rather than adding the handler unconditionally; made explicit at item 12 (final): \"It sits inside the existing idempotency guard, so repeated `minimal_logger(ns)` calls don't stack duplicate handlers.\""
+ },
+ {
+  "trial": "perfprep-cement-file-log__GgA728M",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 13,
+  "confidence": "high",
+  "evidence": "reasoning summary title \"**Ensuring non-duplicated file handler setup**\" (item 13, before first_edit=40); corroborated at item 14 \"...so repeated logger construction and environment isolation stay safe\", item 24 \"**Planning idempotent file handler attachment** **Adding file handler deduplication by path**\", item 39 \"recognize an already-attached handler for the same path so repeated `minimal_logger()` calls do not duplicate output\""
+ },
+ {
+  "trial": "perfprep-cement-file-log__Z3N9xUR",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "message",
+  "item": 20,
+  "confidence": "high",
+  "evidence": "\"I found `MinimalLogger` in `cement/utils/misc.py`. It already gates every emission through `CEMENT_LOG`/debug, so I'll add a standard-library `FileHandler` without touching that gating and make its attachment idempotent for repeated logger construction.\" (item 20, before first_edit=35); corroborated at items 23-25 (\"Planning log file handler idempotency checks\", \"Confirming duplicate file handler prevention\") and the patch's `has_file_handler = any(...)` dedup at item 34"
+ }
+]

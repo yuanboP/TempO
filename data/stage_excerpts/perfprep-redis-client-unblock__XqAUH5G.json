@@ -1,0 +1,54 @@
+{
+ "trial": "perfprep-redis-client-unblock__XqAUH5G",
+ "task": "redis-client-unblock",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 36,
+ "n_edits": 6,
+ "first_edit": 12,
+ "last_edit": 29,
+ "n_hits": 5,
+ "n_shown": 5,
+ "hits": [
+  {
+   "i": 6,
+   "frac": 0.167,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"lookupClientByID\\\\|CLIENT UNBLOCK\\\\|unblock\\\" /app/redis/src/*.c /app/redis/src/*.h | grep -vi \\\"unblockClient\\\\b\\\" | head -40\"}"
+  },
+  {
+   "i": 12,
+   "frac": 0.333,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \"sds getAllClientsInfoString(void) {\", \"new_string\": \"/* Return the client with the specified ID, or NULL if no such client\\n * is currently con"
+  },
+  {
+   "i": 13,
+   "frac": 0.361,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/server.h\", \"old_string\": \"sds getAllClientsInfoString(void);\", \"new_string\": \"sds getAllClientsInfoString(void);\\nclient *lookupClientByID(uint64_t id);\"}"
+  },
+  {
+   "i": 16,
+   "frac": 0.444,
+   "stage": "early",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/redis/src/networking.c\", \"old_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"setname\\\") && c->argc == 3) {\", \"new_string\": \" } else if (!strcasecmp(c->argv[1]->ptr,\\\"unblock\\\") &"
+  },
+  {
+   "i": 35,
+   "frac": 0.972,
+   "stage": "final",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "Done. Summary of the work: ## Changes **`src/networking.c`** - Added `lookupClientByID(uint64_t id)` \u2014 scans `server.clients` and returns the client with the given ID, or `NULL`. - Added the `CLIENT UNBLOCK <id>` branch in `clientCommand()`"
+  }
+ ]
+}

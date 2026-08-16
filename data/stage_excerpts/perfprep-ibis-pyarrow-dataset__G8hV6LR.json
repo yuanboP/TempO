@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-ibis-pyarrow-dataset__G8hV6LR",
+ "task": "ibis-pyarrow-dataset",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 74,
+ "n_edits": 2,
+ "first_edit": 28,
+ "last_edit": 44,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.095,
+   "stage": "plan",
+   "cue": "inmemorytable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg -n \\\\\\\"def memtable|class InMemoryTable|InMemoryTable\\\\\\\" ibis tests | head -100 && rg -n \\\\\\\"pyarrow.dataset|Dataset\\\\\\\" ibis tests | head -100\\\",\\\"workdir\\\":\\\"/root/ibis\\\","
+  },
+  {
+   "i": 24,
+   "frac": 0.324,
+   "stage": "plan",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n def to_polars(self, schema: Schema) -> pl.DataFrame:\\\\n import polars as pl\\\\n@@\\\\n df = pl"
+  },
+  {
+   "i": 28,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "_register_in_memory_table",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-60061d95-fc2e-469d-85a7-48dae2aca72d\", \"turn_id\": \"019f8f86-4794-71f3-9283-d4f37f0fb3b5\", \"stdout\": \"Success. Updated the following files:\\nM /root/ibis/ibis/formats/pyarrow.py\\nM /root"
+  },
+  {
+   "i": 43,
+   "frac": 0.581,
+   "stage": "late",
+   "cue": "materialize",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowDatasetProxy(TableProxy):\\\\n@@\\\\n backends materialize the dataset as an Arrow table through the standard\\\\n ``TableProxy``"
+  },
+  {
+   "i": 58,
+   "frac": 0.784,
+   "stage": "final",
+   "cue": "to_table(",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa, pyarrow.dataset as ds\\\\nx = ds.dataset(pa.table({'a':[1], 'b':[2]}))\\\\nprint(hasattr(x,'replace_schema'))\\\\nif hasattr(x,'replace_sche"
+  },
+  {
+   "i": 69,
+   "frac": 0.932,
+   "stage": "final",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '660,690p' ibis/util.py && sed -n '1,100p' pyproject.toml | rg -n \\\\\\\"ruff|lint|dev\\\\\\\" -C 2 && git diff --no-index /dev/null /dev/null >/dev/null; true\\\",\\\"workdir\\\":\\\"/root/ib"
+  },
+  {
+   "i": 72,
+   "frac": 0.973,
+   "stage": "final",
+   "cue": "materializes",
+   "kind": "cost-word",
+   "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers schema from `dataset.schema`. - Adds a Dataset table proxy that materializes only for backends needing Arrow tables. - DuckDB registers the Dataset directly, enabli"
+  }
+ ]
+}

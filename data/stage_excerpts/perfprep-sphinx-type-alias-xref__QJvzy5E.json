@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__QJvzy5E",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-opus-4-8",
+ "effort": "medium",
+ "n_items": 67,
+ "n_edits": 4,
+ "first_edit": 32,
+ "last_edit": 61,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.03,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"resolve_xref\\\\|def find_obj\\\\|class PythonDomain\\\\|resolve_any_xref\\\" sphinx/domains/python/__init__.py\", \"description\": \"Find resolve functions\"}"
+  },
+  {
+   "i": 5,
+   "frac": 0.075,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"reftype\\\\|type_to_xref\\\\|pending_xref\\\\|'class'\\\\|refspecific\\\" sphinx/domains/python/_annotations.py | head -40\", \"description\": \"Look at annotations xref\"}"
+  },
+  {
+   "i": 11,
+   "frac": 0.164,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && rm -rf aliastest && mkdir -p aliastest && cd aliastest\\ncat > conf.py <<'EOF'\\nproject = 'x'\\nextensions = []\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:data:: MyAlias"
+  },
+  {
+   "i": 12,
+   "frac": 0.179,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliastest\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:class:: Holder\\n\\n .. py:attribute:: MyAlias\\n :type: type\\n\\n A type alias attribute.\\n\\n.. py:function:: bar(a: Holder.MyAlias)\\nEOF\\npyt"
+  },
+  {
+   "i": 32,
+   "frac": 0.478,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+  },
+  {
+   "i": 46,
+   "frac": 0.687,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+  },
+  {
+   "i": 47,
+   "frac": 0.701,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -m pytest tests/test_domains/test_domain_py.py -q -k \\\"type_alias or find_obj or resolve_xref\\\" 2>&1 | tail -20\", \"description\": \"Run new test\"}"
+  },
+  {
+   "i": 55,
+   "frac": 0.821,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('html', testroot='_blank')\\ndef test_resolve_xref_for_type_alias(app):\\n text = (\\n '.. py:modul"
+  },
+  {
+   "i": 66,
+   "frac": 0.985,
+   "stage": "final",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "I've implemented and verified the change. Here's a summary. ## What was wrong Type annotations in Python signatures generate cross-references with `reftype='class'`. When resolving these (`PythonDomain.resolve_xref` \u2192 `find_obj`), `class`-s"
+  }
+ ]
+}

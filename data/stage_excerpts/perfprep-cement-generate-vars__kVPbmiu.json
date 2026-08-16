@@ -1,0 +1,70 @@
+{
+ "trial": "perfprep-cement-generate-vars__kVPbmiu",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 97,
+ "n_edits": 10,
+ "first_edit": 30,
+ "last_edit": 91,
+ "n_hits": 7,
+ "n_shown": 7,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.021,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 27,
+   "frac": 0.278,
+   "stage": "plan",
+   "cue": "lazily",
+   "kind": "cost-word",
+   "text": "The current implementation is still feature-centric, including legacy `features` merging and feature-specific prompt modes. I\u2019m replacing that path with a variable resolver that validates the full variable graph first, resolves prerequisite"
+  },
+  {
+   "i": 29,
+   "frac": 0.299,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, Any]],\\\\n- vars: list[dict[str, Any]],\\\\n- exclude_list: list[str],\\"
+  },
+  {
+   "i": 30,
+   "frac": 0.309,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-c74ea356-9514-4c6c-903a-c2b8aa9156ec\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 39,
+   "frac": 0.402,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n class GenerateTemplateAbstractBase(Controller):\\\\n@@\\\\n _meta: Meta # type: ignore\\\\n+\\\\n+ def _process_variables(self, vars: "
+  },
+  {
+   "i": 40,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-1bfa1bfb-c85e-4844-8790-7b1ecdcd2c52\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 75,
+   "frac": 0.773,
+   "stage": "late",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-ed96a5d2-cd67-4a3e-8cc3-62d921171f2b\", \"turn_id\": \"019f8dc2-d987-7d62-871c-1992dd61e6c9\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "trial": "perfprep-cement-generate-vars__d9ryF7z",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 124,
+ "n_edits": 10,
+ "first_edit": 35,
+ "last_edit": 119,
+ "n_hits": 6,
+ "n_shown": 6,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.016,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 34,
+   "frac": 0.274,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, Any]],\\\\n- vars: list[dict[str, Any]],\\\\n- exclude_list: list[str],\\"
+  },
+  {
+   "i": 35,
+   "frac": 0.282,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-395cb525-82bb-4270-b14e-1dc6f260d93f\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 42,
+   "frac": 0.339,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n if typ == 'boolean':\\\\n+ prompt_default = default\\\\n class BoolPrompt(shell.Prompt):\\\\n class Meta:\\\\n- text = f\\\\\\\"{var.get('"
+  },
+  {
+   "i": 46,
+   "frac": 0.371,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-6feebe16-a6da-4a2d-96a6-92ee63af6ec5\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 97,
+   "frac": 0.782,
+   "stage": "late",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-90d473b5-24c8-4448-8736-4fa18643e102\", \"turn_id\": \"019f90f8-ee95-7d22-99ee-7d40698a819b\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  }
+ ]
+}

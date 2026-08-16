@@ -1,0 +1,632 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__e9jow73",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 123,
+  "n_edits": 5,
+  "first_edit": 49,
+  "last_edit": 108,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 54,
+    "frac": 0.439,
+    "stage": "early",
+    "cue": "index",
+    "text": "**Confirming git diff no-index behavior and planning test fix**"
+   },
+   {
+    "i": 55,
+    "frac": 0.447,
+    "stage": "early",
+    "cue": "index",
+    "text": "**Fixing test assertion ordering and git diff context** **Confirming git diff no-index behavior and planning test fix**"
+   },
+   {
+    "i": 81,
+    "frac": 0.659,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Verifying focused test runs with empty cache**"
+   },
+   {
+    "i": 82,
+    "frac": 0.667,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Verifying focused test runs with empty cache**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__hncLuS2",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 91,
+  "n_edits": 4,
+  "first_edit": 50,
+  "last_edit": 85,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 25,
+    "frac": 0.275,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"composer --version 2>/dev/null || true\\\\ncommand -v composer || true\\\\nfind / -path '*/Composer/Command/SearchCommand.php' -o -path '*/composer/src/Composer/Command/SearchCommand.php' 2>/dev/nu"
+   },
+   {
+    "i": 34,
+    "frac": 0.374,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /root/.cache /tmp/codex-home -type f \\\\\\\\( -iname '*composer*.zip' -o -iname '*composer*.json' -o -iname '*composer*.tar*' \\\\\\\\) 2>/dev/null | head -100\\\\nfind /usr/local -maxdepth 4 -type"
+   },
+   {
+    "i": 44,
+    "frac": 0.484,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"function getAge|function read|function write|function remove\\\\\\\" src/Composer/Cache.php\\\\nsed -n '1,260p' src/Composer/Cache.php\\\\nphp -r 'Phar::loadPhar(\\\\\\\"/usr/local/bin/composer\\\\"
+   },
+   {
+    "i": 45,
+    "frac": 0.495,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '230,330p' src/Composer/Cache.php\\\\nphp -r 'Phar::loadPhar(\\\\\\\"/usr/local/bin/composer\\\\\\\", \\\\\\\"composer.phar\\\\\\\"); echo file_get_contents(\\\\\\\"phar://composer.phar/src/Composer/Cache.php"
+   },
+   {
+    "i": 46,
+    "frac": 0.505,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,180p' src/Composer/Repository/ComposerRepository.php\\\\nrg -n \\\\\\\"new Cache|cache =\\\\\\\" src/Composer/Repository/ComposerRepository.php | head -30\\\\nrg -n \\\\\\\"cache-repo-dir\\\\\\\" tests/C"
+   },
+   {
+    "i": 47,
+    "frac": 0.516,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,100p' tests/Composer/Test/Mock/FactoryMock.php\\\\nrg -n \\\\\\\"cache-dir\\\\\\\" tests/Composer/Test/TestCase.php tests/bootstrap.php phpunit.xml.dist\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_"
+   },
+   {
+    "i": 48,
+    "frac": 0.527,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "The compatibility reference exposed one supporting change beyond the obvious search classes: optimized Composer repositories cache their derived vendor list, and this baseline cache class lacks the age lookup that path needs. I\u2019m including "
+   },
+   {
+    "i": 52,
+    "frac": 0.571,
+    "stage": "early",
+    "cue": "cache",
+    "text": "\"const files = [\\n \\\"src/Composer/Command/SearchCommand.php\\\",\\n \\\"src/Composer/Repository/RepositoryInterface.php\\\",\\n \\\"src/Composer/Repository/ArrayRepository.php\\\",\\n \\\"src/Composer/Repository/ComposerRepository.php\\\",\\n \\\"src/Composer/"
+   },
+   {
+    "i": 64,
+    "frac": 0.703,
+    "stage": "mid",
+    "cue": "cachetest",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '145,285p' tests/Composer/Test/Repository/ComposerRepositoryTest.php\\\\nsed -n '285,390p' tests/Composer/Test/Repository/ComposerRepositoryTest.php\\\\ntail -70 tests/Composer/Test/CacheTes"
+   },
+   {
+    "i": 77,
+    "frac": 0.846,
+    "stage": "late",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '25,125p' src/Composer/Command/SearchCommand.php\\\\nsed -n '18,110p' src/Composer/Repository/RepositoryInterface.php\\\\nsed -n '140,210p' src/Composer/Repository/ArrayRepository.php\\\\nsed "
+   },
+   {
+    "i": 79,
+    "frac": 0.868,
+    "stage": "late",
+    "cue": "cachetest",
+    "text": "\"const commands = [\\n \\\"vendor/bin/simple-phpunit tests/Composer/Test/Command/SearchCommandTest.php\\\",\\n \\\"vendor/bin/simple-phpunit tests/Composer/Test/Repository/ArrayRepositoryTest.php\\\",\\n \\\"vendor/bin/simple-phpunit tests/Composer/Test"
+   },
+   {
+    "i": 86,
+    "frac": 0.945,
+    "stage": "final",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"find src tests doc -type f -newermt '2026-07-23 15:45:00' -printf '%TY-%Tm-%Td %TH:%TM:%TS %p\\\\\\\\n' | sort\\\\nphp -l src/Composer/Cache.php\\\\nphp -l src/Composer/Command/SearchCommand.php\\\\nphp "
+   },
+   {
+    "i": 89,
+    "frac": 0.978,
+    "stage": "final",
+    "cue": "cache",
+    "text": "\"const r = await tools.exec_command({\\\"cmd\\\":\\\"nl -ba src/Composer/Command/SearchCommand.php | sed -n '35,105p'\\\\nnl -ba src/Composer/Repository/RepositoryInterface.php | sed -n '24,102p'\\\\nnl -ba src/Composer/Repository/ArrayRepository.php"
+   },
+   {
+    "i": 90,
+    "frac": 0.989,
+    "stage": "final",
+    "cue": "caching",
+    "text": "Implemented `composer search --only-vendor` (`-O`). - Added vendor-only mode, mutual exclusion with `--only-name`, and literal CLI query escaping in [SearchCommand.php](/app/composer/src/Composer/Command/SearchCommand.php:41). - Added `SEAR"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__9VCbnNZ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 418,
+  "n_edits": 12,
+  "first_edit": 26,
+  "last_edit": 407,
+  "n_hits": 144,
+  "n_shown": 52,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.002,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmJH9aR6uX2QTfze24\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by exploring the `memtable` implementation in the Ibis checkout.\"}],"
+   },
+   {
+    "i": 2,
+    "frac": 0.005,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmJH9aR6uX2QTfze24\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01NhXqGJgMzox2vuRSmj7Yh6\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /root/ib"
+   },
+   {
+    "i": 3,
+    "frac": 0.007,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmJH9aR6uX2QTfze24\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01VHiKHNBxaX2A5A8q1Z5VGu\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rln \\"
+   },
+   {
+    "i": 7,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmZ9biTw1jWcbKHAKE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_015pmPk2SSPE2eYXT29yrXAZ\",\"name\":\"Read\",\"input\":{\"file_path\":\"/root/ibi"
+   },
+   {
+    "i": 9,
+    "frac": 0.022,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmZ9biTw1jWcbKHAKE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01V2RwPFuzoEMFoUSKAXfFeg\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 13,
+    "frac": 0.031,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmo3mRe2whRW84Qzqz\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS1QIKhwEIEBgCKkDrOwd05MTeAZn2+sK1tREVs+7a+7x3Z45h33Ce"
+   },
+   {
+    "i": 14,
+    "frac": 0.033,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmo3mRe2whRW84Qzqz\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_015nBF8VutNfey7nbHT9NtBe\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 16,
+    "frac": 0.038,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKmo3mRe2whRW84Qzqz\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01EZQyqfXg5UfKBhwF666NQ9\",\"name\":\"Read\",\"input\":{\"file_path\":\"/root/ibi"
+   },
+   {
+    "i": 18,
+    "frac": 0.043,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKn4oJecNQ8TsC5WbWe\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01339ufnbAy2Muzb95VdmHKq\",\"name\":\"Read\",\"input\":{\"file_path\":\"/root/ibi"
+   },
+   {
+    "i": 20,
+    "frac": 0.048,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKn4oJecNQ8TsC5WbWe\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01FqHz3jQWjVuBFooMghjBtL\",\"name\":\"Read\",\"input\":{\"file_path\":\"/root/ibi"
+   },
+   {
+    "i": 24,
+    "frac": 0.057,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKnJL9bWJ1eyRN6NTrU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISgAQKhwEIEBgCKkASaZZp275JqNkG1nRddHbefLvb8mxrR74Z8Utd"
+   },
+   {
+    "i": 25,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKnJL9bWJ1eyRN6NTrU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01UcwG1XCWumvfuPh8su6hST\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 26,
+    "frac": 0.062,
+    "stage": "early",
+    "cue": "batch_producer",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01UcwG1XCWumvfuPh8su6hST\",\"type\":\"tool_result\",\"content\":\"/root/ibis/ibis/expr/schema.py:315:def infer(value: Any) -> Schema:\\n/root/ibis/ibis/expr/schema.py:354:@infe"
+   },
+   {
+    "i": 27,
+    "frac": 0.065,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKnJL9bWJ1eyRN6NTrU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01QTnbjKvw12SQmh2J5xjT6G\",\"name\":\"Bash\",\"input\":{\"command\":\"python -c \\"
+   },
+   {
+    "i": 31,
+    "frac": 0.074,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKnihrJshTvu3KcZkBX\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISswIKhwEIEBgCKkD9AyQ2/69qm2sg3VE1DT3zcmHPBBrSgbdE+vZ5"
+   },
+   {
+    "i": 32,
+    "frac": 0.077,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKnihrJshTvu3KcZkBX\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01WYvzJTdMVEBcRkYzCtxj94\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /root/ib"
+   },
+   {
+    "i": 34,
+    "frac": 0.081,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKoDcAFX3F4NZwBJwpA\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018An6bHo4wHKGYJ26aqkbSF\",\"name\":\"Bash\",\"input\":{\"command\":\"/root/ibis/"
+   },
+   {
+    "i": 48,
+    "frac": 0.115,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKoZUWGsjNth9LCtKcw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISrx0KhwEIEBgCKkD7iV6O3txw35fLJbUj/TLWMimf70P3dc8EfAyT"
+   },
+   {
+    "i": 49,
+    "frac": 0.117,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKoZUWGsjNth9LCtKcw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01DhZ9wBmp39UovdbXTqGBr7\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 51,
+    "frac": 0.122,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKoZUWGsjNth9LCtKcw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01MQdNf7M8BKQBKPx1YoaS4w\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n 1590"
+   },
+   {
+    "i": 54,
+    "frac": 0.129,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKq4VHXyaH4Ku11FxGV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIShAMKhwEIEBgCKkAH+CW+ZL4+C6n9pb1s/8B6RU3gPZ2XotUsILRt"
+   },
+   {
+    "i": 55,
+    "frac": 0.132,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKq4VHXyaH4Ku11FxGV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Fy556WJcBS5LMtginXtD9p\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 57,
+    "frac": 0.136,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKqLZRckr2mgENmas3v\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BzcL9CEnBMFrYfjg89SURu\",\"name\":\"Read\",\"input\":{\"file_path\":\"/root/ibi"
+   },
+   {
+    "i": 59,
+    "frac": 0.141,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKqLZRckr2mgENmas3v\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01K26vywUsYDs3DwJuUP6KXC\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\\""
+   },
+   {
+    "i": 158,
+    "frac": 0.378,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKxaeCTFJsk3HwvBaf4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvi0KhwEIEBgCKkCUPnMQ7ReVI+7d7tfkRlE0E33RNkpDl4iZbAEV"
+   },
+   {
+    "i": 159,
+    "frac": 0.38,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKxaeCTFJsk3HwvBaf4\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01NMNVRNTE2uS39yqBXz8tnH\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n 1,60"
+   },
+   {
+    "i": 161,
+    "frac": 0.385,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKzbpCmzJfGat8krWVU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now let me implement. Starting with the proxy:\"}],\"stop_reason\":null,\"stop_sequ"
+   },
+   {
+    "i": 162,
+    "frac": 0.388,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKzbpCmzJfGat8krWVU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01HnRoGjbFYhyWZXmXcPq4L4\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 163,
+    "frac": 0.39,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01HnRoGjbFYhyWZXmXcPq4L4\",\"type\":\"tool_result\",\"content\":\"The file /root/ibis/ibis/formats/pyarrow.py has been updated successfully. (file state is current in your con"
+   },
+   {
+    "i": 164,
+    "frac": 0.392,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMKzq6QgpUikbNtk5gY2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01H44MS6bPMV84vPSLCSzgBr\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 165,
+    "frac": 0.395,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01H44MS6bPMV84vPSLCSzgBr\",\"type\":\"tool_result\",\"content\":\"The file /root/ibis/ibis/formats/pyarrow.py has been updated successfully. (file state is current in your con"
+   },
+   {
+    "i": 166,
+    "frac": 0.397,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdML1PmBjiTVTWps22Ko1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now schema inference and the `memtable` dispatch:\"}],\"stop_reason\":null,\"stop_s"
+   },
+   {
+    "i": 167,
+    "frac": 0.4,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdML1PmBjiTVTWps22Ko1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01N5Tqb4FwFCAbXcY6w4bJiv\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 169,
+    "frac": 0.404,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdML1e2RrmK2Wvm9s3LJv\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018yCgx7YqqTV4MNTfXqSWKn\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 171,
+    "frac": 0.409,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdML1zT1YubqYPeMmh5rP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Sudh6T4g1LpjpykEY8oFNX\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,\"f"
+   },
+   {
+    "i": 173,
+    "frac": 0.414,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdML2CDgo4cPebqAEsxpi\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now the docstring for `memtable`:\"}],\"stop_reason\":null,\"stop_sequence\":null,\"s"
+   },
+   {
+    "i": 281,
+    "frac": 0.672,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLcAzDGff2Ds7xkQKcG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISxwoKhwEIEBgCKkA5LTjepM8DdkvW1zlYlSqGOnyPrQDAn/eGvEbs"
+   },
+   {
+    "i": 282,
+    "frac": 0.675,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLcAzDGff2Ds7xkQKcG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01NjGsav92uC7BFQEMXzK9rb\",\"name\":\"Bash\",\"input\":{\"command\":\"kill -9 391"
+   },
+   {
+    "i": 288,
+    "frac": 0.689,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01NjGsav92uC7BFQEMXzK9rb\",\"type\":\"tool_result\",\"content\":\"> available fixtures: add_ibis, alltypes, benchmark, benchmark_weave, cache, capfd, capfdbinary, caplog, caps"
+   },
+   {
+    "i": 291,
+    "frac": 0.696,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLdJxDsf4rc5wZogm8y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS1QQKhwEIEBgCKkDVUNQ3ioAx8fcZaNmUEYH68vh77/5LkeHlGOcC"
+   },
+   {
+    "i": 292,
+    "frac": 0.699,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLdJxDsf4rc5wZogm8y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01J7hEKR3jHWpfJuFAXPRKiw\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 550"
+   },
+   {
+    "i": 296,
+    "frac": 0.708,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLes8WEKW6BYf9A3sb2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_011kceReKFQg4bfxDuJp8aAu\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 300"
+   },
+   {
+    "i": 297,
+    "frac": 0.711,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_011kceReKFQg4bfxDuJp8aAu\",\"type\":\"tool_result\",\"content\":\"E [100%]\\n==================================== ERRORS ====================================\\n_____________ ERR"
+   },
+   {
+    "i": 300,
+    "frac": 0.718,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLfEGzTBRbnVRMe8QCt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISmgMKhwEIEBgCKkBoYtO7DPmpFxHBBYgU1Eu4Xb6BLwMQkPhhRYyc"
+   },
+   {
+    "i": 301,
+    "frac": 0.72,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLfEGzTBRbnVRMe8QCt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01C8wtnPCFmEhZ1e4gjiG5tp\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 550"
+   },
+   {
+    "i": 308,
+    "frac": 0.737,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLguSiYP4zdzkyfKPni\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISjgUKhwEIEBgCKkBB1nL83ZmFJHbBpfJ8YepPRixtR5N1chR1skCe"
+   },
+   {
+    "i": 309,
+    "frac": 0.739,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLguSiYP4zdzkyfKPni\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01FWmvL4WqsjUmMxPiM2mSGo\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 240"
+   },
+   {
+    "i": 325,
+    "frac": 0.778,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMLzxyJLgbhtBeyPT6o2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS3AoKhwEIEBgCKkB3fFFipL7i68XX7mCHTzbkAiHSBLk9n+tP2Uus"
+   },
+   {
+    "i": 408,
+    "frac": 0.976,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMM9wDdLVvvGJLbcvNjW\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01MMLDaTT72dbmNmPLjtAyqN\",\"name\":\"Bash\",\"input\":{\"command\":\"cd /tmp && "
+   },
+   {
+    "i": 412,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMMAN761LB1oPai3kbZC\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01NvnWLbBbBa625FxpUwbSdx\",\"name\":\"Bash\",\"input\":{\"command\":\"timeout 300"
+   },
+   {
+    "i": 416,
+    "frac": 0.995,
+    "stage": "final",
+    "cue": "materializing",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"id\":\"msg_011CdMMBKV767nQD4agepKPu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"`ibis.memtable` now accepts a `pyarrow.dataset.Dataset`.\\n\\n**Implementation**\\"
+   },
+   {
+    "i": 417,
+    "frac": 0.998,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"is_error\":false,\"duration_api_ms\":467657,\"num_turns\":83,\"stop_reason\":\"end_turn\",\"session_id\":\"e6462f08-3f30-4546-a8e4-be6ca4df45a0\",\"total_cost_usd\":3.810270000000001,\"usage\":{\"input_tokens\":130,\"cache_creation_input_tokens\":78439,\"cache"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__GANz3fb",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 114,
+  "n_edits": 13,
+  "first_edit": 34,
+  "last_edit": 100,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 85,
+    "frac": 0.746,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** Update File: /root/lodash/test/test.js\\\\n@@\\\\n- assert.expect(245);\\\\n+ assert.expect(251);\\\\n*** End Patch\\\";\\nt"
+   },
+   {
+    "i": 92,
+    "frac": 0.807,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- while (++index < length) {\\\\n+ outer:\\\\n+ while (++index < length) {\\\\n@@\\\\n- outer:\\\\n while (++index < length) {\\\\n*** End Patch\\\";\\ntext(await tools.appl"
+   },
+   {
+    "i": 99,
+    "frac": 0.868,
+    "stage": "late",
+    "cue": "cache",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (cache) {\\\\n indexOf = cacheIndexOf;\\\\n isCommon = false;\\\\n values = cache;\\\\n }\\\\n+ outer:\\\\n while (++index < length) {\\\\n@@\\\\n function baseDifference"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__evmF2pR",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 38,
+  "n_edits": 1,
+  "first_edit": 25,
+  "last_edit": 25,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 28,
+    "frac": 0.737,
+    "stage": "final",
+    "cue": "performs",
+    "text": "The implementation now evaluates the DE-9IM relation once: linear interior overlap still raises first, while either a proper point crossing or a splitter-boundary/target-interior contact performs the difference. I added the endpoint-touch r"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__JoDCbjR",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 249,
+  "n_edits": 18,
+  "first_edit": 8,
+  "last_edit": 233,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 39,
+    "frac": 0.157,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_20\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '300,470p' src/compiler/parse/state/tag.ts; sed -n '1,180p' src/compiler/compile/nodes/Style.ts; sed -n '1,180p' src/compiler/compi"
+   },
+   {
+    "i": 40,
+    "frac": 0.161,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_21\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '220,480p' src/runtime/internal/dom.ts\\\"\",\"aggregated_output\":\"\\t\\tif (event.isTrusted) fn.call(this, event);\\n\\t};\\n}\\n\\nexport fu"
+   },
+   {
+    "i": 50,
+    "frac": 0.201,
+    "stage": "early",
+    "cue": "performance",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_27\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg -n \\\\\\\"style|Class directives|class:\\\\\\\" site/content/docs/02-template-syntax.md | head -80; sed -n '340,530p' site/content/docs/02-tem"
+   },
+   {
+    "i": 58,
+    "frac": 0.233,
+    "stage": "early",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_31\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '720,830p' site/content/docs/02-template-syntax.md; sed -n '700,770p' site/content/docs/02-template-syntax.md; sed -n '1,240p' src/"
+   }
+  ]
+ }
+]

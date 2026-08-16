@@ -1,0 +1,362 @@
+[
+ {
+  "trial": "perfprep-shapely-split-endpoint__HTL7RKk",
+  "task": "shapely-split-endpoint",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 13,
+  "n_edits": 3,
+  "first_edit": 6,
+  "last_edit": 9,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__Z5Db7cL",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 42,
+  "n_edits": 1,
+  "first_edit": 30,
+  "last_edit": 30,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__o9wxDUW",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 68,
+  "n_edits": 1,
+  "first_edit": 58,
+  "last_edit": 58,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 47,
+    "frac": 0.691,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Investigating Shapely 1.8 issue and pip cache**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__6L4ZVeq",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 69,
+  "n_edits": 2,
+  "first_edit": 47,
+  "last_edit": 50,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 17,
+    "frac": 0.246,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '760,1040p' tests/test_domains/test_domain_py_pyobject.py; sed -n '880,970p' tests/test_domains/test_domain_py_pyobject.py; sed -n '1,120p' tests/roots/test-domain-py/index.rst;"
+   },
+   {
+    "i": 20,
+    "frac": 0.29,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"curl -L --max-time 20 --silent --show-error https://raw.githubusercontent.com/sphinx-doc/sphinx/master/sphinx/domains/python/__init__.py | rg -n -C 12 \\\\\\\"type == 'class'|objtypes_for_"
+   },
+   {
+    "i": 36,
+    "frac": 0.522,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pip cache list | rg -i 'sphinx|sphinxcontrib' | head -n 300; find /root/.cache -type f -iname '*sphinx*' 2>/dev/null | head -n 100\\\",\\\"workdir\\\":\\\"/workspace/sphinx"
+   },
+   {
+    "i": 44,
+    "frac": 0.638,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the failure point: annotation references are resolved through the Python `class` role, whose scoped lookup currently excludes `data` and `attribute` objects. I\u2019m adding coverage for both alias forms, including a nitpicky HTML build."
+   },
+   {
+    "i": 46,
+    "frac": 0.667,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\\\n \\\\n+ if not matches and type == 'class':\\\\n"
+   },
+   {
+    "i": 48,
+    "frac": 0.696,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python -m pytest tests/test_domains/test_domain_py.py -k 'class_xrefs_in_annotations_resolve_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\"
+   },
+   {
+    "i": 49,
+    "frac": 0.71,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n def test_class_xrefs_in_annotations_resolve_data_and_attribute_aliases(app):\\\\n app.build(force_all=True)\\\\n \\\\n con"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QJvzy5E",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 67,
+  "n_edits": 4,
+  "first_edit": 32,
+  "last_edit": 61,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.03,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"resolve_xref\\\\|def find_obj\\\\|class PythonDomain\\\\|resolve_any_xref\\\" sphinx/domains/python/__init__.py\", \"description\": \"Find resolve functions\"}"
+   },
+   {
+    "i": 5,
+    "frac": 0.075,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"reftype\\\\|type_to_xref\\\\|pending_xref\\\\|'class'\\\\|refspecific\\\" sphinx/domains/python/_annotations.py | head -40\", \"description\": \"Look at annotations xref\"}"
+   },
+   {
+    "i": 11,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && rm -rf aliastest && mkdir -p aliastest && cd aliastest\\ncat > conf.py <<'EOF'\\nproject = 'x'\\nextensions = []\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:data:: MyAlias"
+   },
+   {
+    "i": 12,
+    "frac": 0.179,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliastest\\ncat > index.rst <<'EOF'\\n.. py:module:: mymod\\n\\n.. py:class:: Holder\\n\\n .. py:attribute:: MyAlias\\n :type: type\\n\\n A type alias attribute.\\n\\n.. py:function:: bar(a: Holder.MyAlias)\\nEOF\\npyt"
+   },
+   {
+    "i": 32,
+    "frac": 0.478,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+   },
+   {
+    "i": 46,
+    "frac": 0.687,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 47,
+    "frac": 0.701,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -m pytest tests/test_domains/test_domain_py.py -q -k \\\"type_alias or find_obj or resolve_xref\\\" 2>&1 | tail -20\", \"description\": \"Run new test\"}"
+   },
+   {
+    "i": 55,
+    "frac": 0.821,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('html', testroot='_blank')\\ndef test_resolve_xref_for_type_alias(app):\\n text = (\\n '.. py:modul"
+   },
+   {
+    "i": 66,
+    "frac": 0.985,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "I've implemented and verified the change. Here's a summary. ## What was wrong Type annotations in Python signatures generate cross-references with `reftype='class'`. When resolving these (`PythonDomain.resolve_xref` \u2192 `find_obj`), `class`-s"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__W9ejxW7",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 111,
+  "n_edits": 3,
+  "first_edit": 65,
+  "last_edit": 95,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 62,
+    "frac": 0.559,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the narrow upstream-compatible resolver shape: only when a `class` lookup has no match, retry as `data`, then `attr`; existing class matches and the longstanding property fallbacks retain priority. I\u2019m adding an integration test tha"
+   },
+   {
+    "i": 64,
+    "frac": 0.577,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n @pytest.mark.sphinx('html', testroot='domain-py')\\n def test_resolve_xref_for_properties(app):\\n app.build(force_all=True)\\n@@\\n ) in c"
+   },
+   {
+    "i": 69,
+    "frac": 0.622,
+    "stage": "early",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__npnu8Qm",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 54,
+  "n_edits": 7,
+  "first_edit": 29,
+  "last_edit": 44,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.037,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"ls /workspace/sphinx/sphinx/domains/python/ && grep -n \\\"objtypes_for_role\\\\|resolve_xref\\\\|find_obj\\\" /workspace/sphinx/sphinx/domains/python/_domain.py* 2>/dev/null | head; ls /workspace/sphinx/sphinx/domains/py"
+   },
+   {
+    "i": 3,
+    "frac": 0.056,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|resolve_xref\\\\|objtypes_for_role\\\\|searchmode\\\" /workspace/sphinx/sphinx/domains/python/__init__.py | head -30; wc -l /workspace/sphinx/sphinx/domains/python/__init__.py\", \"description\": \"Find"
+   },
+   {
+    "i": 6,
+    "frac": 0.111,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"type_to_xref\\\\|refspecific\\\\|reftype\\\" /workspace/sphinx/sphinx/domains/python/_annotations.py | head -30\", \"description\": \"Inspect annotation xref creation\"}"
+   },
+   {
+    "i": 9,
+    "frac": 0.167,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && rm -rf aliasrepro && mkdir -p aliasrepro/src && cd aliasrepro/src && cat > conf.py <<'EOF'\\nextensions = []\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\nTest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data"
+   },
+   {
+    "i": 18,
+    "frac": 0.333,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasrepro && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nimport io\\napp = Sphinx('src', 'src', 'out2', 'out2/.doctrees', 'html', status=io.StringIO(), warning=io.S"
+   },
+   {
+    "i": 19,
+    "frac": 0.352,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasrepro && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nimport io\\napp = Sphinx('src', 'src', 'out3', 'out3/.doctrees', 'html', status=io.StringIO(), warning=io.S"
+   },
+   {
+    "i": 23,
+    "frac": 0.426,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"warn_missing\\\\|resolve_xref\\\\|find_obj\\\\|nitpick\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py | head; grep -rln \\\"type_to_xref\\\\|parse_reftarget\\\" /workspace/sphinx/tests\", \"description\": \"F"
+   },
+   {
+    "i": 31,
+    "frac": 0.574,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" # Note: _prop is a secret role only for internal look-up.\\n matches = self.find_obj(env, modname, clsname, target, '_p"
+   },
+   {
+    "i": 40,
+    "frac": 0.741,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 44,
+    "frac": 0.815,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/CHANGES.rst\", \"old_string\": \"* #13684: intersphinx: Add a file-based cache for remote inventories.\\n The location of the cache directory must not be relied upon externall"
+   },
+   {
+    "i": 49,
+    "frac": 0.907,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp && cp /workspace/sphinx/sphinx/domains/python/__init__.py /tmp/patched_domain.py && python - <<'EOF'\\n# revert just the domain changes temporarily\\nsrc = open('sphinx/domains/python/__init__.py').read()\\ns"
+   },
+   {
+    "i": 50,
+    "frac": 0.926,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"cp /workspace/sphinx/sphinx/domains/python/__init__.py /tmp/patched_domain.py && /workspace/sphinx/.venv/bin/python - <<'EOF'\\np = '/workspace/sphinx/sphinx/domains/python/__init__.py'\\nsrc = open(p).read()\\nsrc2 "
+   },
+   {
+    "i": 53,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "Done. Class-style cross-references from annotations now resolve to type aliases documented with `py:data`/`py:attribute`, nitpicky builds no longer warn, and signatures link to the alias definitions. **Root cause:** `type_to_xref` in `sphin"
+   }
+  ]
+ }
+]

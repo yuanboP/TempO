@@ -1,0 +1,326 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__XrikwSp",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 259,
+ "n_edits": 18,
+ "first_edit": 105,
+ "last_edit": 217,
+ "n_hits": 39,
+ "n_shown": 39,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.015,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 9,
+   "frac": 0.035,
+   "stage": "plan",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, existing set-operation implementations, iteratee helpers, tests, and export/build flow\\\",\\\"status\\\":\\\"in_progress\\\"},{\\\"step\\\":\\\"Implement and export differenceBy, intersectio"
+  },
+  {
+   "i": 49,
+   "frac": 0.189,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "**Inspecting SetCache usage for caching**"
+  },
+  {
+   "i": 50,
+   "frac": 0.193,
+   "stage": "plan",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "**Designing baseDifference extension** **Planning baseDifference customization with iteratee** **Inspecting SetCache usage for caching**"
+  },
+  {
+   "i": 51,
+   "frac": 0.197,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Implementing baseIntersection with caching**"
+  },
+  {
+   "i": 52,
+   "frac": 0.201,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refining intersection caching and mapping strategy**"
+  },
+  {
+   "i": 53,
+   "frac": 0.205,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Implementing baseIntersection with caching** **Refining intersection caching and mapping strategy**"
+  },
+  {
+   "i": 54,
+   "frac": 0.208,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refactoring caching with iteratee handling**"
+  },
+  {
+   "i": 57,
+   "frac": 0.22,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Refactoring caching with iteratee handling** **Analyzing iteratee shorthand ambiguity** **Planning array-like object handling update**"
+  },
+  {
+   "i": 101,
+   "frac": 0.39,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without"
+  },
+  {
+   "i": 104,
+   "frac": 0.402,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without support\\n+ *"
+  },
+  {
+   "i": 105,
+   "frac": 0.405,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ShRkbzBhnW5SmBgAQDAWQ5ln\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 108,
+   "frac": 0.417,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n \\n+ /**\\n+ * The base implementation of methods like `_.intersection`.\\n+ *\\n+ * @private\\"
+  },
+  {
+   "i": 109,
+   "frac": 0.421,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_FSFQ0ivDjchrG9dOBbOxXIoU\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 113,
+   "frac": 0.436,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function basePropertyDeep(path) {\\n return function(object) {\\n return baseGet(object, path);\\n };\\n }\\n \\n+ /**\\n+ * The base implementation of methods like `_.pullAll`.\\n+ *\\n+ *"
+  },
+  {
+   "i": 114,
+   "frac": 0.44,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_TrHsTTTviwNSw9OjM5E8RH8d\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 117,
+   "frac": 0.452,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function baseXor(arrays, iteratee) {\\n var index = -1,\\n- length = arrays.length;\\n+ length = arrays.length,\\n+ result;\\n*** End Patch\\n\""
+  },
+  {
+   "i": 118,
+   "frac": 0.456,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ckKclwFcgiTiNSxlmByA4oQb\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 132,
+   "frac": 0.51,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n * _.intersection([1, 2], [4, 2], [2, 1]);\\n * // => [2]\\n */\\n var intersection = restParam(function(arrays) {\\n- var othLength = arrays.length,\\n- othIndex = othLength,\\n- caches "
+  },
+  {
+   "i": 133,
+   "frac": 0.514,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_wphcsGaLsaVO8SaxUH3Yg4uQ\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 140,
+   "frac": 0.541,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n var union = restParam(function(arrays) {\\n return baseUniq(baseFlatten(arrays, false, true));\\n });\\n \\n+ /**\\n+ * This method is like `_.union` except that it accepts `iteratee` w"
+  },
+  {
+   "i": 141,
+   "frac": 0.544,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_y8xCw9mHaUmxlMaKPV6VVkk1\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 144,
+   "frac": 0.556,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function xor() {\\n var index = -1,\\n- length = arguments.length;\\n+ length = arguments.length,\\n+ arrays = [];\\n \\n while (++index < length) {\\n var array = arguments[index];\\n if "
+  },
+  {
+   "i": 145,
+   "frac": 0.56,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_bLDxdVSYQlQ3KIi0zI2ZIZOo\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+  },
+  {
+   "i": 156,
+   "frac": 0.602,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "The core implementations and API exports are in place. I\u2019ve kept comparisons on computed criteria while carrying the source values through each result, and `pullAllBy` uses a parallel criteria array so removals stay index-aligned with the m"
+  },
+  {
+   "i": 161,
+   "frac": 0.622,
+   "stage": "mid",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node <<'NODE'\\\\nconst assert = require('assert');\\\\nconst _ = require('./lodash');\\\\nassert.deepStrictEqual(_.differenceBy([2.1, 1.2, 2.4], [2.3], Math.floor), [1.2]);\\\\nassert.deepStrictEqual(_.differenceBy([{x:2}, {x:"
+  },
+  {
+   "i": 183,
+   "frac": 0.707,
+   "stage": "late",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"function SetCache|function cachePush|function cacheIndexOf\\\\\\\" lodash.js | head -20; sed -n '1390,1435p' lodash.js; sed -n '790,850p' lodash.js\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000,\\\"max_outp"
+  },
+  {
+   "i": 192,
+   "frac": 0.741,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.intersectionBy');\\n+\\n+ (function() {\\n+ var args = a"
+  },
+  {
+   "i": 193,
+   "frac": 0.745,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_5VNjXp7m9NqBv9EwkDe0W3Hx\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+  },
+  {
+   "i": 202,
+   "frac": 0.78,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.unionBy');\\n+\\n+ (function() {\\n+ var args = argument"
+  },
+  {
+   "i": 203,
+   "frac": 0.784,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Sd7IWIqMsfVNc8FPH42czWE5\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+  },
+  {
+   "i": 206,
+   "frac": 0.795,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.xorBy');\\n+\\n+ (function() {\\n+ var args = arguments;"
+  },
+  {
+   "i": 207,
+   "frac": 0.799,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_4wXeqy5vveXsyq3XLs9hCL0j\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+  },
+  {
+   "i": 220,
+   "frac": 0.849,
+   "stage": "final",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Repository conventions and export flow are understood; implementations, exports, and focused QUnit coverage are now added. Validation is in progress.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, exist"
+  },
+  {
+   "i": 224,
+   "frac": 0.865,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Verifying xor duplicate handling**"
+  },
+  {
+   "i": 225,
+   "frac": 0.869,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Planning edge case test review** **Analyzing shorthand argument behavior** **Verifying xor duplicate handling**"
+  },
+  {
+   "i": 232,
+   "frac": 0.896,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Analyzing large array caching strategies**"
+  },
+  {
+   "i": 233,
+   "frac": 0.9,
+   "stage": "final",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Confirming lodash wrapper and chaining behavior** **Planning custom iteratee and indexOf tests** **Analyzing large array caching strategies**"
+  },
+  {
+   "i": 254,
+   "frac": 0.981,
+   "stage": "final",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"All requested APIs are implemented and exported, focused regression coverage is included, and both the full QUnit suite and source lint pass.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, existing set-"
+  }
+ ]
+}

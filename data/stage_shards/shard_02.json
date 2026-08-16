@@ -1,0 +1,323 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__75uMwqr",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 63,
+  "n_edits": 2,
+  "first_edit": 40,
+  "last_edit": 54,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__Fyu2nB5",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 226,
+  "n_edits": 9,
+  "first_edit": 138,
+  "last_edit": 223,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.018,
+    "stage": "plan",
+    "cue": "performs",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2i7VPtH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 69,
+  "n_edits": 3,
+  "first_edit": 41,
+  "last_edit": 57,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.043,
+    "stage": "plan",
+    "cue": "performing",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 26,
+    "frac": 0.377,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The helper belongs naturally in `PgCodecsPlugin`: that hook already assembles the complete reachable codec set, including codecs nested through arrays, domains, ranges, and attributes. I\u2019m checking the metadata edge cases now\u2014especially sha"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__WByyY7f",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 219,
+  "n_edits": 10,
+  "first_edit": 56,
+  "last_edit": 188,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 19,
+    "frac": 0.087,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Investigating PyArrow dataset materialization**"
+   },
+   {
+    "i": 21,
+    "frac": 0.096,
+    "stage": "plan",
+    "cue": "materialization",
+    "text": "**Investigating PyArrow dataset materialization** **Planning proxy design for datasets**"
+   },
+   {
+    "i": 54,
+    "frac": 0.247,
+    "stage": "plan",
+    "cue": "materializing",
+    "text": "I\u2019ll implement this through the existing Arrow memtable path, materializing the dataset only when constructing the in-memory table. That keeps the `InMemoryTable` contract unchanged, so DuckDB and other backends continue using their existin"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__md8E93R",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 360,
+  "n_edits": 26,
+  "first_edit": 139,
+  "last_edit": 327,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 87,
+    "frac": 0.242,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Optimizing baseIntersection caching strategy**"
+   },
+   {
+    "i": 89,
+    "frac": 0.247,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Optimizing baseIntersection caching strategy** **Planning criteria array handling for intersection**"
+   },
+   {
+    "i": 115,
+    "frac": 0.319,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Describing baseIntersection caching logic**"
+   },
+   {
+    "i": 116,
+    "frac": 0.322,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Clarifying valuesLength calculation order** **Describing baseIntersection caching logic**"
+   },
+   {
+    "i": 135,
+    "frac": 0.375,
+    "stage": "plan",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n@@\\\\n var in"
+   },
+   {
+    "i": 138,
+    "frac": 0.383,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n@@\\\\n- isCommon = indexOf === baseIndexOf,\\\\n- cache = (is"
+   },
+   {
+    "i": 150,
+    "frac": 0.417,
+    "stage": "early",
+    "cue": "caches",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var intersection = restParam(function(arrays) {\\\\n- var othLength = arrays.length,\\\\n- othIndex = othLength,\\\\n- caches = Array(length),\\\\n- indexOf = getInd"
+   },
+   {
+    "i": 160,
+    "frac": 0.444,
+    "stage": "early",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function xor() {\\\\n var index = -1,\\\\n length = arguments.length;\\\\n@@\\\\n ? baseUniq(result)\\\\n : [];\\\\n }\\\\n+\\\\n+ /**\\\\n+ * This method is like `_.xor` exce"
+   },
+   {
+    "i": 188,
+    "frac": 0.522,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Fixing intersection cache logic**"
+   },
+   {
+    "i": 190,
+    "frac": 0.528,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Fixing intersection cache logic** **Updating test method count assertions**"
+   },
+   {
+    "i": 191,
+    "frac": 0.531,
+    "stage": "early",
+    "cue": "caches",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n values[othIndex] = iteratee ? arrayMap(value, iteratee) : value;\\\\n caches[othIndex] = (isCommon && value.length >= 120)\\\\n- ? new SetCache(values[othIndex])"
+   },
+   {
+    "i": 200,
+    "frac": 0.556,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Assessing cache behavior with large arrays**"
+   },
+   {
+    "i": 201,
+    "frac": 0.558,
+    "stage": "early",
+    "cue": "cache",
+    "text": "**Investigating argument handling in intersectionBy** **Assessing cache behavior with large arrays**"
+   },
+   {
+    "i": 322,
+    "frac": 0.894,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n function arrayMap(array, iteratee) {\\\\n var index = -1,\\\\n length = array.length,\\\\n result = Array(length);\\\\n@@\\\\n }\\\\n return result;\\\\n }\\\\n+\\\\n+ /**\\\\n+"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__7cSXaFz",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 76,
+  "n_edits": 4,
+  "first_edit": 35,
+  "last_edit": 67,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 33,
+    "frac": 0.434,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The failure is in Python-domain lookup: annotation nodes use the `class` reference type, whose context-aware search filters out `data` and `attribute` objects before resolution. I\u2019m adding a fallback only after normal class lookup fails, so"
+   },
+   {
+    "i": 47,
+    "frac": 0.618,
+    "stage": "mid",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert content.count('href=\\\"#example.Da"
+   },
+   {
+    "i": 55,
+    "frac": 0.724,
+    "stage": "mid",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n assert (\\n- content.count('class=\\\"reference internal\\\" href=\\\"#example.DataA"
+   },
+   {
+    "i": 64,
+    "frac": 0.842,
+    "stage": "late",
+    "cue": "indexing",
+    "text": "**Adjusting ObjectEntry indexing and testing class fallback**"
+   },
+   {
+    "i": 65,
+    "frac": 0.855,
+    "stage": "late",
+    "cue": "indexing",
+    "text": "**Refining assertion formatting style** **Adjusting ObjectEntry indexing and testing class fallback**"
+   },
+   {
+    "i": 66,
+    "frac": 0.868,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"*** Begin Patch\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\n@@\\n assert not app.warning.getvalue()\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\n- assert (\\n- content.count(\\n- 'href=\\\"#e"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__ehvrXFW",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 701,
+  "n_edits": 22,
+  "first_edit": 263,
+  "last_edit": 653,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 77,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Considering GitHub blob caching**"
+   },
+   {
+    "i": 78,
+    "frac": 0.111,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Considering GitHub blob caching**"
+   },
+   {
+    "i": 158,
+    "frac": 0.225,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Analyzing UNPKG Svelte cache issue**"
+   },
+   {
+    "i": 159,
+    "frac": 0.227,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "**Analyzing UNPKG Svelte cache issue**"
+   },
+   {
+    "i": 178,
+    "frac": 0.254,
+    "stage": "plan",
+    "cue": "cached",
+    "text": "**Exploring Google cached JS source links**"
+   },
+   {
+    "i": 179,
+    "frac": 0.255,
+    "stage": "plan",
+    "cue": "cached",
+    "text": "**Exploring Google cached JS source links**"
+   }
+  ]
+ }
+]

@@ -1,0 +1,316 @@
+[
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2i7VPtH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "n_items": 75,
+  "n_edits": 3,
+  "first_edit": 43,
+  "last_edit": 61,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.04,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 27,
+    "frac": 0.36,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The helper belongs naturally in `PgCodecsPlugin`: that hook already assembles the complete reachable codec set, including codecs nested through arrays, domains, ranges, and attributes. I\u2019m checking the metadata edge cases now\u2014especially sha"
+   },
+   {
+    "i": 42,
+    "frac": 0.56,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\n@@\\n interface Build {\\n allPgCodecs: Set<PgCodec>;\\n+ getPgCodecByDatabaseName(\\n+ serviceName: string,\\n+ schem"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__FyH39zH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 70,
+  "n_edits": 2,
+  "first_edit": 43,
+  "last_edit": 55,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.043,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.1,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the existing codec discovery and build-interface augmentation, then add the helper with a focused build/type check. I\u2019ll preserve the current discovery path and only layer the lookup API onto it."
+   },
+   {
+    "i": 21,
+    "frac": 0.3,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The lookup belongs in `PgCodecsPlugin`\u2019s schema-build hook: that is where the complete recursively discovered `allPgCodecs` set already exists. The codec metadata is `extensions.pg`; I\u2019ll match its `schemaName` and `name`, normalize a missi"
+   },
+   {
+    "i": 42,
+    "frac": 0.6,
+    "stage": "plan",
+    "cue": "walkcodec",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\n@@\\n interface Build {\\n allPgCodecs: Set<PgCodec>;\\n+ /**\\n+ * Get the codec for the PostgreSQL type with the gi"
+   },
+   {
+    "i": 46,
+    "frac": 0.657,
+    "stage": "early",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Located the complete codec set in PgCodecsPlugin and added the typed lookup without changing gather/registry discovery.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface patte"
+   },
+   {
+    "i": 67,
+    "frac": 0.957,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Formatting, TypeScript package build, emitted declaration inspection, and a focused runtime lookup/error check all passed.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect graphile-build-pg codec discovery and build interface pa"
+   },
+   {
+    "i": 68,
+    "frac": 0.971,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` in [PgCodecsPlugin.ts](/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts:64). It: - Searches the existing recursively discovered"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__Vb3YK45",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 68,
+  "n_edits": 4,
+  "first_edit": 32,
+  "last_edit": 61,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.029,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace the existing codec-discovery helpers and build interfaces, then add the typed lookup with a focused build check."
+   },
+   {
+    "i": 11,
+    "frac": 0.162,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc 'rg -n \"allPgCodecs|pgCodecMetaLookup|findPgCodec|codecByType\" graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts git status --short git log -"
+   },
+   {
+    "i": 25,
+    "frac": 0.368,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Designing PostgreSQL codec lookup helper** **Planning typed schema-build helper with doc comments**"
+   },
+   {
+    "i": 31,
+    "frac": 0.456,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the established codec inventory in `PgCodecsPlugin`. The new lookup can query that completed inventory without changing how codecs are discovered or registered."
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__h6QmNGc",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 44,
+  "n_edits": 1,
+  "first_edit": 30,
+  "last_edit": 30,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 13,
+    "frac": 0.295,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"interface Build|interface SchemaBuilder|pgCodecMetaLookup|getPgCodec|pgCodecs\\\" src --glob '*.ts'\""
+   },
+   {
+    "i": 42,
+    "frac": 0.955,
+    "stage": "final",
+    "cue": "indexing",
+    "kind": "cost-word",
+    "text": "**Confirming helper indexing and test status**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__zrPMzTX",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 21,
+  "n_edits": 2,
+  "first_edit": 15,
+  "last_edit": 16,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.095,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"pgCodecMetaLookup\\\\|GraphileBuild.Build\\\\b\\\" /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts | head -30; grep -rn \\\"declare global\\\" /workspace/crystal/graphile-build/g"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__8ssiQrJ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 136,
+  "n_edits": 4,
+  "first_edit": 59,
+  "last_edit": 110,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.088,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [root, api, ops, backend] = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"pwd && rg --files -g '.git' -g 'pyproject.toml' -g 'setup.cfg' -g 'tox.ini' -g 'noxfile.py' | head -40 && ls -la | head -80\\\",\\\"workdir\\\":\\\"/roo"
+   },
+   {
+    "i": 30,
+    "frac": 0.221,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "The existing path already lets DuckDB register Arrow Datasets, but `memtable` lacks a Dataset dispatch/proxy. I\u2019m checking the proxy contracts so the addition remains compatible with the other backends\u2019 materialization paths."
+   },
+   {
+    "i": 35,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const [hashable, duckDataset, datafusion, allProxies, projectHistory] = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"sed -n '620,700p' ibis/util.py && sed -n '220,255p' ibis/formats/__init__.py\\\",\\\"workdir\\\":\\\"/root/ibis\\\","
+   },
+   {
+    "i": 58,
+    "frac": 0.426,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/api.py\\\\n@@\\\\n- A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\\\n- `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\\\n- const"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__G8hV6LR",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 74,
+  "n_edits": 2,
+  "first_edit": 28,
+  "last_edit": 44,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.095,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg -n \\\\\\\"def memtable|class InMemoryTable|InMemoryTable\\\\\\\" ibis tests | head -100 && rg -n \\\\\\\"pyarrow.dataset|Dataset\\\\\\\" ibis tests | head -100\\\",\\\"workdir\\\":\\\"/root/ibis\\\","
+   },
+   {
+    "i": 24,
+    "frac": 0.324,
+    "stage": "plan",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowTableProxy(TableProxy):\\\\n@@\\\\n def to_polars(self, schema: Schema) -> pl.DataFrame:\\\\n import polars as pl\\\\n@@\\\\n df = pl"
+   },
+   {
+    "i": 43,
+    "frac": 0.581,
+    "stage": "late",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/formats/pyarrow.py\\\\n@@\\\\n class PyArrowDatasetProxy(TableProxy):\\\\n@@\\\\n backends materialize the dataset as an Arrow table through the standard\\\\n ``TableProxy``"
+   },
+   {
+    "i": 58,
+    "frac": 0.784,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nimport pyarrow as pa, pyarrow.dataset as ds\\\\nx = ds.dataset(pa.table({'a':[1], 'b':[2]}))\\\\nprint(hasattr(x,'replace_schema'))\\\\nif hasattr(x,'replace_sche"
+   },
+   {
+    "i": 69,
+    "frac": 0.932,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '660,690p' ibis/util.py && sed -n '1,100p' pyproject.toml | rg -n \\\\\\\"ruff|lint|dev\\\\\\\" -C 2 && git diff --no-index /dev/null /dev/null >/dev/null; true\\\",\\\"workdir\\\":\\\"/root/ib"
+   },
+   {
+    "i": 72,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "materializes",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. - Infers schema from `dataset.schema`. - Adds a Dataset table proxy that materializes only for backends needing Arrow tables. - DuckDB registers the Dataset directly, enabli"
+   }
+  ]
+ }
+]

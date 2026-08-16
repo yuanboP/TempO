@@ -1,0 +1,118 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__EqHruUk",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-sol",
+ "effort": "max",
+ "n_items": 136,
+ "n_edits": 4,
+ "first_edit": 61,
+ "last_edit": 122,
+ "n_hits": 13,
+ "n_shown": 13,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.022,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 9,
+   "frac": 0.066,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"plan\\\":[{\\\"step\\\":\\\"Inspect codec discovery and TypeScript build interfaces\\\",\\\"status\\\":\\\"in_progress\\\"},{\\\"step\\\":\\\"Implement the typed database-name lookup helper\\\",\\\"status\\\":\\\"pending\\\"},{\\\"step\\\":\\\"Add or update focused t"
+  },
+  {
+   "i": 32,
+   "frac": 0.235,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "The helper belongs in `PgCodecsPlugin`\u2019s schema-build hook: that hook already computes the complete `allPgCodecs` set, so the lookup can be added without changing gather-time discovery. I\u2019m checking metadata shapes and test conventions befo"
+  },
+  {
+   "i": 43,
+   "frac": 0.316,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Designing precise codec lookup helper**"
+  },
+  {
+   "i": 44,
+   "frac": 0.324,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning interface augmentation after build** **Designing precise codec lookup helper**"
+  },
+  {
+   "i": 51,
+   "frac": 0.375,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Refining codec lookup by database identifiers**"
+  },
+  {
+   "i": 53,
+   "frac": 0.39,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning tests for build hook integration** **Refining codec lookup by database identifiers** **Verifying codec helper preserves discovery behavior**"
+  },
+  {
+   "i": 57,
+   "frac": 0.419,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Inspecting metadata domain and index service types**"
+  },
+  {
+   "i": 59,
+   "frac": 0.434,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Inspecting metadata domain and index service types** **Designing getPgCodecByDatabaseName helper method**"
+  },
+  {
+   "i": 60,
+   "frac": 0.441,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\n@@\\n interface Build {\\n allPgCodecs: Set<PgCodec>;\\n+ getPgCodecByDatabaseName(\\n+ serviceName: string,\\n+ schem"
+  },
+  {
+   "i": 64,
+   "frac": 0.471,
+   "stage": "early",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"The helper is now declared on GraphileBuild.Build and implemented over the existing allPgCodecs set, with null/undefined service metadata defaulting to main.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect codec discovery and T"
+  },
+  {
+   "i": 95,
+   "frac": 0.699,
+   "stage": "mid",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"plan\\\":[{\\\"step\\\":\\\"Inspect codec discovery and TypeScript build interfaces\\\",\\\"status\\\":\\\"completed\\\"},{\\\"step\\\":\\\"Implement the typed database-name lookup helper\\\",\\\"status\\\":\\\"completed\\\"},{\\\"step\\\":\\\"Add or update focused t"
+  },
+  {
+   "i": 128,
+   "frac": 0.941,
+   "stage": "final",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"The helper, interface augmentation, and focused tests are complete. Formatting, lint, package build, and all graphile-build-pg tests pass.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect codec discovery and TypeScript build int"
+  }
+ ]
+}

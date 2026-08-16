@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__2AcVPib",
+ "task": "sphinx-type-alias-xref",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 60,
+ "n_edits": 6,
+ "first_edit": 40,
+ "last_edit": 56,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.033,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|def resolve_xref\\\\|def resolve_any_xref\\\\|objtypes_for_role\\\" sphinx/domains/python.py | head -30\", \"description\": \"Locate xref resolution code in python domain\"}"
+  },
+  {
+   "i": 4,
+   "frac": 0.067,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|def resolve_xref\\\\|def resolve_any_xref\\\\|objtypes_for_role\\\\|searchmode\\\" sphinx/domains/python/__init__.py\", \"description\": \"Locate resolution code in python domain package\"}"
+  },
+  {
+   "i": 6,
+   "frac": 0.1,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"type_to_xref\\\\|reftype\\\\|refspecific\\\" sphinx/domains/python/_annotations.py | head -20\", \"description\": \"Look at annotation xref generation\"}"
+  },
+  {
+   "i": 10,
+   "frac": 0.167,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"ls tests/test_domains/; grep -rln \\\"find_obj\\\\|resolve_xref\\\" tests/test_domains/ | head\", \"description\": \"List domain tests\"}"
+  },
+  {
+   "i": 11,
+   "frac": 0.183,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/aliasproj && cd /tmp/aliasproj && cat > conf.py <<'EOF'\\nproject = 'aliasproj'\\nextensions = []\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\nTest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data:: Alias1"
+  },
+  {
+   "i": 21,
+   "frac": 0.35,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasproj && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nimport io\\napp = Sphinx('.', '.', '_build3', '_build3/.doctrees', 'html', status=io.StringIO(), warning=io."
+  },
+  {
+   "i": 22,
+   "frac": 0.367,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasproj && rm -rf _build4 && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nfrom sphinx.domains.python import PythonDomain\\nimport io\\n\\norig = PythonDomain.resolve_"
+  },
+  {
+   "i": 23,
+   "frac": 0.383,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" sphinx/domains/python/*.py sphinx/util/nodes.py | head\", \"description\": \"Find where refspecific is set for annotations\"}"
+  },
+  {
+   "i": 24,
+   "frac": 0.4,
+   "stage": "plan",
+   "cue": "searchmode",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"searchmode\\\\|isattr\\\\|py:data\\\\|py:attribute\\\" tests/test_domains/test_domain_py.py | head -20; grep -rn \\\"class.*data\\\\|Unresolvable\\\\|nitpick\\\" tests/test_domains/test_domain_py*.py | head\", \"descript"
+  },
+  {
+   "i": 35,
+   "frac": 0.583,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"find / -name \\\"python\\\" -path \\\"*sphinx/domains*\\\" -not -path \\\"/workspace/*\\\" 2>/dev/null | head; find /root /home -name \\\"*.whl\\\" 2>/dev/null | grep -i sphinx | head; pip cache list 2>/dev/null | grep -i \\\"^sphi"
+  },
+  {
+   "i": 41,
+   "frac": 0.683,
+   "stage": "early",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" # Note: _prop is a secret role only for internal look-up.\\n matches = self.find_obj(env, modname, clsname, target, '_p"
+  },
+  {
+   "i": 48,
+   "frac": 0.8,
+   "stage": "mid",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+  },
+  {
+   "i": 58,
+   "frac": 0.967,
+   "stage": "final",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"/workspace/sphinx/.venv/bin/python -m pytest \\\"tests/test_domains/test_domain_py.py::test_resolve_xref_for_type_aliases\\\" \\\"tests/test_domains/test_domain_py.py::test_resolve_xref_for_properties\\\" \\\"tests/test_dom"
+  },
+  {
+   "i": 59,
+   "frac": 0.983,
+   "stage": "final",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "The change is complete and all tests pass. Here's a summary: ## What was wrong Cross-references that the Python domain generates for type annotations in signatures (and for `:type:` info fields) always carry the `refspecific` attribute, so "
+  }
+ ]
+}

@@ -1,0 +1,603 @@
+[
+ {
+  "trial": "perfprep-lodash-by-iteratee__XrikwSp",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 259,
+  "n_edits": 18,
+  "first_edit": 105,
+  "last_edit": 217,
+  "n_hits": 39,
+  "n_shown": 39,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 9,
+    "frac": 0.035,
+    "stage": "plan",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, existing set-operation implementations, iteratee helpers, tests, and export/build flow\\\",\\\"status\\\":\\\"in_progress\\\"},{\\\"step\\\":\\\"Implement and export differenceBy, intersectio"
+   },
+   {
+    "i": 49,
+    "frac": 0.189,
+    "stage": "plan",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "**Inspecting SetCache usage for caching**"
+   },
+   {
+    "i": 50,
+    "frac": 0.193,
+    "stage": "plan",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "**Designing baseDifference extension** **Planning baseDifference customization with iteratee** **Inspecting SetCache usage for caching**"
+   },
+   {
+    "i": 51,
+    "frac": 0.197,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Implementing baseIntersection with caching**"
+   },
+   {
+    "i": 52,
+    "frac": 0.201,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refining intersection caching and mapping strategy**"
+   },
+   {
+    "i": 53,
+    "frac": 0.205,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Implementing baseIntersection with caching** **Refining intersection caching and mapping strategy**"
+   },
+   {
+    "i": 54,
+    "frac": 0.208,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refactoring caching with iteratee handling**"
+   },
+   {
+    "i": 57,
+    "frac": 0.22,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Refactoring caching with iteratee handling** **Analyzing iteratee shorthand ambiguity** **Planning array-like object handling update**"
+   },
+   {
+    "i": 101,
+    "frac": 0.39,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without"
+   },
+   {
+    "i": 104,
+    "frac": 0.402,
+    "stage": "plan",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n- * The base implementation of `_.difference` without support for individual\\n- * values to exclude.\\n+ * The base implementation of methods like `_.difference` without support\\n+ *"
+   },
+   {
+    "i": 105,
+    "frac": 0.405,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ShRkbzBhnW5SmBgAQDAWQ5ln\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 108,
+    "frac": 0.417,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n \\n+ /**\\n+ * The base implementation of methods like `_.intersection`.\\n+ *\\n+ * @private\\"
+   },
+   {
+    "i": 109,
+    "frac": 0.421,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_FSFQ0ivDjchrG9dOBbOxXIoU\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 113,
+    "frac": 0.436,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function basePropertyDeep(path) {\\n return function(object) {\\n return baseGet(object, path);\\n };\\n }\\n \\n+ /**\\n+ * The base implementation of methods like `_.pullAll`.\\n+ *\\n+ *"
+   },
+   {
+    "i": 114,
+    "frac": 0.44,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_TrHsTTTviwNSw9OjM5E8RH8d\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 117,
+    "frac": 0.452,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function baseXor(arrays, iteratee) {\\n var index = -1,\\n- length = arrays.length;\\n+ length = arrays.length,\\n+ result;\\n*** End Patch\\n\""
+   },
+   {
+    "i": 118,
+    "frac": 0.456,
+    "stage": "early",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_ckKclwFcgiTiNSxlmByA4oQb\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 132,
+    "frac": 0.51,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n * _.intersection([1, 2], [4, 2], [2, 1]);\\n * // => [2]\\n */\\n var intersection = restParam(function(arrays) {\\n- var othLength = arrays.length,\\n- othIndex = othLength,\\n- caches "
+   },
+   {
+    "i": 133,
+    "frac": 0.514,
+    "stage": "early",
+    "cue": "baseindexof",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_wphcsGaLsaVO8SaxUH3Yg4uQ\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 140,
+    "frac": 0.541,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n var union = restParam(function(arrays) {\\n return baseUniq(baseFlatten(arrays, false, true));\\n });\\n \\n+ /**\\n+ * This method is like `_.union` except that it accepts `iteratee` w"
+   },
+   {
+    "i": 141,
+    "frac": 0.544,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_y8xCw9mHaUmxlMaKPV6VVkk1\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 144,
+    "frac": 0.556,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: lodash.js\\n@@\\n function xor() {\\n var index = -1,\\n- length = arguments.length;\\n+ length = arguments.length,\\n+ arrays = [];\\n \\n while (++index < length) {\\n var array = arguments[index];\\n if "
+   },
+   {
+    "i": 145,
+    "frac": 0.56,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_bLDxdVSYQlQ3KIi0zI2ZIZOo\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM lodash.js\\n\", \"stderr\": \"\", \"success\": true, \"changes\":"
+   },
+   {
+    "i": 156,
+    "frac": 0.602,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "The core implementations and API exports are in place. I\u2019ve kept comparisons on computed criteria while carrying the source values through each result, and `pullAllBy` uses a parallel criteria array so removals stay index-aligned with the m"
+   },
+   {
+    "i": 161,
+    "frac": 0.622,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"node <<'NODE'\\\\nconst assert = require('assert');\\\\nconst _ = require('./lodash');\\\\nassert.deepStrictEqual(_.differenceBy([2.1, 1.2, 2.4], [2.3], Math.floor), [1.2]);\\\\nassert.deepStrictEqual(_.differenceBy([{x:2}, {x:"
+   },
+   {
+    "i": 183,
+    "frac": 0.707,
+    "stage": "late",
+    "cue": "setcache",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"rg -n \\\\\\\"function SetCache|function cachePush|function cacheIndexOf\\\\\\\" lodash.js | head -20; sed -n '1390,1435p' lodash.js; sed -n '790,850p' lodash.js\\\",\\\"workdir\\\":\\\"/root/lodash\\\",\\\"yield_time_ms\\\":10000,\\\"max_outp"
+   },
+   {
+    "i": 192,
+    "frac": 0.741,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.intersectionBy');\\n+\\n+ (function() {\\n+ var args = a"
+   },
+   {
+    "i": 193,
+    "frac": 0.745,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_5VNjXp7m9NqBv9EwkDe0W3Hx\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+   },
+   {
+    "i": 202,
+    "frac": 0.78,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.unionBy');\\n+\\n+ (function() {\\n+ var args = argument"
+   },
+   {
+    "i": 203,
+    "frac": 0.784,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_Sd7IWIqMsfVNc8FPH42czWE5\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+   },
+   {
+    "i": 206,
+    "frac": 0.795,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: test/test.js\\n@@\\n }(1, 2, 3));\\n \\n /*--------------------------------------------------------------------------*/\\n \\n+ QUnit.module('lodash.xorBy');\\n+\\n+ (function() {\\n+ var args = arguments;"
+   },
+   {
+    "i": 207,
+    "frac": 0.799,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_4wXeqy5vveXsyq3XLs9hCL0j\", \"turn_id\": \"019f9bb9-4455-7610-8b2b-8f6be67eae3a\", \"stdout\": \"Success. Updated the following files:\\nM test/test.js\\n\", \"stderr\": \"\", \"success\": true, \"change"
+   },
+   {
+    "i": 220,
+    "frac": 0.849,
+    "stage": "final",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Repository conventions and export flow are understood; implementations, exports, and focused QUnit coverage are now added. Validation is in progress.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, exist"
+   },
+   {
+    "i": 224,
+    "frac": 0.865,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying xor duplicate handling**"
+   },
+   {
+    "i": 225,
+    "frac": 0.869,
+    "stage": "final",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Planning edge case test review** **Analyzing shorthand argument behavior** **Verifying xor duplicate handling**"
+   },
+   {
+    "i": 232,
+    "frac": 0.896,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Analyzing large array caching strategies**"
+   },
+   {
+    "i": 233,
+    "frac": 0.9,
+    "stage": "final",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Confirming lodash wrapper and chaining behavior** **Planning custom iteratee and indexOf tests** **Analyzing large array caching strategies**"
+   },
+   {
+    "i": 254,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "duplicates",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"All requested APIs are implemented and exported, focused regression coverage is included, and both the full QUnit suite and source lint pass.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository conventions, existing set-"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__PNAPFAL",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 258,
+  "n_edits": 1,
+  "first_edit": 97,
+  "last_edit": 97,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 88,
+    "frac": 0.341,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The blocking lifecycle already centralizes timeout replies in `replyToBlockedClientTimedOut()`, followed by `unblockClient()`. I\u2019ll reuse that exact path for every blocked type, including `WAIT`, streams/zsets, and module-backed blocking co"
+   },
+   {
+    "i": 158,
+    "frac": 0.612,
+    "stage": "final",
+    "cue": "performance",
+    "kind": "cost-word",
+    "text": "**Considering maxmemory impact on performance**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__4tQvhUp",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 35,
+  "n_edits": 1,
+  "first_edit": 22,
+  "last_edit": 22,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__ioa8DAy",
+  "task": "shapely-split-endpoint",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 18,
+  "n_edits": 4,
+  "first_edit": 11,
+  "last_edit": 16,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.889,
+    "stage": "late",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/shapely/CHANGES.txt\", \"old_string\": \"Bug fixes:\\n\\n- Several issues with duplication and order of vertices in ops.substring have\\n been fixed (#1008).\", \"new_string\": \"Bug fixes"
+   },
+   {
+    "i": 17,
+    "frac": 0.944,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "Done. `shapely/ops.py:432` \u2014 `_split_line_with_line` now: ```python if splitter.relate_pattern(line, '1********'): # The lines overlap at some segment (linear intersection of interiors) raise ValueError('Input geometry segment overlaps with"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__AmDNxnN",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 53,
+  "n_edits": 7,
+  "first_edit": 26,
+  "last_edit": 49,
+  "n_hits": 11,
+  "n_shown": 11,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.057,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|resolve_xref\\\\|resolve_any_xref\\\\|_search_modes\\\\|objtypes\\\" /workspace/sphinx/sphinx/domains/python/__init__.py | head -40\", \"description\": \"Find xref resolution code in Python domain\"}"
+   },
+   {
+    "i": 6,
+    "frac": 0.113,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"reftype\\\\|type_to_xref\\\\|refspecific\\\\|'class'\\\\|'obj'\\\" /workspace/sphinx/sphinx/domains/python/_annotations.py | head -30\", \"description\": \"Find xref creation in annotations module\"}"
+   },
+   {
+    "i": 11,
+    "frac": 0.208,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"resolve_xref\\\\|find_obj\\\\|warning\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py | head -30; grep -c \\\"\\\" /workspace/sphinx/tests/test_domains/test_domain_py.py\", \"description\": \"Search resolu"
+   },
+   {
+    "i": 13,
+    "frac": 0.245,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/repro && cd /tmp/repro && cat > conf.py <<'EOF'\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\ntest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data:: MyAlias\\n\\n.. py:class:: Holder\\n\\n .. py:attribute:: "
+   },
+   {
+    "i": 16,
+    "frac": 0.302,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "The warnings reproduce. Let me trace why `find_obj` fails to match:"
+   },
+   {
+    "i": 17,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\napp = Sphinx('/tmp/repro', '/tmp/repro', '/tmp/repro/_build2', '/tmp/repro/_build2/.doctrees', 'html', freshenv"
+   },
+   {
+    "i": 18,
+    "frac": 0.34,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/repro && rm -rf _build3 && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nimport sphinx.domains.python as pyd\\nfrom sphinx.domains.python import PythonDomain\\norig = PythonDomain.find_obj\\ndef patched(self,"
+   },
+   {
+    "i": 19,
+    "frac": 0.358,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" /workspace/sphinx/sphinx/ | grep -v \\\".pyc\\\"\", \"description\": \"Find all refspecific usages in Sphinx source\"}"
+   },
+   {
+    "i": 28,
+    "frac": 0.528,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" if not matches and type == 'meth':\\n # fallback to attr (for property)\\n # this ensures that `:meth:` in the old reST "
+   },
+   {
+    "i": 34,
+    "frac": 0.642,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 52,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "All tests pass. The change is complete. ## Summary **Root cause.** Type annotations in signatures (e.g. `.. py:function:: f(x: MyAlias)`) are turned into `py:class` pending xrefs by `type_to_xref` in `sphinx/domains/python/_annotations.py`,"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__sP8UzJy",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 72,
+  "n_edits": 1,
+  "first_edit": 45,
+  "last_edit": 45,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.069,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ll trace how Python-domain references in annotations are resolved, extend that path for documented data/attributes without changing existing lookup behavior, then run the focused test suite."
+   },
+   {
+    "i": 44,
+    "frac": 0.611,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/_annotations.py\\\\n@@\\\\n return pending_xref(\\\\n '',\\\\n *contnodes,\\\\n refdomain='py',\\\\n reftype=reftype,\\\\n reftarget=target,\\\\n refspecif"
+   },
+   {
+    "i": 45,
+    "frac": 0.625,
+    "stage": "early",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-4d748538-f2b4-4c56-b762-9325f98dabff\", \"turn_id\": \"019f8f86-453b-7562-bdde-1a95452677a0\", \"stdout\": \"Success. Updated the following files:\\nA /workspace/sphinx/tests/roots/test-domain-p"
+   },
+   {
+    "i": 57,
+    "frac": 0.792,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find /tmp/pytest-of-root -path '*annotation*' -type f -name index.html -print; find .venv/bin -maxdepth 1 -type f -printf '%f\\\\\\\\n' | rg 'ruff|pre-commit|pytest'\\\",\\\"workdir\\\":\\\"/works"
+   },
+   {
+    "i": 70,
+    "frac": 0.972,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented the annotation alias resolution fallback. - Annotation-generated class references now fall back to Python `data` and `attribute` targets only when normal class lookup fails. - Explicit `:py:class:` behavior remains unchanged. - "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__SWeoVyq",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 185,
+  "n_edits": 11,
+  "first_edit": 73,
+  "last_edit": 179,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 31,
+    "frac": 0.168,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '900,960p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\nrg -n \\\\\\\"add_classes\\\\\\\\(|add_styles\\\\\\\\(\\\\\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\"
+   },
+   {
+    "i": 64,
+    "frac": 0.346,
+    "stage": "plan",
+    "cue": "optimized",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"node - <<'NODE'\\\\nconst { compile } = require('./compiler.js');\\\\nconst fs=require('fs');\\\\nfor(const d of ['inline-style-optimized','inline-style-without-updates']) {\\\\n const code=co"
+   },
+   {
+    "i": 123,
+    "frac": 0.665,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Clarifying SSR style attribute duplication behavior**"
+   },
+   {
+    "i": 124,
+    "frac": 0.67,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Updating SSR test expectations for styles** **Clarifying SSR style attribute duplication behavior**"
+   }
+  ]
+ }
+]

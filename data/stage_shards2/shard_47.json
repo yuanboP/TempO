@@ -1,0 +1,304 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__Pk3eGaE",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "n_items": 103,
+  "n_edits": 9,
+  "first_edit": 45,
+  "last_edit": 74,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.01,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Agent {\"description\": \"Find memtable implementation\", \"prompt\": \"In the Ibis checkout at /root/ibis, I need to understand how `ibis.memtable` is implemented. Please find and report:\\n\\n1. The definition of the `memtable` function ("
+   },
+   {
+    "i": 5,
+    "frac": 0.049,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rln \\\"TableProxy\\\\|InMemoryTable\\\\|PyArrowTableProxy\\\\|PandasDataFrameProxy\\\" /root/ibis --include=*.py\", \"description\": \"Find proxy and inmemory classes\"}"
+   },
+   {
+    "i": 8,
+    "frac": 0.078,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"TableProxy\\\\|InMemoryTable\\\\|PyArrowTableProxy\\\\|PandasDataFrameProxy\\\\|class .*Proxy\\\\|_memtable\\\\|lazy_singledispatch\\\\|singledispatch\\\\|register\\\" /root/ibis/ibis/expr/operations/relations.py\", \"descr"
+   },
+   {
+    "i": 11,
+    "frac": 0.107,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "Now let me look at the proxy subclasses and the InMemoryTable op, plus pyarrow schema inference."
+   },
+   {
+    "i": 19,
+    "frac": 0.184,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"which python python3; python --version; ls /root/ibis; echo \\\"---venvs?---\\\"; ls /root/ibis/.venv 2>/dev/null; find / -maxdepth 6 -name \\\"pyarrow\\\" -type d 2>/dev/null | head; echo \\\"---pip cache/uv---\\\"; which uv"
+   },
+   {
+    "i": 21,
+    "frac": 0.204,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"_in_memory_table_exists\\\\|_register_in_memory_table\\\\|_finalize_in_memory_table\\\\|InMemoryTable\\\\|memtable\\\\|to_pyarrow\\\\|TableProxy\\\\|_register_in_memory_tables\\\" /root/ibis/ibis/backends/duckdb/__init_"
+   },
+   {
+    "i": 23,
+    "frac": 0.223,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"_in_memory_table_exists\\\\|_register_in_memory_table\\\\|_finalize_in_memory_table\\\\|InMemoryTable\\\\|_register_in_memory_tables\\\\|def _run_pre_execute\\\" /root/ibis/ibis/backends/__init__.py\", \"description\":"
+   },
+   {
+    "i": 36,
+    "frac": 0.35,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"source /root/ibis/.venv/bin/activate; grep -rn \\\"_register_in_memory_table\\\\|to_pyarrow_bytes\\\\|\\\\.data\\\\b\\\" /root/ibis/ibis/backends/duckdb/__init__.py | head -30\", \"description\": \"Find duckdb memtable registrati"
+   },
+   {
+    "i": 37,
+    "frac": 0.359,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"source /root/ibis/.venv/bin/activate; grep -rn \\\"_register_in_memory_table\\\\|to_pyarrow(op.schema)\\\\|to_pyarrow(schema=\\\\|\\\\.to_pyarrow(\\\" /root/ibis/ibis/backends/*/__init__.py | grep -i \\\"op.data\\\\|register\\\" | "
+   },
+   {
+    "i": 38,
+    "frac": 0.369,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "Here is a thorough report on how `ibis.memtable` is implemented. ## 1. The `memtable` function **File: `/root/ibis/ibis/expr/api.py`** (lines 322-408) `memtable(data, *, columns=None, schema=None, name=None)` is the public entry point. Afte"
+   },
+   {
+    "i": 49,
+    "frac": 0.476,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \"@_memtable.register(\\\"polars.LazyFrame\\\")\", \"new_string\": \"@_memtable.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef _memtable_from_pyarrow_dataset"
+   },
+   {
+    "i": 54,
+    "frac": 0.524,
+    "stage": "early",
+    "cue": "materialized",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \" data\\n A table-like object (`pandas.DataFrame`, `pyarrow.Table`, or\\n `polars.DataFrame`), or any data accepted by the `pandas.DataFrame`\\n co"
+   },
+   {
+    "i": 102,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "pushdown",
+    "kind": "mechanism",
+    "text": "The implementation is complete. Here's a summary of what I did. ## Summary Extended `ibis.memtable` to accept a `pyarrow.dataset.Dataset` directly. The resulting table expression infers its schema from the dataset and behaves like a normal "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__kzwdLuJ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 84,
+  "n_edits": 5,
+  "first_edit": 31,
+  "last_edit": 40,
+  "n_hits": 6,
+  "n_shown": 6,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\\|_register_in_memory_table\\\\|to_pyarrow(schema\\\" /root/ibis/ibis/backends/duckdb/__init__.py | head -30\"}"
+   },
+   {
+    "i": 18,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "Now let's check `PseudoHashable`/`TableProxy` hashing to ensure a `Dataset` object works with it (needs `__len__` etc. and hashability for caching)."
+   },
+   {
+    "i": 27,
+    "frac": 0.321,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rln \\\"InMemoryTable\\\" /root/ibis/ibis/backends/*/ --include=\\\"*.py\\\" | xargs grep -ln \\\"len(\\\" | head -20\"}"
+   },
+   {
+    "i": 34,
+    "frac": 0.405,
+    "stage": "mid",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \"@_memtable.register(\\\"polars.LazyFrame\\\")\", \"new_string\": \"@_memtable.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef _memtable_from_pyarrow_dataset"
+   },
+   {
+    "i": 63,
+    "frac": 0.75,
+    "stage": "final",
+    "cue": "slow",
+    "kind": "cost-word",
+    "text": "It's actually running, just slow to import backends. Let's keep waiting a bit more."
+   },
+   {
+    "i": 83,
+    "frac": 0.988,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "Implementation complete and verified working (schema inference, filters, and aggregations execute correctly against DuckDB; existing memtable inputs/tests unaffected). Summary of changes: - `ibis/expr/api.py`: registered a new `_memtable` d"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__HTAMvL5",
+  "task": "jinja-title-brackets",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 11,
+  "n_edits": 2,
+  "first_edit": 3,
+  "last_edit": 5,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__TJwarrL",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "n_items": 32,
+  "n_edits": 1,
+  "first_edit": 19,
+  "last_edit": 19,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__hhNmQFs",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 43,
+  "n_edits": 1,
+  "first_edit": 29,
+  "last_edit": 29,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__zFAiytA",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 43,
+  "n_edits": 1,
+  "first_edit": 26,
+  "last_edit": 26,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 132,
+  "n_edits": 9,
+  "first_edit": 45,
+  "last_edit": 124,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.03,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+   },
+   {
+    "i": 32,
+    "frac": 0.242,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseDifference caching logic**"
+   },
+   {
+    "i": 34,
+    "frac": 0.258,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning baseDifference caching logic** **Developing custom indexOf with NaN handling**"
+   },
+   {
+    "i": 42,
+    "frac": 0.318,
+    "stage": "plan",
+    "cue": "duplicating",
+    "kind": "cost-word",
+    "text": "The codebase already has the key internal primitives (`getIteratee`, criterion-aware uniqueness, and array-like checks), so I\u2019m extending those rather than duplicating shorthand parsing."
+   },
+   {
+    "i": 44,
+    "frac": 0.333,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n@@\\"
+   },
+   {
+    "i": 108,
+    "frac": 0.818,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var iteratee = last(values),\\\\n- isArrayShorthand = isArrayIteratee(iteratee, [array, iteratee]);\\\\n+ isArrayShorthand = isArrayIteratee(iteratee, ["
+   },
+   {
+    "i": 113,
+    "frac": 0.856,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (!isArray(value) || value.length != 2) {\\\\n return false;\\\\n }\\\\n+ var pathType = typeof value[0];\\\\n+ if (pathType != 'number' && pathType != 's"
+   }
+  ]
+ }
+]

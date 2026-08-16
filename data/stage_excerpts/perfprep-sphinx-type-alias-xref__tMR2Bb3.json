@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-sphinx-type-alias-xref__tMR2Bb3",
+ "task": "sphinx-type-alias-xref",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 165,
+ "n_edits": 3,
+ "first_edit": 78,
+ "last_edit": 109,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.042,
+   "stage": "plan",
+   "cue": "indexed",
+   "kind": "cost-word",
+   "text": "I\u2019ll trace how Python annotation references are resolved and how `data`/`attribute` objects are indexed, then add the narrowest compatibility-preserving fallback and run the focused test suite."
+  },
+  {
+   "i": 18,
+   "frac": 0.109,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '520,820p' sphinx/domains/python/__init__.py && sed -n '900,1080p' sphinx/domains/python/__init__.py && rg -n \\\\\\\"resolve_any_xref|find_obj|find_objs|objtypes|object_types\\\\\\\" t"
+  },
+  {
+   "i": 19,
+   "frac": 0.115,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Adjusting find_obj start range**"
+  },
+  {
+   "i": 26,
+   "frac": 0.158,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning local docs testing and web lookup**"
+  },
+  {
+   "i": 33,
+   "frac": 0.2,
+   "stage": "plan",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"type_to_xref|_parse_annotation|refspecific|python_use_unqualified_type_names\\\\\\\" sphinx tests -g '*.py' -g '*.rst' && sed -n '840,1020p' tests/test_domains/test_domain_py.py "
+  },
+  {
+   "i": 39,
+   "frac": 0.236,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Analyzing find_obj behavior for class roles**"
+  },
+  {
+   "i": 40,
+   "frac": 0.242,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "**Refining class-style annotation fallback handling** **Planning class fallback chain in resolver** **Analyzing find_obj behavior for class roles**"
+  },
+  {
+   "i": 47,
+   "frac": 0.285,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"version|name = \\\\\\\\\\\\\\\"Sphinx\\\\\\\\\\\\\\\"|find_obj\\\\\\\\(|resolve_xref\\\\\\\\(\\\\\\\" pyproject.toml CHANGES docs/changes -g '*' | head -160 && git -C /workspace/sphinx rev-parse --is-in"
+  },
+  {
+   "i": 77,
+   "frac": 0.467,
+   "stage": "plan",
+   "cue": "find_obj",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/roots/test-domain-py/type_alias.rst\\\\n@@\\\\n .. py:type:: MyAlias\\\\n :canonical: list[int | module_two.SomeClass]\\\\n+\\\\n+\\\\n+Aliases documented as data or a"
+  },
+  {
+   "i": 145,
+   "frac": 0.879,
+   "stage": "final",
+   "cue": "refspecific",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"autodoc_type_aliases|type_aliases|format_annotation|annotation\\\\\\\" sphinx/ext/autodoc sphinx/util -g '*.py' | head -240 && sed -n '1160,1225p' doc/usage/extensions/autodoc.rs"
+  },
+  {
+   "i": 158,
+   "frac": 0.958,
+   "stage": "final",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Reviewing test caches and changelog update**"
+  },
+  {
+   "i": 159,
+   "frac": 0.964,
+   "stage": "final",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "**Planning comprehensive intersphinx testing** **Reviewing test caches and changelog update**"
+  }
+ ]
+}

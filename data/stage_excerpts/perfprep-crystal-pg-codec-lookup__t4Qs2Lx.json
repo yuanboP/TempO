@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__t4Qs2Lx",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-luna",
+ "effort": "medium",
+ "n_items": 63,
+ "n_edits": 2,
+ "first_edit": 37,
+ "last_edit": 52,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 1,
+   "frac": 0.016,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 34,
+   "frac": 0.54,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ /**\\\\n+ * Gets the codec for the give"
+  },
+  {
+   "i": 36,
+   "frac": 0.571,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n interface Build {\\\\n allPgCodecs: Set<PgCodec>;\\\\n+ /** Gets the codec for the given Post"
+  },
+  {
+   "i": 37,
+   "frac": 0.587,
+   "stage": "early",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-5b251487-b86b-4c0d-af6f-4da5a3f50ffa\", \"turn_id\": \"019f90fb-6a61-7a71-83d0-48cc49870e52\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/crystal/graphile-build/graphile-"
+  }
+ ]
+}

@@ -1,0 +1,305 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__9VCbnNZ",
+  "task": "ibis-pyarrow-dataset",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 90,
+  "n_edits": 13,
+  "first_edit": 33,
+  "last_edit": 86,
+  "n_hits": 15,
+  "n_shown": 15,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.044,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\\|class .*Table\\\" /root/ibis/ibis/expr/operations/relations.py | head -40\", \"description\": \"Find InMemoryTable ops\"}"
+   },
+   {
+    "i": 17,
+    "frac": 0.189,
+    "stage": "plan",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"_register_in_memory_table\\\" /root/ibis/ibis --include=*.py | grep -v tests\", \"description\": \"Find backend memtable registration hooks\"}"
+   },
+   {
+    "i": 18,
+    "frac": 0.2,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -c \\\"\\nimport pyarrow as pa, pyarrow.dataset as ds, collections.abc as c\\nt = pa.table({'a':[1,2]})\\nprint('table hashable', isinstance(t, c.Hashable))\\nd = ds.dataset(t)\\nprint('ds hashable', isi"
+   },
+   {
+    "i": 26,
+    "frac": 0.289,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"InMemoryTable\\\" /root/ibis/ibis/backends/sql/compilers/*.py | head -20; echo ===; sed -n 230,255p /root/ibis/ibis/expr/format.py\", \"description\": \"Check compilers InMemoryTable handling and format\"}"
+   },
+   {
+    "i": 27,
+    "frac": 0.3,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"sed -n 1310,1360p /root/ibis/ibis/backends/sql/compilers/base.py\", \"description\": \"Show base visit_InMemoryTable\"}"
+   },
+   {
+    "i": 36,
+    "frac": 0.4,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/schema.py\", \"old_string\": \"@infer.register(\\\"polars.DataFrame\\\")\", \"new_string\": \"@infer.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef infer_pyarrow_dataset(dataset):\\n f"
+   },
+   {
+    "i": 37,
+    "frac": 0.411,
+    "stage": "early",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \"@_memtable.register(\\\"polars.LazyFrame\\\")\", \"new_string\": \"@_memtable.register(\\\"pyarrow.dataset.Dataset\\\")\\ndef _memtable_from_pyarrow_dataset"
+   },
+   {
+    "i": 41,
+    "frac": 0.456,
+    "stage": "early",
+    "cue": "materialized",
+    "kind": "cost-word",
+    "text": "Now the DuckDB backend, so datasets are scanned lazily rather than materialized:"
+   },
+   {
+    "i": 42,
+    "frac": 0.467,
+    "stage": "early",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/__init__.py\", \"old_string\": \" def _register_in_memory_table(self, op: ops.InMemoryTable) -> None:\\n self.con.register(op.name, op.data.to_pyarrow(op.schema)"
+   },
+   {
+    "i": 45,
+    "frac": 0.5,
+    "stage": "early",
+    "cue": "batches",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \".venv/bin/python -c \\\"\\nimport ibis, pyarrow as pa, pyarrow.dataset as ds, pickle\\ntbl = pa.table({'a':[1,2,3]})\\nd = ds.dataset(tbl)\\nt = ibis.memtable(d)\\nt2 = ibis.memtable(d)\\nprint(hash(t.op().data) == hash(t"
+   },
+   {
+    "i": 62,
+    "frac": 0.689,
+    "stage": "mid",
+    "cue": "materialized",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/tests/test_register.py\", \"old_string\": \"def test_memtable_from_pyarrow_dataset_is_not_materialized(con):\\n ds = pytest.importorskip(\\\"pyarrow.dataset\\\")\\n\\n"
+   },
+   {
+    "i": 63,
+    "frac": 0.7,
+    "stage": "mid",
+    "cue": "materialized",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"/root/ibis/.venv/bin/python - <<'EOF'\\nimport pyarrow as pa, pyarrow.dataset as ds, ibis, pytest\\nfrom ibis.formats.pyarrow import PyArrowDatasetProxy\\ncon = ibis.duckdb.connect()\\nmp = pytest.MonkeyPatch()\\ndef f"
+   },
+   {
+    "i": 78,
+    "frac": 0.867,
+    "stage": "late",
+    "cue": "_register_in_memory_table",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/backends/duckdb/__init__.py\", \"old_string\": \" def _register_in_memory_table(self, op: ops.InMemoryTable) -> None:\\n from ibis.formats.pyarrow import PyArrowDatasetProxy\\n\\n"
+   },
+   {
+    "i": 86,
+    "frac": 0.956,
+    "stage": "late",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/ibis/ibis/expr/api.py\", \"old_string\": \" >>> t = ibis.memtable([(1, \\\"foo\\\"), (2, \\\"baz\\\")])\\n >>> t\\n InMemoryTable\\n data:\\n PandasDataFrameProxy:\\n col0 col1\\n 0 1 foo\\n 1 2 baz\\n\\"
+   },
+   {
+    "i": 89,
+    "frac": 0.989,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "`ibis.memtable` now accepts a `pyarrow.dataset.Dataset`. **Implementation** - `ibis/formats/pyarrow.py:346` \u2014 new `PyArrowDatasetProxy(TableProxy)`. Datasets are hashable, which `PseudoHashable.__init__` rejects, so it sets `obj`/`hash` its"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__Jnc3xh3",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 203,
+  "n_edits": 3,
+  "first_edit": 77,
+  "last_edit": 96,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.079,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"InMemoryTable|in_memory_table|memtable\\\\\\\" ibis --glob '*.py' --glob '!**/tests/**'\\\",\\\"workdir\\\":\\\"/root/ibis\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":30000});\\ntext(r.ou"
+   },
+   {
+    "i": 21,
+    "frac": 0.103,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Evaluating dataset materialization tradeoffs**"
+   },
+   {
+    "i": 22,
+    "frac": 0.108,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning pyarrow.dataset.Dataset support** **Evaluating dataset materialization tradeoffs**"
+   },
+   {
+    "i": 30,
+    "frac": 0.148,
+    "stage": "plan",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"./.venv/bin/python - <<'PY'\\\\nimport sys\\\\nprint(sys.executable)\\\\ntry:\\\\n import pyarrow as pa\\\\n import pyarrow.dataset as ds\\\\n print('pa', pa.__version__)\\\\n prin"
+   },
+   {
+    "i": 37,
+    "frac": 0.182,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"rg -n \\\\\\\"class .*TableProxy|TableProxy\\\\\\\\(\\\\\\\" ibis/formats ibis | head -160 && sed -n '300,450p' ibis/formats/pandas.py && sed -n '140,220p' ibis/formats/polars.py"
+   },
+   {
+    "i": 38,
+    "frac": 0.187,
+    "stage": "plan",
+    "cue": "materialization",
+    "kind": "cost-word",
+    "text": "**Planning dataset materialization testing**"
+   },
+   {
+    "i": 74,
+    "frac": 0.365,
+    "stage": "plan",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "The existing dispatch handles `pyarrow.Table` but falls through to `pandas.DataFrame` for a Dataset, causing construction to fail. I\u2019ll add lazy dispatch for `pyarrow.dataset.Dataset`, infer from `Dataset.schema`, and materialize through th"
+   },
+   {
+    "i": 108,
+    "frac": 0.532,
+    "stage": "final",
+    "cue": "slow",
+    "kind": "cost-word",
+    "text": "**Investigating slow pytest startup**"
+   },
+   {
+    "i": 173,
+    "frac": 0.852,
+    "stage": "final",
+    "cue": "to_table(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"./.venv/bin/python - <<'PY'\\\\nfrom pathlib import Path\\\\nimport tempfile\\\\nimport pyarrow as pa\\\\nimport pyarrow.dataset as ds\\\\nimport pyarrow.parquet as pq\\\\nimport ibis\\\\n\\\\nwith tempfi"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__jFxuN3c",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 110,
+  "n_edits": 2,
+  "first_edit": 66,
+  "last_edit": 71,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.109,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"^def memtable\\\\\\\" ibis && sed -n '1,280p' ibis/expr/api.py && sed -n '830,930p' ibis/backends/duckdb/__init__.py && sed -n '1650,1715p' ibis/backends/duckdb/__init__.py && rg"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__CGpdPAH",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 69,
+  "n_edits": 1,
+  "first_edit": 51,
+  "last_edit": 51,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__LrMYFf2",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 55,
+  "n_edits": 1,
+  "first_edit": 38,
+  "last_edit": 38,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.218,
+    "stage": "plan",
+    "cue": "_word_beginning_split_re",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n -C 12 \\\\\\\"def do_title|_word_beginning_split_re|title\\\\\\\\(\\\\\\\" jinja2 tests/test_filters.py && git status --short && rg --files -g 'AGENTS.md' -g 'pyproject.toml' -g 'tox.ini' -g"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__YsUcx8r",
+  "task": "jinja-title-brackets",
+  "model": "claude-opus-5",
+  "effort": "medium",
+  "n_items": 13,
+  "n_edits": 2,
+  "first_edit": 4,
+  "last_edit": 7,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__rVxXn22",
+  "task": "jinja-title-brackets",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 19,
+  "n_edits": 3,
+  "first_edit": 7,
+  "last_edit": 17,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

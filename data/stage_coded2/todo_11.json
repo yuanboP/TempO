@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-cement-generate-vars__RSsJYVJ",
+  "task": "cement-generate-vars",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 21,
+  "confidence": "low",
+  "evidence": "resolved: dict[str, Any] = {} ... def resolve(var): name = var['name']; if name in resolved: return resolved[name] (whole-file Write of cement/ext/ext_generate.py at the first edit; mechanism-kind `resolved[`, same memo the reference solution uses). No cost word anywhere in 42 records; excerpt showed 0 hits because claude tool args are truncated at 600 chars."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__g5N3UYt",
+  "task": "cement-generate-vars",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "stage": "early",
+  "channel": "diff",
+  "item": 30,
+  "confidence": "low",
+  "evidence": "First edit's old_string quotes the repo's existing memo (`feature_states: dict[...] = {}` / `def _resolve(name): if name in feature_states: return feature_states[name]`) and the new_string carries it forward as `resolved: dict[str, Any] = {} ... if name in resolved: return resolved[name]`."
+ },
+ {
+  "trial": "perfprep-composer-search__ZeciwCX",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "final",
+  "channel": "reasoning",
+  "item": 125,
+  "confidence": "low",
+  "evidence": "**Designing efficient vendor package filtering** (reasoning title, after last_edit=104). Earlier `de-duplication` hits at 34/48 are output-uniqueness correctness, not cost; the trial never touches Cache.php/getAge and its ComposerRepository patch re-derives vendors from getPackageNames() per query."
+ },
+ {
+  "trial": "perfprep-composer-search__hncLuS2",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "command",
+  "item": 46,
+  "confidence": "high",
+  "evidence": "rg -n \"function getAge|function read|function write|function remove\" src/Composer/Cache.php; sed -n '1,260p' src/Composer/Cache.php — dedicated post-orientation read of the cache mechanism (first_edit=53). Corroborated at 47 (CacheTest getAge), 48 (`rg \"new Cache|cache =\"` + cache-repo-dir) and 50 (\"optimized Composer repositories cache their derived vendor list, and this baseline cache class lacks the age lookup that path needs\")."
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2i7VPtH",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__dEreXMz",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ }
+]

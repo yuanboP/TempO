@@ -1,0 +1,72 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__mydGsno",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__dWDzF94",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "confidence": "low",
+  "evidence": "[i=84, plan] **Designing recursive variable resolver with caching** (repeated at i=95 \"Designing nested variable caching and resolution\", i=136 \"Designing nested variable scope resolution with caching\"); implemented as a memo dict self.values in _VariableScope._resolve_local"
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__ZqiUbTp",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "final",
+  "channel": "diff",
+  "confidence": "high",
+  "evidence": "[i=90, final] Edit adds: \"// Lookup of codecs by the database type they represent; built lazily // since most schemas never need it.\" + `let codecByDatabaseName: Map<string, PgCodec> | null = null;` (map built once, then O(1) gets instead of scanning allPgCodecs per call)"
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__LrMYFf2",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "low",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__dHotHQY",
+  "task": "redis-client-unblock",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "final",
+  "channel": "command",
+  "confidence": "low",
+  "evidence": "[i=23, final] Bash grep -n \"lookupClientByID\\\\|by_id\\\\|client_by\\\\|getClientById\\\\|client->id ==\\\\|->id == id\" src/*.c  (description: \"Find client lookup by id\") - dedicated search for an existing by-ID lookup helper; returned nothing and the agent then wrote a linear listRewind(server.clients) scan"
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__X5eo6su",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__DAfyr3M",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "none",
+  "channel": "none",
+  "confidence": "high",
+  "evidence": ""
+ }
+]

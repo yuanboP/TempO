@@ -1,0 +1,86 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+ "task": "crystal-pg-codec-lookup",
+ "model": "gpt-5.6-terra",
+ "effort": "max",
+ "n_items": 152,
+ "n_edits": 2,
+ "first_edit": 99,
+ "last_edit": 113,
+ "n_hits": 9,
+ "n_shown": 9,
+ "hits": [
+  {
+   "i": 3,
+   "frac": 0.02,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+  },
+  {
+   "i": 7,
+   "frac": 0.046,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I\u2019ll locate the existing codec-discovery helpers and build interface, add the typed lookup without changing discovery semantics, then run the focused package build/typecheck."
+  },
+  {
+   "i": 20,
+   "frac": 0.132,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const result = await Promise.all([\\n tools.exec_command({\\\"cmd\\\":\\\"rg -n -C 8 \\\\\\\"pgCodecs|findPgCodec|pgCodecMetaLookup|pg\\\\\\\\.serviceName|serviceName\\\\\\\" graphile-build/graphile-build-pg/src/plugins/PgBasicsPlugin.ts graphile-bu"
+  },
+  {
+   "i": 37,
+   "frac": 0.243,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "I found the codec registry walk in `PgCodecsPlugin`: it already collects every reachable codec into `build.allPgCodecs`, including nested array/domain/range and attribute codecs. I\u2019ll make the lookup search that existing set, so it does not"
+  },
+  {
+   "i": 48,
+   "frac": 0.316,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Designing codec lookup with defaults**"
+  },
+  {
+   "i": 50,
+   "frac": 0.329,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Planning error messaging and function signature** **Designing codec lookup with defaults** **Preserving existing codec discovery behavior**"
+  },
+  {
+   "i": 78,
+   "frac": 0.513,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Assessing codec lookup requirements**"
+  },
+  {
+   "i": 81,
+   "frac": 0.533,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "**Assessing codec lookup requirements** **Clarifying codec serviceName handling and error formatting** **Finalizing error message formatting**"
+  },
+  {
+   "i": 98,
+   "frac": 0.645,
+   "stage": "plan",
+   "cue": "walkcodec",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\\\\n@@\\\\n declare global {\\\\n namespace GraphileBuild {\\\\n+ type GetPgCodecByDatabaseName = (\\\\n+ s"
+  }
+ ]
+}

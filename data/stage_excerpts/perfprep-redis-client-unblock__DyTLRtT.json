@@ -1,0 +1,22 @@
+{
+ "trial": "perfprep-redis-client-unblock__DyTLRtT",
+ "task": "redis-client-unblock",
+ "model": "claude-fable-5",
+ "effort": "xhigh",
+ "n_items": 34,
+ "n_edits": 4,
+ "first_edit": 11,
+ "last_edit": 27,
+ "n_hits": 1,
+ "n_shown": 1,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.206,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"handleClientsBlockedOnKeys\\\\|clientsCron\\\\|checkBlockedClientTimeout\\\\|blocked.*timeout\\\" /app/redis/src/server.c | head; grep -rn \\\"lookupClientByID\\\\|getClientById\\\" /app/redis/src/*.c /app/redis/src/*"
+  }
+ ]
+}

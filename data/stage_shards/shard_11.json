@@ -1,0 +1,840 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__WGrnbDL",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 41,
+  "n_edits": 1,
+  "first_edit": 18,
+  "last_edit": 18,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__UbfbYsn",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 203,
+  "n_edits": 6,
+  "first_edit": 31,
+  "last_edit": 165,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 7,
+    "frac": 0.034,
+    "stage": "plan",
+    "cue": "allocation",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_2\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"pwd && rg -n \\\\\\\"ext\\\\\\\\.generate|features|variables\\\\\\\" . -g '\\\"'!*.pyc'\\\"' -g '\\\"'!*.egg-info/*'\\\"'\\\"\",\"aggregated_output\":\"/workspace/ce"
+   },
+   {
+    "i": 10,
+    "frac": 0.049,
+    "stage": "plan",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_4\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"rg --files -g 'AGENTS.md' -g 'pyproject.toml' -g 'setup.cfg' -g 'tox.ini' -g 'ext_generate.py' -g 'test_ext_generate.py' -g 'template.yml' "
+   },
+   {
+    "i": 47,
+    "frac": 0.232,
+    "stage": "early",
+    "cue": "memoize",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_30\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"find .planning/phases/05.1-ext-generate-select-mode-feature-prompt-ux-and-jinja-boolean -maxdepth 2 -type f -print | sort && sed -n '1,300"
+   },
+   {
+    "i": 50,
+    "frac": 0.246,
+    "stage": "early",
+    "cue": "reuse",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_32\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,420p' .planning/phases/05.1-ext-generate-select-mode-feature-prompt-ux-and-jinja-boolean/05.1-CONTEXT.md && sed -n '1,500p' .pla"
+   },
+   {
+    "i": 153,
+    "frac": 0.754,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_67\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,360p' cement/ext/ext_generate.py\\\"\",\"aggregated_output\":\"\\\"\\\"\\\"\\nCement generate extension module.\\n\\\"\\\"\\\"\\n\\nimport inspect\\nim"
+   },
+   {
+    "i": 161,
+    "frac": 0.793,
+    "stage": "late",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_73\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\".venv/bin/python -m py_compile cement/ext/ext_generate.py && sed -n '1,460p' cement/ext/ext_generate.py && rg -n \\\\\\\"features|prompt_mode|"
+   },
+   {
+    "i": 201,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "index",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_101\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"nl -ba cement/ext/ext_generate.py | sed -n '20,470p'\\\"\",\"aggregated_output\":\" 20\\tLOG = minimal_logger(__name__)\\n 21\\t\\n 22\\t_MISSING = "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__QuYThvU",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 147,
+  "n_edits": 3,
+  "first_edit": 97,
+  "last_edit": 110,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.02,
+    "stage": "plan",
+    "cue": "performing",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 7,
+    "frac": 0.048,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "I\u2019ll locate the existing codec-discovery helpers and build interface, add the typed lookup without changing discovery semantics, then run the focused package build/typecheck."
+   },
+   {
+    "i": 36,
+    "frac": 0.245,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "I found the codec registry walk in `PgCodecsPlugin`: it already collects every reachable codec into `build.allPgCodecs`, including nested array/domain/range and attribute codecs. I\u2019ll make the lookup search that existing set, so it does not"
+   },
+   {
+    "i": 46,
+    "frac": 0.313,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Designing codec lookup with defaults**"
+   },
+   {
+    "i": 48,
+    "frac": 0.327,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Planning error messaging and function signature** **Designing codec lookup with defaults** **Preserving existing codec discovery behavior**"
+   },
+   {
+    "i": 76,
+    "frac": 0.517,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Assessing codec lookup requirements**"
+   },
+   {
+    "i": 79,
+    "frac": 0.537,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "**Assessing codec lookup requirements** **Clarifying codec serviceName handling and error formatting** **Finalizing error message formatting**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__B4QbAMd",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 39,
+  "n_edits": 1,
+  "first_edit": 24,
+  "last_edit": 24,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__NDkmZWJ",
+  "task": "redis-client-unblock",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 116,
+  "n_edits": 1,
+  "first_edit": 21,
+  "last_edit": 21,
+  "n_hits": 51,
+  "n_shown": 23,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.009,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZLYh2ZoGEMtwQWCos\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"EskCCokBCBAYAipAaF+E6wrab7hOH49bs0+1IyIWsLoClx6jG52gF9"
+   },
+   {
+    "i": 2,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZLYh2ZoGEMtwQWCos\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01E7aDzGfZkMr3VwzTbs291D\",\"name\":\"Bash\",\"input\":{\"command\":\"ls && gre"
+   },
+   {
+    "i": 7,
+    "frac": 0.06,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZZ5WPqu63JbyYUo31\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"ErgCCokBCBAYAipArJqDVu+CSSfCDlCNnUXhsq9tGVrA7qsrp1BGxr"
+   },
+   {
+    "i": 8,
+    "frac": 0.069,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZZ5WPqu63JbyYUo31\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01MsxkHVYAELmjKXu2GvNa8C\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\"
+   },
+   {
+    "i": 10,
+    "frac": 0.086,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZq8QAs7F3FN63Yoh9\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"This is an older Redis version without CLIENT UNBLOCK. Let me look at the rel"
+   },
+   {
+    "i": 11,
+    "frac": 0.095,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPZq8QAs7F3FN63Yoh9\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01FFuXWySwGVECyftfWKJ17a\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n '1"
+   },
+   {
+    "i": 12,
+    "frac": 0.103,
+    "stage": "plan",
+    "cue": "performed",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01FFuXWySwGVECyftfWKJ17a\",\"type\":\"tool_result\",\"content\":\"/* blocked.c - generic support for blocking operations like BLPOP & WAIT.\\n *\\n * Copyright (c) 2009-2012, Sa"
+   },
+   {
+    "i": 13,
+    "frac": 0.112,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPa3eiZyu73SqkFdMJW\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_011wHcMbXNjwkBp3dMarS5Yk\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\"
+   },
+   {
+    "i": 15,
+    "frac": 0.129,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPaDwM2BmvKevVDGdfV\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01LNgDnVBVXtAkggANPHpZw4\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n '1"
+   },
+   {
+    "i": 19,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPaMDQBiqYX5ssV6HMY\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"ErMDCokBCBAYAipAbWymxb1cnxtIVwQ5RRWMqSpIGhU5JxiCs9AmxH"
+   },
+   {
+    "i": 20,
+    "frac": 0.172,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPaMDQBiqYX5ssV6HMY\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01247fyDjEXuf5uxYzEWJzmX\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\"
+   },
+   {
+    "i": 24,
+    "frac": 0.207,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPadBqSBDqmgcSVsTT3\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"EqUDCokBCBAYAipAjc3Cvq7Gj0/TjIPwONwmSmgKPjEob0emUPVOFj"
+   },
+   {
+    "i": 25,
+    "frac": 0.216,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPadBqSBDqmgcSVsTT3\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018eeSGpAPQJxbd9astPZdvb\",\"name\":\"Bash\",\"input\":{\"command\":\"sed -n '1"
+   },
+   {
+    "i": 26,
+    "frac": 0.224,
+    "stage": "final",
+    "cue": "index",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_018eeSGpAPQJxbd9astPZdvb\",\"type\":\"tool_result\",\"content\":\"void clientCommand(client *c) {\\n listNode *ln;\\n listIter li;\\n client *client;\\n\\n if (c->argc == 2 && !str"
+   },
+   {
+    "i": 27,
+    "frac": 0.233,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPangqGM6Nsjnhtw8f1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now let's implement CLIENT UNBLOCK. I'll add it to clientCommand, iterating s"
+   },
+   {
+    "i": 28,
+    "frac": 0.241,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPangqGM6Nsjnhtw8f1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01KVcQFqnD9Z6dghjxqeGwtk\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,"
+   },
+   {
+    "i": 29,
+    "frac": 0.25,
+    "stage": "final",
+    "cue": "allocator",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01KVcQFqnD9Z6dghjxqeGwtk\",\"type\":\"tool_result\",\"content\":\"The file /app/redis/src/networking.c has been updated successfully. (file state is current in your context \u2014 "
+   },
+   {
+    "i": 30,
+    "frac": 0.259,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPb628VZd2J2YSY29gU\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01RnDfsdQJvy7KG8nbRtTo5r\",\"name\":\"Edit\",\"input\":{\"replace_all\":false,"
+   },
+   {
+    "i": 31,
+    "frac": 0.267,
+    "stage": "final",
+    "cue": "allocator",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01RnDfsdQJvy7KG8nbRtTo5r\",\"type\":\"tool_result\",\"content\":\"The file /app/redis/src/networking.c has been updated successfully. (file state is current in your context \u2014 "
+   },
+   {
+    "i": 34,
+    "frac": 0.293,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPbSuUvxkAg3oBcouZN\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"EpYFCokBCBAYAipAXZh6+fy0HPxO5hT96thWJgbUa3ku7w5NOFTlCB"
+   },
+   {
+    "i": 35,
+    "frac": 0.302,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPbSuUvxkAg3oBcouZN\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Jz6JnYH4ToyJAga9YfzhE9\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\"
+   },
+   {
+    "i": 37,
+    "frac": 0.319,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPbhGgE8fN38fHLBHuP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Good, `struct client` works fine since the struct tag is `client`. Let's simp"
+   },
+   {
+    "i": 38,
+    "frac": 0.328,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-sonnet-5\",\"id\":\"msg_011CdJPbhGgE8fN38fHLBHuP\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01ES3Yxx2fyajECBZLJFw9ka\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__QzDxWcG",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 4147,
+  "n_edits": 6,
+  "first_edit": 1478,
+  "last_edit": 1891,
+  "n_hits": 246,
+  "n_shown": 52,
+  "hits": [
+   {
+    "i": 76,
+    "frac": 0.018,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 22118, "
+   },
+   {
+    "i": 78,
+    "frac": 0.019,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 8112, "
+   },
+   {
+    "i": 79,
+    "frac": 0.019,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 22118, "
+   },
+   {
+    "i": 85,
+    "frac": 0.02,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 151,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 30230, "
+   },
+   {
+    "i": 153,
+    "frac": 0.037,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 820, "
+   },
+   {
+    "i": 154,
+    "frac": 0.037,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 30230, "
+   },
+   {
+    "i": 160,
+    "frac": 0.039,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 226,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 31050, "
+   },
+   {
+    "i": 228,
+    "frac": 0.055,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 304, "
+   },
+   {
+    "i": 229,
+    "frac": 0.055,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 31050, "
+   },
+   {
+    "i": 235,
+    "frac": 0.057,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1478,
+    "frac": 0.356,
+    "stage": "early",
+    "cue": "index",
+    "text": " \"command\": \"cat > /tmp/repro.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.join(srcdir, 'in"
+   },
+   {
+    "i": 1482,
+    "frac": 0.357,
+    "stage": "early",
+    "cue": "index",
+    "text": " \"command\": \"cat > /tmp/repro.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.join(srcdir, 'in"
+   },
+   {
+    "i": 1517,
+    "frac": 0.366,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 58801, "
+   },
+   {
+    "i": 1519,
+    "frac": 0.366,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1155, "
+   },
+   {
+    "i": 1520,
+    "frac": 0.367,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 58801, "
+   },
+   {
+    "i": 1526,
+    "frac": 0.368,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1553,
+    "frac": 0.374,
+    "stage": "early",
+    "cue": "index",
+    "text": " \"command\": \"cat > /tmp/repro2.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.join(srcdir, 'i"
+   },
+   {
+    "i": 1557,
+    "frac": 0.375,
+    "stage": "early",
+    "cue": "index",
+    "text": " \"command\": \"cat > /tmp/repro2.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.join(srcdir, 'i"
+   },
+   {
+    "i": 1592,
+    "frac": 0.384,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 59956, "
+   },
+   {
+    "i": 1594,
+    "frac": 0.384,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 2065, "
+   },
+   {
+    "i": 1595,
+    "frac": 0.385,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 59956, "
+   },
+   {
+    "i": 1601,
+    "frac": 0.386,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1672,
+    "frac": 0.403,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 62021, "
+   },
+   {
+    "i": 1674,
+    "frac": 0.404,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1040, "
+   },
+   {
+    "i": 1675,
+    "frac": 0.404,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 62021, "
+   },
+   {
+    "i": 1681,
+    "frac": 0.405,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1776,
+    "frac": 0.428,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 63061, "
+   },
+   {
+    "i": 1778,
+    "frac": 0.429,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 642, "
+   },
+   {
+    "i": 1779,
+    "frac": 0.429,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 63061, "
+   },
+   {
+    "i": 1785,
+    "frac": 0.43,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1826,
+    "frac": 0.44,
+    "stage": "late",
+    "cue": "index",
+    "text": " \"content\": \"generating indices... genindex done\\nwriting additional pages... search done\\ndumping search index in English (code: en)... done\\ndumping object inventory... done\\nbuild succeeded.\\n\\nThe HTML pages are in ../../tmp/tmpjw8pluz2"
+   },
+   {
+    "i": 1830,
+    "frac": 0.441,
+    "stage": "late",
+    "cue": "index",
+    "text": " \"stdout\": \"generating indices... genindex done\\nwriting additional pages... search done\\ndumping search index in English (code: en)... done\\ndumping object inventory... done\\nbuild succeeded.\\n\\nThe HTML pages are in ../../tmp/tmpjw8pluz2."
+   },
+   {
+    "i": 1839,
+    "frac": 0.443,
+    "stage": "late",
+    "cue": "index",
+    "text": " \"content\": \"generating indices... genindex done\\nwriting additional pages... search done\\ndumping search index in English (code: en)... done\\ndumping object inventory... done\\nbuild succeeded.\\n\\nThe HTML pages are in ../../tmp/tmpjw8pluz2"
+   },
+   {
+    "i": 1851,
+    "frac": 0.446,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 63703, "
+   },
+   {
+    "i": 1853,
+    "frac": 0.447,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 675, "
+   },
+   {
+    "i": 1854,
+    "frac": 0.447,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 63703, "
+   },
+   {
+    "i": 1860,
+    "frac": 0.449,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1887,
+    "frac": 0.455,
+    "stage": "late",
+    "cue": "index",
+    "text": " \"command\": \"cat > /tmp/repro3.py << 'EOF'\\nimport subprocess, tempfile, os, textwrap\\n\\nsrcdir = tempfile.mkdtemp()\\nwith open(os.path.join(srcdir, 'conf.py'), 'w') as f:\\n f.write(\\\"extensions = []\\\\n\\\")\\nwith open(os.path.join(srcdir, 'i"
+   },
+   {
+    "i": 1926,
+    "frac": 0.464,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 64378, "
+   },
+   {
+    "i": 1928,
+    "frac": 0.465,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 306, "
+   },
+   {
+    "i": 1929,
+    "frac": 0.465,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 64378, "
+   },
+   {
+    "i": 1935,
+    "frac": 0.467,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 2001,
+    "frac": 0.483,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 64684, "
+   },
+   {
+    "i": 2003,
+    "frac": 0.483,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 960, "
+   },
+   {
+    "i": 2004,
+    "frac": 0.483,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 64684, "
+   },
+   {
+    "i": 2010,
+    "frac": 0.485,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 2076,
+    "frac": 0.501,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 65644, "
+   },
+   {
+    "i": 2078,
+    "frac": 0.501,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 375, "
+   },
+   {
+    "i": 2079,
+    "frac": 0.501,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 65644, "
+   },
+   {
+    "i": 2085,
+    "frac": 0.503,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__9TgjdMu",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 485,
+  "n_edits": 13,
+  "first_edit": 116,
+  "last_edit": 429,
+  "n_hits": 17,
+  "n_shown": 17,
+  "hits": [
+   {
+    "i": 71,
+    "frac": 0.146,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "**Evaluating scoped slot wrapper reuse**"
+   },
+   {
+    "i": 72,
+    "frac": 0.148,
+    "stage": "plan",
+    "cue": "reuse",
+    "text": "**Preserving scoped slot update behavior** **Planning scoped slot normalization tests** **Evaluating scoped slot wrapper reuse**"
+   },
+   {
+    "i": 104,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Examining normal slots caching behavior**"
+   },
+   {
+    "i": 105,
+    "frac": 0.216,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Planning scoped slot test implementation** **Analyzing scoped slot normalization logic** **Examining normal slots caching behavior**"
+   },
+   {
+    "i": 131,
+    "frac": 0.27,
+    "stage": "early",
+    "cue": "index",
+    "text": "\"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,90p' test/unit/features/component/component-scoped-slot.spec.js && sed -n '1,220p' test/unit/helpers/next-tick.js 2>/dev/null || true && rg -n \\\\\\\"waitForUpdate|createSpy|"
+   },
+   {
+    "i": 248,
+    "frac": 0.511,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Identifying normalization caching inconsistency**"
+   },
+   {
+    "i": 249,
+    "frac": 0.513,
+    "stage": "mid",
+    "cue": "caching",
+    "text": "**Tracing Vue normalized slots handling** **Identifying normalization caching inconsistency**"
+   },
+   {
+    "i": 260,
+    "frac": 0.536,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Evaluating slot cache mutation risks**"
+   },
+   {
+    "i": 261,
+    "frac": 0.538,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "**Evaluating slot cache mutation risks**"
+   },
+   {
+    "i": 350,
+    "frac": 0.722,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Fixing slot removal cache handling**"
+   },
+   {
+    "i": 351,
+    "frac": 0.724,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Analyzing Vue slot proxy omission** **Planning slot proxy compatibility tests** **Fixing slot removal cache handling**"
+   },
+   {
+    "i": 353,
+    "frac": 0.728,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Improving slot normalization cache logic**"
+   },
+   {
+    "i": 355,
+    "frac": 0.732,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Analyzing scopedSlots rendering logic** **Improving slot normalization cache logic** **Evaluating lifecycle force update conditions**"
+   },
+   {
+    "i": 384,
+    "frac": 0.792,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Confirming slot cache handling and stability**"
+   },
+   {
+    "i": 386,
+    "frac": 0.796,
+    "stage": "late",
+    "cue": "cache",
+    "text": "**Verifying slot function closure safety** **Confirming slot cache handling and stability** **Evaluating need for dynamic v-slot name test**"
+   },
+   {
+    "i": 396,
+    "frac": 0.816,
+    "stage": "late",
+    "cue": "reuse",
+    "text": "**Evaluating key absence effects on scoped slot reuse**"
+   },
+   {
+    "i": 397,
+    "frac": 0.819,
+    "stage": "late",
+    "cue": "reuse",
+    "text": "**Reviewing Vue 2.6 scoped slots codegen** **Analyzing Vue v-for impact on scoped slots update** **Evaluating key absence effects on scoped slot reuse**"
+   }
+  ]
+ }
+]

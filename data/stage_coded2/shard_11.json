@@ -1,0 +1,36 @@
+[
+ {"trial": "perfprep-jinja-title-brackets__kKBin9c", "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra", "effort": "medium",
+  "stage": "none", "channel": "none", "item": -1, "confidence": "high",
+  "evidence": ""},
+
+ {"trial": "perfprep-lodash-by-iteratee__4uzd64m", "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra", "effort": "xhigh",
+  "stage": "plan", "channel": "command", "item": 27, "confidence": "high",
+  "evidence": "rg -n \"function getIteratee|function isArrayLike\\(|function basePull|function baseFlatten|function cacheIndexOf|function SetCache|function arrayMap|function baseIndexOf\" lodash.js"},
+
+ {"trial": "perfprep-lodash-by-iteratee__9jn4w3z", "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol", "effort": "high",
+  "stage": "plan", "channel": "command", "item": 32, "confidence": "high",
+  "evidence": "rg -n \"function baseFlatten|function getIteratee|...|function cacheIndexOf\" lodash.js (item 87 then greps SetCache|cachePush; items 70-71 \"Refining baseIntersection caching strategy\")"},
+
+ {"trial": "perfprep-lodash-by-iteratee__MLyzt5Y", "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-luna", "effort": "ultra",
+  "stage": "plan", "channel": "command", "item": 21, "confidence": "high",
+  "evidence": "rg -n -A55 -B10 \"function SetCache|function cacheIndexOf|function cachePush|function createSet\" lodash.js"},
+
+ {"trial": "perfprep-lodash-by-iteratee__Z4wphZJ", "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-sol", "effort": "medium",
+  "stage": "early", "channel": "reasoning", "item": 56, "confidence": "high",
+  "evidence": "**Optimizing seen cache initialization and flattening logic**"},
+
+ {"trial": "perfprep-lodash-by-iteratee__ydBJ5dz", "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra", "effort": "max",
+  "stage": "plan", "channel": "command", "item": 21, "confidence": "high",
+  "evidence": "rg -n \"function getIteratee|...|function baseIndexOf|function cacheIndexOf|function isObjectLike|function isObject\\(\" lodash.js (later item 101 \"Noting inefficiency in membership calls\", still plan)"},
+
+ {"trial": "perfprep-redis-client-unblock__Fq9WkQL", "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna", "effort": "medium",
+  "stage": "none", "channel": "none", "item": -1, "confidence": "high",
+  "evidence": ""}
+]

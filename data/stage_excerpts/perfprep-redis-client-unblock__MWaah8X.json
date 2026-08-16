@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-redis-client-unblock__MWaah8X",
+ "task": "redis-client-unblock",
+ "model": "claude-fable-5",
+ "effort": "high",
+ "n_items": 37,
+ "n_edits": 2,
+ "first_edit": 10,
+ "last_edit": 11,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.135,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Now let me check the blocked.c infrastructure and whether there's a client-by-ID lookup:"
+  },
+  {
+   "i": 6,
+   "frac": 0.162,
+   "stage": "plan",
+   "cue": "clients_index",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"clients_index\\\\|lookupClientByID\\\\|replyToBlockedClientTimedOut\\\\|CLIENT_BLOCKED\\\" /app/redis/src/server.h /app/redis/src/networking.c /app/redis/src/blocked.c | head -30\", \"description\": \"Check for clie"
+  }
+ ]
+}

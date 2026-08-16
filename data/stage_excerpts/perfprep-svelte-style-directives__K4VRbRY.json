@@ -1,0 +1,134 @@
+{
+ "trial": "perfprep-svelte-style-directives__K4VRbRY",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-luna",
+ "effort": "max",
+ "n_items": 778,
+ "n_edits": 18,
+ "first_edit": 195,
+ "last_edit": 720,
+ "n_hits": 15,
+ "n_shown": 15,
+ "hits": [
+  {
+   "i": 25,
+   "frac": 0.032,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"printf '%s\\\\\\\\n' '--- Style node ---'; sed -n '1,260p' src/compiler/compile/nodes/Style.ts; printf '%s\\\\\\\\n' '--- Attribute node ---'; sed -n '1,360p' src/compiler/compile/nodes/Attribute."
+  },
+  {
+   "i": 28,
+   "frac": 0.036,
+   "stage": "plan",
+   "cue": "add_classes",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '560,735p' src/compiler/compile/render_dom/wrappers/Element/index.ts; printf '\\\\\\\\n--- runtime spread full ---\\\\\\\\n'; sed -n '1,260p' src/runtime/internal/spread.ts; printf '\\\\\\\\n--"
+  },
+  {
+   "i": 52,
+   "frac": 0.067,
+   "stage": "plan",
+   "cue": "duplicating",
+   "kind": "cost-word",
+   "text": "The repository already contains an initial style-directive path, so I\u2019m treating this as a completion/fix pass: I\u2019m checking where that path loses ordering, null/removal, escaping, or custom-property behavior rather than duplicating it."
+  },
+  {
+   "i": 103,
+   "frac": 0.132,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"for d in inline-style-optimized inline-style-optimized-multiple inline-style-unoptimized inline-style-without-updates; do echo ---$d/input; sed -n '1,120p' test/js/samples/$d/input.svelte;"
+  },
+  {
+   "i": 104,
+   "frac": 0.134,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Evaluating style directive optimization**"
+  },
+  {
+   "i": 107,
+   "frac": 0.138,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Evaluating style directive optimization** **Designing conditional style updater logic** **Preserving update order for style directives**"
+  },
+  {
+   "i": 198,
+   "frac": 0.254,
+   "stage": "early",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\n@@\\\\n \\\\tadd_styles(block: Block) {\\\\n+\\\\t\\\\tconst has_spread = this.node.attributes.some(attr => att"
+  },
+  {
+   "i": 199,
+   "frac": 0.256,
+   "stage": "early",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-87fab42b-3b3a-4ddb-8924-dea01c9e67fb\", \"turn_id\": \"019f8f9d-93e8-7f12-929a-3377a35a30b1\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/svelte/src/compiler/compile/rend"
+  },
+  {
+   "i": 232,
+   "frac": 0.298,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/svelte/src/compiler/parse/state/tag.ts\\\\n@@\\\\n \\\\tlet end = parser.index;\\\\n \\\\n \\\\tparser.allow_whitespace();\\\\n \\\\n \\\\tconst colon_index = name.indexOf(':');\\\\n \\\\tco"
+  },
+  {
+   "i": 553,
+   "frac": 0.711,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Inspecting duplicate conditional statements**"
+  },
+  {
+   "i": 582,
+   "frac": 0.748,
+   "stage": "late",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing dynamic style attribute updates**"
+  },
+  {
+   "i": 585,
+   "frac": 0.752,
+   "stage": "late",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing dynamic style attribute updates** **Verifying style directive update ordering** **Ensuring style directive precedence in SSR spread**"
+  },
+  {
+   "i": 631,
+   "frac": 0.811,
+   "stage": "late",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1,280p' src/compiler/compile/nodes/shared/Expression.ts; sed -n '1,220p' src/compiler/compile/render_dom/Block.ts; rg -n \\\\\\\"dynamic_dependencies\\\\\\\\(\\\\\\\" src/compiler/compile | he"
+  },
+  {
+   "i": 648,
+   "frac": 0.833,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Analyzing style directive static optimization impacts**"
+  },
+  {
+   "i": 650,
+   "frac": 0.835,
+   "stage": "late",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Verifying null style handling in SSR** **Analyzing style directive static optimization impacts** **Confirming mixed style attribute handling in SSR**"
+  }
+ ]
+}

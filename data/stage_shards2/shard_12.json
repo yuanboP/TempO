@@ -1,0 +1,289 @@
+[
+ {
+  "trial": "perfprep-redis-client-unblock__Fq9WkQL",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 153,
+  "n_edits": 3,
+  "first_edit": 36,
+  "last_edit": 58,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.072,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"void unblockClient|unblockClient\\\\\\\\(|blockForKeys|lookupClientById|clientCommand\\\\\\\" src/*.c src/*.h; sed -n '1500,1735p' src/networking.c; sed -n '730,850p' src/server.c\\\",\\\"wo"
+   },
+   {
+    "i": 27,
+    "frac": 0.176,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "The blocking lifecycle already has a single timeout-reply helper covering lists, sorted sets, streams, replica waits, and module blocking commands. I\u2019ll reuse that helper before calling the normal unblock cleanup, which preserves the exact "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__bgCxyWd",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 314,
+  "n_edits": 3,
+  "first_edit": 69,
+  "last_edit": 292,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 222,
+    "frac": 0.707,
+    "stage": "late",
+    "cue": "repeated",
+    "kind": "cost-word",
+    "text": "**Planning repeated 30-second polling**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__fjecSnQ",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 338,
+  "n_edits": 2,
+  "first_edit": 80,
+  "last_edit": 214,
+  "n_hits": 18,
+  "n_shown": 18,
+  "hits": [
+   {
+    "i": 20,
+    "frac": 0.059,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning client lookup by ID**"
+   },
+   {
+    "i": 21,
+    "frac": 0.062,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Analyzing CLIENT UNBLOCK command history** **Planning client lookup by ID**"
+   },
+   {
+    "i": 22,
+    "frac": 0.065,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "This tree is a Redis 5-era snapshot with the common timeout-reply helper already centralized. That means the safest implementation is small: resolve the numeric client ID, verify `CLIENT_BLOCKED`, call the timeout-reply path, then perform t"
+   },
+   {
+    "i": 31,
+    "frac": 0.092,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"curl -L --fail --silent https://raw.githubusercontent.com/redis/redis/5.0.0/src/networking.c | rg -n -C 18 'CLIENT UNBLOCK|\\\\\\\"unblock\\\\\\\"|lookupClientByID' | head -220\\\\ncurl -L --fail --silent https://raw.githubuserco"
+   },
+   {
+    "i": 36,
+    "frac": 0.107,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Designing client ID lookup and unblock logic**"
+   },
+   {
+    "i": 37,
+    "frac": 0.109,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning CLIENT UNBLOCK implementation and tests** **Designing client ID lookup and unblock logic**"
+   },
+   {
+    "i": 41,
+    "frac": 0.121,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"curl --retry 3 --retry-all-errors -L --fail --silent --show-error https://cdn.jsdelivr.net/gh/redis/redis@5.0.0/src/networking.c | rg -n -C 20 'CLIENT UNBLOCK|\\\\\\\"unblock\\\\"
+   },
+   {
+    "i": 45,
+    "frac": 0.133,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Tracing client lookup loop**"
+   },
+   {
+    "i": 47,
+    "frac": 0.139,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Tracing client lookup loop** **Analyzing CLIENT UNBLOCK command handling**"
+   },
+   {
+    "i": 67,
+    "frac": 0.198,
+    "stage": "plan",
+    "cue": "reuse",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"The timeout reply and cleanup are already centralized in blocked.c; CLIENT dispatch can reuse them directly after finding a blocked client by ID.\\\",\\\"plan\\\":[{\\\"step\\\":\\\"Inspect repository guidance, CLIENT comma"
+   },
+   {
+    "i": 68,
+    "frac": 0.201,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning static client lookup helper**"
+   },
+   {
+    "i": 71,
+    "frac": 0.21,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Planning static client lookup helper** **Designing unblock command help entry** **Integrating command metadata for CLIENT UNBLOCK**"
+   },
+   {
+    "i": 97,
+    "frac": 0.287,
+    "stage": "early",
+    "cue": "repeated",
+    "kind": "cost-word",
+    "text": "The server builds cleanly, and the focused introspection suite passes all cases, including forced timeout reply, repeated/unknown ID returning `0`, bad integer rejection, and post-unblock reuse. I\u2019m running the complete existing test suite "
+   },
+   {
+    "i": 186,
+    "frac": 0.55,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await Promise.all([\\n tools.exec_command({cmd:\\\"apt-cache show redis-server 2>/dev/null | head -80\\\\napt-cache showsrc redis 2>/dev/null | head -80\\\",workdir:\\\"/app/redis\\\",yield_time_ms:10000,max_output_tokens:10000}),\\"
+   },
+   {
+    "i": 198,
+    "frac": 0.586,
+    "stage": "late",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Adding negative ID check before client lookup**"
+   },
+   {
+    "i": 201,
+    "frac": 0.595,
+    "stage": "late",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Adding negative ID check before client lookup** **Planning WAIT command timeout testing** **Designing standalone WAIT unblock test**"
+   },
+   {
+    "i": 296,
+    "frac": 0.876,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Reviewing client ID handling and lookup logic**"
+   },
+   {
+    "i": 299,
+    "frac": 0.885,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Reviewing client ID handling and lookup logic** **Clarifying client ID casting and test suite status** **Planning reduced concurrency test run**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__zNxS8vc",
+  "task": "redis-client-unblock",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 73,
+  "n_edits": 5,
+  "first_edit": 15,
+  "last_edit": 47,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 8,
+    "frac": 0.11,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rln \\\"blocked_clients\\\\|wait_for_blocked\\\" tests/ ; echo ---; grep -n \\\"clientCommand\\\\|client_id\\\\|CLIENT_ID\\\\|lookupClientByID\\\\|catClientInfoString\\\" src/networking.c | head -40\"}"
+   },
+   {
+    "i": 12,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "lookupclientbyid",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"lookupClientByID\\\\|clients_index\\\" src/*.c src/*.h\"}"
+   },
+   {
+    "i": 13,
+    "frac": 0.178,
+    "stage": "plan",
+    "cue": "clients_index",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"clients_index\\\\|rax\\\\b\\\\|raxNew\\\\|#include \\\\\\\"rax\\\" src/server.h | head -20\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__GvU67xy",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 54,
+  "n_edits": 1,
+  "first_edit": 36,
+  "last_edit": 36,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__WQ5x3pd",
+  "task": "shapely-split-endpoint",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 10,
+  "n_edits": 2,
+  "first_edit": 6,
+  "last_edit": 7,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__nvQPoEa",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 54,
+  "n_edits": 1,
+  "first_edit": 32,
+  "last_edit": 32,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ }
+]

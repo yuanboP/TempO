@@ -1,0 +1,94 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__ESTcocq",
+ "task": "lodash-by-iteratee",
+ "model": "claude-sonnet-5",
+ "effort": "medium",
+ "n_items": 78,
+ "n_edits": 13,
+ "first_edit": 26,
+ "last_edit": 66,
+ "n_hits": 10,
+ "n_shown": 10,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.115,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"function getIndexOf\\\\|function cacheIndexOf\\\\|function SetCache\\\\|SetCache.prototype\\\\|function baseUnary\\\\|function arrayMap\\\\|function arrayPush\\\\|function arrayIncludes\\\\|function baseIndexOf\\\\b\\\\|LAR"
+  },
+  {
+   "i": 11,
+   "frac": 0.141,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "No `baseUnary`. I'll add a small local helper inline (just call iteratee with single arg via arrayMap using a wrapper), or just use `arrayMap(values, iteratee)` since arrayMap already calls with (value, index, array) \u2014 iteratee functions he"
+  },
+  {
+   "i": 29,
+   "frac": 0.372,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * @private\\n * @param {Array} array The array to inspect.\\n * @param {Array} values The values to exclude.\\n * @returns {Array} Returns the new arr"
+  },
+  {
+   "i": 32,
+   "frac": 0.41,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" * _.intersection([1, 2], [4, 2], [2, 1]);\\n * // => [2]\\n */\\n var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n o"
+  },
+  {
+   "i": 34,
+   "frac": 0.436,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.forEach` without support for callback shorthands.\", \"new_string\": \" /**\\n * The base implementation of `_.int"
+  },
+  {
+   "i": 42,
+   "frac": 0.538,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+  },
+  {
+   "i": 48,
+   "frac": 0.615,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" return (result && result.length)\\n ? baseUniq(result)\\n : [];\\n }\", \"new_string\": \" return (result && result.length)\\n ? baseUniq(result)\\n : [];\\n"
+  },
+  {
+   "i": 54,
+   "frac": 0.692,
+   "stage": "late",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "All outputs match expected lodash v4 semantics. Now run large-array (>=200 elements) cases to exercise the SetCache paths, and run the existing test suite plus lint."
+  },
+  {
+   "i": 56,
+   "frac": 0.718,
+   "stage": "late",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "All large-array (SetCache) paths check out correctly. Now let's run the actual test suite and lint."
+  },
+  {
+   "i": 77,
+   "frac": 0.987,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "I've implemented all five iteratee-aware variants plus `isArrayLikeObject` in `/root/lodash/lodash.js`: - **`isArrayLikeObject`** \u2014 `isObjectLike(value) && isArrayLike(value)`. - **`baseDifference`** now takes an optional `iteratee` param ("
+  }
+ ]
+}

@@ -1,0 +1,668 @@
+[
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__2AcVPib",
+  "task": "sphinx-type-alias-xref",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "n_items": 60,
+  "n_edits": 6,
+  "first_edit": 40,
+  "last_edit": 56,
+  "n_hits": 14,
+  "n_shown": 14,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.033,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|def resolve_xref\\\\|def resolve_any_xref\\\\|objtypes_for_role\\\" sphinx/domains/python.py | head -30\", \"description\": \"Locate xref resolution code in python domain\"}"
+   },
+   {
+    "i": 4,
+    "frac": 0.067,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"find_obj\\\\|def resolve_xref\\\\|def resolve_any_xref\\\\|objtypes_for_role\\\\|searchmode\\\" sphinx/domains/python/__init__.py\", \"description\": \"Locate resolution code in python domain package\"}"
+   },
+   {
+    "i": 6,
+    "frac": 0.1,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"type_to_xref\\\\|reftype\\\\|refspecific\\\" sphinx/domains/python/_annotations.py | head -20\", \"description\": \"Look at annotation xref generation\"}"
+   },
+   {
+    "i": 10,
+    "frac": 0.167,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"ls tests/test_domains/; grep -rln \\\"find_obj\\\\|resolve_xref\\\" tests/test_domains/ | head\", \"description\": \"List domain tests\"}"
+   },
+   {
+    "i": 11,
+    "frac": 0.183,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"mkdir -p /tmp/aliasproj && cd /tmp/aliasproj && cat > conf.py <<'EOF'\\nproject = 'aliasproj'\\nextensions = []\\nnitpicky = True\\nEOF\\ncat > index.rst <<'EOF'\\nTest\\n====\\n\\n.. py:module:: mod\\n\\n.. py:data:: Alias1"
+   },
+   {
+    "i": 21,
+    "frac": 0.35,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasproj && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nimport io\\napp = Sphinx('.', '.', '_build3', '_build3/.doctrees', 'html', status=io.StringIO(), warning=io."
+   },
+   {
+    "i": 22,
+    "frac": 0.367,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cd /tmp/aliasproj && rm -rf _build4 && /workspace/sphinx/.venv/bin/python - <<'EOF'\\nfrom sphinx.application import Sphinx\\nfrom sphinx.domains.python import PythonDomain\\nimport io\\n\\norig = PythonDomain.resolve_"
+   },
+   {
+    "i": 23,
+    "frac": 0.383,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"refspecific\\\" sphinx/domains/python/*.py sphinx/util/nodes.py | head\", \"description\": \"Find where refspecific is set for annotations\"}"
+   },
+   {
+    "i": 24,
+    "frac": 0.4,
+    "stage": "plan",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"searchmode\\\\|isattr\\\\|py:data\\\\|py:attribute\\\" tests/test_domains/test_domain_py.py | head -20; grep -rn \\\"class.*data\\\\|Unresolvable\\\\|nitpick\\\" tests/test_domains/test_domain_py*.py | head\", \"descript"
+   },
+   {
+    "i": 35,
+    "frac": 0.583,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> Bash {\"command\": \"find / -name \\\"python\\\" -path \\\"*sphinx/domains*\\\" -not -path \\\"/workspace/*\\\" 2>/dev/null | head; find /root /home -name \\\"*.whl\\\" 2>/dev/null | grep -i sphinx | head; pip cache list 2>/dev/null | grep -i \\\"^sphi"
+   },
+   {
+    "i": 41,
+    "frac": 0.683,
+    "stage": "early",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/sphinx/domains/python/__init__.py\", \"old_string\": \" # Note: _prop is a secret role only for internal look-up.\\n matches = self.find_obj(env, modname, clsname, target, '_p"
+   },
+   {
+    "i": 48,
+    "frac": 0.8,
+    "stage": "mid",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/sphinx/tests/test_domains/test_domain_py.py\", \"old_string\": \"@pytest.mark.sphinx('dummy', testroot='domain-py')\\ndef test_domain_py_find_obj(app):\", \"new_string\": \"@pytest.mark."
+   },
+   {
+    "i": 58,
+    "frac": 0.967,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"/workspace/sphinx/.venv/bin/python -m pytest \\\"tests/test_domains/test_domain_py.py::test_resolve_xref_for_type_aliases\\\" \\\"tests/test_domains/test_domain_py.py::test_resolve_xref_for_properties\\\" \\\"tests/test_dom"
+   },
+   {
+    "i": 59,
+    "frac": 0.983,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "The change is complete and all tests pass. Here's a summary: ## What was wrong Cross-references that the Python domain generates for type annotations in signatures (and for `:type:` info fields) always carry the `refspecific` attribute, so "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__F8ktJaM",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 292,
+  "n_edits": 5,
+  "first_edit": 137,
+  "last_edit": 257,
+  "n_hits": 43,
+  "n_shown": 34,
+  "hits": [
+   {
+    "i": 17,
+    "frac": 0.058,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,460p' tests/test_domains/test_domain_py.py\\\",workdir:\\\"/workspace/sphinx\\\",yield_time_ms:10000,max_output_tokens:30000}),\\n tools.exec_command({cmd:\\\"sed -n"
+   },
+   {
+    "i": 33,
+    "frac": 0.113,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "The relevant path is the Python domain\u2019s `resolve_xref`: annotation parsing intentionally emits `py:class` references, while `py:data`, `py:attribute`, and `py:type` are registered as separate object types. I\u2019m checking the surrounding look"
+   },
+   {
+    "i": 44,
+    "frac": 0.151,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying refspecific attribute handling in xrefs**"
+   },
+   {
+    "i": 45,
+    "frac": 0.154,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing py:class role semantics** **Clarifying refspecific attribute handling in xrefs**"
+   },
+   {
+    "i": 48,
+    "frac": 0.164,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,125p' CHANGES.rst; sed -n '1,130p' doc/changes/8.4.rst 2>/dev/null || true; find doc/changes -maxdepth 1 -type f -printf '%f\\\\\\\\n' | sort -V | tail -n 15\\\","
+   },
+   {
+    "i": 49,
+    "frac": 0.168,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying refspecific attribute handling**"
+   },
+   {
+    "i": 52,
+    "frac": 0.178,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying refspecific attribute handling** **Analyzing type alias cross-reference behaviors** **Planning domain_py test creation**"
+   },
+   {
+    "i": 59,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Clarifying refspecific usage for annotations**"
+   },
+   {
+    "i": 60,
+    "frac": 0.205,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing Sphinx xref resolution logic** **Evaluating type constraints in Python cross-references** **Clarifying refspecific usage for annotations**"
+   },
+   {
+    "i": 61,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing refspecific handling for annotations**"
+   },
+   {
+    "i": 62,
+    "frac": 0.212,
+    "stage": "plan",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Reviewing explicit role preservation in searchmode**"
+   },
+   {
+    "i": 63,
+    "frac": 0.216,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing refspecific handling for annotations** **Reviewing explicit role preservation in searchmode**"
+   },
+   {
+    "i": 90,
+    "frac": 0.308,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Reevaluating find_obj search precedence**"
+   },
+   {
+    "i": 91,
+    "frac": 0.312,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Planning helper for find_obj type handling**"
+   },
+   {
+    "i": 178,
+    "frac": 0.61,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Refining fallback condition based on refspecific attribute**"
+   },
+   {
+    "i": 179,
+    "frac": 0.613,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Verifying test results and type alias handling** **Analyzing explicit class role cross-reference behavior** **Refining fallback condition based on refspecific attribute**"
+   },
+   {
+    "i": 181,
+    "frac": 0.62,
+    "stage": "mid",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Analyzing searchmode0 lookup edge cases**"
+   },
+   {
+    "i": 182,
+    "frac": 0.623,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Refining refspecific condition for annotations**"
+   },
+   {
+    "i": 183,
+    "frac": 0.627,
+    "stage": "mid",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Evaluating fallback necessity in resolve_xref** **Analyzing searchmode0 lookup edge cases** **Refining refspecific condition for annotations**"
+   },
+   {
+    "i": 184,
+    "frac": 0.63,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific attribute usage**"
+   },
+   {
+    "i": 186,
+    "frac": 0.637,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific attribute usage** **Reviewing test coverage for xref fallback**"
+   },
+   {
+    "i": 210,
+    "frac": 0.719,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Evaluating refspecific condition for class roles**"
+   },
+   {
+    "i": 211,
+    "frac": 0.723,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Refining refspecific check for class roles**"
+   },
+   {
+    "i": 212,
+    "frac": 0.726,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing cross-reference fallback conditions** **Evaluating refspecific condition for class roles** **Refining refspecific check for class roles**"
+   },
+   {
+    "i": 213,
+    "frac": 0.729,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Examining refspecific usage in type annotations**"
+   },
+   {
+    "i": 216,
+    "frac": 0.74,
+    "stage": "mid",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Examining refspecific usage in type annotations** **Assessing task annotation behavior and testing impact** **Deciding against adding CHANGES entry**"
+   },
+   {
+    "i": 230,
+    "frac": 0.788,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\".venv/bin/python -m pip cache list | rg -i 'sphinx|ruff|mypy' | head -n 80\\\",workdir:\\\"/workspace/sphinx\\\",yield_time_ms:10000,max_output_tokens:5000}),\\n tools.exec_"
+   },
+   {
+    "i": 248,
+    "frac": 0.849,
+    "stage": "late",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"cat > /tmp/inspect_xref.py <<'PY'\\\\nfrom sphinx.testing.util import SphinxTestApp\\\\nfrom sphinx.domains.python._annotations import _parse_annotation\\\\nfrom pathlib import Path\\\\nfrom io im"
+   },
+   {
+    "i": 251,
+    "frac": 0.86,
+    "stage": "late",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\".venv/bin/python - <<'PY'\\\\nfrom io import StringIO\\\\nfrom pathlib import Path\\\\nfrom sphinx.domains.python._annotations import _parse_annotation\\\\nfrom sphinx.testing.util import SphinxTe"
+   },
+   {
+    "i": 252,
+    "frac": 0.863,
+    "stage": "late",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Validating searchmode condition effects**"
+   },
+   {
+    "i": 253,
+    "frac": 0.866,
+    "stage": "late",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Refining searchmode condition to exact match**"
+   },
+   {
+    "i": 255,
+    "frac": 0.873,
+    "stage": "late",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "**Validating searchmode condition effects** **Refining searchmode condition to exact match** **Applying patch to preserve behavior**"
+   },
+   {
+    "i": 256,
+    "frac": 0.877,
+    "stage": "late",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n- if not matches and type == 'class':\\\\n+ if not matches and type == 'class' and searchmode == 1:\\\\n*** End Patch\\\";\\nte"
+   },
+   {
+    "i": 272,
+    "frac": 0.932,
+    "stage": "final",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "The focused test is now explicitly nitpicky and verifies links inside the `func(...)` signature itself, not merely the presence of definition anchors. The fallback is also limited to refspecific lookups (the form used by parsed annotations)"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__VUjWtoA",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "n_items": 237,
+  "n_edits": 4,
+  "first_edit": 105,
+  "last_edit": 210,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 37,
+    "frac": 0.156,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the annotation parser emits `py:class` references, while aliases can be registered as `py:data` or `py:attribute`. I\u2019m checking the resolver\u2019s context-sensitive lookup so the fix stays limited to annotation links and does not broade"
+   },
+   {
+    "i": 102,
+    "frac": 0.43,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ve confirmed the upstream resolver pattern: it should try `data` and then `attr` only after a `class` lookup fails, which keeps normal class resolution first. I\u2019m adding a focused nitpicky HTML regression fixture for both alias forms befo"
+   },
+   {
+    "i": 138,
+    "frac": 0.582,
+    "stage": "early",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+   },
+   {
+    "i": 209,
+    "frac": 0.882,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n assert app.warning.getvalue() == ''\\\\n content = (app.outdir / 'index.html').read_text(encoding='utf8')\\\\n- assert '"
+   },
+   {
+    "i": 212,
+    "frac": 0.895,
+    "stage": "final",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Verifying test module execution and file cache status**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__duXWoUS",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 178,
+  "n_edits": 3,
+  "first_edit": 123,
+  "last_edit": 158,
+  "n_hits": 10,
+  "n_shown": 10,
+  "hits": [
+   {
+    "i": 23,
+    "frac": 0.129,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific attribute handling**"
+   },
+   {
+    "i": 24,
+    "frac": 0.135,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Analyzing Sphinx type alias resolution** **Investigating refspecific attribute handling**"
+   },
+   {
+    "i": 25,
+    "frac": 0.14,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\".venv/bin/python - <<'PY'\\\\nfrom docutils import nodes\\\\nfrom sphinx import addnodes\\\\nn=addnodes.pending_xref('', refdomain='py', reftype='class', reftarget='X', refspecific=False)\\\\nprint(n.attributes)\\\\nprint(n.hasat"
+   },
+   {
+    "i": 30,
+    "frac": 0.169,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific impact on type xrefs**"
+   },
+   {
+    "i": 31,
+    "frac": 0.174,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific usage rationale**"
+   },
+   {
+    "i": 32,
+    "frac": 0.18,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Assessing refspecific impact on type xrefs** **Investigating refspecific usage rationale**"
+   },
+   {
+    "i": 33,
+    "frac": 0.185,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,80p' sphinx/__init__.py\\\\nrg -n \\\\\\\"find_obj\\\\\\\\(\\\\\\\" tests/test_domains/test_domain_py.py sphinx | sed -n '1,200p'\\\\nrg -n \\\\\\\"reftype='class'|reftype=\\\\\\\\\\\\\\\"class\\\\\\\\\\\\\\\"|\\\\\\\\['reftype'\\\\\\\\].*class|refspeci"
+   },
+   {
+    "i": 36,
+    "frac": 0.202,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The failure path is now clear: annotation names are emitted as `py:class` references, while relative-style lookup filters candidates to class/exception objects. That excludes aliases registered by `py:data` and `py:attribute`. I\u2019m checking "
+   },
+   {
+    "i": 51,
+    "frac": 0.287,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"search_query\\\":[{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"if not matches and type == 'class'\\\\\\\"\\\"},{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"fallback to data\\\\\\\" \\\\\\\"type == 'class'\\\\\\\"\\\"},{\\\"q\\\":\\\"github sphinx-doc/sphinx \\\\\\\"matches"
+   },
+   {
+    "i": 139,
+    "frac": 0.781,
+    "stage": "mid",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\n@@\\n searchmode = 1 if node.hasattr('refspecific') else 0\\n matches = self.find_obj(env, modname, clsname, target, type, searchmode)\\n \\n+ if n"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__w8TXyVX",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 92,
+  "n_edits": 3,
+  "first_edit": 55,
+  "last_edit": 80,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 54,
+    "frac": 0.587,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/_annotations.py\\\\n@@\\\\n return pending_xref(\\\\n '',\\\\n *contnodes,\\\\n refdomain='py',\\\\n reftype=reftype,\\\\n reftarget=target,\\\\n refspecif"
+   },
+   {
+    "i": 60,
+    "frac": 0.652,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Checking for duplicate attribute targets**"
+   },
+   {
+    "i": 65,
+    "frac": 0.707,
+    "stage": "mid",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The implementation now tags annotation-generated references and, only when the normal class lookup fails, retries the same target as Python data and attribute objects. This keeps explicit `py:class` references and existing successful class "
+   },
+   {
+    "i": 79,
+    "frac": 0.859,
+    "stage": "late",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n # behaviour takes precedence.\\\\n for objtype in ('data', 'attr'):\\\\n- matches = self.find_obj(env, modname, clsname, ta"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__9tPMfnN",
+  "task": "svelte-style-directives",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 80,
+  "n_edits": 26,
+  "first_edit": 27,
+  "last_edit": 78,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 78,
+    "frac": 0.975,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Write {\"file_path\": \"/logs/agent/sessions/projects/-workspace-svelte/memory/MEMORY.md\", \"content\": \"# Memory index\\n\\n- [Style directive implementation](style-directive-implementation.md) \\u2014 Svelte 3.38 fork; rebuild with `npx"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__SWeoVyq",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 185,
+  "n_edits": 11,
+  "first_edit": 73,
+  "last_edit": 179,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 31,
+    "frac": 0.168,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '900,960p' src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\nrg -n \\\\\\\"add_classes\\\\\\\\(|add_styles\\\\\\\\(\\\\\\\" src/compiler/compile/render_dom/wrappers/Element/index.ts\\\\"
+   },
+   {
+    "i": 123,
+    "frac": 0.665,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Clarifying SSR style attribute duplication behavior**"
+   },
+   {
+    "i": 124,
+    "frac": 0.67,
+    "stage": "mid",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Updating SSR test expectations for styles** **Clarifying SSR style attribute duplication behavior**"
+   }
+  ]
+ }
+]

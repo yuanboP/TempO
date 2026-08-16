@@ -1,0 +1,150 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__kkBWHYQ",
+ "task": "lodash-by-iteratee",
+ "model": "claude-opus-5",
+ "effort": "high",
+ "n_items": 99,
+ "n_edits": 16,
+ "first_edit": 36,
+ "last_edit": 88,
+ "n_hits": 17,
+ "n_shown": 17,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.04,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"baseDifference\\\\|function difference\\\\|function intersection\\\\|function pullAll\\\\|function union\\\\|function xor\\\\|baseXor\\\\|baseUniq\\\\|isArrayLikeObject\\\\|function isArrayLike\\\\|baseIndexOf\\\\|function pu"
+  },
+  {
+   "i": 12,
+   "frac": 0.121,
+   "stage": "plan",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"sed -n '8540,8600p' /root/lodash/lodash.js; echo ---; grep -n \\\"function isObjectLike\\\\|function isArrayLike\\\\|lodash.isArrayLike\\\\|lodash.isObjectLike\\\\|function getIteratee\\\\|function getIndexOf\\\\|function cache"
+  },
+  {
+   "i": 38,
+   "frac": 0.384,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.difference` without support for individual\\n * values to exclude.\\n *\\n * @private\\n * @param {Array} array T"
+  },
+  {
+   "i": 42,
+   "frac": 0.424,
+   "stage": "early",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function baseHasIn(object, key) {\\n return object != null && key in Object(object);\\n }\\n\\n /**\\n * The base implementation of `_.isEqual` which su"
+  },
+  {
+   "i": 44,
+   "frac": 0.444,
+   "stage": "early",
+   "cue": "optimizations",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /** Used as the size to enable large array optimizations. */\\n var LARGE_ARRAY_SIZE = 200;\\n\", \"new_string\": \" /** Used as the size to enable large"
+  },
+  {
+   "i": 47,
+   "frac": 0.475,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" /**\\n * The base implementation of `_.pullAt` without support for individual\\n * index arguments or capturing the removed elements.\", \"new_string\":"
+  },
+  {
+   "i": 49,
+   "frac": 0.495,
+   "stage": "early",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" return arrayReduce(actions, function(result, action) {\\n return action.func.apply(action.thisArg, arrayPush([result], action.args));\\n }, result);\\"
+  },
+  {
+   "i": 50,
+   "frac": 0.505,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var index = -1,\\n length = arrays.length;\\n\\n while (++index < length) {\\n var array = arrays[index];\\n var result = result\\n ? arrayPush(baseDiffe"
+  },
+  {
+   "i": 54,
+   "frac": 0.545,
+   "stage": "mid",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" var intersection = restParam(function(arrays) {\\n var othLength = arrays.length,\\n othIndex = othLength,\\n caches = Array(length),\\n indexOf = getI"
+  },
+  {
+   "i": 55,
+   "frac": 0.556,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function pull() {\\n var args = arguments,\\n array = args[0];\\n\\n if (!(array && array.length)) {\\n return array;\\n }\\n var index = 0,\\n indexOf = g"
+  },
+  {
+   "i": 60,
+   "frac": 0.606,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/root/lodash/lodash.js\", \"old_string\": \" function xor() {\\n var index = -1,\\n length = arguments.length;\\n\\n while (++index < length) {\\n var array = arguments[index];\\n if (isObject(array"
+  },
+  {
+   "i": 67,
+   "frac": 0.677,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\nimport re\\np='lodash.js'\\ns=open(p).read()\\n\\ndef rewrap(header, s):\\n start = s.index(header) + len(header)\\n end = s.index(\\\" *\\\\n\\\", start)\\n body = s[start:end]\\n flat = ' '.join(line.strip()"
+  },
+  {
+   "i": 78,
+   "frac": 0.788,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\np='test/test.js'\\ns=open(p).read()\\n\\nSEP = \\\" /*--------------------------------------------------------------------------*/\\\\n\\\\n\\\"\\n\\ndef insert_before(s, anchor, block):\\n a = \\\" QUnit.module"
+  },
+  {
+   "i": 80,
+   "frac": 0.808,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'PY'\\np='test/test.js'\\ns=open(p).read()\\n\\ndef insert_before(s, anchor, block):\\n assert s.count(anchor) == 1, anchor[:60]\\n i = s.index(anchor)\\n return s[:i] + block + s[i:]\\n\\n# --- custom `_.itera"
+  },
+  {
+   "i": 85,
+   "frac": 0.859,
+   "stage": "late",
+   "cue": "cachepush",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"push =\\\\|push\\\\b\\\" lodash.js | grep -v \\\"\\\\.push(\\\\|arrayPush\\\\|cachePush\\\\|'push'\\\\|push`\\\" | head\"}"
+  },
+  {
+   "i": 86,
+   "frac": 0.869,
+   "stage": "late",
+   "cue": "cachepush",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"push\\\" lodash.js | grep -v -e \\\"\\\\.push(\\\" -e arrayPush -e cachePush -e \\\"'push'\\\" | head -20\"}"
+  },
+  {
+   "i": 98,
+   "frac": 0.99,
+   "stage": "final",
+   "cue": "setcache",
+   "kind": "mechanism",
+   "text": "Done. `npm test` passes 4958 assertions (baseline was 4858, 0 failures) and `jscs lodash.js` is clean. ## What I added (`lodash.js`) **New public methods**, all exported on `lodash` and mixed into the prototype (so they chain like their cou"
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-cement-generate-vars__MvgGGp2",
+ "task": "cement-generate-vars",
+ "model": "gpt-5.6-sol",
+ "effort": "high",
+ "n_items": 248,
+ "n_edits": 18,
+ "first_edit": 64,
+ "last_edit": 244,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.016,
+   "stage": "plan",
+   "cue": "performs",
+   "kind": "cost-word",
+   "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+  },
+  {
+   "i": 61,
+   "frac": 0.246,
+   "stage": "plan",
+   "cue": "lazy",
+   "kind": "cost-word",
+   "text": "The core semantics are clear: prerequisites need a lazy root-variable resolver, while `extend` needs a separate recursive walk so only matched branches enter runtime resolution. I\u2019m also validating the full declared schema before any prompt"
+  },
+  {
+   "i": 63,
+   "frac": 0.254,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n LOG = minimal_logger(__name__)\\\\n+\\\\n+_MISSING = object()\\\\n@@\\\\n- def _process_features(self,\\\\n- features: list[dict[str, An"
+  },
+  {
+   "i": 101,
+   "frac": 0.407,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n values, labels = self._choice_parts(var)\\\\n- if len(labels) != len(set(labels)):\\\\n+ if len(labels) != len(set(label.lower() f"
+  },
+  {
+   "i": 102,
+   "frac": 0.411,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-58c39393-0eaf-4841-8537-6fa2d1626860\", \"turn_id\": \"019f8f86-9553-7f60-bd42-d15068ba761c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 104,
+   "frac": 0.419,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Implementing nested scope resolution and duplicate validation**"
+  },
+  {
+   "i": 106,
+   "frac": 0.427,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refactoring variable name collection and validation** **Implementing nested scope resolution and duplicate validation** **Adding root dependency circularity check**"
+  },
+  {
+   "i": 107,
+   "frac": 0.431,
+   "stage": "early",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n def _choice_parts(self, var: dict[str, Any]) -> tuple[list[Any], list[str]]:\\\\n@@\\\\n return values, labels\\\\n+\\\\n+ @classmetho"
+  },
+  {
+   "i": 108,
+   "frac": 0.435,
+   "stage": "early",
+   "cue": "resolved[",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-901122dd-dba5-42e3-8e9e-252ef9fbe11e\", \"turn_id\": \"019f8f86-9553-7f60-bd42-d15068ba761c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/cement/ext/ext_generate.p"
+  },
+  {
+   "i": 188,
+   "frac": 0.758,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/tests/ext/test_ext_generate.py\\\\n@@\\\\n def test_generate_features_missing_name(tmp):\\\\n@@\\\\n- with raises(ValueError, match='Required feature config key missing:"
+  },
+  {
+   "i": 189,
+   "frac": 0.762,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"exec-f1207162-3303-46ff-b677-d595ef3866e3\", \"turn_id\": \"019f8f86-9553-7f60-bd42-d15068ba761c\", \"stdout\": \"Success. Updated the following files:\\nM /workspace/cement/tests/ext/test_ext_genera"
+  },
+  {
+   "i": 243,
+   "frac": 0.98,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\\\n@@\\\\n for index, rule in enumerate(extend):\\\\n context = f\\\\\\\"Variable '{name}' extend rule {index + 1}\\\\\\\"\\\\n if not isinstance(rul"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-redis-client-unblock__dHotHQY",
+ "task": "redis-client-unblock",
+ "model": "claude-opus-4-8",
+ "effort": "medium",
+ "n_items": 30,
+ "n_edits": 3,
+ "first_edit": 8,
+ "last_edit": 14,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 7,
+   "frac": 0.233,
+   "stage": "plan",
+   "cue": "lookupclientbyid",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"lookupClientByID\\\\|by_id\\\\|client_by\\\\|getClientById\\\\|client->id ==\\\\|->id == id\\\" src/*.c\", \"description\": \"Find client lookup by id\"}"
+  },
+  {
+   "i": 29,
+   "frac": 0.967,
+   "stage": "final",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "The test suite ran to completion. Two tests failed, both in `unit/bitfield.tcl`: - `BITFIELD overflow detection fuzzing` - `BITFIELD overflow wrap fuzzing` These are pre-existing failures unrelated to my change. They exercise signed 64-bit "
+  }
+ ]
+}

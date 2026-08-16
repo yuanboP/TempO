@@ -1,0 +1,38 @@
+{
+ "trial": "perfprep-crystal-pg-codec-lookup__UdiCMrY",
+ "task": "crystal-pg-codec-lookup",
+ "model": "claude-sonnet-5",
+ "effort": "high",
+ "n_items": 40,
+ "n_edits": 2,
+ "first_edit": 28,
+ "last_edit": 30,
+ "n_hits": 3,
+ "n_shown": 3,
+ "hits": [
+  {
+   "i": 1,
+   "frac": 0.025,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"find /workspace/crystal/graphile-build/graphile-build-pg/src -type f | xargs grep -l \\\"getPgCodec\\\\|pgCodecMetaLookup\\\\|serviceName\\\" | head -50\"}"
+  },
+  {
+   "i": 2,
+   "frac": 0.05,
+   "stage": "plan",
+   "cue": "pgcodecmetalookup",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"getPgCodec\\\\|pgCodecMetaLookup\\\\|allPgCodecs\\\\|serviceName\\\" /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\"}"
+  },
+  {
+   "i": 14,
+   "frac": 0.35,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "Now let's check where `getCodecFromType`'s main lookup logic checks `serviceName` for built-in types (where serviceName could become null for built-ins). Let's check around line 440-570 for built-in handling and how `serviceName` maps to nu"
+  }
+ ]
+}

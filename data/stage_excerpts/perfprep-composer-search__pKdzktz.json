@@ -1,0 +1,142 @@
+{
+ "trial": "perfprep-composer-search__pKdzktz",
+ "task": "composer-search",
+ "model": "gpt-5.6-sol",
+ "effort": "xhigh",
+ "n_items": 237,
+ "n_edits": 7,
+ "first_edit": 124,
+ "last_edit": 201,
+ "n_hits": 16,
+ "n_shown": 16,
+ "hits": [
+  {
+   "i": 85,
+   "frac": 0.359,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Inspecting cache class constructor**"
+  },
+  {
+   "i": 87,
+   "frac": 0.367,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,140p' src/Composer/Repository/ComposerRepository.php; rg -n \\\\\\\"function getAge|function read|function write|isReadOnly\\\\\\\" src/Composer/Cache.php | sed -n '1,120p'; sed -n '"
+  },
+  {
+   "i": 90,
+   "frac": 0.38,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"getAge\\\\\\\" src/Composer/Cache.php src | head -30; sed -n '50,95p' src/Composer/Cache.php; sed -n '440,520p' src/Composer/Repository/ComposerRepository.php; sed -n '580,700p' "
+  },
+  {
+   "i": 91,
+   "frac": 0.384,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Implementing getVendorNames without caching**"
+  },
+  {
+   "i": 93,
+   "frac": 0.392,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Implementing getVendorNames without caching** **Verifying query encoding and search modes**"
+  },
+  {
+   "i": 109,
+   "frac": 0.46,
+   "stage": "plan",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"task_tmp_dir=$(mktemp -d); ln -s /usr/local/bin/composer \\\\\\\"$task_tmp_dir/composer.phar\\\\\\\"; php -r 'echo file_get_contents(\\\\\\\"phar://\\\\\\\".$argv[1].\\\\\\\"/src/Composer/Repository/Compo"
+  },
+  {
+   "i": 112,
+   "frac": 0.473,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Designing vendor deduplication and caching strategy**"
+  },
+  {
+   "i": 113,
+   "frac": 0.477,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Evaluating deduplication for vendor names** **Planning unique vendor filtering for composite search** **Designing vendor deduplication and caching strategy**"
+  },
+  {
+   "i": 154,
+   "frac": 0.65,
+   "stage": "mid",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '70,130p' composer.json; vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no src/Composer/Command/SearchCommand.php src/Composer/Repository/RepositoryInterface.php src"
+  },
+  {
+   "i": 164,
+   "frac": 0.692,
+   "stage": "mid",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Verifying URL encoding impact on queries and cache**"
+  },
+  {
+   "i": 165,
+   "frac": 0.696,
+   "stage": "mid",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Planning URL encoding for search queries** **Verifying URL encoding impact on queries and cache**"
+  },
+  {
+   "i": 177,
+   "frac": 0.747,
+   "stage": "late",
+   "cue": "efficient",
+   "kind": "cost-word",
+   "text": "**Planning efficient test run and file validation**"
+  },
+  {
+   "i": 193,
+   "frac": 0.814,
+   "stage": "late",
+   "cue": "duplicates",
+   "kind": "cost-word",
+   "text": "**Assessing vendor extraction and duplicates**"
+  },
+  {
+   "i": 216,
+   "frac": 0.911,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"ls -l --time-style=long-iso .phpunit.result.cache; find . -type f -newermt '2026-07-26 00:00:00' -not -path './vendor/*' -printf '%TY-%Tm-%Td %TH:%TM:%TS %p\\\\\\\\n' | sort | sed -n '1,16"
+  },
+  {
+   "i": 217,
+   "frac": 0.916,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Verifying cache file tracking and ignore status**"
+  },
+  {
+   "i": 219,
+   "frac": 0.924,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"phpunit|cache\\\\\\\" .gitignore .gitattributes; sed -n '1,100p' .gitignore; head -c 300 .phpunit.result.cache\\\",\\\"workdir\\\":\\\"/app/composer\\\",\\\"yield_time_ms\\\":10000,\\\"max_outpu"
+  }
+ ]
+}

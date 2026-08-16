@@ -1,0 +1,30 @@
+{
+ "trial": "perfprep-cement-file-log__XQzsPtH",
+ "task": "cement-file-log",
+ "model": "gpt-5.6-sol",
+ "effort": "ultra",
+ "n_items": 51,
+ "n_edits": 4,
+ "first_edit": 25,
+ "last_edit": 45,
+ "n_hits": 2,
+ "n_shown": 2,
+ "hits": [
+  {
+   "i": 9,
+   "frac": 0.176,
+   "stage": "plan",
+   "cue": "filehandler",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"handlers = \\\\[\\\\]|removeHandler|close\\\\(\\\\)|logging.shutdown|FileHandler|StreamHandler\\\" tests cement | sed -n '1,260p'\""
+  },
+  {
+   "i": 20,
+   "frac": 0.392,
+   "stage": "plan",
+   "cue": "idempotency",
+   "kind": "cost-word",
+   "text": "The key constraint is clear: the new variable will select a destination only; it won\u2019t participate in `logging_is_enabled`. I\u2019m preserving the current stderr handler and its format, and I\u2019m accounting for `MinimalLogger`\u2019s shared-backend id"
+  }
+ ]
+}

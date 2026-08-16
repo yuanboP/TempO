@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__PEP4Ug9",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "message",
+  "item": 24,
+  "confidence": "high",
+  "evidence": "every parent render treats any scoped slot as a reason to force-update the child... stable slots can be skipped"
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uyERBQg",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "message",
+  "item": 35,
+  "confidence": "low",
+  "evidence": "The current code force-updates any child that has ever received scoped slots. I\u2019m tightening that decision using compiler metadata for stable slots"
+ },
+ {
+  "trial": "perfprep-cement-file-log__GKtAJMQ",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "command",
+  "item": 8,
+  "confidence": "high",
+  "evidence": "rg -n \"logging\\.basicConfig|FileHandler|StreamHandler|logger|log_file|CEMENT_.*LOG\" cement tests docs"
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__JVh4SBs",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "plan",
+  "channel": "message",
+  "item": 56,
+  "confidence": "high",
+  "evidence": "one lazy, memoized pass over `variables`, with prerequisite resolution before prompting"
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__uKf83CH",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-composer-search__di9kHn8",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 85,
+  "confidence": "high",
+  "evidence": "Assessing package name retrieval and caching"
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__Cm23CxF",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-opus-4-8",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ }
+]

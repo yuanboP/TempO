@@ -1,0 +1,182 @@
+{
+ "trial": "perfprep-lodash-by-iteratee__Z4wphZJ",
+ "task": "lodash-by-iteratee",
+ "model": "gpt-5.6-sol",
+ "effort": "medium",
+ "n_items": 148,
+ "n_edits": 6,
+ "first_edit": 54,
+ "last_edit": 129,
+ "n_hits": 21,
+ "n_shown": 21,
+ "hits": [
+  {
+   "i": 4,
+   "frac": 0.027,
+   "stage": "plan",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Work in `/root/lodash`. Add iteratee-aware variants of `difference`, `intersection`, `pullAll`, `union`, and `xor`: `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. Each new method must: - accept either a function or a"
+  },
+  {
+   "i": 53,
+   "frac": 0.358,
+   "stage": "plan",
+   "cue": "baseindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n- * @param {Array} values The values to exclude.\\n+ * @param {Array} values The values to exclude.\\n+ * @param {Function} [iteratee] The function invoked per iteration."
+  },
+  {
+   "i": 55,
+   "frac": 0.372,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate detection with iteratee and cache**"
+  },
+  {
+   "i": 56,
+   "frac": 0.378,
+   "stage": "early",
+   "cue": "optimizing",
+   "kind": "cost-word",
+   "text": "**Optimizing seen cache initialization and flattening logic**"
+  },
+  {
+   "i": 58,
+   "frac": 0.392,
+   "stage": "early",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Refining duplicate detection with iteratee and cache** **Optimizing seen cache initialization and flattening logic** **Verifying array-like and iteratee consistency**"
+  },
+  {
+   "i": 61,
+   "frac": 0.412,
+   "stage": "early",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n array = arrays[0];\\n var index = -1,\\n length = array ? array.length : 0,\\n- seen = caches[0];\\n+ seen = caches[0] || (iteratee ? [] : result);\\n@@\\n- if (seen) {\\n+ i"
+  },
+  {
+   "i": 62,
+   "frac": 0.419,
+   "stage": "early",
+   "cue": "caches",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_KaBaombSVuuY9WHKIV4A6LfM\", \"turn_id\": \"019f8f86-5abc-7333-9246-a4c9a4b7a62f\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 64,
+   "frac": 0.432,
+   "stage": "early",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "**Refactoring cache membership checks**"
+  },
+  {
+   "i": 66,
+   "frac": 0.446,
+   "stage": "early",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var index = -1,\\n length = array ? array.length : 0,\\n- seen = caches[0] || (iteratee ? [] : result);\\n+ seenCache = caches[0],\\n+ seen = seenCache || (iteratee ? [] :"
+  },
+  {
+   "i": 67,
+   "frac": 0.453,
+   "stage": "early",
+   "cue": "cacheindexof",
+   "kind": "mechanism",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_MUmVxh2gsFzLhnuevjGogMUG\", \"turn_id\": \"019f8f86-5abc-7333-9246-a4c9a4b7a62f\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 70,
+   "frac": 0.473,
+   "stage": "early",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "The first focused run caught a small-cache path in `intersectionBy` accidentally using the large-array cache accessor. I\u2019ve corrected that branch; lint was already clean, and I\u2019m now rerunning behavior checks before the full suite."
+  },
+  {
+   "i": 92,
+   "frac": 0.622,
+   "stage": "mid",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Verifying caching and array uniqueness logic**"
+  },
+  {
+   "i": 94,
+   "frac": 0.635,
+   "stage": "mid",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Verifying caching and array uniqueness logic** **Implementing isIterateeArray helper**"
+  },
+  {
+   "i": 95,
+   "frac": 0.642,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n var differenceBy = restParam(function(array, values) {\\n var iteratee = last(values);\\n- if (isArrayLikeObject(iteratee)) {\\n+ if (isIterateeArray(iteratee, [array])) "
+  },
+  {
+   "i": 96,
+   "frac": 0.649,
+   "stage": "mid",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_36OOxjnQXVSpayCwWUsvIvzN\", \"turn_id\": \"019f8f86-5abc-7333-9246-a4c9a4b7a62f\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\nM /root/lodash/lodash.js\\n\", \"s"
+  },
+  {
+   "i": 114,
+   "frac": 0.77,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing intersectionBy duplicate behavior**"
+  },
+  {
+   "i": 116,
+   "frac": 0.784,
+   "stage": "late",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "**Assessing intersectionBy duplicate behavior** **Verifying collection method argument handling**"
+  },
+  {
+   "i": 128,
+   "frac": 0.865,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /root/lodash/lodash.js\\n@@\\n while (++index < length) {\\n- if (isObjectLike(array[index])) {\\n+ if (isObjectLike(array[index]) && hasIn(array[index], value[0])) {\\n return true;\\n }\\n*** End Patch"
+  },
+  {
+   "i": 129,
+   "frac": 0.872,
+   "stage": "late",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "<<WRITE>> {\"type\": \"patch_apply_end\", \"call_id\": \"call_kCW02xtuxHp7XqHYRsqFJ4pL\", \"turn_id\": \"019f8f86-5abc-7333-9246-a4c9a4b7a62f\", \"stdout\": \"Success. Updated the following files:\\nM /root/lodash/lodash.js\\n\", \"stderr\": \"\", \"success\": tru"
+  },
+  {
+   "i": 139,
+   "frac": 0.939,
+   "stage": "final",
+   "cue": "cache",
+   "kind": "cost-word",
+   "text": "Focused edge cases now also cover large-array cache paths, reference preservation, duplicate elimination, shared nested-array values, `arguments`, typed arrays, and all requested mutation semantics. The remaining step is one final full-suit"
+  },
+  {
+   "i": 146,
+   "frac": 0.986,
+   "stage": "final",
+   "cue": "duplicate",
+   "kind": "cost-word",
+   "text": "Implemented in [lodash.js](/root/lodash/lodash.js:2130): - Added `differenceBy`, `intersectionBy`, `pullAllBy`, `unionBy`, and `xorBy`. - Supports functions and Lodash iteratee shorthands. - Preserves original elements, ordering, and duplic"
+  }
+ ]
+}

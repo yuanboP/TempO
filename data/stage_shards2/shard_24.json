@@ -1,0 +1,299 @@
+[
+ {
+  "trial": "perfprep-composer-search__e87sF6a",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "high",
+  "n_items": 220,
+  "n_edits": 7,
+  "first_edit": 63,
+  "last_edit": 200,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.073,
+    "stage": "plan",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "The current API has two search modes (`SEARCH_FULLTEXT` and `SEARCH_NAME`) and returns package-shaped rows. Vendor-only needs a third mode with a distinct `{name}` result shape, plus de-duplication at the composite boundary so the CLI canno"
+   },
+   {
+    "i": 168,
+    "frac": 0.764,
+    "stage": "late",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "All focused tests now pass, including remote repository vendor de-duplication, regex preservation for API callers, literal full-text fallback behavior, CLI escaping, option conflict handling, and URL-safe literal queries. I\u2019m doing the full"
+   },
+   {
+    "i": 175,
+    "frac": 0.795,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Reviewing environment and cache modifications**"
+   },
+   {
+    "i": 178,
+    "frac": 0.809,
+    "stage": "late",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Reviewing environment and cache modifications** **Validating PHP 5.3 compatibility and CLI search behavior** **Correcting query escaping in search commands**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__n4UzWBz",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 85,
+  "n_edits": 6,
+  "first_edit": 29,
+  "last_edit": 72,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__2wGJtDt",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 92,
+  "n_edits": 2,
+  "first_edit": 64,
+  "last_edit": 76,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 11,
+    "frac": 0.12,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|getCodecFrom(Type|Class)|codecBy(Type|Class)IdByDatabaseName|databaseName|serviceName\\\" src --glob '*.{ts,tsx}'\""
+   },
+   {
+    "i": 26,
+    "frac": 0.283,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecs|allPgCodecs|pgCodecMetaLookup\\\" graphile-build/graphile-build-pg/__tests__ graphile-build/graphile-build-pg --glob '*test*' --glob '\"'!**/dist/**'\"' | head -250\""
+   },
+   {
+    "i": 38,
+    "frac": 0.413,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The helper belongs in `PgCodecsPlugin`\u2019s schema build hook, alongside `allPgCodecs`. I\u2019m checking the codec metadata shape and build lifecycle now so the lookup only uses already-discovered codecs and does not alter gather-time discovery."
+   },
+   {
+    "i": 42,
+    "frac": 0.457,
+    "stage": "plan",
+    "cue": "pgcodecmetalookup",
+    "kind": "mechanism",
+    "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"pgCodecMetaLookup|allPgCodecs|build\\\\.pgCodecs|schema\\\\.hooks\\\\.build\\\" graphile-build --glob '*.test.*' --glob '\"'!**/dist/**'\"' | head -250\""
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__GrWEggq",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 89,
+  "n_edits": 2,
+  "first_edit": 46,
+  "last_edit": 57,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 1,
+    "frac": 0.011,
+    "stage": "plan",
+    "cue": "performing",
+    "kind": "cost-word",
+    "text": "<recommended_plugins> Here is a list of plugins that are available but not installed. - Atlassian Rovo (atlassian-rovo@openai-curated-remote) - Box (box@openai-curated-remote) - Figma (figma@openai-curated-remote) - GitHub (github@openai-cu"
+   },
+   {
+    "i": 32,
+    "frac": 0.36,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The relevant implementation is `PgBasicsPlugin`, while codec discovery separately builds `build.allPgCodecs` from the registry and reachable nested codecs. I\u2019m checking hook ordering and metadata shape so the lookup does not alter discovery"
+   },
+   {
+    "i": 39,
+    "frac": 0.438,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Implementing PgCodec lookup logic**"
+   },
+   {
+    "i": 40,
+    "frac": 0.449,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Defining typed PgCodec helper function** **Implementing PgCodec lookup logic**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__ZqiUbTp",
+  "task": "crystal-pg-codec-lookup",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "n_items": 33,
+  "n_edits": 3,
+  "first_edit": 22,
+  "last_edit": 27,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 14,
+    "frac": 0.424,
+    "stage": "plan",
+    "cue": "codecbyclassidbydatabasename",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"ByDatabaseName\\\\|byDatabaseName\\\" --include=*.ts --include=*.md graphile-build postgraphile grafast --exclude-dir=node_modules --exclude-dir=dist | grep -v \\\"codecByTypeIdByDatabaseName\\\\|codecByClassId"
+   },
+   {
+    "i": 23,
+    "frac": 0.697,
+    "stage": "early",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts\", \"old_string\": \" knownResourceByName.set(resource.name, resource);\\n }\\n }\\n\\n return build;\", \"new_strin"
+   },
+   {
+    "i": 32,
+    "frac": 0.97,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Added the helper in `graphile-build-pg`. **`graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts`** - Declared `getPgCodecByDatabaseName(serviceName, schemaName, typeName): PgCodec` on `GraphileBuild.Build` (alongside the existing"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__iAUSyeo",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 100,
+  "n_edits": 4,
+  "first_edit": 59,
+  "last_edit": 88,
+  "n_hits": 7,
+  "n_shown": 7,
+  "hits": [
+   {
+    "i": 34,
+    "frac": 0.34,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Reviewing introspection helper caching**"
+   },
+   {
+    "i": 42,
+    "frac": 0.42,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I found the existing registry-wide `build.allPgCodecs` set, which already contains the discovered codecs and their PostgreSQL metadata. I\u2019m going to base the lookup on that set so discovery and gather-time caching remain unchanged, while ma"
+   },
+   {
+    "i": 57,
+    "frac": 0.57,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Examining schema hook usage and plugin ordering** **Analyzing plugin hook order and codec availability** **Planning build-time Map cache for helper**"
+   },
+   {
+    "i": 64,
+    "frac": 0.64,
+    "stage": "early",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The helper is now attached to the build object with a `PgCodec` return type. Its lookup uses the complete codec set, requires PostgreSQL metadata, applies `serviceName ?? \"main\"`, and reports the requested `service/schema.type` when absent."
+   },
+   {
+    "i": 80,
+    "frac": 0.8,
+    "stage": "late",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "**Evaluating helper implementation timing during build phase** **Confirming codec lookup via build.pgCodecs** **Verifying allPgCodecs recursive construction**"
+   },
+   {
+    "i": 91,
+    "frac": 0.91,
+    "stage": "final",
+    "cue": "indexing",
+    "kind": "cost-word",
+    "text": "**Analyzing PgCodecsPlugin codec indexing** **Planning clearer codec error messaging**"
+   },
+   {
+    "i": 99,
+    "frac": 0.99,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "Implemented `build.getPgCodecByDatabaseName` with: - Typed `PgCodec` return type - `main` fallback for missing service metadata - Clear missing-type error - Lookup across discovered codecs Verified with: - `yarn workspace graphile-build-pg "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__5YTb4Ut",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 76,
+  "n_edits": 3,
+  "first_edit": 30,
+  "last_edit": 62,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.132,
+    "stage": "plan",
+    "cue": "inmemorytable",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '300,470p' ibis/expr/api.py && rg -n \\\\\\\"class InMemoryTable|InMemoryTable\\\\\\\" ibis/expr ibis/backends | head -100 && sed -n '1650,1710p' ibis/backends/duckdb/__init__.py && sed"
+   },
+   {
+    "i": 29,
+    "frac": 0.382,
+    "stage": "plan",
+    "cue": "register(",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/ibis/ibis/expr/schema.py\\\\n@@\\\\n @infer.register(\\\\\\\"pyarrow.Table\\\\\\\")\\\\n def infer_pyarrow_table(table):\\\\n from ibis.formats.pyarrow import PyArrowSchema\\\\n \\\\n return Py"
+   },
+   {
+    "i": 74,
+    "frac": 0.974,
+    "stage": "final",
+    "cue": "materialize",
+    "kind": "cost-word",
+    "text": "Implemented `pyarrow.dataset.Dataset` support in `ibis.memtable`. - Infers the Ibis schema from `dataset.schema`. - Uses a dataset-specific proxy. - DuckDB registers the original dataset directly, enabling filters and aggregations. - Other "
+   }
+  ]
+ }
+]

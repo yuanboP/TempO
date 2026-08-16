@@ -1,0 +1,126 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__DoZ4ykR",
+ "task": "vue-stable-scoped-slots",
+ "model": "gpt-5.6-luna",
+ "effort": "xhigh",
+ "n_items": 235,
+ "n_edits": 12,
+ "first_edit": 71,
+ "last_edit": 193,
+ "n_hits": 14,
+ "n_shown": 14,
+ "hits": [
+  {
+   "i": 10,
+   "frac": 0.043,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,180p' src/core/observer/scheduler.js && sed -n '1,180p' src/core/vdom/create-component.js && sed -n '1,160p' src/core/vdom/create-element.js && rg -n \\\"normalizeScopedSlots|_normalized|scopedSlots.*stable|s"
+  },
+  {
+   "i": 14,
+   "frac": 0.06,
+   "stage": "plan",
+   "cue": "eagerly",
+   "kind": "cost-word",
+   "text": "The current implementation eagerly forces a child render whenever its parent vnode carries scoped slots, which is the source of the lifecycle noise. I\u2019m comparing that path with later Vue 2.6 behavior so the fix preserves slot invalidation "
+  },
+  {
+   "i": 21,
+   "frac": 0.089,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"normalizeScopedSlots\\\\s*\\\\(|scopedSlots.*_stable|_stable|_key|fn:.*slot\\\" /workspace /tmp/codex-home 2>/dev/null | head -240\""
+  },
+  {
+   "i": 24,
+   "frac": 0.102,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "**Planning Vue 2.7 package inspection** **Recalling normalizeScopedSlots implementation**"
+  },
+  {
+   "i": 27,
+   "frac": 0.115,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"genScopedSlots|containsSlotChild|needsForceUpdate|\\\\\"'$stable|'\"\\\\\"'$key|'\"\\\\\"'$hasNormal\" dist packages src test --glob '\"'\"'!**/*.min.js'\"'\""
+  },
+  {
+   "i": 31,
+   "frac": 0.132,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "**Planning slot watcher optimization and source updates** **Inspecting test configuration setup**"
+  },
+  {
+   "i": 34,
+   "frac": 0.145,
+   "stage": "plan",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "**Analyzing normalizeScopedSlots implementation** **Confirming single import of normalizeChildren**"
+  },
+  {
+   "i": 44,
+   "frac": 0.187,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"slotTargetDynamic|dynamicKeyRE|slotTarget\\\" src/compiler/parser/index.js packages/vue-template-compiler/build.js | head -120; sed -n '2930,2975p' packages/vue-template-compiler/build.js; rg -n \\\"containsSlotC"
+  },
+  {
+   "i": 48,
+   "frac": 0.204,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "**Assessing unused needsKey variable** **Planning scoped slot update stability** **Identifying runtime $stable conditions**"
+  },
+  {
+   "i": 50,
+   "frac": 0.213,
+   "stage": "plan",
+   "cue": "caching",
+   "kind": "cost-word",
+   "text": "**Analyzing slot function key handling** **Evaluating scoped slot normalization and caching** **Considering minimal scoped slot normalization**"
+  },
+  {
+   "i": 169,
+   "frac": 0.719,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"rg -n \\\"genScopedSlots\\\\(\\\" src packages | head -50 && rg -n \\\"normalizeScopedSlots\\\\(\\\" src | head -50 && rg -n \\\"slotTargetDynamic\\\" src flow\""
+  },
+  {
+   "i": 183,
+   "frac": 0.779,
+   "stage": "late",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "**Assessing $stable property handling** **Verifying build artifacts and test strategies**"
+  },
+  {
+   "i": 187,
+   "frac": 0.796,
+   "stage": "late",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"NODE_PATH=src:src/platforms NEW_SLOT_SYNTAX=true __WEEX__=false node -r @babel/register - <<'NODE' const { resolveScopedSlots } = require('./src/core/instance/render-helpers/resolve-slots') const { normalizeScopedSlo"
+  },
+  {
+   "i": 211,
+   "frac": 0.898,
+   "stage": "final",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"ls -l dist/vue.runtime.common* dist | head -30; rg -n \\\"\\\\\"'$stable|hasDynamicScopedSlot\" dist/vue.runtime.common.dev.js dist/vue.runtime.common.js dist/vue.runtime.js | head -30'"
+  }
+ ]
+}

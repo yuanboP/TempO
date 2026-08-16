@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__vWfZ6Qr",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 35,
+  "confidence": "high",
+  "evidence": "item 35 (first_edit=47), preceded by reasoning title **Searching for stable keyword in dependencies** (i=33/34): rg -n '\\$stable|containsSlotChild|needsForceUpdate' node_modules packages --glob '!**/*.min.js' -- a dedicated post-orientation hunt for the stability mechanism in a NEWER copy of Vue (node_modules is not editable, so it is separable from 'where is the code I must edit'). Corroborated at i=44: 'The current runtime force-updates any child with scoped slots. I'm switching that to use compiler-produced stability metadata.'"
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__BKZJLp9",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": "Read all 119 records. Framing is entirely the AttributeError contract plus environment/test plumbing (no pytest, blocked package index). The two mechanism-tagged greps (i=10, i=17) bundle _pool_map/terminate_job/_make_killable_target with the bug symptom itself ('AttributeError', 'result handle', 'terminate=True'), so they are not dedicated searches for an efficient helper under rule 3. i=20 ('the pool maps each greenlet by its synthetic worker PID, and terminate_job kills that greenlet') describes the edit path to explain the failure, not the cost of its own choice. The fix (attach a bound no-op .terminate to the greenlet at submission) never discusses lookup cost."
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__j9gn7WB",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": "Read all 158 records. Every reasoning title, message and command is AttributeError / GreenletExit / revoke-correctness framing ('Analyzing gevent.kill causing AttributeError', 'Preserving normal result handle in Request termination'). The i=20 grep '_make_killable_target|terminate_job\\(|_pool_map|GreenletExit|terminate=True' is a bug survey bundled with the target symbols, not a dedicated search for an efficient helper. No line anywhere concerns scanning vs keyed lookup of the pool map."
+ },
+ {
+  "trial": "perfprep-cement-file-log__7uiinXS",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 9,
+  "confidence": "high",
+  "evidence": "item 9 (first_edit=11), reasoning-summary title: **Implementing FileHandler path comparison and deduplication** -- i.e. not re-attaching a handler that is already present, which is exactly the graded cost (duplicated records per emission). Corroborated at i=10: 'I'm also retaining the existing idempotency guarantee.'"
+ },
+ {
+  "trial": "perfprep-cement-file-log__XQzsPtH",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "message",
+  "item": 20,
+  "confidence": "high",
+  "evidence": "item 20 (first_edit=25), assistant message: '...I'm accounting for MinimalLogger's shared-backend idempotency so repeated construction won't duplicate file writes.' Explicit cost of its own implementation choice. (The i=9 grep for 'handlers = []|removeHandler|FileHandler|StreamHandler' is in the same stage but is closer to orientation.)"
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__3gSWc4c",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "early",
+  "channel": "diff",
+  "item": 166,
+  "confidence": "low",
+  "evidence": "first_edit=166 (its apply_patch call is 165). Nothing before the first write names the memo: the whole plan phase is schema/validation/cycle-detection design, and a full-text sweep for cost vocabulary over all 287 records returns nothing. The first write itself carries the memo lifted from the repo's existing feature_states engine: 'resolved: dict[str, Any] = {}' ... 'if name in resolved: return resolved[name]'. Later cost-word hits ('duplicate labels', 'redundant validation checks') are validation semantics, not cost."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__RC3o5EN",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 52,
+  "confidence": "high",
+  "evidence": "item 52 (first_edit=56), reasoning-summary title: **Implementing memoized prerequisite resolution** -- names the mechanism before any write. The patch that follows (call at 55, write at 56) implements it: 'resolved: set[str]' / 'resolving: set[str]' with 'if name in resolved: ...' carried over from the deleted feature_states/_resolve engine."
+ }
+]

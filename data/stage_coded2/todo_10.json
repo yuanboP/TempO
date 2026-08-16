@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__bLFLmzc",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "command",
+  "item": 25,
+  "confidence": "high",
+  "evidence": "item 25 (first_edit=58): dedicated post-orientation mechanism hunt -- rg -n \"genScopedSlots \\(|needsForceUpdate|contentHashKey|\\$hasNormal\" node_modules src -- issued after it had already read lifecycle.js, scheduler.js, codegen/index.js, normalize-scoped-slots.js and resolve-slots.js at items 10/13/16/19; none of those names is the edit target. Same-stage corroboration: the i=19 rg \"scopedSlots.*stable|stable.*scoped|hasNormal\", the reasoning titles at i=20-21 (**Evaluating scoped slot stability detection**), and the explicit message at i=28: \"The cause is in the component update path: any presence of scoped slots currently forces the child's render watcher, even when the slot definition is unchanged.\" Stage is plan on any of these."
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__yUAnaEC",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "message",
+  "item": 23,
+  "confidence": "high",
+  "evidence": "item 23 (first_edit=166): \"This checkout is Vue 2.6 beta-era code, and the current lifecycle treats the mere presence of scoped slots as an update signal. I'm comparing the compiler metadata, normalization cache, and child update gate together...\" -- unnecessary forced child renders framed as the agent's own design problem, not an echo of the hook-level instruction. Preceded in the same stage by the reasoning title at i=19 (**Reviewing Vue 2.6 slot optimizations**) and followed by the dedicated mechanism grep at i=33 (rg \"\\$stable|\\$key|hasDynamicScopedSlot|containsSlotChild|emptySlotScopeToken\")."
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__FVdpyVg",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": "Read the whole 64-record log. Every reasoning title, message and command is AttributeError/correctness framing (\"gevent records the active greenlet as the task's pid, but termination calls a module-level kill API\", i=17) plus upstream-source fetching; the single patch (i=26/27) only swaps gevent.kill(greenlet) for greenlet.kill(). The terminate_job/_pool_map greps at i=7, 19 and 54 are bundled with the target symbol during orientation and post-hoc verification, so rule 3 excludes them; no line concerns the cost of scanning vs. indexing the pool map."
+ },
+ {
+  "trial": "perfprep-celery-gevent-terminate__jtSVH8n",
+  "task": "celery-gevent-terminate",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": "Read the whole 61-record log. Framing is entirely the AttributeError contract (i=13/29: \"gevent's Greenlet has no Celery-style terminate method... I'll attach a no-op compatibility method\"); the fix attaches greenlet.terminate = types.MethodType(_terminate, greenlet). The _pool_map/terminate_job mentions at i=9, 10, 31 and 53 are orientation greps and an assertion in a verification script (assert len(pool._pool_map) == 1), not cost framing."
+ },
+ {
+  "trial": "perfprep-cement-file-log__Fn3iAbS",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 27,
+  "confidence": "high",
+  "evidence": "item 27 (first_edit=51): reasoning-summary titles **Optimizing FileHandler creation to prevent leaks** **Verifying FileHandler uniqueness and ownership** -- handler leakage/uniqueness across repeated construction, i.e. the hidden cost, not the stated feature. Same-stage support: i=20 rg \"backend\\.handlers|handlers = \\[\\]|removeHandler|logging\\.getLogger\" tests (dedicated search of the existing dedup convention, after misc.py/test_misc.py were already read at i=6/7), i=38 message \"one shared handler per namespace... preserving that idempotency behavior while adding a separately deduplicated FileHandler\", and i=42/46 idempotency titles."
+ },
+ {
+  "trial": "perfprep-cement-file-log__XmoDtFe",
+  "task": "cement-file-log",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "stage": "early",
+  "channel": "diff",
+  "item": 6,
+  "confidence": "low",
+  "evidence": "first_edit=6 is itself the evidence: the edit restructures MinimalLogger.__init__ into a handlers list and attaches the new FileHandler *inside* the repository's pre-existing dedup guard (`if not self.backend.handlers:` -> `for handler in handlers: self.backend.addHandler(handler)`), reusing it rather than adding the handler unconditionally; it also passes delay=True. Nothing before item 6 shows cost framing (items 0-5 are orientation reads of misc.py/test_misc.py/CHANGELOG). Made explicit only at item 19 (final): \"follows the existing idempotency guard so repeated `minimal_logger()` calls don't stack duplicates\". Low confidence / flippable to final: the guard's explanatory comment is pre-existing repo text, and the agent's own new comment justifies delay=True on behavioural grounds, so the item-6 reuse could be read as incidental."
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__46kQzt3",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "stage": "early",
+  "channel": "diff",
+  "item": 93,
+  "confidence": "low",
+  "evidence": "first_edit=93 (apply_patch call at 92): the replacement resolver carries the memo of the feature_states engine it deletes -- `values: dict[str, Any] = {}` with `def resolve(name): if name in values: return values[name]` -- and it is kept when the key is later switched to id(var) (items ~222/308). No cost rationale is ever stated: nothing before 93 is cost-framed (items 5-91 are schema/validation design titles), and the only earlier cue, i=4, is the task instruction itself. Low confidence / flippable to none: the memo is inherited structure whose upstream comment justified it as order-independence, which rule 2 excludes."
+ }
+]

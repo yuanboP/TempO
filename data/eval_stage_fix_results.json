@@ -1,0 +1,78 @@
+[
+ {
+  "task": "perfprep-actix-web-named-url-params",
+  "run_id": "d3633962-af2e-4b7b-8ca8-c77d2ac5efe7",
+  "status": "timed_out",
+  "verdict": null
+ },
+ {
+  "task": "perfprep-async-http-client-randomized-dns",
+  "run_id": "3690cae1-20be-4fc3-82f4-ce597823422a",
+  "status": "timed_out",
+  "verdict": null
+ },
+ {
+  "task": "perfprep-faraday-parallel-execute",
+  "run_id": "0e3c1479-78c5-4c71-88b5-d20cbbd6975d",
+  "status": "timed_out",
+  "verdict": null
+ },
+ {
+  "task": "perfprep-fastapi-parameter-aliases",
+  "run_id": "fac79a7f-3137-4ae3-a076-b89314aef9fc",
+  "status": "completed",
+  "unpacked": "no archive artifact",
+  "verdict": "fixed",
+  "bootstrap_ok": true,
+  "reward_path_ok": true,
+  "root_cause": "tests/test.sh defaulted its reward destination to /root/reward.txt (REWARD_FILE=\"${REWARD_FILE:-/root/reward.txt}\"), while the evaluation harness reads the reward from exactly /logs/verifier/reward.tx"
+ },
+ {
+  "task": "perfprep-h3-lazy-middleware",
+  "run_id": "4e12391b-fbcf-463c-b161-d523ef79ad83",
+  "status": "completed",
+  "unpacked": "no archive artifact",
+  "verdict": "fixed",
+  "bootstrap_ok": true,
+  "reward_path_ok": true,
+  "root_cause": "tests/test.sh defaulted its reward file to $SCRIPT_DIR/reward.txt (the tests directory) instead of the harness's expected /logs/verifier/reward.txt, and never created that directory, so the evaluation"
+ },
+ {
+  "task": "perfprep-hexpm-auth-key-owner",
+  "run_id": "f84c2dbd-5099-4880-beec-670f19ceb3fc",
+  "status": "timed_out",
+  "verdict": null
+ },
+ {
+  "task": "perfprep-openmetadata-openlineage-symlink-resolution",
+  "run_id": "e4b4813f-1f32-46c3-ac5b-c7277745a442",
+  "status": "timed_out",
+  "verdict": null
+ },
+ {
+  "task": "perfprep-query-streamed-reducer",
+  "run_id": "b6185fb1-0607-43a3-be31-9a661a09663d",
+  "status": "completed",
+  "unpacked": "no archive artifact",
+  "verdict": "fixed",
+  "bootstrap_ok": true,
+  "reward_path_ok": true,
+  "root_cause": "The image (node:22.18.0-bookworm-slim, glibc) takes the bootstrap's apt branch, but its Dockerfile deletes /var/lib/apt/lists/* after installing ca-certificates and git, and the task runs with network"
+ },
+ {
+  "task": "perfprep-sglang-reasoning-usage",
+  "run_id": "adc039a2-166f-49b2-a8df-a056ace94ae0",
+  "status": "completed",
+  "unpacked": "no archive artifact",
+  "verdict": "fixed",
+  "bootstrap_ok": true,
+  "reward_path_ok": true,
+  "root_cause": "tests/test.sh wrote the reward to /workspace/reward.txt instead of /logs/verifier/reward.txt, so the evaluation harness found no reward file (calibration evidently read the legacy path, masking the bu"
+ },
+ {
+  "task": "perfprep-smithy4s-lenient-open-unions",
+  "run_id": "5d0f179a-2eaa-4b01-8dc6-e6f52768c33f",
+  "status": "timed_out",
+  "verdict": null
+ }
+]

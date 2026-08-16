@@ -1,0 +1,721 @@
+[
+ {
+  "trial": "perfprep-celery-gevent-terminate__utc6q6j",
+  "task": "celery-gevent-terminate",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 480,
+  "n_edits": 1,
+  "first_edit": 155,
+  "last_edit": 155,
+  "n_hits": 89,
+  "n_shown": 24,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.006,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEEC1ud89YYzzwo7A2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS2gIKiAEIEBgCKkBUqI1CtA0F7TF4P6aLW6ppUTQRbbLdlyAKnAt"
+   },
+   {
+    "i": 4,
+    "frac": 0.008,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEEC1ud89YYzzwo7A2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by looking at the gevent pool implementation in this Celery checkou"
+   },
+   {
+    "i": 5,
+    "frac": 0.01,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEEC1ud89YYzzwo7A2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01K9pycLEN9HxKD51z3P8k7g\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 6,
+    "frac": 0.013,
+    "stage": "plan",
+    "cue": "cache",
+    "text": "{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01K9pycLEN9HxKD51z3P8k7g\",\"type\":\"tool_result\",\"content\":\"1\\t\\\"\\\"\\\"Gevent execution pool.\\\"\\\"\\\"\\n2\\timport functools\\n3\\tfrom time import monotonic\\n4\\t\\n5\\tfrom kombu"
+   },
+   {
+    "i": 7,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEEC1ud89YYzzwo7A2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_013Y2f8dwo857oePw9LQ9gwH\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 19,
+    "frac": 0.04,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEhEhoe38as3dsP15y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISyRoKiAEIEBgCKkDQjIEF0zxSzGlcfDr5ZD73pFVEhCNxW9fe6SR"
+   },
+   {
+    "i": 20,
+    "frac": 0.042,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEhEhoe38as3dsP15y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now let me look at the base pool and how `terminate_job` is invoked from the w"
+   },
+   {
+    "i": 21,
+    "frac": 0.044,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEhEhoe38as3dsP15y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01K7qminp2ouehihczntsEVM\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 23,
+    "frac": 0.048,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzEhEhoe38as3dsP15y\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01HoCYwn3PczkrF4D4JvrTnN\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn \\"
+   },
+   {
+    "i": 36,
+    "frac": 0.075,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzG83UyvyfBW6HYT77K\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnSAKiAEIEBgCKkBOL17IVZVNgFufzCbsnQg1UWaohnJE+LnuBpe"
+   },
+   {
+    "i": 37,
+    "frac": 0.077,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzG83UyvyfBW6HYT77K\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Let me check the gevent pool tests and see how the eventlet pool handles the s"
+   },
+   {
+    "i": 38,
+    "frac": 0.079,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzG83UyvyfBW6HYT77K\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01L8pqndh28zWS7UAU8mDJ5W\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 158,
+    "frac": 0.329,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzWchZ7FT889eBeuHY7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIShgQKiAEIEBgCKkCnZoN9iN8WHt1KeDtaxLWFmefhKoJSUDu+s1q"
+   },
+   {
+    "i": 159,
+    "frac": 0.331,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzWchZ7FT889eBeuHY7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_014FXZja2P6fAXLZZUBFHkuB\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 161,
+    "frac": 0.335,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzWchZ7FT889eBeuHY7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01DzWk1Aqr9ati4qqxgRWDjt\",\"name\":\"Bash\",\"input\":{\"command\":\"pip list 2"
+   },
+   {
+    "i": 180,
+    "frac": 0.375,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzXDV54KHPsNSGosBmo\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuioKiAEIEBgCKkBUTNb8LMRXL6JzpQ4V4JKhdqbnsxvpSO0dOr9"
+   },
+   {
+    "i": 181,
+    "frac": 0.377,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzXDV54KHPsNSGosBmo\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISzAMKiQEIEBgCKkBYYz67ik3wLnk/JR410adtIDwjVD8JIUpa7WB"
+   },
+   {
+    "i": 182,
+    "frac": 0.379,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzXDV54KHPsNSGosBmo\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_019w2rM6TGV8Ht6L2xY77xA6\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -rn -"
+   },
+   {
+    "i": 310,
+    "frac": 0.646,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzZXrvq9CoFPwi7AfgA\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS8a4CCogBCBAYAipATCbgZ5lT1Y4eUDyo46Ejf6hEb7PFdUWNoYs"
+   },
+   {
+    "i": 311,
+    "frac": 0.648,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzZXrvq9CoFPwi7AfgA\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISzwQKiQEIEBgCKkAbdyF7Zr9r+HHExrcs7RWToaS1fQRCmnUlfnK"
+   },
+   {
+    "i": 312,
+    "frac": 0.65,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzZXrvq9CoFPwi7AfgA\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_017btn5VoyseXrVkueh9YpHP\",\"name\":\"Bash\",\"input\":{\"command\":\"python -m "
+   },
+   {
+    "i": 314,
+    "frac": 0.654,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzp4BhXkjH9DFXGGgKr\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuwIKiAEIEBgCKkBEpKSZBU5MA38uRxJvJPMAVbXa/syFn4YeUnc"
+   },
+   {
+    "i": 380,
+    "frac": 0.792,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzpKD68GabGp273v7V8\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnpUBCogBCBAYAipAjwkhApj59gyBmV1xFQMjL1p0wCqPUWykeF4"
+   },
+   {
+    "i": 381,
+    "frac": 0.794,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdPzpKD68GabGp273v7V8\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnAoKiQEIEBgCKkCHQhXzOkfxzjSwoCe4XrT0JLNMSPqc0M7E3sO"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__g5N3UYt",
+  "task": "cement-generate-vars",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 6416,
+  "n_edits": 15,
+  "first_edit": 278,
+  "last_edit": 1721,
+  "n_hits": 248,
+  "n_shown": 60,
+  "hits": [
+   {
+    "i": 22,
+    "frac": 0.003,
+    "stage": "plan",
+    "cue": "performs",
+    "text": " \"message\": \"# Typed variables for `ext.generate`\\n\\nUpdate Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `fe"
+   },
+   {
+    "i": 77,
+    "frac": 0.012,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 22118, "
+   },
+   {
+    "i": 79,
+    "frac": 0.012,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 18039, "
+   },
+   {
+    "i": 80,
+    "frac": 0.012,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 22118, "
+   },
+   {
+    "i": 86,
+    "frac": 0.013,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 152,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 40157, "
+   },
+   {
+    "i": 154,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 515, "
+   },
+   {
+    "i": 155,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 40157, "
+   },
+   {
+    "i": 161,
+    "frac": 0.025,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 228,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 40672, "
+   },
+   {
+    "i": 230,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1261, "
+   },
+   {
+    "i": 231,
+    "frac": 0.036,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 40672, "
+   },
+   {
+    "i": 303,
+    "frac": 0.047,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 41933, "
+   },
+   {
+    "i": 305,
+    "frac": 0.048,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 588, "
+   },
+   {
+    "i": 306,
+    "frac": 0.048,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 41933, "
+   },
+   {
+    "i": 312,
+    "frac": 0.049,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 378,
+    "frac": 0.059,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 42521, "
+   },
+   {
+    "i": 380,
+    "frac": 0.059,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 3156, "
+   },
+   {
+    "i": 381,
+    "frac": 0.059,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 42521, "
+   },
+   {
+    "i": 387,
+    "frac": 0.06,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 453,
+    "frac": 0.071,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 45677, "
+   },
+   {
+    "i": 455,
+    "frac": 0.071,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 794, "
+   },
+   {
+    "i": 456,
+    "frac": 0.071,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 45677, "
+   },
+   {
+    "i": 462,
+    "frac": 0.072,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 790,
+    "frac": 0.123,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 57299, "
+   },
+   {
+    "i": 792,
+    "frac": 0.123,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 10144, "
+   },
+   {
+    "i": 793,
+    "frac": 0.124,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 57299, "
+   },
+   {
+    "i": 799,
+    "frac": 0.125,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 865,
+    "frac": 0.135,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 67443, "
+   },
+   {
+    "i": 867,
+    "frac": 0.135,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 591, "
+   },
+   {
+    "i": 868,
+    "frac": 0.135,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 67443, "
+   },
+   {
+    "i": 874,
+    "frac": 0.136,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 940,
+    "frac": 0.147,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 68034, "
+   },
+   {
+    "i": 942,
+    "frac": 0.147,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 484, "
+   },
+   {
+    "i": 943,
+    "frac": 0.147,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 68034, "
+   },
+   {
+    "i": 949,
+    "frac": 0.148,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1242,
+    "frac": 0.194,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 79639, "
+   },
+   {
+    "i": 1244,
+    "frac": 0.194,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 7892, "
+   },
+   {
+    "i": 1245,
+    "frac": 0.194,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 79639, "
+   },
+   {
+    "i": 1251,
+    "frac": 0.195,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1317,
+    "frac": 0.205,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 87531, "
+   },
+   {
+    "i": 1319,
+    "frac": 0.206,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 293, "
+   },
+   {
+    "i": 1320,
+    "frac": 0.206,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 87531, "
+   },
+   {
+    "i": 1326,
+    "frac": 0.207,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1392,
+    "frac": 0.217,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 87824, "
+   },
+   {
+    "i": 1394,
+    "frac": 0.217,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 584, "
+   },
+   {
+    "i": 1395,
+    "frac": 0.217,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 87824, "
+   },
+   {
+    "i": 1401,
+    "frac": 0.218,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1731,
+    "frac": 0.27,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 100205, "
+   },
+   {
+    "i": 1733,
+    "frac": 0.27,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 7080, "
+   },
+   {
+    "i": 1734,
+    "frac": 0.27,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 100205, "
+   },
+   {
+    "i": 1740,
+    "frac": 0.271,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1806,
+    "frac": 0.281,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 107285, "
+   },
+   {
+    "i": 1808,
+    "frac": 0.282,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 10609, "
+   },
+   {
+    "i": 1809,
+    "frac": 0.282,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 107285, "
+   },
+   {
+    "i": 1815,
+    "frac": 0.283,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 1881,
+    "frac": 0.293,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 117894, "
+   },
+   {
+    "i": 1883,
+    "frac": 0.293,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 9745, "
+   },
+   {
+    "i": 1884,
+    "frac": 0.294,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 117894, "
+   },
+   {
+    "i": 1890,
+    "frac": 0.295,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-crystal-pg-codec-lookup__bmStLqZ",
+  "task": "crystal-pg-codec-lookup",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 54,
+  "n_edits": 5,
+  "first_edit": 10,
+  "last_edit": 45,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 25,
+    "frac": 0.463,
+    "stage": "mid",
+    "cue": "lookup",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_11\",\"type\":\"reasoning\",\"text\":\"**Planning typed codec lookup helper**\\n**Implementing closure-based codec assignment**\"}} "
+   },
+   {
+    "i": 39,
+    "frac": 0.722,
+    "stage": "late",
+    "cue": "allocation",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_21\",\"type\":\"reasoning\",\"text\":\"**Planning no-allocation optimization**\"}} "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__RYvSL2t",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 38,
+  "n_edits": 1,
+  "first_edit": 15,
+  "last_edit": 15,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-redis-client-unblock__eG3dhi7",
+  "task": "redis-client-unblock",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 167,
+  "n_edits": 7,
+  "first_edit": 59,
+  "last_edit": 97,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__YniFF53",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 124,
+  "n_edits": 3,
+  "first_edit": 57,
+  "last_edit": 98,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 41,
+    "frac": 0.331,
+    "stage": "plan",
+    "cue": "lookup",
+    "text": "The relevant path is `PythonDomain.resolve_xref`: annotation types are emitted as `py:class` references, while autodoc can register aliases under `py:data` (module-level generic aliases) or `py:attribute` (class-level aliases). I\u2019m checking"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__DoZ4ykR",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 323,
+  "n_edits": 11,
+  "first_edit": 8,
+  "last_edit": 302,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 37,
+    "frac": 0.115,
+    "stage": "early",
+    "cue": "cached",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_22\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '3800,3885p' dist/vue.runtime.js; sed -n '4680,4745p' dist/vue.runtime.js; sed -n '1,100p' src/core/instance/render-helpers/resolve"
+   },
+   {
+    "i": 73,
+    "frac": 0.226,
+    "stage": "early",
+    "cue": "caching",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_49\",\"type\":\"reasoning\",\"text\":\"**Analyzing slot function key handling**\\n**Evaluating scoped slot normalization and caching**\\n**Considering minimal scoped slot normalization**\"}} "
+   }
+  ]
+ }
+]

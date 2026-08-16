@@ -1,0 +1,110 @@
+{
+ "trial": "perfprep-vue-stable-scoped-slots__ECwnaaR",
+ "task": "vue-stable-scoped-slots",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 145,
+ "n_edits": 28,
+ "first_edit": 14,
+ "last_edit": 103,
+ "n_hits": 12,
+ "n_shown": 12,
+ "hits": [
+  {
+   "i": 2,
+   "frac": 0.014,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "Vue 2.6.0-beta.1. This is the scoped-slot stability optimization. Let me look at the relevant code."
+  },
+  {
+   "i": 4,
+   "frac": 0.028,
+   "stage": "plan",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"ls src/core/instance/render-helpers/; echo ---; cat src/core/instance/render-helpers/resolve-scoped-slots.js; echo ---; grep -n \\\"scopedSlots\\\\|needsForceUpdate\\\\|\\\\$stable\\\" -r src/ | grep -v node_modules\"}"
+  },
+  {
+   "i": 9,
+   "frac": 0.062,
+   "stage": "plan",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"ls test/unit/features/component/ && grep -rn \\\"beforeUpdate\\\\|\\\\$stable\\\\|_empty_\\\\|proxy\\\" test/unit/features/component/component-scoped-slot.spec.js | head -40\"}"
+  },
+  {
+   "i": 25,
+   "frac": 0.172,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/compiler/codegen/index.js\", \"old_string\": \"function genScopedSlots (\\n slots: { [key: string]: ASTElement },\\n state: CodegenState\\n): string {\\n return `scopedSlots:_u("
+  },
+  {
+   "i": 29,
+   "frac": 0.2,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/render-helpers/resolve-slots.js\", \"old_string\": \"export function resolveScopedSlots (\\n fns: ScopedSlotsData, // see flow/vnode\\n res?: Object\\n): { [key: "
+  },
+  {
+   "i": 30,
+   "frac": 0.207,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "Now `normalizeScopedSlots`:"
+  },
+  {
+   "i": 31,
+   "frac": 0.214,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { normalizeChildren } from 'core/vdom/helpers/normalize-children'\\nimpor"
+  },
+  {
+   "i": 33,
+   "frac": 0.228,
+   "stage": "early",
+   "cue": "normalizescopedslots",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Write {\"file_path\": \"/workspace/vue/src/core/vdom/helpers/normalize-scoped-slots.js\", \"content\": \"/* @flow */\\n\\nimport { def } from 'core/util/lang'\\nimport { emptyObject } from 'shared/util'\\nimport { normalizeChildren } from 'c"
+  },
+  {
+   "i": 37,
+   "frac": 0.255,
+   "stage": "early",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // determine whether component has slot children\\n // we need to do this before overwriting $options._renderChildren\\n const"
+  },
+  {
+   "i": 38,
+   "frac": 0.262,
+   "stage": "early",
+   "cue": "needsforceupdate",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/vue/src/core/instance/lifecycle.js\", \"old_string\": \" // resolve slots + force update if has children\\n if (hasChildren) {\", \"new_string\": \" // resolve slots + force update if ha"
+  },
+  {
+   "i": 40,
+   "frac": 0.276,
+   "stage": "early",
+   "cue": "contenthashkey",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"python3 - <<'EOF'\\nimport re\\np='flow/compiler.js'; s=open(p).read()\\ns=s.replace(\\\" slotTarget?: ?string;\\\\n\\\",\\\" slotTarget?: ?string;\\\\n slotTargetDynamic?: boolean;\\\\n\\\")\\nopen(p,'w').write(s)\\np='flow/vnode.j"
+  },
+  {
+   "i": 144,
+   "frac": 0.993,
+   "stage": "final",
+   "cue": "$stable",
+   "kind": "mechanism",
+   "text": "Done. Here's what I implemented and verified. ## The mechanism A child now skips `beforeUpdate`/`updated` when the parent re-renders, as long as its scoped slots are provably \"stable\" \u2014 i.e. their content can only change through reactivity "
+  }
+ ]
+}

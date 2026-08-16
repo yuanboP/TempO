@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-redis-client-unblock__fRVKDxp",
+ "task": "redis-client-unblock",
+ "model": "gpt-5.6-terra",
+ "effort": "medium",
+ "n_items": 194,
+ "n_edits": 4,
+ "first_edit": 25,
+ "last_edit": 66,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.026,
+   "stage": "plan",
+   "cue": "reuse",
+   "kind": "cost-word",
+   "text": "I\u2019ll add the command in the client-command path, reuse Redis\u2019s timeout-unblock behavior, then build and run the relevant/full tests available in this tree."
+  },
+  {
+   "i": 8,
+   "frac": 0.041,
+   "stage": "plan",
+   "cue": "lookup",
+   "kind": "cost-word",
+   "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"sed -n '1,220p' src/blocked.c && sed -n '1530,1745p' src/networking.c && sed -n '80,120p' src/help.h && rg -n \\\\\\\"lookup.*Client|clients.*id|client.*id\\\\\\\" src/networking.c src/server."
+  },
+  {
+   "i": 36,
+   "frac": 0.186,
+   "stage": "early",
+   "cue": "idempotent",
+   "kind": "cost-word",
+   "text": "The server builds cleanly. I also added coverage that waits until the target is truly blocked, verifies the null timeout reply and idempotent `0` result, and checks the standard integer parsing error."
+  },
+  {
+   "i": 117,
+   "frac": 0.603,
+   "stage": "final",
+   "cue": "performing",
+   "kind": "cost-word",
+   "text": "The orphaned servers from the interrupted runs did not honor the graceful stop and contaminated the next run\u2019s ports. I\u2019m terminating those exact test-only processes, then performing one final clean run."
+  }
+ ]
+}

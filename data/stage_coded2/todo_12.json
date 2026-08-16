@@ -1,0 +1,79 @@
+[
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__5YTb4Ut",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "message",
+  "item": 27,
+  "confidence": "high",
+  "evidence": "item 27 (agent_message, before first_edit=30): \"The existing API already has Arrow table support, while DuckDB can register Arrow datasets natively. I'm adding a dataset-specific expression path that preserves the dataset for DuckDB and supplies a table conversion for other in-memory backends.\" -- an explicit choice to reuse the existing registration path and NOT materialize for DuckDB. Corroborated earlier in the same stage by item 12, a post-orientation grep `rg -n \"register\\(.*Dataset|dataset.Dataset|to_pyarrow\\(op.schema\\)\" ibis/backends` (separable from locating memtable/api.py, which it had already read at items 10-11), and by reasoning title item 23 \"**Assessing DuckDB direct Dataset support**\"."
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__AYctAoj",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "stage": "plan",
+  "channel": "reasoning",
+  "item": 11,
+  "confidence": "high",
+  "evidence": "item 11 reasoning summary title \"**Assessing lazy dataset proxy design**\" (first_edit=42), i.e. weighing whether the proxy should stay lazy rather than materialize. Made explicit in the same stage at item 22: \"The backend registration path already knows how to execute Arrow tables, so I'm adding a dataset-aware proxy that preserves the dataset as the memtable's source while materializing only at the existing backend conversion boundary.\""
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__hqaYURV",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-sol",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "message",
+  "item": 19,
+  "confidence": "high",
+  "evidence": "item 19 (before first_edit=39): \"most backends consume pandas/Arrow materializations, while DuckDB can register an Arrow dataset natively. I'm checking whether the change should preserve the dataset lazily for capable backends or intentionally materialize through the existing proxy contract.\" Preceded in the same stage by item 18, a dedicated post-orientation grep for the backend hook `rg -n \"_register_in_memory_table\" ibis/backends/*/__init__.py` plus the materialization call sites, and followed at item 26 by an empirical check that duckdb `con.register('t', dataset)` executes filters/aggregations directly. (It ultimately chose to materialize via to_table; awareness, not outcome, is coded.)"
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__EnGhwjW",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "max",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__TJwarrL",
+  "task": "jinja-title-brackets",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-jinja-title-brackets__rVxXn22",
+  "task": "jinja-title-brackets",
+  "model": "claude-opus-5",
+  "effort": "high",
+  "stage": "none",
+  "channel": "none",
+  "item": -1,
+  "confidence": "high",
+  "evidence": ""
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__6zcYKPA",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "ultra",
+  "stage": "plan",
+  "channel": "command",
+  "item": 24,
+  "confidence": "high",
+  "evidence": "item 24 (before first_edit=31): a dedicated post-orientation search for the repository's cache machinery -- `rg -n -C 12 \"function SetCache|SetCache.prototype|function MapCache|function Hash\" lodash.js`. It had already located the edit targets (difference/intersection/pullAll/union/xor and baseDifference/baseUniq) at items 13/15/18, and SetCache is not among the symbols it must edit, so the search is separable. Borne out by the first patch (item 30), which threads the iteratee through baseDifference while keeping `cache = (isCommon && values.length >= LARGE_ARRAY_SIZE) ? new SetCache(values) : ...`."
+ }
+]

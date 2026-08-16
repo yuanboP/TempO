@@ -1,0 +1,436 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__ciqimWh",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-sol",
+  "effort": "xhigh",
+  "n_items": 103,
+  "n_edits": 2,
+  "first_edit": 51,
+  "last_edit": 59,
+  "n_hits": 15,
+  "n_shown": 15,
+  "hits": [
+   {
+    "i": 16,
+    "frac": 0.155,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"{\\\"cmd\\\":\\\"sed -n '1,120p' cement/utils/misc.py\\\\nrg -n \\\\\\\"monkeypatch|tmp_path|FileHandler|handlers = \\\\\\\\[\\\\\\\\]|removeHandler|CEMENT_LOG\\\\\\\" tests cement -g '*.py'\\\\nrg -n \\\\\\\"pytest|coverage|test\\\\\\\" pyproject.toml setup.cfg t"
+   },
+   {
+    "i": 22,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Designing idempotent file handler management**"
+   },
+   {
+    "i": 24,
+    "frac": 0.233,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "**Planning logging file handler improvements** **Designing idempotent file handler management** **Adjusting minimal logger handler addition logic**"
+   },
+   {
+    "i": 27,
+    "frac": 0.262,
+    "stage": "plan",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "The logger gates every emit through the existing `CEMENT_LOG`/debug logic, so the file setting can remain output-only. I\u2019m preserving that gate and the current formatter/level behavior, while making handler setup idempotent for repeated log"
+   },
+   {
+    "i": 33,
+    "frac": 0.32,
+    "stage": "plan",
+    "cue": "idempotency",
+    "kind": "cost-word",
+    "text": "**Reviewing logging idempotency changes**"
+   },
+   {
+    "i": 40,
+    "frac": 0.388,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Preventing premature FileHandler creation**"
+   },
+   {
+    "i": 41,
+    "frac": 0.398,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Implementing delayed FileHandler creation with DEBUG level**"
+   },
+   {
+    "i": 43,
+    "frac": 0.417,
+    "stage": "plan",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Preventing premature FileHandler creation** **Implementing delayed FileHandler creation with DEBUG level** **Planning tests for file handler directory handling**"
+   },
+   {
+    "i": 50,
+    "frac": 0.485,
+    "stage": "plan",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /app/cement/cement/utils/misc.py\\n@@\\n if _enabled is True:\\n # framework and extensions only log to debug\\n console.setLevel(logging.DEBUG)\\n self.backend.setLevel(logging.DEBUG)\\n \\n@@\\n # the b"
+   },
+   {
+    "i": 62,
+    "frac": 0.602,
+    "stage": "final",
+    "cue": "repeated",
+    "kind": "cost-word",
+    "text": "The focused tests now confirm three key cases: enabled logs reach both destinations, repeated construction does not duplicate file writes, and the file setting alone neither enables logging nor creates an empty file. I\u2019m running the reposit"
+   },
+   {
+    "i": 86,
+    "frac": 0.835,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating FileHandler path edge cases**"
+   },
+   {
+    "i": 87,
+    "frac": 0.845,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Reviewing debug switch semantics** **Assessing logger handler cleanup and documentation** **Evaluating FileHandler path edge cases**"
+   },
+   {
+    "i": 96,
+    "frac": 0.932,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating FileHandler delay necessity**"
+   },
+   {
+    "i": 97,
+    "frac": 0.942,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "**Evaluating test scope and documentation changes** **Analyzing MinimalLogger environment variable behavior** **Evaluating FileHandler delay necessity**"
+   },
+   {
+    "i": 101,
+    "frac": 0.981,
+    "stage": "final",
+    "cue": "idempotent",
+    "kind": "cost-word",
+    "text": "Implemented optional framework file logging. - `CEMENT_FRAMEWORK_LOG_FILE` adds an idempotent, append-mode file handler using the existing framework formatter and log level. - Console logging remains unchanged. - `CEMENT_LOG` and debug swit"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-file-log__xv27sjN",
+  "task": "cement-file-log",
+  "model": "claude-fable-5",
+  "effort": "medium",
+  "n_items": 13,
+  "n_edits": 4,
+  "first_edit": 3,
+  "last_edit": 6,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 5,
+    "frac": 0.385,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/cement/utils/misc.py\", \"old_string\": \" if not self.backend.handlers:\\n self.backend.addHandler(console)\", \"new_string\": \" if not self.backend.handlers:\\n for handler in handler"
+   },
+   {
+    "i": 6,
+    "frac": 0.462,
+    "stage": "late",
+    "cue": "backend.handlers",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/app/cement/tests/utils/test_misc.py\", \"old_string\": \" misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\\n\\n misc.minimal_logger(ns)\\n assert len(backend.handlers) == 1\", \"new_st"
+   },
+   {
+    "i": 12,
+    "frac": 0.923,
+    "stage": "final",
+    "cue": "filehandler",
+    "kind": "mechanism",
+    "text": "Done. `MinimalLogger` now mirrors framework log output to a file when `CEMENT_FRAMEWORK_LOG_FILE` is set, verified end-to-end: the record appears both on the console and in the file, and no file is created when the variable is unset. What c"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__Fyu2nB5",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "max",
+  "n_items": 229,
+  "n_edits": 9,
+  "first_edit": 140,
+  "last_edit": 226,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.017,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 134,
+    "frac": 0.585,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Clarifying top-level duplicate rejection and nested update rules**"
+   },
+   {
+    "i": 135,
+    "frac": 0.59,
+    "stage": "plan",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Refining variable validation and collision checks** **Implementing nested variable override semantics** **Clarifying top-level duplicate rejection and nested update rules**"
+   },
+   {
+    "i": 203,
+    "frac": 0.886,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Assessing duplicate choice handling**"
+   },
+   {
+    "i": 205,
+    "frac": 0.895,
+    "stage": "late",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Verifying default value type enforcement** **Assessing duplicate choice handling** **Validating empty prompt label allowance**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__RC3o5EN",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 221,
+  "n_edits": 15,
+  "first_edit": 56,
+  "last_edit": 210,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 4,
+    "frac": 0.018,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   },
+   {
+    "i": 52,
+    "frac": 0.235,
+    "stage": "plan",
+    "cue": "memoized",
+    "kind": "mechanism",
+    "text": "**Implementing memoized prerequisite resolution**"
+   },
+   {
+    "i": 54,
+    "frac": 0.244,
+    "stage": "plan",
+    "cue": "memoized",
+    "kind": "mechanism",
+    "text": "**Implementing memoized prerequisite resolution** **Validating prompt and condition schemas**"
+   },
+   {
+    "i": 98,
+    "frac": 0.443,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Designing duplicate handling parameters**"
+   },
+   {
+    "i": 100,
+    "frac": 0.452,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/cement/cement/ext/ext_generate.py\\n@@\\n- def validate_var(raw_var: Any) -> None:\\n+ def validate_var(raw_var: Any, nested: bool = False) -> None:\\n@@\\n if not isinstance(name, str) or n"
+   },
+   {
+    "i": 123,
+    "frac": 0.557,
+    "stage": "mid",
+    "cue": "_resolve",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Add File: /workspace/cement/tests/data/templates/generate/test33/.generate.yml\\n+---\\n+\\n+variables:\\n+ - name: dependent\\n+ prompt: false\\n+ default: fallback\\n+ requires:\\n+ selector:\\n+ regex: '^beta'\\n+ ex"
+   },
+   {
+    "i": 138,
+    "frac": 0.624,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Handling duplicate variables and nested prerequisites**"
+   },
+   {
+    "i": 139,
+    "frac": 0.629,
+    "stage": "mid",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "**Fixing type annotations and config validation** **Refining default handling and validation logic** **Handling duplicate variables and nested prerequisites**"
+   },
+   {
+    "i": 216,
+    "frac": 0.977,
+    "stage": "final",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"{\\\"explanation\\\":\\\"Implementation, fixture migration, demo update, and focused verification are complete. The extension-specific suite passes with complete module coverage; bytecode compilation also succeeds. Ruff/mypy binaries we"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-cement-generate-vars__d9ryF7z",
+  "task": "cement-generate-vars",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 124,
+  "n_edits": 10,
+  "first_edit": 35,
+  "last_edit": 119,
+  "n_hits": 1,
+  "n_shown": 1,
+  "hits": [
+   {
+    "i": 2,
+    "frac": 0.016,
+    "stage": "plan",
+    "cue": "performs",
+    "kind": "cost-word",
+    "text": "# Typed variables for `ext.generate` Update Cement's `ext.generate` extension so template authors define conditional behavior entirely through the top-level `variables` list. Stop reading or applying the legacy top-level `features` key. Var"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__3x7Bpyh",
+  "task": "composer-search",
+  "model": "gpt-5.6-luna",
+  "effort": "xhigh",
+  "n_items": 239,
+  "n_edits": 7,
+  "first_edit": 98,
+  "last_edit": 218,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 48,
+    "frac": 0.201,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Inspecting ComposerRepository caching methods**"
+   },
+   {
+    "i": 50,
+    "frac": 0.209,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '300,390p' src/Composer/Repository/ComposerRepository.php; sed -n '390,530p' src/Composer/Repository/ComposerRepository.php; sed -n '900,970p' src/Composer/Repository/ComposerReposi"
+   },
+   {
+    "i": 77,
+    "frac": 0.322,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating vendor caching necessity**"
+   },
+   {
+    "i": 80,
+    "frac": 0.335,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating vendor caching necessity** **Refining vendor name parsing and error handling** **Implementing fulltext query escaping**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-composer-search__ZeciwCX",
+  "task": "composer-search",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 136,
+  "n_edits": 7,
+  "first_edit": 40,
+  "last_edit": 104,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 34,
+    "frac": 0.25,
+    "stage": "plan",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Planning de-duplication for vendor results**"
+   },
+   {
+    "i": 35,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "**Building regex mode condition for remote fulltext** **Implementing mutual exclusion for search options** **Planning de-duplication for vendor results**"
+   },
+   {
+    "i": 48,
+    "frac": 0.353,
+    "stage": "early",
+    "cue": "duplication",
+    "kind": "cost-word",
+    "text": "The main behavior is now in place, including cross-repository de-duplication so installed and remote packages cannot produce repeated organizations. I\u2019m tightening edge cases now\u2014especially literal full-text queries versus regex-capable API"
+   },
+   {
+    "i": 125,
+    "frac": 0.919,
+    "stage": "final",
+    "cue": "efficient",
+    "kind": "cost-word",
+    "text": "**Designing efficient vendor package filtering**"
+   },
+   {
+    "i": 126,
+    "frac": 0.926,
+    "stage": "final",
+    "cue": "efficient",
+    "kind": "cost-word",
+    "text": "**Planning package search with vendor mode** **Designing efficient vendor package filtering**"
+   }
+  ]
+ }
+]

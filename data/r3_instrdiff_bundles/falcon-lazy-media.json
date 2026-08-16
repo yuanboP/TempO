@@ -1,0 +1,5 @@
+{
+ "task": "falcon-lazy-media",
+ "old_instruction": "Add a `brew fetch --cask --all-platforms` option that downloads every supported operating-system, CPU-architecture, and language variant of a cask in one command.\n\nWork in `/workspace/brew`. Preserve existing `brew fetch` behavior for callers that do not pass the new option, add appropriate command help and option-conflict handling, and add or update focused tests for the feature.\n",
+ "new_instruction": "Update Falcon's response media handling so that applications may assign `resp.media` before finalizing `resp.content_type`.\n\nSerialization must be deferred until the response body is produced, and the media object must be serialized using the response's final content type. Preserve the existing public behavior of `resp.media` and `resp.data`, including direct assignment to `resp.data` and support for reassigning `resp.media`.\n\nRun the relevant response media tests to verify the change.\n"
+}

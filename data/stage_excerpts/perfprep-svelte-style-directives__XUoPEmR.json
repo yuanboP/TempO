@@ -1,0 +1,78 @@
+{
+ "trial": "perfprep-svelte-style-directives__XUoPEmR",
+ "task": "svelte-style-directives",
+ "model": "gpt-5.6-terra",
+ "effort": "xhigh",
+ "n_items": 147,
+ "n_edits": 5,
+ "first_edit": 74,
+ "last_edit": 133,
+ "n_hits": 8,
+ "n_shown": 8,
+ "hits": [
+  {
+   "i": 19,
+   "frac": 0.129,
+   "stage": "plan",
+   "cue": "index",
+   "kind": "cost-word",
+   "text": "**Investigating git index issue**"
+  },
+  {
+   "i": 24,
+   "frac": 0.163,
+   "stage": "plan",
+   "cue": "duplicating",
+   "kind": "cost-word",
+   "text": "The parser and DOM path already contain a partial implementation, so I\u2019m validating the gaps rather than duplicating it. The key issue so far is SSR\u2019s handling of literal style-directive values, plus coverage for ordering and custom propert"
+  },
+  {
+   "i": 30,
+   "frac": 0.204,
+   "stage": "plan",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Fixing parser for static style directives** **Designing style directive parsing and SSR handling** **Inspecting expression manipulation duplication**"
+  },
+  {
+   "i": 31,
+   "frac": 0.211,
+   "stage": "plan",
+   "cue": "dynamic_dependencies",
+   "kind": "mechanism",
+   "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,200p' src/compiler/compile/nodes/Class.ts && sed -n '835,930p' src/compiler/compile/render_dom/wrappers/Element/index.ts && sed -n '1,280p' src/compiler/compile/nodes/shared/Expression.ts && sed -n '1,160p'"
+  },
+  {
+   "i": 35,
+   "frac": 0.238,
+   "stage": "plan",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "<<TOOL>> /bin/bash -lc \"sed -n '1,160p' test/js/samples/inline-style-optimized/input.svelte && sed -n '1,200p' test/js/samples/inline-style-optimized/expected.js && sed -n '1,160p' test/js/samples/inline-style-without-updates/input.svelte &"
+  },
+  {
+   "i": 73,
+   "frac": 0.497,
+   "stage": "plan",
+   "cue": "optimization",
+   "kind": "cost-word",
+   "text": "I found two integration gaps beyond the obvious syntax: literal directives were incorrectly treated as references (causing false \u201cmissing declaration\u201d warnings), and directives on nested elements could be skipped by the static `innerHTML` o"
+  },
+  {
+   "i": 100,
+   "frac": 0.68,
+   "stage": "mid",
+   "cue": "optimized",
+   "kind": "cost-word",
+   "text": "The implementation now parses literals as literals (without creating phantom identifiers), preserves SSR styles during hydration, and prevents nested directives from being optimized away. I\u2019ve also added focused parser, compiler-output, SSR"
+  },
+  {
+   "i": 104,
+   "frac": 0.707,
+   "stage": "mid",
+   "cue": "duplication",
+   "kind": "cost-word",
+   "text": "**Investigating CSS style duplication**"
+  }
+ ]
+}

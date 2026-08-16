@@ -1,0 +1,46 @@
+{
+ "trial": "perfprep-celery-gevent-terminate__xhv6Kph",
+ "task": "celery-gevent-terminate",
+ "model": "claude-opus-5",
+ "effort": "medium",
+ "n_items": 16,
+ "n_edits": 5,
+ "first_edit": 8,
+ "last_edit": 13,
+ "n_hits": 4,
+ "n_shown": 4,
+ "hits": [
+  {
+   "i": 5,
+   "frac": 0.312,
+   "stage": "plan",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"terminate_job\\\\|_make_killable_target\\\\|is_green\\\" --include=*.py celery/ | head -40\"}"
+  },
+  {
+   "i": 9,
+   "frac": 0.562,
+   "stage": "early",
+   "cue": "_pool_map",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/celery/concurrency/gevent.py\", \"old_string\": \" self._pool = self.Pool(self.limit)\\n self._pool_map = {}\\n self._quick_put = self._pool.spawn\", \"new_string\": \" self._pool "
+  },
+  {
+   "i": 13,
+   "frac": 0.812,
+   "stage": "late",
+   "cue": "_make_killable_target",
+   "kind": "mechanism",
+   "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/celery/t/unit/concurrency/test_gevent.py\", \"old_string\": \" def test_make_killable_target(self):\", \"new_string\": \" def test_apply_returns_handle_that_can_be_terminated(self):\\n #"
+  },
+  {
+   "i": 15,
+   "frac": 0.938,
+   "stage": "final",
+   "cue": "terminate_job",
+   "kind": "mechanism",
+   "text": "Both files compile; the runtime deps (`kombu`, `gevent`, `pytest`) aren't installed in this environment, so I couldn't execute the suite \u2014 the change is verified by inspection of gevent's `Pool.spawn`, which instantiates `self.greenlet_clas"
+  }
+ ]
+}

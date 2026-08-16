@@ -1,0 +1,868 @@
+[
+ {
+  "trial": "perfprep-cement-file-log__Z3N9xUR",
+  "task": "cement-file-log",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 97,
+  "n_edits": 3,
+  "first_edit": 33,
+  "last_edit": 48,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-composer-search__cgMsmqM",
+  "task": "composer-search",
+  "model": "gpt-5.6-terra",
+  "effort": "xhigh",
+  "n_items": 139,
+  "n_edits": 9,
+  "first_edit": 7,
+  "last_edit": 132,
+  "n_hits": 9,
+  "n_shown": 9,
+  "hits": [
+   {
+    "i": 15,
+    "frac": 0.108,
+    "stage": "early",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_6\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'ls -la | head -80 && find .. -maxdepth 3 -type d -name .git -print'\",\"aggregated_output\":\"total 389\\ndrwxr-xr-x 1 root root 4096 Jul 21 17:4"
+   },
+   {
+    "i": 42,
+    "frac": 0.302,
+    "stage": "early",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_24\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,110p' CHANGELOG.md && rg -n \\\\\\\"version|VERSION\\\\\\\" src/Composer/Composer.php src/Composer/Console/Application.php bin/composer\\"
+   },
+   {
+    "i": 68,
+    "frac": 0.489,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_39\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"tail -100 src/Composer/Repository/PlatformRepository.php && sed -n '310,390p' src/Composer/Repository/ComposerRepository.php && sed -n '1,"
+   },
+   {
+    "i": 69,
+    "frac": 0.496,
+    "stage": "mid",
+    "cue": "cached",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_40\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,240p' src/Composer/Command/BaseCommand.php && sed -n '1,240p' tests/Composer/Test/TestCase.php\\\"\",\"aggregated_output\":\"<?php\\n\\n"
+   },
+   {
+    "i": 76,
+    "frac": 0.547,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_45\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"sed -n '1,170p' tests/Composer/Test/Repository/ComposerRepositoryTest.php && sed -n '1120,1205p' tests/Composer/Test/Repository/PlatformRe"
+   },
+   {
+    "i": 87,
+    "frac": 0.626,
+    "stage": "mid",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_52\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"diff -u --label a/src/Composer/Command/SearchCommand.php --label b/src/Composer/Command/SearchCommand.php <(sed -n '1,150p' src/Composer/C"
+   },
+   {
+    "i": 128,
+    "frac": 0.921,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"item.started\",\"item\":{\"id\":\"item_82\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'if [ -x vendor/bin/php-cs-fixer ]; then vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no src/Composer/Command/SearchCommand.php "
+   },
+   {
+    "i": 129,
+    "frac": 0.928,
+    "stage": "late",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_82\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc 'if [ -x vendor/bin/php-cs-fixer ]; then vendor/bin/php-cs-fixer fix --dry-run --diff --using-cache=no src/Composer/Command/SearchCommand.ph"
+   },
+   {
+    "i": 136,
+    "frac": 0.978,
+    "stage": "final",
+    "cue": "cache",
+    "text": "{\"type\":\"item.completed\",\"item\":{\"id\":\"item_87\",\"type\":\"command_execution\",\"command\":\"/bin/bash -lc \\\"php bin/composer search --help | sed -n '1,85p'\\\"\",\"aggregated_output\":\"Do not run Composer as root/super user! See https://getcomposer.or"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-ibis-pyarrow-dataset__7CxfXPL",
+  "task": "ibis-pyarrow-dataset",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 63,
+  "n_edits": 4,
+  "first_edit": 31,
+  "last_edit": 39,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 53,
+    "frac": 0.841,
+    "stage": "final",
+    "cue": "index",
+    "text": "\"const r = await tools.exec_command({cmd:\\\"command -v ruff || true; command -v pre-commit || true; sed -n '35,60p' ibis/expr/api.py; sed -n '450,500p' ibis/expr/api.py; git diff --no-index /dev/null ibis/expr/api.py | head -5\\\",\\\"workdir\\\":"
+   },
+   {
+    "i": 62,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "materialized",
+    "text": "Implemented `pyarrow.dataset.Dataset` support for `ibis.memtable`. Changes: - Dataset inputs are materialized via `Dataset.to_table()` and use the existing Arrow memtable path. - Schema is inferred automatically. - Added schema and DuckDB f"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-lodash-by-iteratee__7qWGhXf",
+  "task": "lodash-by-iteratee",
+  "model": "gpt-5.6-terra",
+  "effort": "medium",
+  "n_items": 128,
+  "n_edits": 15,
+  "first_edit": 43,
+  "last_edit": 121,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 31,
+    "frac": 0.242,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Planning baseDifference caching logic**"
+   },
+   {
+    "i": 33,
+    "frac": 0.258,
+    "stage": "plan",
+    "cue": "caching",
+    "text": "**Planning baseDifference caching logic** **Developing custom indexOf with NaN handling**"
+   },
+   {
+    "i": 42,
+    "frac": 0.328,
+    "stage": "plan",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n- function baseDifference(array, values) {\\\\n+ function baseDifference(array, values, iteratee) {\\\\n var length = array.length,\\\\n result = [];\\\\n@@\\\\n- var i"
+   },
+   {
+    "i": 105,
+    "frac": 0.82,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n var iteratee = last(values),\\\\n- isArrayShorthand = isArrayIteratee(iteratee, [array, iteratee]);\\\\n+ isArrayShorthand = isArrayIteratee(iteratee, [array]);\\"
+   },
+   {
+    "i": 110,
+    "frac": 0.859,
+    "stage": "late",
+    "cue": "index",
+    "text": "\"const patch = \\\"*** Begin Patch\\\\n*** Update File: /root/lodash/lodash.js\\\\n@@\\\\n if (!isArray(value) || value.length != 2) {\\\\n return false;\\\\n }\\\\n+ var pathType = typeof value[0];\\\\n+ if (pathType != 'number' && pathType != 'string') {"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-shapely-split-endpoint__LsPDn2M",
+  "task": "shapely-split-endpoint",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 84,
+  "n_edits": 2,
+  "first_edit": 59,
+  "last_edit": 68,
+  "n_hits": 0,
+  "n_shown": 0,
+  "hits": []
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__9cdaHDL",
+  "task": "svelte-style-directives",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 5546,
+  "n_edits": 21,
+  "first_edit": 804,
+  "last_edit": 5309,
+  "n_hits": 287,
+  "n_shown": 60,
+  "hits": [
+   {
+    "i": 76,
+    "frac": 0.014,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 22118, "
+   },
+   {
+    "i": 78,
+    "frac": 0.014,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 8143, "
+   },
+   {
+    "i": 79,
+    "frac": 0.014,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 22118, "
+   },
+   {
+    "i": 85,
+    "frac": 0.015,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 151,
+    "frac": 0.027,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 30261, "
+   },
+   {
+    "i": 153,
+    "frac": 0.028,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 643, "
+   },
+   {
+    "i": 154,
+    "frac": 0.028,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 30261, "
+   },
+   {
+    "i": 160,
+    "frac": 0.029,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 226,
+    "frac": 0.041,
+    "stage": "plan",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 30904, "
+   },
+   {
+    "i": 228,
+    "frac": 0.041,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 359, "
+   },
+   {
+    "i": 229,
+    "frac": 0.041,
+    "stage": "plan",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 30904, "
+   },
+   {
+    "i": 235,
+    "frac": 0.042,
+    "stage": "plan",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 829,
+    "frac": 0.149,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 41211, "
+   },
+   {
+    "i": 831,
+    "frac": 0.15,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 993, "
+   },
+   {
+    "i": 832,
+    "frac": 0.15,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 41211, "
+   },
+   {
+    "i": 838,
+    "frac": 0.151,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 904,
+    "frac": 0.163,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 42204, "
+   },
+   {
+    "i": 906,
+    "frac": 0.163,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 1238, "
+   },
+   {
+    "i": 907,
+    "frac": 0.164,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 42204, "
+   },
+   {
+    "i": 913,
+    "frac": 0.165,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 979,
+    "frac": 0.177,
+    "stage": "early",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 43442, "
+   },
+   {
+    "i": 981,
+    "frac": 0.177,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 236, "
+   },
+   {
+    "i": 982,
+    "frac": 0.177,
+    "stage": "early",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 43442, "
+   },
+   {
+    "i": 988,
+    "frac": 0.178,
+    "stage": "early",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 2309,
+    "frac": 0.416,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 54796, "
+   },
+   {
+    "i": 2311,
+    "frac": 0.417,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 386, "
+   },
+   {
+    "i": 2312,
+    "frac": 0.417,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 54796, "
+   },
+   {
+    "i": 2318,
+    "frac": 0.418,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 2385,
+    "frac": 0.43,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 55182, "
+   },
+   {
+    "i": 2387,
+    "frac": 0.43,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 320, "
+   },
+   {
+    "i": 2388,
+    "frac": 0.431,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 55182, "
+   },
+   {
+    "i": 2394,
+    "frac": 0.432,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 2460,
+    "frac": 0.444,
+    "stage": "mid",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 55502, "
+   },
+   {
+    "i": 2462,
+    "frac": 0.444,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 298, "
+   },
+   {
+    "i": 2463,
+    "frac": 0.444,
+    "stage": "mid",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 55502, "
+   },
+   {
+    "i": 2469,
+    "frac": 0.445,
+    "stage": "mid",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 3814,
+    "frac": 0.688,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 63451, "
+   },
+   {
+    "i": 3816,
+    "frac": 0.688,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 613, "
+   },
+   {
+    "i": 3817,
+    "frac": 0.688,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 63451, "
+   },
+   {
+    "i": 3823,
+    "frac": 0.689,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 3864,
+    "frac": 0.697,
+    "stage": "late",
+    "cue": "cache",
+    "text": " \"content\": \"import * as assert$1 from 'assert';\\nimport * as jsdom from 'jsdom';\\nimport glob from 'tiny-glob/sync';\\nimport * as path from 'path';\\nimport * as fs from 'fs';\\nimport * as colors from 'kleur';\\nexport const assert = (assert"
+   },
+   {
+    "i": 3868,
+    "frac": 0.697,
+    "stage": "late",
+    "cue": "cache",
+    "text": " \"stdout\": \"import * as assert$1 from 'assert';\\nimport * as jsdom from 'jsdom';\\nimport glob from 'tiny-glob/sync';\\nimport * as path from 'path';\\nimport * as fs from 'fs';\\nimport * as colors from 'kleur';\\nexport const assert = (assert$"
+   },
+   {
+    "i": 3877,
+    "frac": 0.699,
+    "stage": "late",
+    "cue": "cache",
+    "text": " \"content\": \"import * as assert$1 from 'assert';\\nimport * as jsdom from 'jsdom';\\nimport glob from 'tiny-glob/sync';\\nimport * as path from 'path';\\nimport * as fs from 'fs';\\nimport * as colors from 'kleur';\\nexport const assert = (assert"
+   },
+   {
+    "i": 3889,
+    "frac": 0.701,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 64064, "
+   },
+   {
+    "i": 3891,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 711, "
+   },
+   {
+    "i": 3892,
+    "frac": 0.702,
+    "stage": "late",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 64064, "
+   },
+   {
+    "i": 3898,
+    "frac": 0.703,
+    "stage": "late",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 3964,
+    "frac": 0.715,
+    "stage": "late",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 64775, "
+   },
+   {
+    "i": 5321,
+    "frac": 0.959,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 80431, "
+   },
+   {
+    "i": 5323,
+    "frac": 0.96,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 613, "
+   },
+   {
+    "i": 5324,
+    "frac": 0.96,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 80431, "
+   },
+   {
+    "i": 5330,
+    "frac": 0.961,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 5396,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 81044, "
+   },
+   {
+    "i": 5398,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 724, "
+   },
+   {
+    "i": 5399,
+    "frac": 0.973,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 81044, "
+   },
+   {
+    "i": 5405,
+    "frac": 0.975,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   },
+   {
+    "i": 5471,
+    "frac": 0.986,
+    "stage": "final",
+    "cue": "cached_tokens",
+    "text": " \"cached_tokens\": 81768, "
+   },
+   {
+    "i": 5473,
+    "frac": 0.987,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": " \"cache_creation_input_tokens\": 178, "
+   },
+   {
+    "i": 5474,
+    "frac": 0.987,
+    "stage": "final",
+    "cue": "cache_read_input_tokens",
+    "text": " \"cache_read_input_tokens\": 81768, "
+   },
+   {
+    "i": 5480,
+    "frac": 0.988,
+    "stage": "final",
+    "cue": "cache_creation",
+    "text": " \"cache_creation\": { "
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__uGVEHR5",
+  "task": "vue-stable-scoped-slots",
+  "model": "claude-fable-5",
+  "effort": "high",
+  "n_items": 503,
+  "n_edits": 4,
+  "first_edit": 17,
+  "last_edit": 146,
+  "n_hits": 89,
+  "n_shown": 34,
+  "hits": [
+   {
+    "i": 3,
+    "frac": 0.006,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMUhpkQwwXuRon194HT\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuAQKiAEIEBgCKkC0Jpyk3OeVjZ1+s1mRmgaKDu+Okz7gQEL7lL3"
+   },
+   {
+    "i": 4,
+    "frac": 0.008,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMUhpkQwwXuRon194HT\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"I'll start by exploring the repository structure to understand what we're work"
+   },
+   {
+    "i": 5,
+    "frac": 0.01,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMUhpkQwwXuRon194HT\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01T7Ho6NCZfnv71g5YS7Wgqb\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 12,
+    "frac": 0.024,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMV4k6LErQ14pdz5gmE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS3AoKiAEIEBgCKkBJnjtbxgvCZ8o7Qlx4DOzNHqNtCOi81oZPX64"
+   },
+   {
+    "i": 13,
+    "frac": 0.026,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMV4k6LErQ14pdz5gmE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISuQMKiQEIEBgCKkBHOfvjZ8/6cVRAHUviGu8ILBWCCQhk1+Y0+hD"
+   },
+   {
+    "i": 14,
+    "frac": 0.028,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMV4k6LErQ14pdz5gmE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01BtixS1UT9Sg1RDid9pJBnr\",\"name\":\"Bash\",\"input\":{\"command\":\"ls /worksp"
+   },
+   {
+    "i": 16,
+    "frac": 0.032,
+    "stage": "plan",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMVhbtAZsQHY8eFsEWt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_013pDFdZdUwadPRbS6h5JiNr\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 18,
+    "frac": 0.036,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMVhbtAZsQHY8eFsEWt\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01MdUZBb896asVPrZRcWpWZ6\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 22,
+    "frac": 0.044,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMVuKLRNzbrAWqnMWz6\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISyQIKiAEIEBgCKkAyZdZXge4CDCRC0ogY+N48/hawmhS7cU+Tm47"
+   },
+   {
+    "i": 23,
+    "frac": 0.046,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMVuKLRNzbrAWqnMWz6\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018Y8AwM46SsGUATeQDM87JP\",\"name\":\"Bash\",\"input\":{\"command\":\"grep -n \\\""
+   },
+   {
+    "i": 25,
+    "frac": 0.05,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMWD89pit4kzGFkteom\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01Jni86UaUGkFR8gDAAw82Lg\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 27,
+    "frac": 0.054,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMWD89pit4kzGFkteom\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01EgbaYKEwTfefZ8yHEpwgMe\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 32,
+    "frac": 0.064,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMWZVkSSobKwKAcNJ7F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISqQIKiAEIEBgCKkDl+KwyOVdcpxlqnnbLsuaaUttsT+herRwda3B"
+   },
+   {
+    "i": 33,
+    "frac": 0.066,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMWZVkSSobKwKAcNJ7F\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now the compiler codegen for scoped slots:\"}],\"stop_reason\":null,\"stop_sequenc"
+   },
+   {
+    "i": 58,
+    "frac": 0.115,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMX2Ko5czeeXT1Jv8qw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS9jMKiAEIEBgCKkAM0RuQ+94sSw8GzaWZLjS5cnfaWJsz4OWtklG"
+   },
+   {
+    "i": 59,
+    "frac": 0.117,
+    "stage": "early",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMX2Ko5czeeXT1Jv8qw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Let me check what slot syntax the parser currently supports (v-slot vs slot-sc"
+   },
+   {
+    "i": 71,
+    "frac": 0.141,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMZgiAsfjz516o66HQ7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS9hEKiAEIEBgCKkDcUDsFSmH5VUU8esMQUK6in5zUHmt26Jjxw0v"
+   },
+   {
+    "i": 72,
+    "frac": 0.143,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMZgiAsfjz516o66HQ7\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"The codebase already has the 2.6 `v-slot` syntax behind `NEW_SLOT_SYNTAX`. Let"
+   },
+   {
+    "i": 79,
+    "frac": 0.157,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMasnhhbqhQ1s32Z7Vu\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS+AYKiAEIEBgCKkDAly7/bmtnADiTdL0Ozx7ks7dF4ix5MvOrToG"
+   },
+   {
+    "i": 82,
+    "frac": 0.163,
+    "stage": "mid",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMbSCqsqbUHM2z8s9Vo\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_018Ga2g5CPg9Pi5uGndgS1cn\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 143,
+    "frac": 0.284,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMbdT1uEZ8Ygj8ZVA1H\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISzpEBCogBCBAYAipAX0ElZXzUp2t+oRSe9XR9IPenxIrHLJT3kdF"
+   },
+   {
+    "i": 144,
+    "frac": 0.286,
+    "stage": "late",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMbdT1uEZ8Ygj8ZVA1H\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnwMKiQEIEBgCKkBheV9IVCyIg3Cj1fajEbO+BNDq9Tbecv33nrG"
+   },
+   {
+    "i": 201,
+    "frac": 0.4,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMiXXGTfV2wRSk29eXG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISnIMBCogBCBAYAipAtHq+McDV7QVdYnRdeRWivJQ8tdU/3eq3fLX"
+   },
+   {
+    "i": 202,
+    "frac": 0.402,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMiXXGTfV2wRSk29eXG\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISigYKiQEIEBgCKkAMItRhl5G0Ynshk1ox0n1UMjym29FDGjkJKXx"
+   },
+   {
+    "i": 207,
+    "frac": 0.412,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMpZpMCvNUuK1WBDTNE\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS6gIKiAEIEBgCKkDsllJKcgsOv9YhX0EUoeelrcl6psOxwtbj7yQ"
+   },
+   {
+    "i": 221,
+    "frac": 0.439,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMrStCDEJN9WGsBRPaJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISxgwKiAEIEBgCKkDAJY3TVQ/kJVZ6w3XRVdR8TNcTUKPRBmxcpgo"
+   },
+   {
+    "i": 222,
+    "frac": 0.441,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMrStCDEJN9WGsBRPaJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIStAMKiQEIEBgCKkAPdigOXV+ddFWeKS/jx0Q7q5kn8flnBS9oeuk"
+   },
+   {
+    "i": 223,
+    "frac": 0.443,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMrStCDEJN9WGsBRPaJ\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01MiLvsqM4tMpn7cH7JSN57y\",\"name\":\"Read\",\"input\":{\"file_path\":\"/workspa"
+   },
+   {
+    "i": 230,
+    "frac": 0.457,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMsGtT4s9PW5wChkAFc\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISjAkKiAEIEBgCKkCpg2hfm+KBcbjoBy/llyGlpfMMbxdqHdP9JX0"
+   },
+   {
+    "i": 231,
+    "frac": 0.459,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMsGtT4s9PW5wChkAFc\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISgAMKiQEIEBgCKkBqEfTRnqKk3trnwrep792Wd/8vtxAzZzmLjie"
+   },
+   {
+    "i": 234,
+    "frac": 0.465,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMsySFM7sq2y2xLx4Vw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISrAIKiAEIEBgCKkDknB5UCPoRaYUiedLIOmxlYGn5X/SQqZTn4vU"
+   },
+   {
+    "i": 235,
+    "frac": 0.467,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMsySFM7sq2y2xLx4Vw\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAISvAIKiQEIEBgCKkBwgLzl3NO2j13o1kYrpWcVCyli9SpfKkSmvAz"
+   },
+   {
+    "i": 247,
+    "frac": 0.491,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMuL2XDjPmJSiuPPZFH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"CAIS+gUKiAEIEBgCKkDsBLc/WtgXKw0tYF46S0nMlS9eAoFt0WhQ/vw"
+   },
+   {
+    "i": 248,
+    "frac": 0.493,
+    "stage": "final",
+    "cue": "cache_creation_input_tokens",
+    "text": "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-fable-5\",\"id\":\"msg_011CdMMuL2XDjPmJSiuPPZFH\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"Now the codegen \u2014 the core stability analysis:\"}],\"stop_reason\":null,\"stop_seq"
+   }
+  ]
+ }
+]

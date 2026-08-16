@@ -1,0 +1,484 @@
+[
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__cjpsj5G",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "medium",
+  "n_items": 70,
+  "n_edits": 1,
+  "first_edit": 46,
+  "last_edit": 46,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 12,
+    "frac": 0.171,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"sed -n '1035,1085p' sphinx/domains/python/__init__.py; rg -n \\\\\\\"type_to_xref|refspecific|py:class|class-style|annotation\\\\\\\" sphinx/domains/python/_annotations.py tests/test_domains/test_"
+   },
+   {
+    "i": 15,
+    "frac": 0.214,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Investigating refspecific behavior for annotation cross-references**"
+   },
+   {
+    "i": 17,
+    "frac": 0.243,
+    "stage": "plan",
+    "cue": "refspecific",
+    "kind": "mechanism",
+    "text": "**Planning fallback for class-style cross-references** **Investigating refspecific behavior for annotation cross-references** **Defining fallback from class to data and attribute**"
+   },
+   {
+    "i": 18,
+    "frac": 0.257,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The key path is `PythonDomain.resolve_xref`: annotation nodes use `reftype='class'`, while autodoc/API docs may register aliases under `data` or `attribute`. I\u2019m checking the exact lookup modes and test conventions so the fallback only appl"
+   },
+   {
+    "i": 29,
+    "frac": 0.414,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Investigating find_obj mode 0 behavior**"
+   },
+   {
+    "i": 30,
+    "frac": 0.429,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "**Planning domain xref resolution tests** **Analyzing autodoc alias resolution behavior** **Investigating find_obj mode 0 behavior**"
+   },
+   {
+    "i": 34,
+    "frac": 0.486,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"resolve_xref|find_obj|domain.objects|warning.getvalue\\\\\\\\(\\\\\\\\) == ''|nitpicky\\\\\\\" tests/test_domains/test_domain_py.py tests/test_domains/test_domain_py_pyobject.py | tail -100;"
+   },
+   {
+    "i": 41,
+    "frac": 0.586,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n if not matches and type == 'meth':\\\\n # fallback to attr (for property)\\\\n # this ensures that `:meth:` in old reST fil"
+   },
+   {
+    "i": 45,
+    "frac": 0.643,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n if not matches and type == 'meth':\\\\n@@\\\\n # Note: _prop is a secret role only for internal look-up.\\\\n matches = self."
+   },
+   {
+    "i": 49,
+    "frac": 0.7,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "I\u2019ve added a narrowly scoped fallback: only unresolved `class` references try `data`, then `attribute`, leaving all existing successful lookups and other roles unchanged. The regression test uses nitpicky mode and relative annotation refere"
+   },
+   {
+    "i": 51,
+    "frac": 0.729,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"python -m pytest -q tests/test_domains/test_domain_py.py -k 'resolve_class_xrefs_for_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdir\\\":\\\"/works"
+   },
+   {
+    "i": 54,
+    "frac": 0.771,
+    "stage": "final",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"./.venv/bin/python -m pytest -q tests/test_domains/test_domain_py.py -k 'resolve_class_xrefs_for_data_and_attribute_aliases or resolve_xref_for_properties or domain_py_find_obj'\\\",\\\"workdi"
+   },
+   {
+    "i": 58,
+    "frac": 0.829,
+    "stage": "final",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The focused regression and neighboring Python-domain lookup tests pass (3 passed). I\u2019m running the complete Python domain test modules now, then I\u2019ll inspect the diff and run the repository\u2019s formatting/lint checks relevant to the changed f"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-sphinx-type-alias-xref__u9L2rUx",
+  "task": "sphinx-type-alias-xref",
+  "model": "gpt-5.6-luna",
+  "effort": "max",
+  "n_items": 189,
+  "n_edits": 3,
+  "first_edit": 110,
+  "last_edit": 138,
+  "n_hits": 8,
+  "n_shown": 8,
+  "hits": [
+   {
+    "i": 20,
+    "frac": 0.106,
+    "stage": "plan",
+    "cue": "lookup",
+    "kind": "cost-word",
+    "text": "The likely failure point is in `PythonDomain.resolve_xref`: annotation parsing intentionally emits `class` references, while `py:data` and `py:attribute` objects are excluded from the class-role lookup. I\u2019m checking existing role-compatibil"
+   },
+   {
+    "i": 22,
+    "frac": 0.116,
+    "stage": "plan",
+    "cue": "find_obj",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const results = await Promise.all([\\n tools.exec_command({cmd:\\\"sed -n '1,260p' tests/test_domains/test_domain_py.py && sed -n '1,260p' tests/test_domains/test_domain_py_canonical.py && sed -n '1,220p' tests/roots/test-domain-py/t"
+   },
+   {
+    "i": 67,
+    "frac": 0.354,
+    "stage": "plan",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({cmd:\\\"rg -n \\\\\\\"make_app_with_empty_project|tmp_path.*index|write_text\\\\\\\\(\\\\\\\" tests -g '*.py' | head -n 220\\\",\\\"workdir\\\":\\\"/workspace/sphinx\\\",\\\"yield_time_ms\\\":10000,\\\"max_output_tokens\\\":20"
+   },
+   {
+    "i": 109,
+    "frac": 0.577,
+    "stage": "plan",
+    "cue": "searchmode",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/sphinx/domains/python/__init__.py\\\\n@@\\\\n searchmode = 1 if node.hasattr('refspecific') else 0\\\\n matches = self.find_obj(env, modname, clsname, target, type, se"
+   },
+   {
+    "i": 122,
+    "frac": 0.646,
+    "stage": "mid",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n def test_domain_py_xrefs(app):\\\\n \\\\\\\"\\\\\\\"\\\\\\\"Domain objects have correct prefixes when looking up xrefs\\\\\\\"\\\\\\\"\\\\\\\""
+   },
+   {
+    "i": 132,
+    "frac": 0.698,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "**Inspecting search index matches**"
+   },
+   {
+    "i": 137,
+    "frac": 0.725,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<TOOL>> \"const patch = \\\"*** Begin Patch\\\\n*** Update File: /workspace/sphinx/tests/test_domains/test_domain_py.py\\\\n@@\\\\n app.build(force_all=True)\\\\n \\\\n assert app.warning.getvalue() == ''\\\\n content = (app.outdir / 'index.html').read_t"
+   },
+   {
+    "i": 151,
+    "frac": 0.799,
+    "stage": "final",
+    "cue": "recompilation",
+    "kind": "cost-word",
+    "text": "**Planning code inspection and recompilation**"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__9cdaHDL",
+  "task": "svelte-style-directives",
+  "model": "claude-sonnet-5",
+  "effort": "high",
+  "n_items": 71,
+  "n_edits": 8,
+  "first_edit": 28,
+  "last_edit": 64,
+  "n_hits": 2,
+  "n_shown": 2,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.141,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -rn \\\"class\\\\b\\\\|Class\\\\|add_classes\\\\|this.classes\\\\|this.styles\\\\|StyleDirective\\\\|style\\\" /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts | head -80\"}"
+   },
+   {
+    "i": 20,
+    "frac": 0.282,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"add_styles\\\\|add_classes\\\" /workspace/svelte/src/runtime/internal/ssr.ts\"}"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__PJHzhBK",
+  "task": "svelte-style-directives",
+  "model": "claude-fable-5",
+  "effort": "xhigh",
+  "n_items": 110,
+  "n_edits": 37,
+  "first_edit": 39,
+  "last_edit": 108,
+  "n_hits": 5,
+  "n_shown": 5,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.091,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"grep -n \\\"set_style\\\\|add_styles\\\\|merge_ssr_styles\\\\|function spread\\\\|add_classes\\\" /workspace/svelte/src/runtime/internal/*.ts\", \"description\": \"Find runtime style helpers\"}"
+   },
+   {
+    "i": 33,
+    "frac": 0.3,
+    "stage": "plan",
+    "cue": "dynamic_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Bash {\"command\": \"cat /workspace/svelte/src/compiler/compile/render_ssr/handlers/shared/get_attribute_value.ts; grep -n \\\"invalid_directive_value\\\\|empty_directive_name\\\" /workspace/svelte/src/compiler/parse/errors.ts; grep -n \\\"dy"
+   },
+   {
+    "i": 50,
+    "frac": 0.455,
+    "stage": "early",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<WRITE>> Edit {\"replace_all\": false, \"file_path\": \"/workspace/svelte/src/runtime/internal/ssr.ts\", \"old_string\": \"export function add_classes(classes) {\\n\\treturn classes ? ` class=\\\"${classes}\\\"` : '';\\n}\\n\\nexport function add_styles(sty"
+   },
+   {
+    "i": 58,
+    "frac": 0.527,
+    "stage": "early",
+    "cue": "duplicate",
+    "kind": "cost-word",
+    "text": "<<TOOL>> SSR output is now correct across all tricky cases \u2014 semicolon insertion, directive precedence over duplicate properties, spread + custom properties, and `opacity: 0` is kept while `undefined` is dropped. Now the docs: TaskUpdate {\""
+   },
+   {
+    "i": 108,
+    "frac": 0.982,
+    "stage": "late",
+    "cue": "index",
+    "kind": "cost-word",
+    "text": "<<WRITE>> Write {\"file_path\": \"/logs/agent/sessions/projects/-workspace-svelte/memory/MEMORY.md\", \"content\": \"# Memory index\\n\\n- [Svelte repo test baseline](svelte-repo-test-baseline.md) \\u2014 build/test commands; 2 puppeteer failures are"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__cddR25Z",
+  "task": "svelte-style-directives",
+  "model": "claude-sonnet-5",
+  "effort": "medium",
+  "n_items": 92,
+  "n_edits": 11,
+  "first_edit": 39,
+  "last_edit": 88,
+  "n_hits": 4,
+  "n_shown": 4,
+  "hits": [
+   {
+    "i": 20,
+    "frac": 0.217,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> This confirms full SSR support already exists too. Let's check the runtime internal helpers (`set_style`, `add_styles`, `toggle_class`, `spread`). Bash {\"command\": \"grep -n \\\"export function set_style\\\\|export function add_styles\\\\"
+   },
+   {
+    "i": 30,
+    "frac": 0.326,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> Now let's check the `add_styles` call site and where `add_classes`/`add_styles` are invoked relative to spread attrs in the DOM wrapper, plus the `class_dependencies` computation context (lines ~590-600) for completeness. Read {\"fi"
+   },
+   {
+    "i": 33,
+    "frac": 0.359,
+    "stage": "plan",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "## Key finding first Before the detailed breakdown: **this codebase (svelte 3.38.3) already has a full, working `style:` directive implementation** \u2014 parser, AST types, compile-time `Style` node, DOM renderer, SSR renderer, runtime helpers,"
+   },
+   {
+    "i": 76,
+    "frac": 0.826,
+    "stage": "late",
+    "cue": "round-trip",
+    "kind": "cost-word",
+    "text": "<<WRITE>> So config.html is checked against the compiled DOM (jsdom), where `!important` doesn't round-trip through `outerHTML`. Adjust expected html accordingly; the important behavior is still verified via `getComputedStyle`. Edit {\"repla"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-svelte-style-directives__uxRPe5Z",
+  "task": "svelte-style-directives",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 278,
+  "n_edits": 11,
+  "first_edit": 112,
+  "last_edit": 213,
+  "n_hits": 3,
+  "n_shown": 3,
+  "hits": [
+   {
+    "i": 127,
+    "frac": 0.457,
+    "stage": "early",
+    "cue": "add_classes",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/compile/internal_exports.ts\\n@@\\n-export default new Set([\\\"HtmlTag\\\",\\\"SvelteComponent\\\",\\\"SvelteComponentDev\\\",\\\"SvelteComponentTyped\\\",\\\"SvelteElement\\\",\\\"action_"
+   },
+   {
+    "i": 160,
+    "frac": 0.576,
+    "stage": "mid",
+    "cue": "twice",
+    "kind": "cost-word",
+    "text": "The core paths now compile cleanly. I\u2019ve also changed SSR generation to serialize directive values as a property map, which avoids evaluating expressions twice and correctly omits nullish values; I\u2019m tightening the merge helper now so a `st"
+   },
+   {
+    "i": 174,
+    "frac": 0.626,
+    "stage": "mid",
+    "cue": "class_dependencies",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/svelte/src/compiler/compile/render_dom/wrappers/Element/index.ts\\n@@\\n \\tevent_handlers: EventHandler[];\\n \\tclass_dependencies: string[];\\n+\\tstyle_dependencies: string[];\\n@@\\n \\t\\tth"
+   }
+  ]
+ },
+ {
+  "trial": "perfprep-vue-stable-scoped-slots__BwJSnQj",
+  "task": "vue-stable-scoped-slots",
+  "model": "gpt-5.6-sol",
+  "effort": "medium",
+  "n_items": 185,
+  "n_edits": 6,
+  "first_edit": 65,
+  "last_edit": 150,
+  "n_hits": 13,
+  "n_shown": 13,
+  "hits": [
+   {
+    "i": 10,
+    "frac": 0.054,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"pwd && rg --files -g 'AGENTS.md' -g '!node_modules' -g '!packages/*/node_modules' | head -20 && git status --short && rg -n \\\\\\\"scopedSlots|scoped slots|beforeUpdate|hasDynamicScopedSl"
+   },
+   {
+    "i": 16,
+    "frac": 0.086,
+    "stage": "plan",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"hasDynamicScopedSlot|newScopedSlots|oldScopedSlots|scopedSlots|_u\\\\\\\\(\\\\\\\" src test/unit/features/component/component-scoped-slot.spec.js test/unit/modules/compiler | head -3"
+   },
+   {
+    "i": 37,
+    "frac": 0.2,
+    "stage": "plan",
+    "cue": "cache",
+    "kind": "cost-word",
+    "text": "**Planning local cache inspection**"
+   },
+   {
+    "i": 39,
+    "frac": 0.211,
+    "stage": "plan",
+    "cue": "needsforceupdate",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"find / -path '*/node_modules/vue/src/compiler/codegen/index.js' -o -path '*/vue.esm.browser.js' 2>/dev/null | head -30; rg -n \\\\\\\"containsSlotChild|needsForceUpdate.*scoped|\\\\\\\\$stable"
+   },
+   {
+    "i": 50,
+    "frac": 0.27,
+    "stage": "plan",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"export function def|function def\\\\\\\" src; rg -n \\\\\\\"normalizeScopedSlots\\\\\\\\(\\\\\\\" src | cat; rg -n \\\\\\\"ScopedSlotsData|ScopedSlot\\\\\\\" flow src | head -80; sed -n '1,70p' src/"
+   },
+   {
+    "i": 51,
+    "frac": 0.276,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating slot normalization caching**"
+   },
+   {
+    "i": 54,
+    "frac": 0.292,
+    "stage": "plan",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Evaluating slot normalization caching** **Exploring dynamic slot target detection** **Planning universal slot key detection**"
+   },
+   {
+    "i": 123,
+    "frac": 0.665,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Diagnosing scopedSlots caching bug**"
+   },
+   {
+    "i": 125,
+    "frac": 0.676,
+    "stage": "late",
+    "cue": "caching",
+    "kind": "cost-word",
+    "text": "**Planning compiler output tests with fake DOM** **Diagnosing scopedSlots caching bug** **Assessing compiler stable detection types**"
+   },
+   {
+    "i": 137,
+    "frac": 0.741,
+    "stage": "late",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nconst assert = require('assert')\\\\nconst { compile } = require('./src/platforms/web/compiler/index')\\\\nconst { resolveS"
+   },
+   {
+    "i": 140,
+    "frac": 0.757,
+    "stage": "late",
+    "cue": "normalizescopedslots",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"NODE_PATH=src:src/platforms node -r @babel/register - <<'NODE'\\\\nprocess.env.NEW_SLOT_SYNTAX = 'true'\\\\nconst assert = require('assert')\\\\nconst { compile } = require('./src/platforms/"
+   },
+   {
+    "i": 149,
+    "frac": 0.805,
+    "stage": "late",
+    "cue": "contenthashkey",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"*** Begin Patch\\n*** Update File: /workspace/vue/src/core/instance/render-helpers/resolve-slots.js\\n@@\\n res?: Object,\\n hasDynamicKeys?: boolean,\\n contentHashKey?: number\\n-): { [key: string]: Function } {\\n+): any {\\n*** Update"
+   },
+   {
+    "i": 182,
+    "frac": 0.984,
+    "stage": "final",
+    "cue": "hasdynamicscopedslot",
+    "kind": "mechanism",
+    "text": "<<TOOL>> \"const r = await tools.exec_command({\\\"cmd\\\":\\\"rg -n \\\\\\\"emptySlotScopeToken|function genScopedSlots|hasDynamicScopedSlot|normalizeScopedSlots|does not update a child|updates scoped slots supplied|keeps valueless\\\\\\\" src test/unit/"
+   }
+  ]
+ }
+]

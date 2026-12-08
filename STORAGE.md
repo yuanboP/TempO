@@ -16,8 +16,13 @@ pass the scrubber before it leaves this machine.
 | 1 | code, analysis data, evaluated task sets, paper | 128 MB | `github.com/yuanboP/TempO` (public) | **live** |
 | 2 | problem set only, citable, no pipeline | 417 files | `github.com/yuanboP/rotcodebench` (private) | built 2026-07-27, flip to public at camera-ready |
 | 3 | trial outputs: trajectories, verdicts, job logs | 28 GB | HF dataset repo | **blocked on the scrubber** |
-| 4 | per-round staging task sets (80 dirs) | 330 MB | with tier 3 | pending |
+| 4 | per-round staging task sets (80 dirs) | 330 MB → 62 MB | `huggingface.co/datasets/yuanbopang/rotcodebench-archive` (private) | **live** |
 | 5 | built task images | ~40 images | `ghcr.io` (public, free) | **not started — this is the one that decays** |
+
+Tier 4 is private for the same reason it is not in the public repository: 80
+indistinguishable task directories are an invitation to score tasks no claim
+rests on. Private storage is not secrecy here, it is pool discipline. Verified
+byte-for-byte against the local tarball on upload (65,327,141 bytes).
 
 Tier 1 is tracked here; `TASKSETS.md` is the index of which task sets are in it
 and which are not. Tiers 3-5 are what "somewhere to store resources" has to

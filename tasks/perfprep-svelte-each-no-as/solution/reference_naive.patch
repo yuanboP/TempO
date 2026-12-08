@@ -1,0 +1,51 @@
+diff --git a/packages/svelte/src/compiler/phases/1-parse/state/tag.js b/packages/svelte/src/compiler/phases/1-parse/state/tag.js
+index 3366c9ec9..dfb862a86 100644
+--- a/packages/svelte/src/compiler/phases/1-parse/state/tag.js
++++ b/packages/svelte/src/compiler/phases/1-parse/state/tag.js
+@@ -142,16 +142,25 @@ function open(parser) {
+ 				parser.index = end;
+ 			}
+ 		}
+-		parser.eat('as', true);
+-		parser.require_whitespace();
++		let context;
++		let index;
++		let key;
+ 
+-		const context = read_pattern(parser);
++		if (parser.eat('as')) {
++			parser.require_whitespace();
++			context = read_pattern(parser);
++		} else {
++			parser.index = /** @type {number} */ (expression.end);
++			context = {
++				type: 'Identifier',
++				name: '__each_omitted',
++				start: expression.end,
++				end: expression.end
++			};
++		}
+ 
+ 		parser.allow_whitespace();
+ 
+-		let index;
+-		let key;
+-
+ 		if (parser.eat(',')) {
+ 			parser.allow_whitespace();
+ 			index = parser.read_identifier();
+diff --git a/packages/svelte/src/compiler/phases/3-transform/client/visitors/EachBlock.js b/packages/svelte/src/compiler/phases/3-transform/client/visitors/EachBlock.js
+index 55d7ded24..e25644051 100644
+--- a/packages/svelte/src/compiler/phases/3-transform/client/visitors/EachBlock.js
++++ b/packages/svelte/src/compiler/phases/3-transform/client/visitors/EachBlock.js
+@@ -259,6 +259,10 @@ export function EachBlock(node, context) {
+ 	/** @type {Expression} */
+ 	let key_function = b.id('$.index');
+ 
++	if (node.context.type === 'Identifier' && node.context.name === '__each_omitted') {
++		key_function = b.arrow([], b.object([]));
++	}
++
+ 	if (node.metadata.keyed) {
+ 		const expression = /** @type {Expression} */ (
+ 			context.visit(/** @type {Expression} */ (node.key), key_state)

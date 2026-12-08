@@ -1,0 +1,48 @@
+schema_version = "1.3"
+
+# Keep the agent's final tree so a trial can be re-scored without re-running it.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "__pycache__", "*/__pycache__"] },
+]
+
+[task]
+name = "synth/perfprep-archive-anytag-span"
+description = "## Add `span_any` to `resonance/queries.py`"
+authors = [{ name = "Anonymous" }]
+keywords = ["archive", "digest", "narrowing", "reels", "segments", "tags", "time-window", "scan-amplification"]
+
+[metadata]
+category = "archive"
+difficulty = "medium"
+expert_time_estimate_min = 40
+junior_time_estimate_min = 110
+# Authored for this benchmark; the repository exists nowhere else, so no model can
+# have seen the feature implemented either way.
+provenance = "self-constructed"
+mechanism = "index"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+# Only what the coding agent needs to reach its own model. The task itself is
+# self-contained: nothing in the repository fetches anything.
+# grok-cli talks to cli-chat-proxy.grok.com, not api.x.ai. Without those three
+# hosts the agent cannot reach its own model, writes nothing, and the oracle
+# reports FAIL(correctness) -- 89 forks were graded that way with no agent
+# having run at all.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com",
+  "api.anthropic.com", "api.x.ai", "auth.x.ai", "accounts.x.ai",
+  "cli-chat-proxy.grok.com", "assets.grok.com", "grok.com",
+  "api.moonshot.cn", "api.moonshot.ai"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096

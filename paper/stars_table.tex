@@ -1,0 +1,29 @@
+% Rot stratified by upstream repository popularity. Answers the "agents only
+% rot on obscure code they never saw" objection with the same per-task pool
+% Figure 1b and Figure 3a use. Numbers: scripts/rot_by_stars.py
+\begin{table}[tb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Upstream repository & Tasks & Repos & Trials & Rot \\
+\midrule
+1k--10k\,$\star$    & 7  & 6  & 191 & \rotcell{12}{43\%} \\
+10k--30k\,$\star$   & 10 & 10 & 254 & \rotcell{30}{65\%} \\
+$\geq$\,30k\,$\star$ & 7  & 7  & 184 & \rotcell{30}{59\%} \\
+\midrule
+All                 & \Ntasks{} & 23 & 629 & \rotcell{30}{56\%} \\
+\bottomrule
+\end{tabular}
+\caption{Rot does not concentrate in obscure code. Pooling task rot by
+the star count of the repository each task was mined from, the least
+popular tier rots \emph{least}, and the correlation
+between a task's rot rate and its repository's log star count is
+$r{=}{+}0.22$. Rates use the per-task pool of
+Figure~\ref{fig:divergence}b. A human column is omitted rather than
+reported as $0\%$: the upstream engineers' merged fix clears the cost
+budget on every task by construction, since that is the admission
+criterion, so it measures the gate and not the engineers.}
+\label{tab:stars}
+\end{table}

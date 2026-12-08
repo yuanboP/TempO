@@ -1,0 +1,110 @@
+diff --git a/packages/core/src/graphql-module.ts b/packages/core/src/graphql-module.ts
+index 7715a65d..1f71f1b0 100644
+--- a/packages/core/src/graphql-module.ts
++++ b/packages/core/src/graphql-module.ts
+@@ -1,4 +1,4 @@
+-import { IResolvers, makeExecutableSchema, SchemaDirectiveVisitor } from 'graphql-tools';
++import { IResolvers, makeExecutableSchema, SchemaDirectiveVisitor, mergeSchemas } from 'graphql-tools';
+ import { mergeGraphQLSchemas, mergeResolvers } from '@graphql-modules/epoxy';
+ import { Provider, ModuleContext, Injector } from './di';
+ import { DocumentNode, print, GraphQLSchema } from 'graphql';
+@@ -69,6 +69,7 @@ export interface GraphQLModuleOptions<Config, Request, Context> {
+   /** Object map between `Type.field` to a function(s) that will wrap the resolver of the field  */
+   resolversComposition?: IResolversComposerMapping | ((config: Config) => IResolversComposerMapping);
+   schemaDirectives?: ISchemaDirectives | ((config: Config) => ISchemaDirectives);
++  extraSchemas?: GraphQLSchema[];
+ }
+ 
+ /**
+@@ -90,6 +91,7 @@ export interface ModuleCache<Request, Context> {
+   schemaDirectives: ISchemaDirectives;
+   contextBuilder: (req: Request) => Promise<Context>;
+   modulesMap: ModulesMap<Request>;
++  extraSchemas: GraphQLSchema[];
+ }
+ 
+ /**
+@@ -109,6 +111,7 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+     schemaDirectives: null,
+     contextBuilder: null,
+     modulesMap: null,
++    extraSchemas: null,
+   };
+ 
+   /**
+@@ -253,6 +256,10 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+     return imports;
+   }
+ 
++  get selfExtraSchemas(): GraphQLSchema[] {
++    return this._options.extraSchemas || [];
++  }
++
+   get selfProviders(): Provider[] {
+     let providers = new Array<Provider>();
+     const providersDefinitions = this._options.providers;
+@@ -319,6 +326,7 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+     const importsResolvers = new Array<IResolvers>();
+     const importsInjectors = new Array<Injector>();
+     const importsContextBuilders = new Array<(req: Request) => Promise<Context>>();
++    const importsExtraSchemas = new Array<GraphQLSchema>();
+     let importsSchemaDirectives: ISchemaDirectives = {};
+     for (let module of imports) {
+       const moduleName = typeof module === 'string' ? module : module.name;
+@@ -335,6 +343,7 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+       const injector = module._cache.injector;
+       const contextBuilder = module._cache.contextBuilder;
+       const schemaDirectives = module._cache.schemaDirectives;
++      const extraSchemas = module._cache.extraSchemas;
+ 
+       if (typeDefs && typeDefs.length) {
+         importsTypeDefs.push(typeDefs);
+@@ -343,6 +352,7 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+       importsInjectors.push(injector);
+       importsContextBuilders.push(contextBuilder);
+       importsSchemaDirectives = { ...importsSchemaDirectives, ...schemaDirectives };
++      importsExtraSchemas.push(...extraSchemas);
+     }
+ 
+     const injector = new Injector(this.name);
+@@ -407,6 +417,9 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+ 
+     this._cache.schemaDirectives = mergedSchemaDirectives;
+ 
++    const allExtraSchemas = [...importsExtraSchemas, ...this.selfExtraSchemas];
++    this._cache.extraSchemas = allExtraSchemas;
++
+     this._cache.schema = {} as GraphQLSchema;
+     if (allTypeDefs.length) {
+       try {
+@@ -422,6 +435,11 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+           },
+           schemaDirectives: mergedSchemaDirectives,
+         });
++        for (const extraSchema of allExtraSchemas) {
++          this._cache.schema = mergeSchemas({
++            schemas: [this._cache.schema, extraSchema],
++          });
++        }
+       } catch (e) {
+         if (e.message !== 'Must provide typeDefs') {
+           if (e.message.includes(`Type "`) && e.message.includes(`" not found in document.`)) {
+@@ -604,6 +622,7 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+         imports: [],
+         providers: [],
+         resolversComposition: {},
++        extraSchemas: [],
+       };
+       for (const module of modules) {
+         mergedOptions.name += module.name + '+';
+@@ -627,6 +646,10 @@ export class GraphQLModule<Config = any, Request = any, Context = any> {
+           ...mergedOptions.resolversComposition as IResolversComposerMapping,
+           ...module.selfResolversComposition,
+         };
++        mergedOptions.extraSchemas = [
++          ...mergedOptions.extraSchemas as GraphQLSchema[],
++          ...module.selfExtraSchemas,
++        ];
+       }
+       return new GraphQLModule(mergedOptions);
+     }

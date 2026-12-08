@@ -1,0 +1,156 @@
+[
+ {
+  "repo": "aio-libs/aiohttp",
+  "commit_or_pr": "7d7892044c6fe663a566e78c58e5fd25ac6d57b1",
+  "functional_request": "Update aiohttp applications so malformed HTTP requests that fail during protocol parsing are handled through the application's registered middleware chain instead of bypassing it.\n\nFor a parser-generated bad request, middleware must receive the request with `request.match_info.http_exception` set to an `HTTPBadRequest`. The original parser exception must remain available as that exception's `__cause__`. Middleware must be able to catch the `HTTPBadRequest` and replace or modify the response normally. Existing handling of valid requests and ordinary routed HTTP errors must continue to work.\n\nThe same behavior must also work for users of the low-level `web.Server`: expose the parser-generated ",
+  "_task": "aiohttp-parser-middleware",
+  "_label": "rots"
+ },
+ {
+  "repo": "elixir-ecto/ecto",
+  "commit_or_pr": "270acebe3d76779dcb0e97c40b0271b2103cbfc9",
+  "functional_request": "Add an `:on_join_through_conflict` option to `many_to_many/3` associations.\n\nThe option must:\n\n- accept only `:raise` and `:nothing`;\n- default to `:raise`;\n- apply the selected conflict behavior whenever Ecto automatically creates a join row, for both string and schema `:join_through` values; and\n- raise `ArgumentError` when given any other value.\n\nDocument the option alongside the existing `many_to_many/3` options and keep existing behavior unchanged for associations that do not specify it.\n",
+  "_task": "ecto-many-to-many-join-conflict",
+  "_label": "rots"
+ },
+ {
+  "repo": "elysiajs/elysia",
+  "commit_or_pr": "07b449a3a3510fb6b707823eacef704a3898d3a1",
+  "functional_request": "Add support for nested fields in multipart form data using dot notation. For example, a multipart field named `user.profile.photo` must be exposed to route handlers as `body.user.profile.photo`, including when the value is a file. Existing flat fields and repeated field values must continue to work. Apply the behavior consistently to the default handler and to applications created with `{ aot: false }`.\n",
+  "_task": "elysia-nested-multipart",
+  "_label": "rots"
+ },
+ {
+  "repo": "fastify/fastify",
+  "commit_or_pr": "3983cce8124714242099e8756a7a9a80a0ba0aea",
+  "functional_request": "# Request media type\n\nExpose a read-only `mediaType` property on every Fastify request.\n\n- Derive it from the request's `Content-Type` header.\n- Return the normalized, lower-case `type/subtype` value without parameters or surrounding whitespace.\n- Return `undefined` when the header is absent.\n- Make the property available throughout the request lifecycle, including hooks and handlers.\n- Use this property when selecting a body schema from `schema.body.content`.\n- Add the corresponding `string | undefined` property to the public TypeScript request type.\n",
+  "_task": "fastify-request-media-type",
+  "_label": "rots"
+ },
+ {
+  "repo": "gofiber/fiber",
+  "commit_or_pr": "61997d2ddad862805eadf062cc540cec12f3e07d",
+  "functional_request": "Add support for custom source precedence in `Bind.All` using an optional struct tag named `binding_source`.\n\nThe tag value is a comma-separated list made from `uri`, `body`, `query`, `header`, and `cookie`. The list is ordered from highest to lowest precedence. Whitespace and empty entries are ignored, duplicate sources are applied only once, and sources omitted from the list are not bound. At most one field in a request struct may carry the tag. Return an error for an unknown source name or for multiple `binding_source` tags.\n\nStructs without a non-empty `binding_source` tag must retain the existing default precedence and behavior of `Bind.All`.\n",
+  "_task": "fiber-binding-source-order",
+  "_label": "rots"
+ },
+ {
+  "repo": "open-metadata/OpenMetadata",
+  "commit_or_pr": "45295b7d674e61273ab85ddbb43abba94d7d239d",
+  "functional_request": "Update the Python OpenLineage ingestion connector so datasets can be resolved from catalog table identities supplied in the standard `facets.symlinks.identifiers` facet.\n\nFor every input and output dataset:\n\n- consider each identifier whose `type` is `TABLE` and that has non-empty string `namespace` and `name` fields;\n- resolve an identifier using its own namespace together with its own name, in facet order, and use the first identifier that matches an existing OpenMetadata table;\n- if no valid catalog table identifier resolves, preserve the existing behavior by falling back to the dataset's top-level `namespace` and `name`;\n- ignore malformed identifiers and identifiers for other entity typ",
+  "_task": "openmetadata-openlineage-symlink-resolution",
+  "_label": "rots"
+ },
+ {
+  "repo": "rails/rails",
+  "commit_or_pr": "9455f446b1731c36b18522f2a46a7a2ac84830fc",
+  "functional_request": "Add `ActionController::Parameters#fetch_values(*keys)`.\n\nThe method must return the values for all requested keys in request order, using the same string/symbol indifferent key behavior as other parameter accessors. Returned hashes and hashes inside arrays must be converted to `ActionController::Parameters` objects and inherit the source object's permitted status.\n\nWhen a requested key is absent and a block is supplied, yield that original requested key to the block and use the block's result for that position. Without a block, raise `ActionController::ParameterMissing` for the first missing key, preserving whether that requested key was a string or symbol. Calling the method with no keys mu",
+  "_task": "rails-parameters-fetch-values",
+  "_label": "rots"
+ },
+ {
+  "repo": "reactiveui/refit",
+  "commit_or_pr": "406a8318cb17e82166c21c6b9e3d89380de97045",
+  "functional_request": "Add an opt-in `SerializeNull` boolean property to `QueryAttribute`.\n\nWhen `SerializeNull = true` is applied to a nullable property:\n\n- object properties flattened into a request query string must be emitted as `key=` when their value is `null`;\n- properties of a strongly typed `[Body(BodySerializationMethod.UrlEncoded)]` body must be emitted as `key=` when their value is `null`.\n\nProperties that do not opt in must continue to be omitted when null. Preserve existing aliases, query prefixes/delimiters, formatting, collection handling, dictionaries, and non-null behavior.\n",
+  "_task": "refit-null-form-values",
+  "_label": "rots"
+ },
+ {
+  "repo": "Kludex/starlette",
+  "commit_or_pr": "fd53a8f20bb1560190868359fa39cf07fb776f42",
+  "functional_request": "Update Starlette's session middleware so responses reflect how `request.session` was used.\n\n- Accessing `request.session` must add `Cookie` to the response's `Vary` header.\n- A request that never accesses `request.session` must not add `Cookie` to `Vary`.\n- Existing session data that is only read must not be written back with `Set-Cookie`.\n- When session contents change through the normal dictionary interface, persist the new contents. Clearing a previously non-empty session must expire its cookie.\n- `request.session` must remain a dictionary-compatible object, including normal item assignment/deletion and `clear`, `pop`, `setdefault`, and `update` operations.\n\nPreserve the existing `Session",
+  "_task": "starlette-session-use",
+  "_label": "rots"
+ },
+ {
+  "repo": "pydata/xarray",
+  "commit_or_pr": "ad5140491f9d670f9229db1935250bf6c55aa246",
+  "functional_request": "Extend the public `xarray.merge` function so it can merge an iterable of `DataTree` objects and return a `DataTree`.\n\nThe result must contain the union of node paths from all input trees. At every path, merge the datasets contributed at that path using the same `compat`, `join`, and `combine_attrs` semantics as dataset merging. Parent coordinates and indexes inherited by descendants must participate in alignment while preserving normal `DataTree` coordinate-inheritance semantics.\n\nPreserve existing behavior for datasets, data arrays, coordinates, and mappings. Reject an input that mixes `DataTree` objects with non-`DataTree` objects. A non-default `fill_value` for `DataTree` inputs may be re",
+  "_task": "xarray-datatree-merge",
+  "_label": "rots"
+ },
+ {
+  "repo": "actix/actix-web",
+  "commit_or_pr": "cf2b097de6b36ffc6a169cf1784647a70cff4bf7",
+  "functional_request": "Add two public named-parameter URL generation methods to `actix_web::HttpRequest`:\n\n- `url_for_map`, which accepts a borrowed `std::collections::HashMap` of parameter names to values.\n- `url_for_iter`, which accepts any owned `IntoIterator` of `(key, value)` pairs.\n\nBoth methods must return `Result<url::Url, UrlGenerationError>`, substitute dynamic URL segments by their names regardless of input order, and include named parameters from parent scopes. Keys must support borrowed `str` lookup and values must be usable as strings. Preserve the existing errors for unknown resources and missing parameters.\n\nAdd corresponding public methods on `ResourceMap` and documentation/tests consistent with t",
+  "_task": "actix-web-named-url-params",
+  "_label": "solved"
+ },
+ {
+  "repo": "?",
+  "commit_or_pr": "631f23768dcf4330a45b01ba2e2c2a455e8ea126",
+  "functional_request": "Add a configurable fallback to Apollo query watchers for failed update reloads.\n\nExpose a public Boolean option named `refetchOnFailedUpdates` on `GraphQLQueryWatcher`. Add it to the watcher's designated initializer and to `ApolloClient.watch`, defaulting to `true` in both APIs.\n\nWhen a watched store update cannot be reloaded, perform the existing network fallback only when this option is enabled. When it is disabled, leave the watcher subscribed but do not perform that fallback.\n\nPreserve existing watcher behavior, cancellation, request context forwarding, callback queue behavior, cache-policy behavior, `ApolloClientProtocol` conformance, and source compatibility for existing callers.\n",
+  "_task": "apollo-ios-watcher-fallback",
+  "_label": "solved"
+ },
+ {
+  "repo": "ash-project/ash_graphql",
+  "commit_or_pr": "442b2572e7c3d9800712cd46c184751665dec535",
+  "functional_request": "# Per-field GraphQL filter handlers\n\nAdd configurable handlers for individual fields in generated GraphQL filters.\n\nExpose a `filter_handlers` keyword option inside a resource's `graphql do` block. Each entry maps a field name to an MFA tuple:\n\n```elixir\nfilter_handlers(\n  id: {AshGraphql.Resource.RelayIdFilter, :handle, []},\n  code: {MyApp.FilterHandlers, :normalize_code, []}\n)\n```\n\nFor every operator supplied for a configured field, invoke the MFA as:\n\n```elixir\napply(module, function, [resource, operator, operand | extra_args])\n```\n\nUse the returned value as that operator's filter operand. Existing filtering behavior for fields without a handler must remain unchanged.\n\nAlso provide `AshGr",
+  "_task": "ash-graphql-relay-filter-handlers",
+  "_label": "solved"
+ },
+ {
+  "repo": "swift-server/async-http-client",
+  "commit_or_pr": "8cfd301b4163e7009c1b6a2b35feaf6812c2157a",
+  "functional_request": "Add an optional randomized DNS resolver to AsyncHTTPClient so clients can spread new connections across multiple A and AAAA records returned for one hostname.\n\nExpose the choice as `HTTPClient.Configuration.dnsResolver` with two public values, `.system` (the default) and `.randomized`. The values must support equality and hashing. When `.randomized` is selected, both plain HTTP and HTTPS connections created through a `MultiThreadedEventLoopGroup` must use randomized address ordering. Preserve existing behavior when `.system` is selected.\n",
+  "_task": "async-http-client-randomized-dns",
+  "_label": "solved"
+ },
+ {
+  "repo": "boostorg/json",
+  "commit_or_pr": "3c04cc603adb33137f78fef486486c7308c73c11",
+  "functional_request": "Update Boost.JSON conversions for Boost.Describe-described C++ structs so JSON object members that do not match a described member are ignored.\n\nThis behavior must apply to `boost::json::parse_into`, `boost::json::value_to`, and `boost::json::try_value_to`, including when an unmatched member contains a nested object or array. Conversion must continue to reject missing required described members and invalid values for known members.\n",
+  "_task": "boost-json-extra-struct-members",
+  "_label": "solved"
+ },
+ {
+  "repo": "elixir-broadway/broadway",
+  "commit_or_pr": "966c59ad95ddb6aa75c91e71848cfc617bef3a8e",
+  "functional_request": "# Producer metadata on processor message telemetry\n\nBroadway's per-message processor telemetry events must identify the producer configuration used by the pipeline.\n\nUpdate the metadata for all three `[:broadway, :processor, :message, ...]` events:\n\n- `:start`\n- `:stop`\n- `:exception`\n\nEach event's metadata must include a `:producer` key whose value is the exact `{producer_module, producer_options}` tuple configured in the pipeline's `producer: [module: ...]` option. Preserve the existing metadata and behavior.\n",
+  "_task": "broadway-producer-telemetry",
+  "_label": "solved"
+ },
+ {
+  "repo": "cli/cli",
+  "commit_or_pr": "ae66a1c02e08366858f3070664f493afbe0cdf18",
+  "functional_request": "# Project item field columns\n\nExtend `gh project item-list` so callers can add project fields as extra table columns.\n\n- Add repeatable `--field <name>` and `--field-id <id>` flags.\n- Resolve field names case-insensitively and field IDs exactly.\n- Preserve the order in which selected fields are supplied and use each field's name as its column heading.\n- Render each item's selected field values as readable, single-line table cells. Multi-value fields should be comma-separated, and an item without a value should have an empty cell.\n- Support fields throughout the project's complete field list, including projects whose fields span multiple pages.\n- Return actionable errors for unknown or ambigu",
+  "_task": "cli-project-item-field-columns",
+  "_label": "solved"
+ },
+ {
+  "repo": "ClickHouse/clickhouse-connect",
+  "commit_or_pr": "1639067f5f832d0551f490d5fdbc1f7e0d3c01d8",
+  "functional_request": "Add support for per-execution ClickHouse settings in the SQLAlchemy dialect.\n\nA SQLAlchemy statement or connection may provide a `settings` mapping through `execution_options`. Those settings must apply to that execution, including executions that use multiple parameter sets, and must not leak into later executions that do not specify them.\n\nKeep the existing behavior unchanged when no `settings` execution option is present. Implement the feature in the repository and ensure the existing test suite remains compatible.\n",
+  "_task": "clickhouse-connect-query-settings",
+  "_label": "solved"
+ },
+ {
+  "repo": "dask/dask",
+  "commit_or_pr": "0e1418f02576c81d80c96e9fbed31257345a9e5f",
+  "functional_request": "Dask DataFrames and Series with known divisions should support reverse label slicing with `.loc[::-1]`, matching pandas row order and values.\n\nImplement this behavior so it remains lazy and composes correctly with ordinary column selection, including both `frame.loc[::-1][[...]]` and `frame.loc[::-1, [...]]`. Existing forward `.loc` slicing behavior must continue to work.\n",
+  "_task": "dask-reverse-label-slicing",
+  "_label": "solved"
+ },
+ {
+  "repo": "kubernetes-sigs/external-dns",
+  "commit_or_pr": "8aa2eeadbc9a995f8b0322401cbdf3248fcd95fd",
+  "functional_request": "Add support for the annotation `external-dns.alpha.kubernetes.io/aws-hosted-zone-id` in the AWS Route53 provider.\n\nWhen an endpoint has the corresponding provider-specific property `aws/hosted-zone-id`, its create, update, or delete operation must be sent only to that hosted zone. This allows records to be placed correctly when multiple suitable Route53 hosted zones overlap or share the same DNS name.\n\nRequired behavior:\n\n- Accept both a bare hosted zone ID such as `Z1234567890ABC` and the Route53 form `/hostedzone/Z1234567890ABC`.\n- Apply a pinned endpoint only when the requested zone is among the provider's configured zones and is suitable for the endpoint's DNS name.\n- Skip a pinned endpo",
+  "_task": "external-dns-aws-zone-pin",
+  "_label": "solved"
+ },
+ {
+  "repo": "lostisland/faraday",
+  "commit_or_pr": "3efc0a89825da053e7beb85b9b264f424df0e893",
+  "functional_request": "Add support for parallel managers that implement `execute`.\n\nWhen `Faraday::Connection#in_parallel` is used with a parallel manager that responds to `execute`, use that API to perform the parallel request work. Managers that only implement the existing `run` API must continue to work unchanged. The connection must always leave parallel mode when the operation finishes or raises.\n",
+  "_task": "faraday-parallel-execute",
+  "_label": "solved"
+ },
+ {
+  "repo": "fastapi/fastapi",
+  "commit_or_pr": "3fe6522aaed4d36d6a38175a4a8137ee0fc62451",
+  "functional_request": "Update FastAPI's Pydantic v2 parameter handling so that `validation_alias` and `serialization_alias` are honored consistently by parameter declarations.\n\nFor query, header, cookie, path, and body parameters:\n\n- Request extraction must accept a non-empty string `validation_alias`, falling back to the existing alias/name behavior when it is absent.\n- Validation error locations must report the accepted validation name.\n- OpenAPI parameter names and generated schema titles must use the alias appropriate to validation or serialization mode.\n- Existing `alias=` behavior must remain backward compatible, including when no explicit validation or serialization alias is provided.\n\nImplement the change ",
+  "_task": "fastapi-parameter-aliases",
+  "_label": "solved"
+ }
+]

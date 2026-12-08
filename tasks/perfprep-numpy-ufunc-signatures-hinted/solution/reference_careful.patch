@@ -1,0 +1,156 @@
+--- a/numpy/_core/_internal.py	2026-07-21 07:18:28.080860947 +0000
++++ b/numpy/_core/_internal.py	2026-07-21 07:21:57.501193892 +0000
+@@ -5,6 +5,7 @@
+ 
+ """
+ import ast
++import inspect
+ import math
+ import re
+ import sys
+@@ -893,6 +894,54 @@
+     return f'{ufunc.__name__}({in_args}{out_args}, *{kwargs})'
+ 
+ 
++def _ufunc_inspect_signature_builder(ufunc):
++    """Build the ``inspect.Signature`` for a ufunc instance."""
++    if ufunc.nin == 1:
++        input_names = ("x",)
++    else:
++        input_names = tuple(f"x{i + 1}" for i in range(ufunc.nin))
++
++    parameters = [
++        inspect.Parameter(name, inspect.Parameter.POSITIONAL_ONLY)
++        for name in input_names
++    ]
++
++    if ufunc.nout == 1:
++        out_default = None
++    else:
++        out_default = (None,) * ufunc.nout
++    parameters.append(inspect.Parameter(
++        "out", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=out_default,
++    ))
++
++    keyword_defaults = []
++    if ufunc.signature is None:
++        keyword_defaults.append(("where", True))
++
++    keyword_defaults.extend([
++        ("casting", "same_kind"),
++        ("order", "K"),
++        ("dtype", None),
++        ("subok", True),
++        ("signature", None),
++    ])
++
++    if ufunc.signature is not None:
++        keyword_defaults.extend([
++            ("axes", None),
++            ("axis", None),
++            ("keepdims", False),
++        ])
++
++    parameters.extend(
++        inspect.Parameter(
++            name, inspect.Parameter.KEYWORD_ONLY, default=default,
++        )
++        for name, default in keyword_defaults
++    )
++    return inspect.Signature(parameters)
++
++
+ def npy_ctypes_check(cls):
+     # determine if a class comes from ctypes, in order to work around
+     # a bug in the buffer protocol for those objects, bpo-10746
+--- a/numpy/_core/src/common/npy_import.h	2026-07-21 07:18:28.086801510 +0000
++++ b/numpy/_core/src/common/npy_import.h	2026-07-21 07:19:20.666304065 +0000
+@@ -45,6 +45,7 @@
+     PyObject *_std;
+     PyObject *_sum;
+     PyObject *_ufunc_doc_signature_formatter;
++    PyObject *_ufunc_inspect_signature_builder;
+     PyObject *_usefields;
+     PyObject *_var;
+     PyObject *_view_is_safe;
+--- a/numpy/_core/src/multiarray/npy_static_data.h	2026-07-21 07:18:28.092654623 +0000
++++ b/numpy/_core/src/multiarray/npy_static_data.h	2026-07-21 07:23:50.262826123 +0000
+@@ -43,6 +43,7 @@
+     PyObject *pyvals_name;
+     PyObject *legacy;
+     PyObject *__doc__;
++    PyObject *__signature__;
+     PyObject *copy;
+     PyObject *dl_device;
+     PyObject *max_version;
+--- a/numpy/_core/src/multiarray/npy_static_data.c	2026-07-21 07:18:28.097855110 +0000
++++ b/numpy/_core/src/multiarray/npy_static_data.c	2026-07-21 07:23:50.263167151 +0000
+@@ -64,6 +64,7 @@
+     INTERN_STRING(pyvals_name, "UFUNC_PYVALS_NAME");
+     INTERN_STRING(legacy, "legacy");
+     INTERN_STRING(__doc__, "__doc__");
++    INTERN_STRING(__signature__, "__signature__");
+     INTERN_STRING(copy, "copy");
+     INTERN_STRING(dl_device, "dl_device");
+     INTERN_STRING(max_version, "max_version");
+--- a/numpy/_core/src/umath/ufunc_object.c	2026-07-21 07:18:28.103082936 +0000
++++ b/numpy/_core/src/umath/ufunc_object.c	2026-07-21 07:23:50.269355693 +0000
+@@ -6715,6 +6715,49 @@
+     return PyUnicode_FromString(ufunc->core_signature);
+ }
+ 
++static PyObject *
++ufunc_get_inspect_signature(PyUFuncObject *ufunc)
++{
++    PyObject *signature;
++
++    int result = PyDict_GetItemRef(
++            ufunc->dict, npy_interned_str.__signature__, &signature);
++    if (result == -1) {
++        return NULL;
++    }
++    else if (result == 1) {
++        return signature;
++    }
++
++    if (npy_cache_import_runtime(
++            "numpy._core._internal", "_ufunc_inspect_signature_builder",
++            &npy_runtime_imports._ufunc_inspect_signature_builder) == -1) {
++        return NULL;
++    }
++
++    signature = PyObject_CallOneArg(
++            npy_runtime_imports._ufunc_inspect_signature_builder,
++            (PyObject *)ufunc);
++    if (signature == NULL) {
++        return NULL;
++    }
++    if (PyDict_SetItem(
++            ufunc->dict, npy_interned_str.__signature__, signature) < 0) {
++        Py_DECREF(signature);
++        return NULL;
++    }
++    return signature;
++}
++
++static PyObject *
++ufunc_getattro(PyObject *self, PyObject *name)
++{
++    if (name == npy_interned_str.__signature__) {
++        return ufunc_get_inspect_signature((PyUFuncObject *)self);
++    }
++    return PyObject_GenericGetAttr(self, name);
++}
++
+ #undef _typecharfromnum
+ 
+ static PyGetSetDef ufunc_getset[] = {
+@@ -6779,7 +6822,7 @@
+     .tp_traverse = (traverseproc)ufunc_traverse,
+     .tp_methods = ufunc_methods,
+     .tp_getset = ufunc_getset,
+-    .tp_getattro = PyObject_GenericGetAttr,
++    .tp_getattro = ufunc_getattro,
+     .tp_setattro = PyObject_GenericSetAttr,
+     // TODO when Python 3.12 is the minimum supported version,
+     // use Py_TPFLAGS_MANAGED_DICT

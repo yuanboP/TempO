@@ -1,0 +1,1 @@
+Extend `EventFrom` so callers can optionally pass an event type name, or a union of event type names, as its second type argument and receive only the matching event variant or variants. Preserve the existing all-events result when the second argument is omitted, reject unknown event names at compile time, and add type tests using `createModel`.

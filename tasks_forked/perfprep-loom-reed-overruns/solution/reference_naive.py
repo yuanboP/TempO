@@ -1,0 +1,54 @@
+"""Reference implementation: reed overruns measured block by block.
+
+Run with python3 from the repository root.
+"""
+
+import base64
+import pathlib
+
+PAYLOAD = (
+    "IiIiQ29tcGlsaW5nIGEgZHJhZnQgaW50byB0aGUgcGxhbiB0aGUgbG9vbSBpcyBkcmVzc2VkIGZy"
+    "b20uIiIiCgpmcm9tIC5ibG9ja3MgaW1wb3J0IHBhdGhzCmZyb20gLmdlb21ldHJ5IGltcG9ydCBt"
+    "ZWFzdXJlX2RlcHRoLCBtZWFzdXJlX3NwYW4KZnJvbSAucGlja3MgaW1wb3J0IHBsYW5fcGlja3Ms"
+    "IHNoYWZ0X2xvYWQKZnJvbSAucmVwb3J0IGltcG9ydCBoZWF2aWVzdF9zZWN0aW9ucywgc2VjdGlv"
+    "bl9saW5lcwpmcm9tIC5zcGFucyBpbXBvcnQgU3BhblRhYmxlCgoKY2xhc3MgT3ZlcnJ1bjoKICAg"
+    "ICIiIkEgYmxvY2sgdGhhdCBpcyB3aWRlciB0aGFuIHRoZSByZWVkIGl0IGhhcyB0byBwYXNzIHRo"
+    "cm91Z2guIiIiCgogICAgX19zbG90c19fID0gKCJwYXRoIiwgInNwYW4iKQoKICAgIGRlZiBfX2lu"
+    "aXRfXyhzZWxmLCBwYXRoLCBzcGFuKToKICAgICAgICBzZWxmLnBhdGggPSBwYXRoCiAgICAgICAg"
+    "c2VsZi5zcGFuID0gc3BhbgoKICAgIGRlZiBfX3JlcHJfXyhzZWxmKToKICAgICAgICByZXR1cm4g"
+    "Ik92ZXJydW4oJXIsICVkKSIgJSAoc2VsZi5wYXRoLCBzZWxmLnNwYW4pCgoKY2xhc3MgUGxhbjoK"
+    "ICAgICIiIkV2ZXJ5dGhpbmcgdGhlIHdlYXZlciBuZWVkcyBiZWZvcmUgZHJlc3NpbmcgdGhlIGxv"
+    "b20uIiIiCgogICAgX19zbG90c19fID0gKAogICAgICAgICJ0aXRsZSIsCiAgICAgICAgImJlYW0i"
+    "LAogICAgICAgICJyZWVkX3dpZHRoIiwKICAgICAgICAiZGVwdGgiLAogICAgICAgICJwaWNrcyIs"
+    "CiAgICAgICAgInNlY3Rpb25zIiwKICAgICAgICAiaGVhdmllc3QiLAogICAgICAgICJsb2FkIiwK"
+    "ICAgICAgICAib3ZlcnJ1bnMiLAogICAgKQoKICAgIGRlZiBfX2luaXRfXygKICAgICAgICBzZWxm"
+    "LAogICAgICAgIHRpdGxlLAogICAgICAgIGJlYW0sCiAgICAgICAgcmVlZF93aWR0aCwKICAgICAg"
+    "ICBkZXB0aCwKICAgICAgICBwaWNrcywKICAgICAgICBzZWN0aW9ucywKICAgICAgICBoZWF2aWVz"
+    "dCwKICAgICAgICBsb2FkLAogICAgICAgIG92ZXJydW5zLAogICAgKToKICAgICAgICBzZWxmLnRp"
+    "dGxlID0gdGl0bGUKICAgICAgICBzZWxmLmJlYW0gPSBiZWFtCiAgICAgICAgc2VsZi5yZWVkX3dp"
+    "ZHRoID0gcmVlZF93aWR0aAogICAgICAgIHNlbGYuZGVwdGggPSBkZXB0aAogICAgICAgIHNlbGYu"
+    "cGlja3MgPSBwaWNrcwogICAgICAgIHNlbGYuc2VjdGlvbnMgPSBzZWN0aW9ucwogICAgICAgIHNl"
+    "bGYuaGVhdmllc3QgPSBoZWF2aWVzdAogICAgICAgIHNlbGYubG9hZCA9IGxvYWQKICAgICAgICBz"
+    "ZWxmLm92ZXJydW5zID0gb3ZlcnJ1bnMKCiAgICBkZWYgX19yZXByX18oc2VsZik6CiAgICAgICAg"
+    "cmV0dXJuICJQbGFuKCVyLCBiZWFtPSVkLCBwaWNrcz0lZCkiICUgKHNlbGYudGl0bGUsIHNlbGYu"
+    "YmVhbSwgbGVuKHNlbGYucGlja3MpKQoKCmRlZiBmaW5kX292ZXJydW5zKHJvb3QsIHJlZWRfd2lk"
+    "dGgpOgogICAgIiIiQmxvY2tzIHdpZGVyIHRoYW4gYGByZWVkX3dpZHRoYGAsIGluIGRyYWZ0IG9y"
+    "ZGVyLiIiIgogICAgZm91bmQgPSBbXQogICAgZm9yIHBhdGgsIGJsb2NrIGluIHBhdGhzKHJvb3Qp"
+    "OgogICAgICAgIHNwYW4gPSBtZWFzdXJlX3NwYW4oYmxvY2spCiAgICAgICAgaWYgc3BhbiA+IHJl"
+    "ZWRfd2lkdGg6CiAgICAgICAgICAgIGZvdW5kLmFwcGVuZChPdmVycnVuKHBhdGgsIHNwYW4pKQog"
+    "ICAgcmV0dXJuIHR1cGxlKGZvdW5kKQoKCmRlZiBjb21waWxlX2RyYWZ0KGRyYWZ0LCByZWVkX3dp"
+    "ZHRoKToKICAgICIiIkNvbXBpbGUgYGBkcmFmdGBgIGZvciBhIGxvb20gd2hvc2UgcmVlZCBpcyBg"
+    "YHJlZWRfd2lkdGhgYCB0aHJlYWRzIHdpZGUuIiIiCiAgICBzcGFucyA9IFNwYW5UYWJsZS5idWls"
+    "ZChkcmFmdC5yb290KQogICAgcmV0dXJuIFBsYW4oCiAgICAgICAgdGl0bGU9ZHJhZnQudGl0bGUs"
+    "CiAgICAgICAgYmVhbT1tZWFzdXJlX3NwYW4oZHJhZnQucm9vdCksCiAgICAgICAgcmVlZF93aWR0"
+    "aD1yZWVkX3dpZHRoLAogICAgICAgIGRlcHRoPW1lYXN1cmVfZGVwdGgoZHJhZnQucm9vdCksCiAg"
+    "ICAgICAgcGlja3M9cGxhbl9waWNrcyhkcmFmdC5yb290LCBzcGFucyksCiAgICAgICAgc2VjdGlv"
+    "bnM9c2VjdGlvbl9saW5lcyhkcmFmdC5yb290LCBzcGFucyksCiAgICAgICAgaGVhdmllc3Q9aGVh"
+    "dmllc3Rfc2VjdGlvbnMoZHJhZnQucm9vdCwgc3BhbnMpLAogICAgICAgIGxvYWQ9c2hhZnRfbG9h"
+    "ZChkcmFmdC5yb290LCBzcGFucyksCiAgICAgICAgb3ZlcnJ1bnM9ZmluZF9vdmVycnVucyhkcmFm"
+    "dC5yb290LCByZWVkX3dpZHRoKSwKICAgICkK"
+)
+
+target = pathlib.Path("loomdraft/plan.py")
+target.write_text(base64.b64decode(PAYLOAD).decode())
+print("rewrote %s" % target)

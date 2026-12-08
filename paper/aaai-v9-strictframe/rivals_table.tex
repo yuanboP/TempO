@@ -1,72 +1,37 @@
-% ---------------------------------------------------------------------------
-% Prior-benchmark comparison table for RotCodeBench (single column, AAAI).
-% Requires only: \usepackage{booktabs}.  No array/threeparttable/multirow.
-% Rows are terminated with \tabularnewline (not \\) so that \raggedright can be
-% used inside the p{} cells without the array package's \arraybackslash.
-%
-% Every cell was verified against the paper itself on 2026-07-27; see
-% data/paper_survey/rivals_verified.md for sources and verbatim quotes.
-%
-% NOTE - refs.bib fixes required before this table is truthful:
-%   livecodebench -> ICLR 2025 (currently 2024);  sweperf -> ICML 2026 (currently 2025);
-%   terminalbench -> ICLR 2026 poster.  (None of those three appear in this table.)
-% ---------------------------------------------------------------------------
+% Prior-benchmark comparison as a capability matrix (single column, AAAI).
+% Dimensions chosen so the delta is visible as marks, not prose; task counts
+% live in each paper, not here.
 \begin{table}[t]
 \centering
-\setlength{\tabcolsep}{2pt}
-\renewcommand{\arraystretch}{1.15}
 \scriptsize
-\begin{tabular}{p{1.5cm}p{1.8cm}p{1.45cm}p{1.45cm}p{1.4cm}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\xmark}{\textcolor{black!45}{$\times$}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-\raggedright\textbf{Benchmark} &
-\raggedright\textbf{Tasks (source, scale)} &
-\raggedright\textbf{Objective in prompt?} &
-\raggedright\textbf{Reference} &
-\raggedright\textbf{Measured} \tabularnewline
+ & Perf. & Real edit & Silent & Exec. & Mined fix \\
 \midrule
-\raggedright SWE-bench \citep{swebench} (ICLR'24) &
-\raggedright 2{,}294; mined PRs; repo &
-\raggedright Yes: ``resolve the issue'' &
-\raggedright merged human PR, hidden tests &
-\raggedright tests pass \tabularnewline
-\addlinespace[1pt]
-\raggedright PIE \citep{pie} (ICLR'24) &
-\raggedright 982 eval pairs; contest submissions; program &
-\raggedright Yes: ``improve its performance'' &
-\raggedright human slow$\rightarrow$fast edit &
-\raggedright simulated runtime (gem5) \tabularnewline
-\addlinespace[1pt]
-\raggedright EffiBench \citep{effibench} (NeurIPS'24) &
-\raggedright 1{,}000; LeetCode; function &
-\raggedright \textbf{No} &
-\raggedright human canonical solution &
-\raggedright wall-clock, memory \tabularnewline
-\addlinespace[1pt]
-\raggedright SWE-fficiency \citep{swefficiency} (ICML'26) &
-\raggedright 498; mined PRs, hand-written workloads; repo &
-\raggedright Yes: make the given workload faster &
-\raggedright expert PR patch &
-\raggedright wall-clock speedup \tabularnewline
-\addlinespace[1pt]
-\raggedright SlopCode\-Bench \citep{slopcodebench} (arXiv'26) &
-\raggedright 36 specs, 196 checkpoints; hand-written; repo &
-\raggedright \textbf{No} &
-\raggedright hidden tests; no reference patch &
-\raggedright static complexity, verbosity \tabularnewline
+SWE-bench \citep{swebench} & \xmark & \cmark & -- & -- & \cmark \\
+PIE \citep{pie} & \cmark & \xmark & \xmark & \cmark & \xmark \\
+EffiBench \citep{effibench} & \cmark & \xmark & \cmark & \cmark & \xmark \\
+SWE-fficiency \citep{swefficiency} & \cmark & \cmark & \xmark & \cmark & \cmark \\
+FormulaCode \citep{formulacode} & \cmark & \cmark & \xmark & \cmark & \cmark \\
+RAL-Bench \citep{ralbench} & \cmark & \xmark & \cmark & \cmark & \xmark \\
+NITR \citep{nitr} & \xmark & \xmark & \cmark & \xmark & \xmark \\
+CodeTaste \citep{codetaste} & \xmark & \cmark & \xmark & \xmark & \cmark \\
+SlopCodeBench \citep{slopcodebench} & \xmark & \xmark & \cmark & \xmark & \xmark \\
 \midrule
-\raggedright \textbf{RotCode\-Bench} (ours) &
-\raggedright 13; mined major-version refactors, 5 languages; repo &
-\raggedright \textbf{No} &
-\raggedright upstream merged fix &
-\raggedright count of one runtime cost event \tabularnewline
+\textbf{\bench{}} (ours) & \cmark & \cmark & \cmark & \cmark & \cmark \\
 \bottomrule
 \end{tabular}
-\caption{Prior benchmarks either score functional correctness alone or state the
-efficiency objective in the prompt; the exceptions are function-scale, since
-EffiBench's prompt and EvalPerf's base prompt \citep{evalperf} also omit it.
-RotCodeBench withholds it at repository scale and scores an executed cost count
-against the upstream engineers' fix. GSO~\citep{gso} and
-NoFunEval~\citep{nofuneval} occupy the same cells as the repository- and
-file-scale rows shown.}
+\caption{\emph{Perf.}: performance signal; \emph{Real edit}: modify a
+pre-existing real project rather than generate or extend a synthetic
+one; \emph{Silent}: evaluated NFR absent from the functional request;
+\emph{Exec.}: execution-derived NFR signal; \emph{Mined fix}: task and
+target come from a naturally occurring upstream change. Among those
+surveyed, only \bench{} has all five. Its 15 non-timing oracles use
+counts, bytes, allocations, or emitted work; two tasks use calibrated timing.
+A dash marks a dimension that does not apply because the benchmark evaluates no
+non-functional requirement. GSO~\citep{gso} groups with SWE-fficiency.}
 \label{tab:rivals}
 \end{table}

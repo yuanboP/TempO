@@ -5,3 +5,77 @@ paper/main.pdf
 design-notes/
 release/
 release_trajectories.tar.gz
+
+# ---------------------------------------------------------------------------
+# Evidence, not source. Trial outputs are the record behind every number in
+# the paper, but they are 33 GB and a public git repo is the wrong container
+# for them -- they live in the artifact archive instead (see STORAGE.md).
+# ---------------------------------------------------------------------------
+jobs/
+jobs_backup/
+output/
+logs/
+tmp/
+
+# ---------------------------------------------------------------------------
+# Task sets. 93 directories accumulated across mining and calibration rounds;
+# only the ones a paper claim rests on are tracked here. The rest are mining
+# staging, per-round calibration scaffolds, and probe variants -- they are in
+# the artifact archive (STORAGE.md), not deleted.
+#
+# This is a deliberate narrowing, not neglect. Six review rounds were lost to
+# "which trials are in the pool"; publishing 85 indistinguishable task
+# directories invites a reviewer to score tasks no claim rests on, which is
+# the same failure wearing a different hat. TASKSETS.md is the full index.
+# ---------------------------------------------------------------------------
+# The rule, so it needs no re-litigating later: a set stays if it was already
+# under version control, or if it is an evaluated bank the paper reports. The
+# 85 directories that were never committed are round-local staging and go to
+# the archive.
+tasks_*/
+# evaluated banks
+!tasks_scored17/
+!tasks_ctrl26/
+!tasks_forked/
+!tasks_mined_ready/
+!tasks_synth/
+!tasks_r3_fixed/
+!tasks_backup/
+# already tracked before this cleanup
+!tasks_promote/
+!tasks_r4_final/
+!tasks_r5/
+!tasks_r5_cal/
+!tasks_synth_gap/
+
+# Third-party benchmark kept locally for the rivals comparison. Not ours to
+# redistribute.
+slopcodebench/
+
+# Scratch figures from before scripts/figstyle.py existed.
+erosion_chart*.svg
+erosion_chart*.png
+cost_resilience_tiers.svg
+hhhhhhyyyyyyyyyyuhh.svg
+index*.html
+
+.DS_Store
+*/.DS_Store
+.venv/
+*.pyc
+
+# Overleaf working clone: a nested git repo whose content duplicates paper/.
+overleaf-checklist-*/
+
+# ---------------------------------------------------------------------------
+# The in-flight ACL submission, held back while it is under review. This
+# repository is public and sits under the author's own account, so pushing the
+# submission source here is the plainest de-anonymisation route there is, for
+# no benefit before the decision. Delete these two lines once the paper is
+# decided (ARR deadline 2027-01-04).
+# ---------------------------------------------------------------------------
+paper/acl2027/
+paper/acl2027-overleaf.zip
+
+paper/*.bak
+paper/*/*.bak

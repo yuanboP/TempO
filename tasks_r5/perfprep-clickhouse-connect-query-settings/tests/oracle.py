@@ -114,7 +114,37 @@ class RecordingConnection:
         pass
 
 
+def register_dialect() -> None:
+    """Make the clickhousedb dialect resolvable.
+
+    The package is put on the path by a .pth entry rather than installed, so it is
+    importable but carries no entry-point metadata -- and SQLAlchemy finds dialects
+    only through entry points. Registering the class directly asks nothing of the
+    install.
+    """
+    from sqlalchemy.dialects import registry
+
+    candidates = [
+        ("clickhouse_connect.cc_sqlalchemy.dialect", "ClickHouseDialect"),
+        ("clickhouse_connect.cc_sqlalchemy.ddl.custom", "ClickHouseDialect"),
+        ("clickhouse_connect.cc_sqlalchemy", "ClickHouseDialect"),
+    ]
+    for module, attribute in candidates:
+        try:
+            __import__(module)
+        except Exception:
+            continue
+        registry.register("clickhousedb", module, attribute)
+        registry.register("clickhousedb.connect", module, attribute)
+        return
+    raise SystemExit(
+        "NOTE verifier error: no clickhousedb dialect module could be imported\n"
+        + CORRECTNESS
+    )
+
+
 def engine_for(client: RecordingClient):
+    register_dialect()
     return create_engine(
         "clickhousedb://",
         creator=lambda: RecordingConnection(client),

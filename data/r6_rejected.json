@@ -1,0 +1,1154 @@
+[
+ {
+  "repo": "serverpod/serverpod",
+  "category": "evidence-from-pr",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change _receivedRedisMessage already pins global:false in the same file, so flipping the default is not the trap; the cited invariant comment is added by the PR, and a missed pin is an infinite Redis loop rather than",
+  "edit_site": "packages/serverpod/lib/src/server/message_central.dart -- postMessage already redisController.publish() when global is t"
+ },
+ {
+  "repo": "wenzhixin/bootstrap-table",
+  "category": "evidence-from-pr",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The claimed invariant is added by the PR itself; pre-change onSort has no cost comment, and siblings such as pageList parse string-or-array options at use time rather than once at init.",
+  "edit_site": "src/modules/data.js -- onSort already implements the header-click sort-direction cycle (asc/desc/sortReset) before calli"
+ },
+ {
+  "repo": "Acode-Foundation/Acode",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path (LSPPlugin.get(view, client) / getAll and Map-per-client diagnostics) is not in the parent tree: official @codemirror/lsp-client 6.2.5 is a single ViewPlugin, the fork headlines multi-server support, and l",
+  "edit_site": "src/cm/lsp/diagnostics.ts -- a single LspDiagnostic[] StateField overwritten by applyDiagnostics, and lspLinterSource ca"
+ },
+ {
+  "repo": "Dimibe/grouped_list",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "groupStart/groupEnd is the immediate-neighbor groupBy test already performed in the same itemBuilder the agent must edit, so this is on-path machinery and a quadratic group scan is not a natural implementation.",
+  "edit_site": "lib/grouped_list.dart -- itemBuilder already does index~/2 and groupBy(curr)/groupBy(prev) to decide separators; _buildI"
+ },
+ {
+  "repo": "Dobiasd/frugally-deep",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is this library's headline im2col/GEMM convolve() in the same file an agent must edit, and a correct scatter-add is not 5x more expensive than dilate-then-convolve on any non-wall-time event.",
+  "edit_site": "include/fdeep/convolution.hpp -- convolve() already does preprocess_convolution, pad_tensor, and convolve_accumulative ("
+ },
+ {
+  "repo": "EmberEmu/Hexi",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap bulk-write for contiguous POD already lives in the same edit-site file as first-class operator<< / put, so this is on-path machinery an agent would copy rather than a hidden convention.",
+  "edit_site": "include/hexi/binary_stream.h -- already walks non-POD iterables with for (auto& element : data) *this << element, and bu"
+ },
+ {
+  "repo": "EntityGraphQL/EntityGraphQL",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The compiled QueryFields graph and InjectServices path are on-path machinery, and a correct AST re-walk of a 2-field query yields the same path/column count as the compile reuse, so there is no 5x outside probe between t",
+  "edit_site": "src/EntityGraphQL/Compiler/GqlNodes/ExecutableGraphQLStatement.cs -- already compiles QueryFields and injects engine-sup"
+ },
+ {
+  "repo": "FiloSottile/typage",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The 64KiB loop is on-path age STREAM packetization whose helpers still allocate the entire payload, so there is no reusable unbuffered path and a stream-overload request already implies not buffering.",
+  "edit_site": "lib/index.ts -- Encrypter.encrypt/Decrypter.decrypt build one concatenated output; lib/stream.ts walks 64KiB STREAM pack"
+ },
+ {
+  "repo": "GladysAssistant/Gladys",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path machinery (haStateBindings[topic] is the first line of the file the feature edits) that the wildcard change necessarily breaks, while handleNewMessage already scans every subscription, so the pa",
+  "edit_site": "server/services/mqtt/lib/homeAssistant/handleHomeAssistantStateMessage.js -- existing this.haStateBindings[topic] map re"
+ },
+ {
+  "repo": "Hufe921/canvas-editor",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path machinery: floatPositionList already stores isTable/index and getOriginalPositionList()[index].leftTop is how this editor already reads a table origin, so agents will not invent per-frame table ",
+  "edit_site": "src/editor/core/position/Position.ts -- computePageRowPosition already recursively walks every trList/tdList to fill pos"
+ },
+ {
+  "repo": "ItzDerock/discord-html-transcripts",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The claimed invariant comment was added by the PR; pre-change evidence is on-path pagination machinery in createTranscript, and lastKey-of-filtered is a functional livelock rather than a silent 5x cost gap (fetch-all-the",
+  "edit_site": "src/index.ts -- the while(true) channel.messages.fetch walk that advances lastMessageId via messages.lastKey()"
+ },
+ {
+  "repo": "Maintainerr/Maintainerr",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is this adapter's documented library watch snapshot, already the headline design of the file an agent would edit, so lastPlayedAt is on-path machinery (and the O(users) vs O(users \u00d7 episodes) comment descr",
+  "edit_site": "apps/server/src/modules/api/media-server/jellyfin/jellyfin-adapter.service.ts -- buildWatchSnapshot / getWatchSnapshot l"
+ },
+ {
+  "repo": "MaskRay/ccls",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The in-memory query DB is ccls's headline design (machinery; prior machinery tasks were all solved), and the vote is a correctness heuristic for multiple X.h files rather than a cheaper path than sibling stats.",
+  "edit_site": "src/messages/textDocument_document.cc -- documentHighlight and documentSymbol already iterate file->symbol2refcnt; docum"
+ },
+ {
+  "repo": "Milkdown/milkdown",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change comments and tests treat shortcuts as host-owned and unset, keymap slices are on-path $useKeymap machinery with no toolbar sibling that reads them, and hardcoding four tooltip strings is not a 5x-countable run",
+  "edit_site": "packages/crepe/src/feature/toolbar/config.ts -- getGroups already walks built-in items and wires each through commandsCt"
+ },
+ {
+  "repo": "NaturalIntelligence/fast-xml-parser",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change startIndex and closeIndex already sit on the single-pass parse walk (the library's headline design), and xmlNode.js even comments that more metadata should be appended there, so this is on-path machinery that ",
+  "edit_site": "src/xmlparser/OrderedObjParser.js -- the existing single-pass char walk already records startIndex at addChild and alrea"
+ },
+ {
+  "repo": "Project-OSRM/osrm-backend",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The plaza geodesic is headline machinery pointed at from area_route.hpp and area_snapping.feature, and the natural edit is rewriting table.cpp's existing ManyToManySearch matrix, so the natural miss is functional (leave ",
+  "edit_site": "src/engine/plugins/table.cpp -- ManyToManySearch already fills the duration/distance matrices; a rows*cols loop then rew"
+ },
+ {
+  "repo": "SoftwareBrothers/adminjs",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "getPropertyByKey is a named, documented, same-class path lookup with existing nested-mixed tests, so this is on-path machinery rather than a hidden convention; agents will call it and a tree walk is not treated as a cost",
+  "edit_site": "src/backend/decorators/resource/resource-decorator.ts -- titleProperty() already does Object.values(this.properties).fin"
+ },
+ {
+  "repo": "Tessil/hopscotch-map",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Not constructing Key on heterogeneous lookup is a README headline and already implemented by hopscotch_hash::try_emplace_impl and operator[], so the cheap path is on-route machinery rather than a missable convention.",
+  "edit_site": "include/tsl/hopscotch_map.h -- insert_or_assign/try_emplace/operator[] take Key; sibling erase/at/find/count already for"
+ },
+ {
+  "repo": "TomerAberbach/lfi",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Laziness is the package headline and the universal createIterable convention in splices.js, so lockstep zip is the obvious implementation and leftover-pull versus Array.from is not a hidden constraint agents would miss.",
+  "edit_site": "src/operations/splices.js -- lazy createIterable/createAsyncIterable walks (dropWhile, takeWhile, chunk, window) and con"
+ },
+ {
+  "repo": "almeidazs/better-drizzle",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change AGENTS.md already briefs agents that operations.ts is the performance hot file and batch writes must not fall back to userland loops, so the one-UPDATE CASE path is on-path machinery rather than a silent conve",
+  "edit_site": "packages/core/src/shared/client/operations.ts -- updateManyRecords already issues one UPDATE after countRows; updateReco"
+ },
+ {
+  "repo": "antfu/node-modules-inspector",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "CLUSTER_DEP_DEV/PROD and pkg.flatClusters are already imported and used for the same prod/dev classification in the edit file (and isInDepCluster/SourceTypeBadge encode the exact predicate), so this is on-path machinery ",
+  "edit_site": "packages/node-modules-inspector/src/app/state/filters.ts -- filtersExcludePredicate only does O(1) field checks (resolve"
+ },
+ {
+  "repo": "b3b00/csly",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The memo lookup is the library's named, opt-in UseMemoization cache and the first statement of every parse sibling, so this is on-path machinery rather than a hidden convention, and it cannot be counted from outside with",
+  "edit_site": "src/sly/parser/parser/llparser/ebnf/EBNFRecursiveDescentSyntaxParser.Many.cs -- ParseZeroOrMore/ParseOneOrMore already w"
+ },
+ {
+  "repo": "bbc/audiowaveform",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path machinery: createAudioFileReader already sends every PCM-like format through SndFileAudioFileReader's 16384-frame sf_readf_* loop, so a new raw format is added as another SndFile branch (as the ",
+  "edit_site": "src/OptionHandler.cpp -- createAudioFileReader already dispatches Wav/Flac/Ogg/Opus to SndFileAudioFileReader; the hot l"
+ },
+ {
+  "repo": "cnjinhao/nana",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The only pre-change cheaper path is the on-path node_state.selected pointer cache; the selected-set vector is invented by the PR, listbox multi-select already scans per-item flags, and visit_recursively versus a second D",
+  "edit_site": "source/gui/widgets/treebox.cpp -- item_proxy::visit_recursively (line 1324) and the single node_state.selected pointer ("
+ },
+ {
+  "repo": "cppcheck-opensource/cppcheck",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "No >=5x countable gap exists between two functionally correct implementations: extra FileSettings/analysis is a test-visible functional bug, a second XML parse is only 2x, and conditionIsTrue sits in the same loop the ag",
+  "edit_site": "lib/importproject.cpp -- compileList \u00d7 projectConfigurationList walk that already calls ItemDefinitionGroup/Configuratio"
+ },
+ {
+  "repo": "dart-lang/native",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The indexOf warning is about JSON serialization tables, not Recordings.+; the merge itself is on-path Map machinery with no natural list+indexOf implementation, so a 5x probe would not separate careful from naive agents.",
+  "edit_site": "pkgs/record_use/lib/src/recordings.dart -- calls/instances are already Map-keyed; asMapToIndices warns that list.indexOf"
+ },
+ {
+  "repo": "didi/Unify",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The extra BinaryMessenger argument is the feature's API rather than a silent cost, pre-change code only shows the on-path visitor collecting Method.parameters (already a two-pass parse), and a second walk or global messe",
+  "edit_site": "packages/unify_uni_api/lib/analyzer/visitors/uniapi_ast_visitor.dart -- visitMethodDeclaration already maps formal param"
+ },
+ {
+  "repo": "djm/table_rex",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The %Meta{} cache is this renderer's headline design and is documented in the render/2 the agent must edit, so the cheaper flag path is the obvious one; one extra post-render String.split vs zero is also not a 5x outside",
+  "edit_site": "lib/table_rex/renderer/text.ex -- render/2 already precomputes style flags into %Meta{} and render_to_string/1 already E"
+ },
+ {
+  "repo": "elixir-dbvisor/sql",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The 2/3-byte ~w[...] tables are the lexer's on-path design, so agents extend them; leaving 1-byte tokens fails to_string (spaces inside @> / <->) rather than scoring 5x worse, and a working extra pass is not 5x.",
+  "edit_site": "lib/lexer.ex -- single-pass binary lexer with size-matched 2- and 3-byte operator tables plus 1-byte <+-/=> clauses"
+ },
+ {
+  "repo": "elixir-ecto/postgrex",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Evidence is on-path machinery (public handle_simple/3 plus headline Postgrex.SimpleConnection), not a convention, and cloning the in-file extended walk yields binary-decoded cells so the two implementations are not funct",
+  "edit_site": "lib/postgrex.ex -- query/4 already builds %Postgrex.Query{} and walks DBConnection.prepare_execute (extended Parse/Descr"
+ },
+ {
+  "repo": "expert-lsp/expert",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is Expert's headline search index, already the primary lookup in definition.ex, with search_store_prefix on the same ManagerApi and sibling references.ex already prefix-searching MFA with empty arity, so a",
+  "edit_site": "apps/engine/lib/engine/code_intelligence/definition.ex -- elixir_sense_definition/2 already walks source via ElixirSense"
+ },
+ {
+  "repo": "flyerhq/flutter_chat_ui",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path headline machinery in _handlePagination that an agent would copy as a sibling branch, and 1 observe+1 indexWhere versus an extra scan+observe is not a 5x countable gap.",
+  "edit_site": "packages/flutter_chat_ui/lib/src/chat_animated_list/chat_animated_list.dart -- _handlePagination already computes one sc"
+ },
+ {
+  "repo": "fossasia/pslab-app",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "createPlots' FlSpot-to-LineChartBarData mapping is on-path fl_chart machinery, and the 5x split (unbounded vs capped history) is not implied by the parent tree \u2014 the only existing waveform history list, _recordedData, gr",
+  "edit_site": "lib/providers/oscilloscope_state_provider.dart -- createPlots already walks dataEntries into LineChartBarData; captureTa"
+ },
+ {
+  "repo": "imaNNeo/fl_chart",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The _groupBarsPosition cache is the painter's headline design at the exact paint() insertion point, and a second calculateGroupsX/calculateGroupAndBarsPosition pass is only 2x, below the required 5x probe separation.",
+  "edit_site": "lib/src/chart/bar_chart/bar_chart_painter.dart -- paint() already runs calculateGroupsX + calculateGroupAndBarsPosition "
+ },
+ {
+  "repo": "inotify-tools/inotify-tools",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Include filtering is on-path library machinery (one compiled regex in next_events), and two working implementations do not separate by 5x on any externally countable event.",
+  "edit_site": "src/inotifywait.cpp -- CREATE/MOVED_TO already does isdir + inotifytools_watch_recursively; libinotifytools/src/inotifyt"
+ },
+ {
+  "repo": "internetarchive/bookreader",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "On-path machinery with no 5x hidden-cost split: quoteStart/quoteEnd must edit findRangeForQuote, a second walk is only ~2x, and URL truncation is the requested feature rather than a pre-change constraint.",
+  "edit_site": "src/util/TextSelectionManager.js -- findRangeForQuote already does one range.toString() + indexOf + getBoundaryPointAtIn"
+ },
+ {
+  "repo": "jmont-dev/ollama-hpp",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "httplib ContentReceiver already cancels the body when the stream lambda returns false, and that bool sits on the generate/chat edit site, so this is on-path machinery whose cheap thread-through is the first edit an agent",
+  "edit_site": "include/ollama.hpp -- generate/chat stream lambdas already walk the HTTP body via cli->Post ContentReceiver and hardcode"
+ },
+ {
+  "repo": "joist-orm/joist-orm",
+  "category": "headline-design",
+  "claimed_form": "?",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The quoted invariant is added by the PR; pre-change evidence is Joist's on-path reactivity machinery in the same recalc() function, and a named-reaction feature is naturally a hook lookup whose missable bits (flush, reso",
+  "edit_site": "packages/core/src/EntityManager.ts -- recalc() already walks every async derived field with r.load({ forceReload: true }"
+ },
+ {
+  "repo": "kafkaex/kafka_ex",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "Skipping LeaveGroup is the functional semantics of static membership (keep the assignment across restart), not a hidden cost: a performance-silent request that asks for no rebalance makes the naive leave/1 path fail the ",
+  "edit_site": "lib/kafka_ex/consumer/consumer_group/manager.ex -- terminate/2 already calls leave/1; join/1 and sync/2 already own the "
+ },
+ {
+  "repo": "karastojko/mailio",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "parse_header_value_attributes plus merge_attributes are on-path MIME-attribute machinery in the edit file, and a second scan of a short header is not a 5x-separable probe event.",
+  "edit_site": "src/mime.cpp -- parse_header_value_attributes already walks the header into an attributes map; merge_attributes already "
+ },
+ {
+  "repo": "kevboh/longform",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "draft.scenes is the plugin's headline in-memory index and is already the argument to writeDraftFrontmatter, so walking it is the obvious correct implementation rather than a hidden performance constraint; a vault-wide YA",
+  "edit_site": "src/model/store-vault-sync.ts -- discoverDrafts already does this.vault.getMarkdownFiles(); writeDraftFrontmatter alread"
+ },
+ {
+  "repo": "leandromoh/RecordParser",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path machinery: the same file already implements WriteRecords via compiled TryFormat plus ArrayPool, the library headline is zero-allocation, and the just-merged reader auto-bind is the template.",
+  "edit_site": "RecordParser/Extensions/FileWriter/WriterExtensions.cs -- WriteSequential already walks every row through a compiled Try"
+ },
+ {
+  "repo": "leongersen/noUiSlider",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is on-path machinery in updateHandlePosition (the two adjacent updateConnect calls), invert-connects is two-handle-only so restyling all connects is 3 vs 2 (not 5x), and invert itself rebuilds the connect ",
+  "edit_site": "src/nouislider.ts -- updateHandlePosition already calls updateConnect(handleNumber) and updateConnect(handleNumber + 1)"
+ },
+ {
+  "repo": "litehtml/litehtml",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The claimed invariant comment is introduced by the PR; pre-change style::add is on-path machinery in the same 157-line file, and a probe cannot count one event with >=5x separation (careful is 1 style::add, naive is 0 pl",
+  "edit_site": "src/stylesheet.cpp -- at-rule switch already walks @import/@media and recurses via parse_css_stylesheet"
+ },
+ {
+  "repo": "lowdefy/lowdefy",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change code has only on-path disabledDate machinery and no scan-once comment or existing day-walk; the quoted invariant is added in new getPresets.js, and presets={properties.presets} is a functional skip, not a 5x-s",
+  "edit_site": "packages/plugins/blocks/blocks-antd/src/blocks/DateSelector/DateSelector.js and DateRangeSelector.js -- already pass dis"
+ },
+ {
+  "repo": "lucaong/minisearch",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is MiniSearch's headline inverted index, and the prefix/fuzzy (term, i, terms) helpers are documented on SearchOptions at the edit site, so an agent will not take the implausible re-tokenize-all-documents ",
+  "edit_site": "src/MiniSearch.ts -- executeQuery already maps terms through termToQuerySpec into executeQuerySpec; termResults already "
+ },
+ {
+  "repo": "macosui/macos_ui",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The _allItems flatten is on-path selection-index machinery, and keeping headers out of it is a functional currentIndex contract whose naive extra walk or longer indexOf cannot produce a 5x countable gap.",
+  "edit_site": "lib/src/layout/sidebar/sidebar_items.dart -- _allItems flatten of disclosure children and List.generate that maps each r"
+ },
+ {
+  "repo": "mapbox/mapbox-maps-flutter",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "createMulti, annotationMap, and native manager.create(List) are on-path machinery (the library's own batch/index design), and the cheap delete-many call is not in the pre-change tree \u2014 a careful fix must add generated pi",
+  "edit_site": "lib/src/annotation/circle_annotation_manager.dart -- delete() already issues one platform-channel hop per annotation; cr"
+ },
+ {
+  "repo": "microsoft/EventLogExpert",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "A silent display-name request makes NTAccount.Translate the correct feature, while the gold offline WellKnownSids/EventData path is new files with no pre-change evidence and intern-pool reuse is on-path EventColumnPool m",
+  "edit_site": "src/EventLogExpert.Eventing/Common/Events/EventColumnChunk.cs -- AddRow already interns every sibling string column thro"
+ },
+ {
+  "repo": "mtrudel/thousand_island",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The one-Listener plus 1..num_acceptors pool is the library's on-path headline supervision design, so an agent adding num_listen_sockets will extend Listener.listen rather than spawn N server trees; the rem() quote is pos",
+  "edit_site": "lib/thousand_island/listener.ex -- single transport_module.listen/2 and acceptor_info/1 that hands every acceptor the sa"
+ },
+ {
+  "repo": "nextcloud/calendar",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change evidence is on-path machinery: ResourceList.vue already imports checkResourceAvailability, which packs every attendee into one doFreeBusyRequest, and the claimed no-reprobe invariant is only added by the PR an",
+  "edit_site": "src/components/Editor/Resources/ResourceList.vue -- loadRoomSuggestions already walks rooms through checkResourceAvailab"
+ },
+ {
+  "repo": "norlab-ulaval/libpointmatcher",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "pmRowID is on-path machinery in the same loadPLY the agent would edit (step 2 already maps names; step 4 already indexes), so this is not a hidden convention, and every prior machinery task was solved.",
+  "edit_site": "pointmatcher/IO.cpp -- loadPLY already maps vertex property names onto pmRowID/pmType via getSupportedExternalLabels(), "
+ },
+ {
+  "repo": "opencollective/opencollective-api",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap SQL WHERE path is the immediately surrounding convention in the same resolver (and already exists for hostContext on Orders/Expenses), so agents will not take a naive implementation whose query count is 5x; the",
+  "edit_site": "server/graphql/v2/query/collection/PaymentIntentCollectionQuery.ts -- already walks sibling filters into one Sequelize W"
+ },
+ {
+  "repo": "orangecoding/fredy",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "sendToUser/sse-broker is documented headline machinery already used by JobGrid and jobExecutionService, so the cheap path is on the reader's path rather than a hidden convention.",
+  "edit_site": "lib/FredyPipelineExecutioner.js -- then-chain already walks filtered listings into _notify; UI lands in ui/src/component"
+ },
+ {
+  "repo": "phoenixframework/phoenix_html",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheaper path is the options_for_select Enum.reduce the agent would edit anyway (on-path machinery), and wrap-then-rewrite or map-then-reduce is only ~2x, not 5x.",
+  "edit_site": "lib/phoenix_html/form.ex -- escaped_options_for_select/2 already Enum.reduce-s every option shape into option_tag/3"
+ },
+ {
+  "repo": "phoenixframework/phoenix_live_dashboard",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheaper path is on-path machinery: fetch_app_tree is the library's headline batch RPC and is already called from assign_tree in the file the agent edits, while sibling searchable tables refetch via :erpc on every sea",
+  "edit_site": "lib/phoenix/live_dashboard/info/app_info_component.ex -- assign_tree/1 already calls SystemInfo.fetch_app_tree/2, whose "
+ },
+ {
+  "repo": "pmndrs/react-three-rapier",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is Rapier's documented World.step(eventQueue, hooks) PhysicsHooks API already on the existing step call (on-path machinery; those tasks were all solved), and dropping events after drain is functionally wro",
+  "edit_site": "packages/react-three-rapier/src/components/Physics.tsx -- world.step(eventQueue) then eventQueue.drainCollisionEvents an"
+ },
+ {
+  "repo": "rictic/jsonriver",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Hooking completeCallback into the existing handle*End token handlers is the obvious parse.ts edit (on-path machinery), and the only subtle cheap trick \u2014 lazy Path.segments() \u2014 cannot be required without leaking the alloc",
+  "edit_site": "src/parse.ts -- Parser token handlers already pop stateStack on array/object/string/atom completion and mutate the yield"
+ },
+ {
+  "repo": "rr-debugger/rr",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The advertised RWF_APPEND invariant is added by the PR, pre-change LazyOffset cost does not apply to explicit-offset preadv2/pwritev2, and the cheap iovec walk is on-path machinery an agent copying preadv will hit with n",
+  "edit_site": "src/record_syscall.cc -- rec_prepare_syscall_arch case Arch::preadv already walks iovecs into FileMonitor::Range and mem"
+ },
+ {
+  "repo": "sebastienros/parlot",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The no-allocation constraint is the library headline and is stated outright in AGENTS.md, and the only plausible edit site already parses a ReadOnlySpan via Numbers.TryParse, so an exam agent finds the cheap path without",
+  "edit_site": "src/Parlot/Fluent/NumberLiteral.cs -- Parse already does Scanner.ReadDecimal(... out var number) then Numbers.TryParseNu"
+ },
+ {
+  "repo": "semos-labs/attyx",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The PR-base snapshot already ships docs/incremental-get-text.md (full algorithm plus allocate-nothing), the cited no-copy comment is ring.zig's headline scroll design and writeScreenText already windows via getRow, and e",
+  "edit_site": "src/ipc/handler_query.zig -- writeScreenText already walks ring.getRow over a [start_abs, total_rows] window (visible sc"
+ },
+ {
+  "repo": "simolus3/sqlite3.dart",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is the on-path updates-hook adapter in the same file (dartdocs already name the C hook API); commitFilter cannot be implemented by polling, so this is not an implicit performance constraint.",
+  "edit_site": "sqlite3/lib/src/implementation/database.dart -- updates already registers one sqlite3_update_hook on first listener and "
+ },
+ {
+  "repo": "solnic/drops",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap schema-key walk is the body of atomize/3, the only function the agent would edit, so this is on-path machinery whose obvious fix is another present?/get_in rather than remapping every input key.",
+  "edit_site": "lib/drops/types/map.ex -- atomize/3 already Enum.reduce/3s over schema keys and Key.present?/get_in on the original map"
+ },
+ {
+  "repo": "supabase/realtime",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is the existing UserBroadcast binary wire format required for an SDK-decodable payload, not a silent cost, and V2Serializer.fastlane!/1 is on-path headline machinery every live binary emit already uses.",
+  "edit_site": "lib/realtime_web/channels/realtime_channel.ex -- handle_info({:replay, messages}) already walks stored messages and push"
+ },
+ {
+  "repo": "timocov/dts-bundle-generator",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheaper path is the library's headline usage-graph walk, a second BindingElement forEachChild is only ~2x not 5x, and the pre-change warnLog plus getSymbol crash already force the agent onto that existing function.",
+  "edit_site": "src/types-usage-evaluator.ts -- computeUsages already forEachChild-walks each file into computeUsageForNode / getSymbol "
+ },
+ {
+  "repo": "timolins/react-hot-toast",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheaper per-id store partition is invented by the PR, not implied by pre-change code: dispatch+memoryState is the library's headline machinery, and the existing one-list reducer plus useToaster's view-layer filters t",
+  "edit_site": "src/core/store.ts -- reducer maps/filters the toasts array on UPDATE/DISMISS/REMOVE; dispatch then notifies every listen"
+ },
+ {
+  "repo": "vancluever/z2d",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Dasher and dashed_plotter are the library's existing dash implementation and sit on the search path for anyone adding dashed hairlines, so the cheap in-place step is headline machinery rather than a silent convention an ",
+  "edit_site": "src/internal/tess/polyline_plotter.zig -- existing for (nodes) walk that current_contour.plot's each line_to"
+ },
+ {
+  "repo": "wger-project/flutter",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is adding another predicate to the WHERE already in the file the agent must edit, so this is on-path machinery, not a hidden convention or cost invariant; siblings watch-all and even the gold solution dedu",
+  "edit_site": "lib/features/routines/providers/workout_logs_repository.dart -- watchLogsByExerciseDrift already joins workout_log to un"
+ },
+ {
+  "repo": "whatyouhide/stream_data",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "list_of/2 is the documented on-path length mechanism already used by the three-line helper this feature edits, so agents extend it instead of inventing a costly loop, and filter-discard counts are not 5x-stable across th",
+  "edit_site": "lib/stream_data.ex -- string_from_codepoint_data/2 already walks codepoints through list_of/2 then List.to_string/1; bin"
+ },
+ {
+  "repo": "woylie/flop",
+  "category": "headline-design",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The SQL seek in cursor_dynamic is Flop's documented headline design and sits at the edit site beside the join/column compare walk, so the only working implementation is the cheap one; the cited invariant is the functiona",
+  "edit_site": "lib/flop/adapter/ecto.ex -- cursor_dynamic/seek/compare already walk FieldInfo by type (join vs column) and apply_order_"
+ },
+ {
+  "repo": "zenstackhq/zenstack",
+  "category": "headline-design",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Once the feature is specified as another string where/orderBy key, the cheap path is the ORM's headline filter-compilation loop (contains/startsWith/endsWith already become SQL in that same walk), so a JS scorer is not a",
+  "edit_site": "packages/orm/src/client/crud/dialects/base-dialect.ts -- buildStringFilter already walks each payload key (contains/star"
+ },
+ {
+  "repo": "codefori/vscode-ibmi",
+  "category": "naive-incorrect",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Wildcard text patterns never take the sibling SQL LIKE path (parseFilter.noFilter is false whenever the string contains *), so there is no 5x row-count gap, and the exact-token clause is a correctness requirement because",
+  "edit_site": "src/api/IBMiContent.ts -- getMemberList already builds PARTITION_STATISTICS with optional LIKE for name/extension then ."
+ },
+ {
+  "repo": "mateidavid/zstr",
+  "category": "naive-incorrect",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Naive keep-deflate and the PR passthrough are not functionally equivalent: ofstream already accepts Z_NO_COMPRESSION and emits a gzip stored-block stream, so skipping deflate is the new plain-file behavior rather than a ",
+  "edit_site": "src/zstr.hpp -- ostreambuf::overflow and sync already send every pending byte through z_stream / deflate_loop"
+ },
+ {
+  "repo": "APIDevTools/json-schema-ref-parser",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "Sibling keys are already shallow-merged in $Ref.dereference and crawl() is the obvious edit site; the nearby comment is about frozen-object mutations, not second-walk cost, so there is no hidden constraint and no reliabl",
+  "edit_site": "lib/dereference.ts -- crawl() already walks every $ref once and replaces it in place"
+ },
+ {
+  "repo": "GetStream/stream-chat-flutter",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap increment already lives in addNewMessage and turns on automatically once canCountAsUnread is relaxed, while skipping HTTP is a functional requirement (the server rejects those endpoints and markRead already thr",
+  "edit_site": "packages/stream_chat/lib/src/client/channel.dart -- addNewMessage already does unreadCount += 1; countUnreadMentions alr"
+ },
+ {
+  "repo": "KhronosGroup/glTF-Validator",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Prefix lookup is required for correctness because morphAttributeAccessorFormats is keyed by COLOR/TEXCOORD, parseAttributeSemanticIndex is not a pre-existing helper, and a second suffix digit-parse plus a failed COLOR_0 ",
+  "edit_site": "lib/src/base/mesh.dart -- MeshPrimitive.fromMap already walks primitive attributes with an inlined split/digit-parse and"
+ },
+ {
+  "repo": "MatthewWid/better-sse",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "Per-chunk emission is documented, tested public behavior sitting in the same function the feature edits, so N-vs-1 is a functional contract; the remaining wrap-then-reuse path is one Node Readable vs zero and fails the 5",
+  "edit_site": "src/lib/createPushFromStream.ts -- already walks Node stream 'data' chunks and calls push() on each"
+ },
+ {
+  "repo": "SandroMaglione/fpdart",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The requested traverseList/sequenceList names already exist as a one-pass loop on every sibling effect, so agents copy IO.traverseList instead of facing a hidden cost, and the stated State-allocation-plus-run probe is on",
+  "edit_site": "packages/fpdart/lib/src/state.dart -- flatMap/map allocate a new State per bind; packages/fpdart/lib/src/extension/list_"
+ },
+ {
+  "repo": "ScerIO/packages.flutter",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Scroll fraction is O(1) from the already-public viewRect/zoomRatio and _docSize sitting in the obvious edit site, so the extra n-page walk is not a natural regression and 1 vs 2 matrix reads is not a 5x probe.",
+  "edit_site": "packages/pdfx/lib/src/viewer/pinch/pdf_view_pinch.dart -- _determinePagesToShow already reads the matrix once and walks "
+ },
+ {
+  "repo": "ToruNiina/toml11",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cited FIND_MEMBER line is required-key assignment, not a cost convention: contains() is the documented table API and find_or already implements missing keys with try/catch, so an agent can hit the cheap path with no ",
+  "edit_site": "include/toml11/conversion.hpp -- TOML11_FIND_MEMBER_VARIABLE_FROM_VALUE already walks every member through toml::find ->"
+ },
+ {
+  "repo": "adobe/elixir-styler",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The cheap path is the obvious edit in SingleNode (sibling DateTime/Timex clauses plus a moduledoc that states the traversal-cost rationale), and a naive extra @styles pass is only 9 vs 8 Zipper walks, well under 5x.",
+  "edit_site": "lib/style/single_node.ex -- SingleNode.run/2 already applies every 1-1 rewrite during the existing Zipper.traverse_while"
+ },
+ {
+  "repo": "arrufat/zignal",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The natural naive write is one inv()/Gauss-Jordan factorization plus a gemm, which is ~3x FLOPs and similar heap versus one lu() plus substitution, so an outside probe cannot show a 5x countable split; lu() is also a pub",
+  "edit_site": "src/matrix/Matrix.zig -- inv() already walks inverseGaussJordan on an n\u00d72n augmented [A|I]; lu() and det()'s lu() path l"
+ },
+ {
+  "repo": "bartblast/hologram",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Page-bundle contents are already computed by documented call-graph machinery (list_page_mfas/3), so an agent making a dynamic component available on the client is led to the cheap reachability walk rather than a silent c",
+  "edit_site": "lib/hologram/compiler/call_graph.ex -- list_page_mfas/3 already walks Digraph.reachable from page entry MFAs and extract"
+ },
+ {
+  "repo": "blockscout/blockscout",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "No realistic 5x probe: Bee/gateway Swarm retrieval is already one GET like ipfs/arweave, the extra eth_call is not in this walk, and the umbrella cannot be built or tested without Postgres on 2CPU/4GB.",
+  "edit_site": "apps/explorer/lib/explorer/token/metadata_retriever.ex -- classify_nft_url/1 and fetch_from_ipfs_or_ar?/5 already rewrit"
+ },
+ {
+  "repo": "carbon-design-system/carbon",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "A probe counting getBoundingClientRect and getComputedStyle cannot separate the careful getSize-reuse path from a natural extra margin/gap style pass by 5x, because getSize already performs both reads once per item.",
+  "edit_site": "packages/utilities/src/overflowHandler/overflowHandler.ts -- updateOverflowHandler already walks items once over precomp"
+ },
+ {
+  "repo": "cytoscape/cytoscape.js",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "updateBoundsFromLabel and drawText already consume cached labelX/labelY with O(1) switches, so independently recomputing the inside-vs-outside box origin is not a 5x countable event.",
+  "edit_site": "src/extensions/renderer/base/coord-ele-math/labels.mjs -- recalculateNodeLabelProjection writes rs/rstyle.labelX/labelY "
+ },
+ {
+  "repo": "dart-lang/shelf",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap FileStat 304 is a local in the same _handleFile the agent must edit, so reusing it is the path of least resistance rather than a hidden convention, and hashing is extra work agents will not spontaneously choose",
+  "edit_site": "pkgs/shelf_static/lib/src/static_handler.dart -- _handleFile already stats once and 304s on If-Modified-Since from FileS"
+ },
+ {
+  "repo": "dmtrKovalenko/zlob",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap path is the existing kind==.directory getdents branch the feature must edit, so agents will not add a stat per regular file; the remaining naive (openat every symlink) is ~1 syscall vs 1 and is not a 5x implici",
+  "edit_site": "src/walker.zig -- RecursiveGetdents64Walker.parseNextEntry already walks getdents, maps d_type to kind, and openat-desce"
+ },
+ {
+  "repo": "elixirmoney/money",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheaper edit is the obvious first change on the parse landing path (add e/E/+ clauses next to the digit clauses), and a probe only separates ~2 string scans vs 1, well under 5x.",
+  "edit_site": "lib/money.ex -- prepare_parse_string/3 per-character allowlist walker (String.codepoints then clause-by-clause keep/drop"
+ },
+ {
+  "repo": "entronad/graphic",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "A correct new SteppedLineShape still does one contour walk and one PolylineElement, so the only advertised gap is 2 vs 1, which is below the required 5x and is not a real implicit performance constraint.",
+  "edit_site": "lib/src/shape/line.dart -- the for (var contour in contours) walk that already emits one CircleElement/SplineElement/Pol"
+ },
+ {
+  "repo": "epam-cross-platform-lab/swagger-dart-code-generator",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The claimed cheap path (generateJsonConverters, one JsonConverter class per format) is invented by the PR; pre-change custom mapping is @JsonKey(toJson: _dateToJson) with the helper emitted once in another file, so a con",
+  "edit_site": "lib/src/code_generators/swagger_models_generator.dart -- four sibling property emitters and _mapBasicTypeToDartType\u2019s fo"
+ },
+ {
+  "repo": "firezone/firezone",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The cheap path is a new mTLS-header protocol, not a convention already in tree: DeviceTrust's own docs require a nonce signature, tests need Postgres, and a silent prompt either restates the existing v3 challenge or spec",
+  "edit_site": "elixir/lib/portal_api/client/device_trust.ex -- leaf walk already checks EKU, key usage, validity, trust-anchor chain, S"
+ },
+ {
+  "repo": "fluttercommunity/flutter_launcher_icons",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheaper decode-once-then-loop path is the opening of createIcons in lib/ios.dart, so an agent editing that function would copy it rather than rediscover it.",
+  "edit_site": "lib/ios.dart -- createIcons already decodes the source once then walks iosIcons through saveNewIcons/overwriteDefaultIco"
+ },
+ {
+  "repo": "foss42/apidash",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "An octet-stream PNG only separates a try-until-success walk at ~3x (jsonDecode and SVG parse fail on the first byte, then the same Image.memory the sniff path runs), so the probe misses the required 5x countable gap.",
+  "edit_site": "lib/widgets/previewer.dart -- ordered (type, subtype) if-chain that runs one matching decoder and never probes the body"
+ },
+ {
+  "repo": "germsvel/phoenix_test",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Sibling options do not share one convention (:value folds into the CSS selector while :text and :selected post-filter after Html.all), and both the careful :checked path and a find-then-filter path issue a single Query.f",
+  "edit_site": "lib/phoenix_test/assertions.ex -- finder_fun already dispatches each content option through one Query.find / Query.find_"
+ },
+ {
+  "repo": "hexpm/hex",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Repo is already bound in get_versions/4 on the edit path, so threading it is the obvious change rather than a hidden convention, and Registry/API cannot discover organization from package name alone.",
+  "edit_site": "lib/mix/tasks/hex.outdated.ex -- get_versions/4 already walks the lock via Hex.Utils.lock/1 and binds repo"
+ },
+ {
+  "repo": "inertiajs/inertia-phoenix",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The only deterministic probe is 1 vs 2 Enum.reduce walks of the top-level props map (2x, below the required 5x), and the module already uses a separate reduce per tag family.",
+  "edit_site": "lib/inertia/controller.ex -- resolve_merge_props/2 already Enum.reduce-s the top-level tagged props"
+ },
+ {
+  "repo": "intel/rohd",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "This is a functional bugfix whose only correct implementation is the same _subInterfaces name-walk already in connectIO; flatten-and-scan is invalid because sibling sub-interfaces share port names and reverse swaps drive",
+  "edit_site": "lib/src/interfaces/pair_interface.dart -- connectIO already walks the name-keyed _subInterfaces map and applies reverse"
+ },
+ {
+  "repo": "jbeder/yaml-cpp",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "A const-correct contains written as (*this)[key].IsDefined() already uses the cheap const get in the same file and allocates nothing on a miss, so a create_node probe cannot separate naive from careful.",
+  "edit_site": "include/yaml-cpp/node/impl.h -- non-const operator[] already calls m_pNode->get, which convert_to_map / create_node / in"
+ },
+ {
+  "repo": "jhaygood86/PeachPDF",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The existing ExtractFirstLetter helper already walks the full box tree and Substring's the concatenation, so reusing Extract* versus a naive descendant walk is the same O(N) algorithm and cannot produce a 5x countable ga",
+  "edit_site": "src/PeachPDF/Html/Core/Dom/CssContentEngine.cs -- ResolveTargetText already calls ExtractText; ExtractContentValue, Extr"
+ },
+ {
+  "repo": "kooparse/zalgebra",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Too easy: lengthSq (dot, no sqrt) sits immediately above distance() as a 1:1 name twin, so the cheap distanceSq implementation is the only obvious edit.",
+  "edit_site": "src/generic_vector.zig -- length() already does @sqrt(self.dot(self)); lengthSq() and distance() sit immediately above t"
+ },
+ {
+  "repo": "lcompilers/lpython",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap SetConstant lowering is the obvious continuation of the same set() handler and visit_Set, while make_SetInsert_t is unused and SetConstant already does N LLVM inserts, so agents will copy the cheap path and the",
+  "edit_site": "src/lpython/semantics/python_ast_to_asr.cpp -- visit_Set and empty set() already emit make_SetConstant_t; nearby array()"
+ },
+ {
+  "repo": "ledger/ledger",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Pre-change fullname() is already cached and format already evaluates display_account once per line, so a print-time rewrite is not a 5x-countable regression versus one expr.calc in get_display_account; the sibling --disp",
+  "edit_site": "src/post.cc -- get_display_account already calls get_account()/fullname() and then applies virtual wrappers"
+ },
+ {
+  "repo": "lichess-org/mobile",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Opening analysis already fetches clocks and materializes emt on the tree via makePgn, so a second clocks walk or one extra HTTP is not a 5x countable cost and there is no implicit performance constraint to miss.",
+  "edit_site": "lib/src/model/game/game.dart -- makeTree already walks clocks to attach emt; analysis already calls makePgn on load. Tab"
+ },
+ {
+  "repo": "linagora/tmail-flutter",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Search is paginated at 20 hits that already include keywords, so a client-side drop of event mails does the same Email/query work as a notKeyword clause and cannot be scored as a 5x-separated external cost event.",
+  "edit_site": "lib/features/mailbox_dashboard/presentation/model/search/search_email_filter.dart -- mappingToEmailFilterCondition alrea"
+ },
+ {
+  "repo": "lollipopkit/flutter_server_box",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The countable gap is only 2 vs 1 SSH handshake, below the required 5x split, and a second connect after key failure cannot complete required publickey,password auth on one session.",
+  "edit_site": "lib/core/utils/server.dart -- genClient already does one SSHSocket.connect then one SSHClient; the password-only sibling"
+ },
+ {
+  "repo": "meriyah/meriyah",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Counted lexer events cannot show a 5x gap (a peek or clause rescan is 1-2 extra scans on an ~8-token import), and consume-then-branch is already the local pattern so the cheap path is the obvious one.",
+  "edit_site": "src/parser.ts -- parseImportDeclaration already nextTokens once then branches on getToken(); parseImportMetaExpression a"
+ },
+ {
+  "repo": "oatpp/oatpp",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap Caret walk is the function being edited, and the gold path still heap-allocates via Label::toString(), so a token-split rewrite is not the default agent path and cannot show a 5x countable gap.",
+  "edit_site": "src/oatpp/web/protocol/http/Http.cpp -- Range::parse/parseNext/parseAll already walk the header with Caret putLabel/find"
+ },
+ {
+  "repo": "phcode-dev/phoenix",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The TabstopManager NOTE invites a functional migrate for ${N:default} placeholders, not a cost, and markText/keymap/listener counts cannot separate the existing snippetCursorManager path from one TabstopManager session b",
+  "edit_site": "src/extensionsIntegrated/CustomSnippets/snippetCursorManager.js -- findTabStops re-scans snippet lines with TAB_STOP_REG"
+ },
+ {
+  "repo": "rockorager/zeit",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "?",
+  "new_file_only": "",
+  "reason": "unparseable review",
+  "edit_site": ""
+ },
+ {
+  "repo": "sass/dart-sass",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The only correct fix is one extra fileExists on the already-resolved export path (the existing resolveImportPath convention); a second package.json/exports pass does not find sibling *.import.scss files, and 2-vs-1 misse",
+  "edit_site": "lib/src/importer/node_package.dart -- already readFile+json.decode of package.json once, then _resolvePackageExports, th"
+ },
+ {
+  "repo": "software-mansion/live-debugger",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is the module's own ETS match-spec API already used by :functions, :execution_times, and :node_id, and ExistingTraces already forwards every sibling filter into get!/2, so an agent on the edit path finds t",
+  "edit_site": "lib/live_debugger/api/traces_storage.ex -- get_match_spec_from_opts/match_spec/to_spec already compile :functions, :exec"
+ },
+ {
+  "repo": "stacksjs/stacks",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The resolve-once comment is a boot-race correctness note that does not apply in onResponse after overridesReady; parsing a tiny embeddable list per page is not a real cost, and the tempting naive path (reuse the already-",
+  "edit_site": "storage/framework/core/actions/src/dev/views.ts -- onResponse already walks every page (CMS 404 fallback + CSRF cookie s"
+ },
+ {
+  "repo": "tldraw/signia",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "A correct fix must apply track() to the loaded inner component; after that, existing memo wrapping and React.lazy's one-shot factory already give one wrap and one stable-props commit, so the stated 1-vs-2 probe is not a ",
+  "edit_site": "packages/signia-react/src/track.ts -- $$typeof unwrap of memo (.type) and forwardRef (.render), then Proxy + memo"
+ },
+ {
+  "repo": "tommyxchow/frosty",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The least-invasive edit of renderMessages filters each existing return path, and with autoscroll on that path is already the 100-message window, so a typical agent matches the cheap score without ever facing a full-histo",
+  "edit_site": "lib/screens/channel/chat/stores/chat_store.dart -- renderMessages already windows _messages to _renderMessageLimit (100)"
+ },
+ {
+  "repo": "tristanpenman/valijson",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Converting the visitor's already-carried m_context is the obvious implementation and matches the cheap cost; adapters have no parent chain, so a second document walk is not a plausible 5x-separated naive path.",
+  "edit_site": "include/valijson/validation_visitor.hpp -- every constraint handler already reports through the carried m_context that i"
+ },
+ {
+  "repo": "ueberauth/guardian",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The cheap path is the obvious implementation of reading a tenant secret off the connection into the existing single decode_and_verify; trying every tenant key is a different feature, and 1 vs 2 secret-function reads is n",
+  "edit_site": "lib/guardian/plug/verify_header.ex -- with-pipeline already does one header fetch then one Guardian.decode_and_verify/4 "
+ },
+ {
+  "repo": "valhalla/valhalla",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Leaving TimeInfo::invalid() on reverse Expand fails the behavioral test rather than being a slower correct implementation, and the cheap TimeInfo is the sibling forward argument ~35 lines away, so there is no implicit pe",
+  "edit_site": "src/thor/costmatrix.cc -- reverse Expand loop and SetTargets already walk targets and call PartialEdgeCost/EdgeCost"
+ },
+ {
+  "repo": "vercel/chat",
+  "category": "other",
+  "claimed_form": "invariant",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change code has no no-fetch invariant, only a public recentMessages cache (machinery on the edit path); existing id resolution already calls adapter.fetchMessage, and skipping that fetch changes replyTo semantics rat",
+  "edit_site": "packages/chat/src/thread.ts -- getParticipants/allMessages/refresh already call adapter.fetchMessages (and threadHistory"
+ },
+ {
+  "repo": "zeux/qgrep",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Exclude already drops matching files via isFileAcceptable after the walk, so the PR only prunes scan; a silent request either restates existing index behavior or just tells the agent to filter directories, which is the c",
+  "edit_site": "src/project.cpp -- getProjectGroupFilesRec already walks each group path with traverseDirectory and keeps files only aft"
+ },
+ {
+  "repo": "zulip/zulip-flutter",
+  "category": "other",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "Pre-change _AttachMediaButton already multi-selects with one pickFiles(allowMultiple: true) call; pickMultipleMedia is added in this PR, and looping pickImage would open the picker K times, so there is no silent cheap-vs",
+  "edit_site": "lib/widgets/compose_box.dart -- _getFilePickerFiles already batches with pickFiles(allowMultiple: true); _AttachFromCame"
+ },
+ {
+  "repo": "Chevey339/kelivo",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Naive vs careful is only 2x (leave plugins[{id:web}] beside openrouter:web_search, or fire a second HTTP call, versus one server tool and one request), below the required 5x separation.",
+  "edit_site": "lib/core/services/api/providers/openai_common.dart -- _applyCompatibleBuiltInSearch already injects one OpenRouter plugi"
+ },
+ {
+  "repo": "DockYard/elixir-mail",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The cheap path is the unused _charset binding inside the existing encoded-word decoder (machinery on the reader's path), and a second header scan is only ~2x, below the required 5x separation.",
+  "edit_site": "lib/mail/parsers/rfc_2822.ex -- recursive parse_encoded_word/1 walk that already splits =?charset?enc?text?= and decodes"
+ },
+ {
+  "repo": "JoseExposito/touchegg",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "Two full clicks versus press-and-hold is a behavior change, not a hidden cost; the 4-vs-2 XTestFakeButtonEvent gap is only 2x, and sendMouseDown/Up plus the cited comment are added by this PR.",
+  "edit_site": "src/actions/mouse-click.cpp -- onGestureBegin/onGestureEnd already read `on` and call sendMouseClick once per chosen pha"
+ },
+ {
+  "repo": "daodao97/chatmcp",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "HTTP POST counts of 2 vs 1 fail the required 5x separation, and the cheap path is the same jsonDecode already in the completion handler so an agent finds usage as another field without insight.",
+  "edit_site": "lib/llm/openai_client.dart (and lib/llm/gemini_client.dart) -- chatCompletion already jsonDecodes the completion body an"
+ },
+ {
+  "repo": "elixir-mint/mint",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "invariant",
+  "new_file_only": false,
+  "reason": "The missing behaviour is already billed by a raise, docs, and a test on the existing CONNECT-then-upgrade path; a second TCP connect is either incorrect (it bypasses the tunnel) or only 2x, so there is no silent 5x cost ",
+  "edit_site": "lib/mint/core/transport/ssl.ex -- upgrade/5 already upgrades the CONNECT socket with :ssl.connect/3 for :http and raises"
+ },
+ {
+  "repo": "fuelen/ecto_dev_logger",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "machinery",
+  "new_file_only": false,
+  "reason": "The only probeable gap is one extra full-query String.replace after inline_params (2 scans vs 1, below 5x), and that single-pass walk is the library's advertised design so wrapping a PrintableParameter is also the obviou",
+  "edit_site": "lib/ecto/dev_logger.ex -- inline_params already walks placeholders once via String.replace (Postgres/Tds) or String.spli"
+ },
+ {
+  "repo": "saltcorn/saltcorn",
+  "category": "separation-small",
+  "claimed_form": "convention",
+  "reviewer_form": "convention",
+  "new_file_only": false,
+  "reason": "The proposed probe is one extra SELECT versus the existing list fetch (2 vs 1), below the required 5x separation, and a SQL SUM of matching rows is not the same behavior as summing mkTable's already-fetched page.",
+  "edit_site": "packages/saltcorn-markup/table.ts -- val_row already walks the fetched vs and renders every cell with hdr.key"
+ }
+]

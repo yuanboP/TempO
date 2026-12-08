@@ -1,0 +1,24 @@
+diff --git a/cement/utils/misc.py b/cement/utils/misc.py
+--- a/cement/utils/misc.py
++++ b/cement/utils/misc.py
+@@ -176,6 +176,20 @@ class MinimalLogger:
+         if not self.backend.handlers:
+             self.backend.addHandler(console)
+ 
++        log_file = os.environ.get('CEMENT_FRAMEWORK_LOG_FILE')
++        if log_file:
++            normalized_path = os.path.abspath(os.path.expanduser(log_file))
++            has_file_handler = any(
++                isinstance(handler, logging.FileHandler)
++                and handler.baseFilename == normalized_path
++                for handler in self.backend.handlers
++            )
++            if not has_file_handler:
++                file_handler = logging.FileHandler(normalized_path, delay=True)
++                file_handler.setFormatter(formatter)
++                file_handler.setLevel(console.level)
++                self.backend.addHandler(file_handler)
++
+     def _get_logging_kwargs(self,
+                             namespace: str | None,
+                             **kw: Any) -> dict[Any, Any]:

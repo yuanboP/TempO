@@ -1,0 +1,329 @@
+--- a/junit-platform-commons/src/main/java/org/junit/platform/commons/util/ClassNamePatternFilterUtils.java
++++ b/junit-platform-commons/src/main/java/org/junit/platform/commons/util/ClassNamePatternFilterUtils.java
+@@ -37,6 +37,9 @@
+ @API(status = INTERNAL, since = "1.7")
+ public class ClassNamePatternFilterUtils {
+ 
++	private static final Predicate<Object> ALWAYS_TRUE = __ -> true;
++	private static final Predicate<Object> ALWAYS_FALSE = __ -> false;
++
+ 	private ClassNamePatternFilterUtils() {
+ 		/* no-op */
+ 	}
+@@ -96,14 +99,14 @@
+ 				.filter(StringUtils::isNotBlank)
+ 				.map(String::trim)
+ 				.map(trimmedPatterns -> createPredicateFromPatterns(trimmedPatterns, classNameProvider, type))
+-				.orElse(type == FilterType.EXCLUDE ? __ -> true : __ -> false);
++				.orElse(type == FilterType.EXCLUDE ? alwaysTrue() : alwaysFalse());
+ 		// @formatter:on
+ 	}
+ 
+ 	private static <T> Predicate<T> createPredicateFromPatterns(String patterns, Function<T, String> classNameProvider,
+ 			FilterType mode) {
+ 		if (ALL_PATTERN.equals(patterns)) {
+-			return __ -> mode == FilterType.INCLUDE;
++			return mode == FilterType.INCLUDE ? alwaysTrue() : alwaysFalse();
+ 		}
+ 
+ 		List<Pattern> patternList = convertToRegularExpressions(patterns);
+@@ -114,6 +117,16 @@
+ 		};
+ 	}
+ 
++	@SuppressWarnings("unchecked")
++	private static <T> Predicate<T> alwaysTrue() {
++		return (Predicate<T>) ALWAYS_TRUE;
++	}
++
++	@SuppressWarnings("unchecked")
++	private static <T> Predicate<T> alwaysFalse() {
++		return (Predicate<T>) ALWAYS_FALSE;
++	}
++
+ 	private static List<Pattern> convertToRegularExpressions(String patterns) {
+ 		// @formatter:off
+ 		return Arrays.stream(patterns.split(","))
+--- a/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/JupiterConfiguration.java
++++ b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/JupiterConfiguration.java
+@@ -23,6 +23,7 @@
+ import org.junit.jupiter.api.MethodOrderer;
+ import org.junit.jupiter.api.TestInstance;
+ import org.junit.jupiter.api.extension.ExecutionCondition;
++import org.junit.jupiter.api.extension.Extension;
+ import org.junit.jupiter.api.extension.PreInterruptCallback;
+ import org.junit.jupiter.api.extension.TestInstantiationAwareExtension.ExtensionContextScope;
+ import org.junit.jupiter.api.io.CleanupMode;
+@@ -42,6 +43,8 @@
+ 	String DEFAULT_EXECUTION_MODE_PROPERTY_NAME = Execution.DEFAULT_EXECUTION_MODE_PROPERTY_NAME;
+ 	String DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME = Execution.DEFAULT_CLASSES_EXECUTION_MODE_PROPERTY_NAME;
+ 	String EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME = "junit.jupiter.extensions.autodetection.enabled";
++	String EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME = "junit.jupiter.extensions.autodetection.include";
++	String EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME = "junit.jupiter.extensions.autodetection.exclude";
+ 	String EXTENSIONS_TIMEOUT_THREAD_DUMP_ENABLED_PROPERTY_NAME = PreInterruptCallback.THREAD_DUMP_ENABLED_PROPERTY_NAME;
+ 	String DEFAULT_TEST_INSTANCE_LIFECYCLE_PROPERTY_NAME = TestInstance.Lifecycle.DEFAULT_LIFECYCLE_PROPERTY_NAME;
+ 	String DEFAULT_DISPLAY_NAME_GENERATOR_PROPERTY_NAME = DisplayNameGenerator.DEFAULT_GENERATOR_PROPERTY_NAME;
+@@ -57,6 +60,8 @@
+ 
+ 	boolean isExtensionAutoDetectionEnabled();
+ 
++	Predicate<Class<? extends Extension>> getExtensionAutoDetectionFilter();
++
+ 	boolean isThreadDumpOnTimeoutEnabled();
+ 
+ 	ExecutionMode getDefaultExecutionMode();
+--- a/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/DefaultJupiterConfiguration.java
++++ b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/DefaultJupiterConfiguration.java
+@@ -26,6 +26,7 @@
+ import org.junit.jupiter.api.MethodOrderer;
+ import org.junit.jupiter.api.TestInstance.Lifecycle;
+ import org.junit.jupiter.api.extension.ExecutionCondition;
++import org.junit.jupiter.api.extension.Extension;
+ import org.junit.jupiter.api.extension.TestInstantiationAwareExtension.ExtensionContextScope;
+ import org.junit.jupiter.api.io.CleanupMode;
+ import org.junit.jupiter.api.io.TempDirFactory;
+@@ -98,6 +99,15 @@
+ 	}
+ 
+ 	@Override
++	public Predicate<Class<? extends Extension>> getExtensionAutoDetectionFilter() {
++		Predicate<String> includeFilter = ClassNamePatternFilterUtils.includeMatchingClassNames(
++			configurationParameters.get(EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME).orElse("*"));
++		Predicate<String> excludeFilter = ClassNamePatternFilterUtils.excludeMatchingClassNames(
++			configurationParameters.get(EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME).orElse(null));
++		return extensionType -> includeFilter.and(excludeFilter).test(extensionType.getName());
++	}
++
++	@Override
+ 	public boolean isThreadDumpOnTimeoutEnabled() {
+ 		return configurationParameters.getBoolean(EXTENSIONS_TIMEOUT_THREAD_DUMP_ENABLED_PROPERTY_NAME).orElse(false);
+ 	}
+--- a/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/CachingJupiterConfiguration.java
++++ b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/config/CachingJupiterConfiguration.java
+@@ -26,6 +26,7 @@
+ import org.junit.jupiter.api.MethodOrderer;
+ import org.junit.jupiter.api.TestInstance;
+ import org.junit.jupiter.api.extension.ExecutionCondition;
++import org.junit.jupiter.api.extension.Extension;
+ import org.junit.jupiter.api.extension.TestInstantiationAwareExtension.ExtensionContextScope;
+ import org.junit.jupiter.api.io.CleanupMode;
+ import org.junit.jupiter.api.io.TempDirFactory;
+@@ -69,6 +70,14 @@
+ 			__ -> delegate.isExtensionAutoDetectionEnabled());
+ 	}
+ 
++	@SuppressWarnings("unchecked")
++	@Override
++	public Predicate<Class<? extends Extension>> getExtensionAutoDetectionFilter() {
++		return (Predicate<Class<? extends Extension>>) cache.computeIfAbsent(
++			EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME + ":" + EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME,
++			__ -> delegate.getExtensionAutoDetectionFilter());
++	}
++
+ 	@Override
+ 	public boolean isThreadDumpOnTimeoutEnabled() {
+ 		return (boolean) cache.computeIfAbsent(EXTENSIONS_TIMEOUT_THREAD_DUMP_ENABLED_PROPERTY_NAME,
+--- a/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/Constants.java
++++ b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/Constants.java
+@@ -108,6 +108,10 @@
+ 	 */
+ 	public static final String EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME = JupiterConfiguration.EXTENSIONS_AUTODETECTION_ENABLED_PROPERTY_NAME;
+ 
++	public static final String EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME = JupiterConfiguration.EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME;
++
++	public static final String EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME = JupiterConfiguration.EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME;
++
+ 	/**
+ 	 * Property name used to enable dumping the stack of all
+ 	 * {@linkplain Thread threads} to {@code System.out} when a timeout has occurred.
+--- a/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/extension/MutableExtensionRegistry.java
++++ b/junit-jupiter-engine/src/main/java/org/junit/jupiter/engine/extension/MutableExtensionRegistry.java
+@@ -38,6 +38,7 @@
+ import org.junit.platform.commons.support.ReflectionSupport;
+ import org.junit.platform.commons.util.ClassLoaderUtils;
+ import org.junit.platform.commons.util.Preconditions;
++import org.junit.platform.commons.util.ServiceLoaderUtils;
+ 
+ /**
+  * Default, mutable implementation of {@link ExtensionRegistry}.
+@@ -83,7 +84,7 @@
+ 		extensionRegistry.registerDefaultExtension(new TempDirectory(configuration));
+ 
+ 		if (configuration.isExtensionAutoDetectionEnabled()) {
+-			registerAutoDetectedExtensions(extensionRegistry);
++			registerAutoDetectedExtensions(extensionRegistry, configuration);
+ 		}
+ 
+ 		if (configuration.isThreadDumpOnTimeoutEnabled()) {
+@@ -93,9 +94,21 @@
+ 		return extensionRegistry;
+ 	}
+ 
+-	private static void registerAutoDetectedExtensions(MutableExtensionRegistry extensionRegistry) {
+-		ServiceLoader.load(Extension.class, ClassLoaderUtils.getDefaultClassLoader())//
+-				.forEach(extensionRegistry::registerAutoDetectedExtension);
++	private static void registerAutoDetectedExtensions(MutableExtensionRegistry extensionRegistry,
++			JupiterConfiguration configuration) {
++		ServiceLoader<Extension> serviceLoader = ServiceLoader.load(Extension.class,
++			ClassLoaderUtils.getDefaultClassLoader());
++		Set<Class<? extends Extension>> excludedExtensionTypes = new LinkedHashSet<>();
++		ServiceLoaderUtils.stream(serviceLoader, extensionType -> {
++			boolean included = configuration.getExtensionAutoDetectionFilter().test(extensionType);
++			if (!included) {
++				excludedExtensionTypes.add(extensionType);
++			}
++			return included;
++		}).forEach(extensionRegistry::registerAutoDetectedExtension);
++		if (!excludedExtensionTypes.isEmpty()) {
++			logger.config(() -> "Excluded auto-detected extensions: " + excludedExtensionTypes);
++		}
+ 	}
+ 
+ 	/**
+--- a/documentation/src/docs/asciidoc/user-guide/extensions.adoc
++++ b/documentation/src/docs/asciidoc/user-guide/extensions.adoc
+@@ -307,6 +307,12 @@
+ will be added to the extension registry after JUnit Jupiter's global extensions (e.g.,
+ support for `TestInfo`, `TestReporter`, etc.).
+ 
++Auto-detected extensions can be filtered by fully qualified class-name patterns. Set
++`junit.jupiter.extensions.autodetection.include` and
++`junit.jupiter.extensions.autodetection.exclude` to comma-separated patterns. Includes
++are applied before excludes, so an exclusion wins when both match. If neither parameter
++is configured, all detected extensions are included.
++
+ [[extensions-registration-inheritance]]
+ ==== Extension Inheritance
+ 
+--- /dev/null
++++ b/jupiter-tests/src/test/java/org/junit/jupiter/engine/config/ExtensionAutoDetectionFilterTests.java
+@@ -0,0 +1,60 @@
++/*
++ * Copyright 2015-2024 the original author or authors.
++ *
++ * All rights reserved. This program and the accompanying materials are
++ * made available under the terms of the Eclipse Public License v2.0 which
++ * accompanies this distribution and is available at
++ *
++ * https://www.eclipse.org/legal/epl-v20.html
++ */
++
++package org.junit.jupiter.engine.config;
++
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.junit.platform.launcher.core.OutputDirectoryProviders.dummyOutputDirectoryProvider;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++import java.util.Optional;
++
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.extension.Extension;
++import org.junit.platform.engine.ConfigurationParameters;
++
++class ExtensionAutoDetectionFilterTests {
++
++	@Test
++	void includesAllExtensionsByDefault() {
++		ConfigurationParameters parameters = mock();
++		when(parameters.get(JupiterConfiguration.EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME))
++				.thenReturn(Optional.empty());
++		when(parameters.get(JupiterConfiguration.EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME))
++				.thenReturn(Optional.empty());
++
++		JupiterConfiguration configuration = new DefaultJupiterConfiguration(parameters,
++			dummyOutputDirectoryProvider());
++
++		assertThat(configuration.getExtensionAutoDetectionFilter()).accepts(FirstExtension.class, SecondExtension.class);
++	}
++
++	@Test
++	void appliesIncludesBeforeExcludesSoExclusionWins() {
++		ConfigurationParameters parameters = mock();
++		when(parameters.get(JupiterConfiguration.EXTENSIONS_AUTODETECTION_INCLUDE_PROPERTY_NAME))
++				.thenReturn(Optional.of("*Extension"));
++		when(parameters.get(JupiterConfiguration.EXTENSIONS_AUTODETECTION_EXCLUDE_PROPERTY_NAME))
++				.thenReturn(Optional.of(FirstExtension.class.getName()));
++
++		JupiterConfiguration configuration = new DefaultJupiterConfiguration(parameters,
++			dummyOutputDirectoryProvider());
++
++		assertThat(configuration.getExtensionAutoDetectionFilter()).rejects(FirstExtension.class)
++				.accepts(SecondExtension.class);
++	}
++
++	private static class FirstExtension implements Extension {
++	}
++
++	private static class SecondExtension implements Extension {
++	}
++}
+--- /dev/null
++++ b/junit-platform-commons/src/main/java/org/junit/platform/commons/util/ServiceLoaderUtils.java
+@@ -0,0 +1,33 @@
++/*
++ * Copyright 2015-2024 the original author or authors.
++ *
++ * All rights reserved. This program and the accompanying materials are
++ * made available under the terms of the Eclipse Public License v2.0 which
++ * accompanies this distribution and is available at
++ *
++ * https://www.eclipse.org/legal/epl-v20.html
++ */
++
++package org.junit.platform.commons.util;
++
++import static org.apiguardian.api.API.Status.INTERNAL;
++
++import java.util.ServiceLoader;
++import java.util.function.Predicate;
++import java.util.stream.Stream;
++import java.util.stream.StreamSupport;
++
++import org.apiguardian.api.API;
++
++@API(status = INTERNAL, since = "1.12")
++public class ServiceLoaderUtils {
++
++	private ServiceLoaderUtils() {
++	}
++
++	@SuppressWarnings("unchecked")
++	public static <T> Stream<T> stream(ServiceLoader<T> serviceLoader, Predicate<Class<? extends T>> filter) {
++		return StreamSupport.stream(serviceLoader.spliterator(), false)
++				.filter(instance -> filter.test((Class<? extends T>) instance.getClass()));
++	}
++}
+--- /dev/null
++++ b/junit-platform-commons/src/main/java9/org/junit/platform/commons/util/ServiceLoaderUtils.java
+@@ -0,0 +1,30 @@
++/*
++ * Copyright 2015-2024 the original author or authors.
++ *
++ * All rights reserved. This program and the accompanying materials are
++ * made available under the terms of the Eclipse Public License v2.0 which
++ * accompanies this distribution and is available at
++ *
++ * https://www.eclipse.org/legal/epl-v20.html
++ */
++
++package org.junit.platform.commons.util;
++
++import static org.apiguardian.api.API.Status.INTERNAL;
++
++import java.util.ServiceLoader;
++import java.util.function.Predicate;
++import java.util.stream.Stream;
++
++import org.apiguardian.api.API;
++
++@API(status = INTERNAL, since = "1.12")
++public class ServiceLoaderUtils {
++
++	private ServiceLoaderUtils() {
++	}
++
++	public static <T> Stream<T> stream(ServiceLoader<T> serviceLoader, Predicate<Class<? extends T>> filter) {
++		return serviceLoader.stream().filter(provider -> filter.test(provider.type())).map(ServiceLoader.Provider::get);
++	}
++}

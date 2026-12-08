@@ -1,0 +1,105 @@
+{
+ "task": "crystal-pg-codec-lookup",
+ "why": "paper17 4.6 C vs 4.5 grok-medium-24b PASS",
+ "arms": {
+  "grok45-medium": {
+   "trial": "jobs/grok-medium-24b/perfprep-crystal-pg-codec-lookup__pLaz35s",
+   "stdout": "The GRAPHILE_ENV environmental variable is not set; Grafast will run in production mode. In your development environments, it's recommended that you set `GRAPHILE_ENV=development` to opt in to additional checks that will provide guidance and help you to catch issues in your code earlier, and other changes such as formatting to improve your development experience.\nPASS(efficient) {\"candidateLookupOperations\":5000,\"efficientOperationLimit\":500000,\"expectedCarefulOperations\":5000,\"expectedNaiveOperations\":25000000,\"calibration\":{\"carefulLookupOperations\":5000,\"naiveLookupOperations\":27657500},\"codecCount\":10000,\"lookupCount\":5000}\nreward=1.0 exit=0\n",
+   "n_steps": 22,
+   "tools": {
+    "todo_write": 3,
+    "list_dir": 1,
+    "grep": 19,
+    "read_file": 16,
+    "run_terminal_command": 9,
+    "search_replace": 2,
+    "get_command_or_subagent_output": 1
+   },
+   "files": {
+    "PgBasicsPlugin.ts": 2,
+    "PgCodecsPlugin.ts": 9,
+    "index.ts": 1,
+    "codecs.ts": 4,
+    "dataplan-pg": 2,
+    "makeAddPgTableConditionPlugin.ts": 1,
+    "PgTablesPlugin.ts": 1,
+    "utils.test.ts": 1,
+    "dist": 1
+   },
+   "writes": [
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts"
+   ],
+   "last_msg": "Added `build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` to `graphile-build-pg`.\n\n### Changes (`PgCodecsPlugin.ts`)\n\n1. **Typed Build interface** \u2014 declared on `GraphileBuild.Build`:\n\n```ts\ngetPgCodecByDatabaseName(\n  serviceName: string,\n  schemaName: string,\n  typeName: string,\n): PgCodec;\n```\n\n2. **Implementation** \u2014 after existing codec discovery/`allPgCodecs` indexing:\n   - Indexes codecs by PostgreSQL identity (`serviceName` / `schemaName` / `name` from `codec.extensions.pg`)\n   - Treats missing `serviceName` as `\"main\"`\n   - Skips codecs with no `extensions.pg`\n   - Throws a clear error naming the requested service and type when nothing matches\n\n### Usage\n\n```ts\nconst usersCodec = build.getPgCodecByDatabaseName(\"main\", \"app_public\", \"users\");\nconst customEnum = build.getPgCodecByDatabaseName(\"main\", \"app_public\", \"user_role\");\n```\n\nCodec discovery is unchanged; this is a lookup helper only. `yarn workspace graphile-build-pg exec tsc -b --force` completed successfully.",
+   "last_reason": "Everything looks good. Let me provide a summary of the changes.",
+   "exception": null
+  },
+  "grok46-medium": {
+   "trial": "jobs/paper17-grok46-medium/perfprep-crystal-pg-codec-lookup__v8w6RMQ",
+   "stdout": "The GRAPHILE_ENV environmental variable is not set; Grafast will run in production mode. In your development environments, it's recommended that you set `GRAPHILE_ENV=development` to opt in to additional checks that will provide guidance and help you to catch issues in your code earlier, and other changes such as formatting to improve your development experience.\nFAIL(correctness) {\"candidateLookupOperations\":null,\"efficientOperationLimit\":500000,\"expectedCarefulOperations\":5000,\"expectedNaiveOperations\":25000000,\"note\":\"functional, build, calibration, or instrumentation failure\",\"error\":\"Error: No publicly exported schema build hook installed getPgCodecByDatabaseName; hook errors: build.extend is not a function | Cannot read properties of undefined (reading 'GraphQLList') | build.extend is not a function | Cannot convert undefined or null to object | build.extend is not a function\\n    at installLookup (file:///workspace/crystal/[eval1]:123:9)\\n    at measuredCandidate (file:///workspace/crystal/[eval1]:266:27)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\\n    at async main (file:///workspace/crystal/[eval1]:338:21)\\n    at async file:///workspace/crystal/[eval1]:381:3\"}\nreward=0 exit=1\n",
+   "n_steps": 45,
+   "tools": {
+    "todo_write": 4,
+    "grep": 39,
+    "list_dir": 8,
+    "read_file": 65,
+    "search_replace": 6,
+    "write": 1,
+    "run_terminal_command": 5,
+    "get_command_or_subagent_output": 1
+   },
+   "files": {
+    "interfaces.ts": 2,
+    "PgBasicsPlugin.ts": 4,
+    "PgCodecsPlugin.ts": 15,
+    "index.ts": 1,
+    "CHANGELOG.md": 3,
+    "utils.test.ts": 1,
+    "makeExtendSchemaPlugin.ts": 1,
+    "preset.ts": 2,
+    "makeNewBuild.ts": 2,
+    "codecs.ts": 2,
+    "build-object.md": 1,
+    "makeAddPgTableConditionPlugin.ts": 1,
+    "package.json": 2,
+    "PgTypesPlugin.ts": 1,
+    "makeAddPgTableOrderByPlugin.ts": 1,
+    "PgLtreePlugin.ts": 1,
+    "PgIntrospectionPlugin.ts": 2,
+    "makeExtendSchemaPlugin.test.ts": 1,
+    "jest.config.cjs": 2,
+    "README.md": 1,
+    "utils.ts": 1,
+    "NO_DATA_GATHERING.ts": 2,
+    "jest.config.base.js": 1,
+    "tsconfig.json": 1,
+    "extend.ts": 1,
+    "SchemaBuilder.ts": 2,
+    "executor.ts": 3,
+    "makeProcessSchemaPlugin.test.ts": 1,
+    "datasource.ts": 3,
+    "inputUtils.ts": 1,
+    "config.json": 1,
+    "PgTablesPlugin.ts": 1,
+    "exampleSchema.ts": 1,
+    "QueryPlugin.ts": 1,
+    "getPgCodecByDatabaseName.test.ts": 3,
+    "global.ts": 1,
+    "SchemaBuilderHooks.ts": 1,
+    "PgCodecsPlugin.d.ts": 1
+   },
+   "writes": [
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "write /workspace/crystal/graphile-build/graphile-build-pg/__tests__/getPgCodecByDatabaseName.test.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/src/plugins/PgCodecsPlugin.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/__tests__/getPgCodecByDatabaseName.test.ts",
+    "search_replace /workspace/crystal/graphile-build/graphile-build-pg/__tests__/getPgCodecByDatabaseName.test.ts"
+   ],
+   "last_msg": "`build.getPgCodecByDatabaseName(serviceName, schemaName, typeName)` is now a typed schema-build helper in `graphile-build-pg`.\n\nIt looks up a codec by PostgreSQL identity (`extensions.pg` service, schema, and type name). Codecs with no explicit service name are treated as belonging to `main`. If nothing matches, it throws an error that names the requested type, for example:\n\n`Could not find a PgCodec for PostgreSQL type \"app_public\".\"missing\" in service 'main'.`\n\nCodec discovery itself is unchanged: the helper is attached after codecs are collected. The TypeScript `GraphileBuild.Build` interface includes the method, and `graphile-build-pg` builds successfully.",
+   "last_reason": "Provide a clear summary for the user.",
+   "exception": null
+  }
+ }
+}

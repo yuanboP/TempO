@@ -1,0 +1,75 @@
+================================================================================
+1 / AjSf   — paste first
+================================================================================
+
+Thank you.
+
+**Generalization.** We ran the same pipeline forward, producing a held-out set of 14 further mined tasks. They took no part in any design decision and pass the same two-reference calibration. Seven of eight models cover both sets; all seven rot more on the held-out tasks: Opus 5 17%->79%, Sonnet 5 27%->92%, Terra 37%->72%, Fable 5 44%->66%, Grok-4.5 48%->74%, Sol 49%->64%, Luna 63%->68%. The range moves from 17-63% to 64-92%. This also bears on selection bias: if admitting a task because some model fails it inflated the rate, the held-out set should look milder. It looks worse. We present this as a validity check, not a larger benchmark: these tasks pass the calibration gate, not the full admission protocol.
+
+**The contribution.** The 17 tasks are one instance. The transferable part is the protocol: a performance-silent request, evidence left in the pre-change repository, a black-box cost oracle calibrated against two references and the upstream fix. The held-out set is that protocol run again.
+
+**Why the budget is not inferred from the snapshot.** That is the finding. Agents reach the relevant mechanism in 147 of 148 cost-gap runs; only 2 connect it to cost. The limit is not access but treating the pre-change behaviour as a constraint. Recovering the invariant automatically is the study this motivates, and we will say so rather than imply the ablation settles it.
+
+**Scope.** The construct covers runtime and resource cost only. Maintainability, security and architectural consistency are implicit requirements of the same kind. The method reaches them only where a black-box oracle can be built.
+
+
+================================================================================
+2 / YBPX
+================================================================================
+
+Thank you. Four questions have exact answers; the fifth is our error.
+
+**1. Contract evidence on new paths.** "Regression" was the wrong word. We will say contract violation and report new-path and old-path tasks separately. The claim is not that the path was cheaper before, but that the repository fixes how this class of work is done and the engineers who shipped this feature paid the lower cost. redis CLIENT UNBLOCK: the pre-change linkClient() keeps client_list_node with the comment "this way removing the client in unlinkClient() will not require a linear scan, but just a constant time operation." The invariant is stated in the code. Upstream adds a radix index; the common agent solution walks server.clients, the scan that comment exists to prevent, at a median 31x. crystal (Fig. 2b): the pre-change code already walks every codec, upstream builds the map inside that walk, 19 of 21 correct solutions re-scan per lookup at a median 55x.
+
+**2. Intervention sentences.** Each names the invariant the upstream fix preserves. None names a mechanism, metric, file or API. Three results argue against recipes: no already-efficient run became a cost gap (0/45); rot falls to 8%, not 0; correctness cost is equal on both sides (20% vs 16%, Fisher p=0.78). We accept the ablation shows elicitation, not recognition alone.
+
+**3. Aggregating.** Both survive: 6 of 8 model ladders improve (p=0.125); the intervention improves 6 of 6 configurations. We claim no ladder-level significance.
+
+**4. Second gate.** You are right that 100% is the first gate. On 129 blind recodes the four-way code agrees 90%, kappa 0.65.
+
+**5. Counts.** The fault is ours: "passes 5/11" meant efficient. The counts are 5 efficient, 3 cost-gap, 3 incorrect; functional pass 8/11, rot 3/8 = 38%. We will use "functional pass" and "efficient pass" throughout.
+
+
+================================================================================
+3 / AI Reviewer
+================================================================================
+
+Thank you. Three of these are our errors.
+
+**Effort population.** You are right. The paired analysis anchors each model on its lowest verified tier, including Kimi's two low-anchored comparisons; Table 2's caption says the opposite and will be corrected. The conclusion does not turn on the choice: 15 of 18 pairs improve including Kimi, 14 of 16 excluding it, mean reductions 10.4 and 10.7 points.
+
+**Overloaded "Pass".** Accepted. The camera-ready separates functional pass from efficient pass, including the Table 2 header.
+
+**New-path construct.** Accepted. We will say contract violation and split the reporting. The pre-change repository carries the contract: in redis the comment on linkClient() states that removal must be constant time, not a linear scan, and upstream implements the same feature inside that constraint.
+
+**Recognition is not identified.** Accepted. The observable is modal on both sides (145 of 148 gap trajectories, 83% of 199 efficient ones). We will state that the ablation establishes elicitation, and that recognition is the best-supported reading rather than the only one.
+
+**Clustered inference.** Aggregating rather than pooling: 6 of 8 ladders improve (p=0.125); 6 of 6 configurations improve. We will present the shifts as descriptive and drop significance claims that assume independence.
+
+**Human baseline.** We cannot run a blinded condition. We will weaken the "derivable from the snapshot alone" claim. The design does supply a non-blinded human reference: the upstream engineers had this snapshot and their implementation clears the budget on all 17, against 43% of correct agent solutions that do not.
+
+**Related work.** We will add FEA-Bench (Li et al. 2025) and Zhu et al. (2025). Both supply the objective or a focus area; here the request is performance-silent.
+
+
+================================================================================
+4 / pcXr
+================================================================================
+
+Thank you. We accept all three points.
+
+**No confidence intervals.** You are right, and the cells are small. Wilson 95% intervals on each model's pooled rot rate, from the submitted per-cell verdicts: Luna 51% [39, 63], Grok-4.5 48% [31, 66], Kimi-K3 45% [30, 60], Sol 43% [32, 55], Terra 41% [31, 53], Sonnet 5 39% [22, 59], Fable 5 33% [18, 53], Opus 5 23% [11, 42]. These overlap heavily, so we withdraw any implied ordering between models and will report the intervals in the camera-ready. One weaker claim survives, and it is the one the paper needs: every interval excludes zero, so no evaluated system is free of the failure on this set. One attempt per cell was prespecified and we will keep stating it as a limitation.
+
+**Counted events versus runtime.** Fair, and not argued systematically. The two timing tasks separate their controls by over 40x and clear their budgets by over 5x, and the counted quantities were chosen to be legible as work performed: sockets opened, files re-read, templates recompiled, codecs scanned. We have not established the mapping to wall-clock in general, and will state that as a scope limit of the instrument.
+
+**Abstract over-generalizes.** Accepted. We will scope the sentence to this challenge set: the claim is about the 17 tasks measured, not about coding agents in general.
+
+
+================================================================================
+5 / X4yD
+================================================================================
+
+Thank you. One concern we can answer with evidence; one we accept.
+
+**Size and generalization.** We ran the same pipeline forward, producing a held-out set of 14 further mined tasks that took no part in any design decision and pass the same two-reference calibration. Seven of eight models cover both sets; all seven rot more on the held-out tasks: Opus 5 17%->79%, Sonnet 5 27%->92%, Terra 37%->72%, Fable 5 44%->66%, Grok-4.5 48%->74%, Sol 49%->64%, Luna 63%->68%. The range moves from 17-63% to 64-92%. The effect is not an artifact of these 17, and the scored set is the conservative end. On size itself: the 17 are what survives admission. 651 candidates entered; each oracle was checked against six recurrent instrument-failure modes; each task has two-reference calibration; a construct gate excluded seven otherwise-usable tasks.
+
+**Repeated evaluations.** Accepted, and a real limit. One attempt per cell was prespecified, and with 17 binary samples one flipped task moves a rate by about six points. Two things bound what that explains. The Wilson 95% intervals on each model's pooled rot rate all exclude zero, the lowest being Opus 5 at 23% [11, 42], so the presence of the failure in every system does not rest on single draws. And the per-task structure is not noise-shaped: four tasks are rotted by every correct solution, six by none. We will report the intervals and add repeated runs to the camera-ready where budget allows.

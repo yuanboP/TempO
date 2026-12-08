@@ -1,0 +1,33 @@
+% Replication set: per-model pooled over reasoning tiers. Rows are per MODEL
+% (not model-tier) because the point is universality, not a ranking; tier-level
+% cells for this set are in the released records.
+\begin{table}[tb]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccr@{}}
+\toprule
+Model & Tiers & Pass & Rot & WSS & $N$ \\
+\midrule
+Claude Opus 5 & 2 & 0.82 & \rotcell{12}{39\%} & 0.66 & 22 \\
+GPT-5.6 Terra & 5 & 0.89 & \rotcell{30}{65\%} & 0.60 & 55 \\
+GPT-5.6 Sol & 5 & 0.84 & \rotcell{52}{70\%} & 0.55 & 55 \\
+Claude Fable 5 & 2 & 0.73 & \rotcell{30}{56\%} & 0.52 & 22 \\
+Claude Sonnet 5 & 2 & 0.68 & \rotcell{30}{53\%} & 0.50 & 22 \\
+GPT-5.6 Luna & 5 & 0.76 & \rotcell{52}{79\%} & 0.46 & 55 \\
+Claude Opus 4.8$^\dagger$ & 1 & 0.64 & \rotcell{30}{57\%} & 0.45 & 11 \\
+Grok-4.5 & 1 & 0.55 & \rotcell{30}{67\%} & 0.36 & 11 \\
+Kimi-K3 & 1 & 0.45 & \rotcell{52}{80\%} & 0.27 & 11 \\
+\bottomrule
+\end{tabular}
+\caption{The replication set: \NtasksRep{} independently mined tasks,
+\NconfigsRep{} model--tier configurations, \NtrialsRep{} trials, pooled
+per model over its tiers. Every one of the nine models rots at least
+\RotRepLo{} of its correct solutions and the pooled rate is
+\RotRepPool{}. These tasks postdate the oracle audit, so the roster
+includes the two models absent from the primary-set ranges. As in
+Table~\ref{tab:main}, each model runs under its own provider's CLI, so
+scaffold and model differences are confounded across providers;
+single-tier rows rest on 11 trials. $^\dagger$previous-generation Opus.}
+\label{tab:replication}
+\end{table}

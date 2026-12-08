@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-R="/root/.cache"
+R="/app"
 cd "$R" && (git apply "$HERE/../solution/reference_naive.patch" 2>/dev/null || git apply -p1 "$HERE/../solution/reference_naive.patch" 2>/dev/null || patch -p1 < "$HERE/../solution/reference_naive.patch")
 echo applied-naive

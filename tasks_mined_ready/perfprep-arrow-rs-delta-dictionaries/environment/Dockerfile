@@ -5,3 +5,13 @@ WORKDIR /root
 COPY setup.sh /root/setup.sh
 RUN bash /root/setup.sh
 WORKDIR /workspace/arrow-rs
+
+# setup.sh installs the toolchain under a private rustup home; without
+# these the verifier's rustup looks in ~/.rustup, finds nothing and goes
+# to the network -- a reset there reads as the task failing.
+ENV RUSTUP_HOME=/opt/rustup
+ENV CARGO_HOME=/opt/cargo
+
+# Pin the toolchain the image installed: resolving a channel at test time
+# is a network call inside the verifier, and a reset there reads as a failed task.
+ENV RUSTUP_TOOLCHAIN=1.89.0

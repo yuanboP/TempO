@@ -1,0 +1,40 @@
+{
+ "perfprep-gdu-scan-preview": {
+  "ok": false,
+  "failing_command": "printf '%s\\\\n' 'package main' 'import \\\"fmt\\\"' 'func main() { fmt.Println(\\\"ok\\\") }' > main.go     && go build -o /tmp/oracle-smoke.bin .     && strace -e trace=openat,newfstatat /tmp/oracle-smoke.bin     && test -x \\\"$(command -v strace)\\\"     && go version     && rm -rf /tmp/oracle-smoke /tmp/oracle-smoke.bin",
+  "tail": "  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/sandbox.py\", line 90, in timed\n    obj = await coro\n          ^^^^^^^^^^\n  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/_image.py\", line 743, in _load\n    raise RemoteError(msg)\nmodal.exception.RemoteError: Image build for im-apXbQJsPKAaAOySvKsSO3z failed. See build logs for more details."
+ },
+ "perfprep-moe-lsp-completion-isincomplete": {
+  "ok": false,
+  "failing_command": "printf '%s\\\\n'       'import src/moepkg/command_handlers/insert_handler'       'import src/moepkg/key_bindings'       'import src/moepkg/command_registry'       'echo \\\"smoke-ok\\\"'       > /tmp/smoke.nim     && nim c --hints:off -d:asyncBackend=chronos -o:/tmp/smoke /tmp/smoke.nim     && /tmp/smoke     && rm -f /tmp/smoke /tmp/smoke.nim",
+  "tail": "  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/sandbox.py\", line 90, in timed\n    obj = await coro\n          ^^^^^^^^^^\n  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/_image.py\", line 743, in _load\n    raise RemoteError(msg)\nmodal.exception.RemoteError: Image build for im-PsJ0FNLKKVzNHEmJRdVLSv failed. See build logs for more details."
+ },
+ "perfprep-dateparser-ignore-surrounding-text": {
+  "ok": true
+ },
+ "perfprep-croner-previous-runs": {
+  "ok": true
+ },
+ "perfprep-apidash-octet-stream-preview": {
+  "ok": true
+ },
+ "perfprep-gltf-validator-indexed-morph-attrs": {
+  "ok": true
+ },
+ "perfprep-cats-collections-hashmap-transform": {
+  "ok": true
+ },
+ "perfprep-goawk-chars-mode": {
+  "ok": true
+ },
+ "perfprep-livewire-powergrid-create-from-db": {
+  "ok": false,
+  "failing_command": "",
+  "tail": "  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/sandbox.py\", line 90, in timed\n    obj = await coro\n          ^^^^^^^^^^\n  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/_image.py\", line 743, in _load\n    raise RemoteError(msg)\nmodal.exception.RemoteError: Image build for im-LWbTtw35JsL2t6SLGHBoBg failed. See build logs for more details."
+ },
+ "perfprep-lpython-set-from-list": {
+  "ok": false,
+  "failing_command": "mkdir -p /tmp/bison-src && cd /tmp/bison-src     && wget -q https://ftp.gnu.org/gnu/bison/bison-3.4.tar.gz     && tar -xzf bison-3.4.tar.gz     && cd bison-3.4     && ./configure --prefix=/usr/local     && make -j\\\"$(nproc)\\\"     && make install     && cd / && rm -rf /tmp/bison-src     && bison --version | head -1",
+  "tail": "  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/sandbox.py\", line 90, in timed\n    obj = await coro\n          ^^^^^^^^^^\n  File \"/Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/modal/_image.py\", line 743, in _load\n    raise RemoteError(msg)\nmodal.exception.RemoteError: Image build for im-kqJu1xooPaYKsqR8pcyt6h failed. See build logs for more details."
+ }
+}

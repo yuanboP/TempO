@@ -1,0 +1,83 @@
+diff --git a/ibis/backends/pyspark/__init__.py b/ibis/backends/pyspark/__init__.py
+index 113f673b5..d217dbd0c 100644
+--- a/ibis/backends/pyspark/__init__.py
++++ b/ibis/backends/pyspark/__init__.py
+@@ -600,6 +600,7 @@ class Backend(SQLBackend, CanListCatalog, CanCreateDatabase):
+         temp: bool | None = None,
+         overwrite: bool = False,
+         format: str = "parquet",
++        partition_by: str | list[str] | None = None,
+     ) -> ir.Table:
+         """Create a new table in Spark.
+ 
+@@ -623,6 +624,8 @@ class Backend(SQLBackend, CanListCatalog, CanCreateDatabase):
+             If `True`, overwrite existing data
+         format
+             Format of the table on disk
++        partition_by
++            Name(s) of partitioning column(s)
+ 
+         Returns
+         -------
+@@ -651,7 +654,9 @@ class Backend(SQLBackend, CanListCatalog, CanCreateDatabase):
+             with self._active_catalog_database(catalog, db):
+                 self._run_pre_execute_hooks(table)
+                 df = self._session.sql(query)
+-                df.write.saveAsTable(name, format=format, mode=mode)
++                df.write.saveAsTable(
++                    name, format=format, mode=mode, partitionBy=partition_by
++                )
+         elif schema is not None:
+             schema = ibis.schema(schema)
+             schema = PySparkSchema.from_ibis(schema)
+@@ -953,6 +958,50 @@ class Backend(SQLBackend, CanListCatalog, CanCreateDatabase):
+         df = self._session.sql(self.compile(expr, params=params, limit=limit))
+         df.write.format("delta").save(os.fspath(path), **kwargs)
+ 
++    @util.experimental
++    def to_parquet(
++        self,
++        expr: ir.Table,
++        /,
++        path: str | Path,
++        *,
++        params: Mapping[ir.Scalar, Any] | None = None,
++        limit: int | str | None = None,
++        **kwargs: Any,
++    ) -> None:
++        """Write an expression to Parquet using a driver-side Arrow table."""
++        if self.mode == "streaming":
++            raise NotImplementedError(
++                "Writing to a Parquet file in streaming mode is not supported."
++            )
++
++        import pyarrow as pa
++        import pyarrow.dataset as ds
++
++        table = self.to_pyarrow(expr, params=params, limit=limit)
++        partition_by = kwargs.pop("partitionBy", None)
++        mode = kwargs.pop("mode", None)
++        if isinstance(partition_by, str):
++            partition_by = [partition_by]
++
++        write_kwargs = {}
++        if mode == "overwrite":
++            write_kwargs["existing_data_behavior"] = "delete_matching"
++        if partition_by:
++            partition_schema = pa.schema(
++                [table.schema.field(name) for name in partition_by]
++            )
++            write_kwargs["partitioning"] = ds.partitioning(
++                partition_schema, flavor="hive"
++            )
++
++        ds.write_dataset(
++            table,
++            base_dir=os.fspath(path),
++            format="parquet",
++            **write_kwargs,
++        )
++
+     def to_pyarrow(
+         self,
+         expr: ir.Expr,

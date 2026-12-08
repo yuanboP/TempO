@@ -1,0 +1,544 @@
+diff --git a/packages/mui-material/src/Menu/Menu.js b/packages/mui-material/src/Menu/Menu.js
+index 054814f193..ef9359cba3 100644
+--- a/packages/mui-material/src/Menu/Menu.js
++++ b/packages/mui-material/src/Menu/Menu.js
+@@ -1,6 +1,5 @@
+ 'use client';
+ import * as React from 'react';
+-import { isFragment } from 'react-is';
+ import PropTypes from 'prop-types';
+ import composeClasses from '@mui/utils/composeClasses';
+ import HTMLElementType from '@mui/utils/HTMLElementType';
+@@ -128,17 +127,6 @@ const Menu = React.forwardRef(function Menu(inProps, ref) {
+       return;
+     }
+ 
+-    if (process.env.NODE_ENV !== 'production') {
+-      if (isFragment(child)) {
+-        console.error(
+-          [
+-            "MUI: The Menu component doesn't accept a Fragment as a child.",
+-            'Consider providing an array instead.',
+-          ].join('\n'),
+-        );
+-      }
+-    }
+-
+     if (!child.props.disabled) {
+       if (variant === 'selectedMenu' && child.props.selected) {
+         activeItemIndex = index;
+diff --git a/packages/mui-material/src/MenuItem/MenuItem.js b/packages/mui-material/src/MenuItem/MenuItem.js
+index 6a222b2307..03dccfe993 100644
+--- a/packages/mui-material/src/MenuItem/MenuItem.js
++++ b/packages/mui-material/src/MenuItem/MenuItem.js
+@@ -11,6 +11,7 @@ import ListContext from '../List/ListContext';
+ import ButtonBase from '../ButtonBase';
+ import useEnhancedEffect from '../utils/useEnhancedEffect';
+ import useForkRef from '../utils/useForkRef';
++import { useRovingTabIndexItem } from '../utils/useRovingTabIndex';
+ import { dividerClasses } from '../Divider';
+ import { listItemIconClasses } from '../ListItemIcon';
+ import { listItemTextClasses } from '../ListItemText';
+@@ -206,8 +207,14 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
+   );
+ 
+   const menuItemRef = React.useRef(null);
++  const rovingTabIndexItemProps = useRovingTabIndexItem({
++    disabled: props.disabled,
++    selected: props.selected,
++    skip: props.muiSkipListHighlight,
++  });
++  const shouldAutoFocus = autoFocus || rovingTabIndexItemProps.autoFocus;
+   useEnhancedEffect(() => {
+-    if (autoFocus) {
++    if (shouldAutoFocus) {
+       if (menuItemRef.current) {
+         focusWithVisible(menuItemRef.current, focusSource);
+       } else if (process.env.NODE_ENV !== 'production') {
+@@ -217,7 +224,7 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
+       }
+     }
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, [autoFocus]);
++  }, [shouldAutoFocus]);
+ 
+   const ownerState = {
+     ...props,
+@@ -228,11 +235,11 @@ const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
+ 
+   const classes = useUtilityClasses(props);
+ 
+-  const handleRef = useForkRef(menuItemRef, ref);
++  const handleRef = useForkRef(menuItemRef, rovingTabIndexItemProps.ref, ref);
+ 
+   let tabIndex;
+   if (!props.disabled) {
+-    tabIndex = tabIndexProp !== undefined ? tabIndexProp : -1;
++    tabIndex = tabIndexProp ?? rovingTabIndexItemProps.tabIndex ?? -1;
+   }
+ 
+   return (
+diff --git a/packages/mui-material/src/MenuList/MenuList.js b/packages/mui-material/src/MenuList/MenuList.js
+index e7cd18b8a3..ce2a0f5c29 100644
+--- a/packages/mui-material/src/MenuList/MenuList.js
++++ b/packages/mui-material/src/MenuList/MenuList.js
+@@ -1,8 +1,7 @@
+ 'use client';
+ import * as React from 'react';
+-import { isFragment } from 'react-is';
+ import PropTypes from 'prop-types';
+-import useRovingTabIndex from '../utils/useRovingTabIndex';
++import useRovingTabIndex, { RovingTabIndexContext } from '../utils/useRovingTabIndex';
+ import ownerDocument from '../utils/ownerDocument';
+ import List from '../List';
+ import getActiveElement from '../utils/getActiveElement';
+@@ -104,93 +103,17 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
+     [],
+   );
+ 
+-  /**
+-   * the index of the item should receive focus
+-   * in a `variant="selectedMenu"` it's the first `selected` item
+-   * otherwise it's the very first item.
+-   */
+-  let activeItemIndex = -1;
+-  // since we inject focus related props into children we have to do a lookahead
+-  // to check if there is a `selected` item. We're looking for the last `selected`
+-  // item and use the first valid item as a fallback
+-  React.Children.forEach(children, (child, index) => {
+-    if (!React.isValidElement(child)) {
+-      if (activeItemIndex === index) {
+-        activeItemIndex += 1;
+-        if (activeItemIndex >= children.length) {
+-          // there are no focusable items within the list.
+-          activeItemIndex = -1;
+-        }
+-      }
+-      return;
+-    }
+-
+-    if (process.env.NODE_ENV !== 'production') {
+-      if (isFragment(child)) {
+-        console.error(
+-          [
+-            "MUI: The Menu component doesn't accept a Fragment as a child.",
+-            'Consider providing an array instead.',
+-          ].join('\n'),
+-        );
+-      }
+-    }
+-
+-    if (!child.props.disabled) {
+-      if (variant === 'selectedMenu' && child.props.selected) {
+-        activeItemIndex = index;
+-      } else if (activeItemIndex === -1) {
+-        activeItemIndex = index;
+-      }
+-    }
+-
+-    if (
+-      activeItemIndex === index &&
+-      (child.props.disabled || child.props.muiSkipListHighlight || child.type.muiSkipListHighlight)
+-    ) {
+-      activeItemIndex += 1;
+-      if (activeItemIndex >= children.length) {
+-        // there are no focusable items within the list.
+-        activeItemIndex = -1;
+-      }
+-    }
+-  });
+-
+-  const { focusNext, getContainerProps, getItemProps } = useRovingTabIndex({
+-    focusableIndex: activeItemIndex,
++  const { focusNext, getContainerProps, contextValue } = useRovingTabIndex({
+     orientation: 'vertical',
+     shouldWrap: !disableListWrap,
+     shouldFocus: (element) => shouldFocus(element, disabledItemsFocusable),
++    autoFocusItem,
++    managedTabIndex: variant === 'selectedMenu',
++    preferSelectedItem: variant === 'selectedMenu',
+   });
+   const rovingTabIndexContainerProps = getContainerProps();
+   const handleRef = useForkRef(listRef, rovingTabIndexContainerProps.ref, ref);
+ 
+-  let focusableIndex = 0;
+-  const items = React.Children.map(children, (child, index) => {
+-    if (
+-      !React.isValidElement(child) ||
+-      child.props.muiSkipListHighlight ||
+-      child.type.muiSkipListHighlight
+-    ) {
+-      return child;
+-    }
+-
+-    const rovingTabIndexItemProps = getItemProps(focusableIndex, child.ref);
+-    const newChildProps = { ref: rovingTabIndexItemProps.ref };
+-
+-    if (child.props.tabIndex === undefined && variant === 'selectedMenu') {
+-      newChildProps.tabIndex = rovingTabIndexItemProps.tabIndex;
+-    }
+-
+-    if (index === activeItemIndex && autoFocusItem) {
+-      newChildProps.autoFocus = true;
+-    }
+-
+-    focusableIndex += 1;
+-
+-    return React.cloneElement(child, newChildProps);
+-  });
+-
+   const handleKeyDown = (event) => {
+     const isModifierKeyPressed = event.ctrlKey || event.metaKey || event.altKey;
+ 
+@@ -244,17 +167,19 @@ const MenuList = React.forwardRef(function MenuList(props, ref) {
+   };
+ 
+   return (
+-    <List
+-      role="menu"
+-      ref={handleRef}
+-      className={className}
+-      onKeyDown={handleKeyDown}
+-      onFocus={rovingTabIndexContainerProps.onFocus}
+-      tabIndex={-1}
+-      {...other}
+-    >
+-      {items}
+-    </List>
++    <RovingTabIndexContext.Provider value={contextValue}>
++      <List
++        role="menu"
++        ref={handleRef}
++        className={className}
++        onKeyDown={handleKeyDown}
++        onFocus={rovingTabIndexContainerProps.onFocus}
++        tabIndex={-1}
++        {...other}
++      >
++        {children}
++      </List>
++    </RovingTabIndexContext.Provider>
+   );
+ });
+ 
+diff --git a/packages/mui-material/src/utils/useRovingTabIndex.js b/packages/mui-material/src/utils/useRovingTabIndex.js
+index 2e357f63a0..b8f4630e3e 100644
+--- a/packages/mui-material/src/utils/useRovingTabIndex.js
++++ b/packages/mui-material/src/utils/useRovingTabIndex.js
+@@ -1,4 +1,314 @@
+ 'use client';
+-import useRovingTabIndex from '@mui/utils/useRovingTabIndex';
++import * as React from 'react';
++import baseUseRovingTabIndex from '@mui/utils/useRovingTabIndex';
++import ownerDocument from './ownerDocument';
++import getActiveElement from './getActiveElement';
++import useEnhancedEffect from './useEnhancedEffect';
+ 
+-export default useRovingTabIndex;
++export const RovingTabIndexContext = React.createContext(null);
++
++export function useRovingTabIndexItem(item, externalRef) {
++  const context = React.useContext(RovingTabIndexContext);
++  const id = React.useId();
++  const elementRef = React.useRef(null);
++  const itemRef = React.useRef(item);
++  const contextRef = React.useRef(context);
++  const externalRefRef = React.useRef(externalRef);
++  itemRef.current = item;
++  contextRef.current = context;
++  externalRefRef.current = externalRef;
++
++  const handleRef = React.useCallback(
++    (element) => {
++      setRef(externalRefRef.current, element);
++      elementRef.current = element;
++      if (contextRef.current && element) {
++        contextRef.current.registerItem({ id, element, ...itemRef.current });
++      }
++    },
++    [id],
++  );
++
++  useEnhancedEffect(() => {
++    if (context && elementRef.current) {
++      context.registerItem({ id, element: elementRef.current, ...item });
++    }
++  }, [context, id, item]);
++
++  useEnhancedEffect(() => {
++    return () => {
++      contextRef.current?.unregisterItem(id);
++    };
++  }, [id]);
++
++  const isActive = context?.isItemActive(id) ?? false;
++  return {
++    autoFocus: Boolean(context?.autoFocusItem && isActive),
++    ref: handleRef,
++    tabIndex: context?.managedTabIndex ? (isActive ? 0 : -1) : undefined,
++  };
++}
++
++export default function useRovingTabIndex(options) {
++  const baseResult = baseUseRovingTabIndex(options);
++  const {
++    autoFocusItem = false,
++    managedTabIndex = false,
++    preferSelectedItem = false,
++    shouldFocus = defaultShouldFocus,
++    shouldWrap = true,
++    orientation,
++    isRtl = false,
++  } = options;
++  const itemMapRef = React.useRef(new Map());
++  const orderedItemsCacheRef = React.useRef(null);
++  const containerRef = React.useRef(null);
++  const [activeItemId, setActiveItemId] = React.useState(null);
++  const [revision, forceUpdate] = React.useReducer((currentRevision) => currentRevision + 1, 0);
++
++  const getOrderedItems = React.useCallback(() => {
++    if (orderedItemsCacheRef.current) {
++      return orderedItemsCacheRef.current;
++    }
++    orderedItemsCacheRef.current = Array.from(itemMapRef.current.values()).sort((itemA, itemB) => {
++      if (itemA.element === itemB.element) {
++        return 0;
++      }
++      const position = itemA.element.compareDocumentPosition(itemB.element);
++      return position & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
++    });
++    return orderedItemsCacheRef.current;
++  }, []);
++
++  const getDefaultActiveItem = React.useCallback(() => {
++    const items = getOrderedItems().filter((item) => !item.disabled && !item.skip);
++    if (preferSelectedItem) {
++      const selectedItems = items.filter((item) => item.selected);
++      if (selectedItems.length > 0) {
++        return selectedItems[selectedItems.length - 1];
++      }
++    }
++    return items[0];
++  }, [getOrderedItems, preferSelectedItem]);
++
++  const getActiveItemId = React.useCallback(() => {
++    if (activeItemId && itemMapRef.current.has(activeItemId)) {
++      return activeItemId;
++    }
++    return getDefaultActiveItem()?.id ?? null;
++  }, [activeItemId, getDefaultActiveItem]);
++
++  const registerItem = React.useCallback((item) => {
++    const existingItem = itemMapRef.current.get(item.id);
++    if (!existingItem || !shallowEqual(existingItem, item)) {
++      itemMapRef.current.set(item.id, item);
++      orderedItemsCacheRef.current = null;
++      forceUpdate();
++    }
++  }, []);
++
++  const unregisterItem = React.useCallback((id) => {
++    if (itemMapRef.current.delete(id)) {
++      orderedItemsCacheRef.current = null;
++      forceUpdate();
++    }
++  }, []);
++
++  const isItemActive = React.useCallback((id) => getActiveItemId() === id, [getActiveItemId]);
++
++  const getContainerProps = React.useCallback(
++    (externalRef) => {
++      const baseProps = baseResult.getContainerProps();
++      return {
++        ref: mergeRefs(baseProps.ref, externalRef, (element) => {
++          containerRef.current = element;
++        }),
++        onFocus: (event) => {
++          const item = getOrderedItems().find((candidate) => candidate.element === event.target);
++          if (item) {
++            setActiveItemId(item.id);
++          } else {
++            baseProps.onFocus(event);
++          }
++        },
++        onKeyDown: (event) => {
++          const items = getOrderedItems();
++          if (items.length === 0) {
++            baseProps.onKeyDown(event);
++            return;
++          }
++          handleRegisteredKeyDown({
++            event,
++            items,
++            container: containerRef.current,
++            isRtl,
++            orientation,
++            shouldFocus,
++            shouldWrap,
++          });
++        },
++      };
++    },
++    [baseResult, getOrderedItems, isRtl, orientation, shouldFocus, shouldWrap],
++  );
++
++  const focusNext = React.useCallback(
++    (shouldFocusOverride) => {
++      const items = getOrderedItems();
++      if (items.length === 0) {
++        return baseResult.focusNext(shouldFocusOverride);
++      }
++      const elements = items.map((item) => item.element);
++      const currentFocus = getActiveElement(ownerDocument(containerRef.current));
++      const currentIndex =
++        currentFocus === containerRef.current ? -1 : elements.indexOf(currentFocus);
++      return focusRegistered(
++        elements,
++        currentIndex,
++        'next',
++        true,
++        shouldFocusOverride ?? shouldFocus,
++      );
++    },
++    [baseResult, getOrderedItems, shouldFocus],
++  );
++
++  const contextValue = React.useMemo(
++    () => ({
++      autoFocusItem,
++      managedTabIndex,
++      registerItem,
++      unregisterItem,
++      isItemActive,
++      revision,
++    }),
++    [autoFocusItem, isItemActive, managedTabIndex, registerItem, revision, unregisterItem],
++  );
++
++  return { ...baseResult, contextValue, focusNext, getContainerProps };
++}
++
++function handleRegisteredKeyDown({
++  event,
++  items,
++  container,
++  isRtl,
++  orientation,
++  shouldFocus,
++  shouldWrap,
++}) {
++  if (event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) {
++    return;
++  }
++  let previousItemKey = orientation === 'horizontal' ? 'ArrowLeft' : 'ArrowUp';
++  let nextItemKey = orientation === 'horizontal' ? 'ArrowRight' : 'ArrowDown';
++  if (orientation === 'horizontal' && isRtl) {
++    previousItemKey = 'ArrowRight';
++    nextItemKey = 'ArrowLeft';
++  }
++  const elements = items.map((item) => item.element);
++  const currentFocus = getActiveElement(ownerDocument(container));
++  const isFocusOnContainer = currentFocus === container;
++  let currentIndex = elements.indexOf(currentFocus);
++  let direction = 'next';
++
++  switch (event.key) {
++    case previousItemKey:
++      direction = 'previous';
++      event.preventDefault();
++      if (isFocusOnContainer) {
++        currentIndex = elements.length;
++      }
++      break;
++    case nextItemKey:
++      event.preventDefault();
++      if (isFocusOnContainer) {
++        currentIndex = -1;
++      }
++      break;
++    case 'Home':
++      event.preventDefault();
++      currentIndex = -1;
++      break;
++    case 'End':
++      event.preventDefault();
++      direction = 'previous';
++      currentIndex = elements.length;
++      break;
++    default:
++      return;
++  }
++  focusRegistered(elements, currentIndex, direction, shouldWrap, shouldFocus);
++}
++
++function focusRegistered(elements, currentIndex, direction, wrap, shouldFocus) {
++  if (elements.length === 0) {
++    return -1;
++  }
++  const lastIndex = elements.length - 1;
++  let wrappedOnce = false;
++  let nextIndex = getNextIndex(currentIndex, lastIndex, direction, wrap);
++  const startIndex = nextIndex;
++  while (nextIndex !== -1) {
++    if (nextIndex === startIndex) {
++      if (wrappedOnce) {
++        return -1;
++      }
++      wrappedOnce = true;
++    }
++    const nextElement = elements[nextIndex];
++    if (!shouldFocus(nextElement)) {
++      nextIndex = getNextIndex(nextIndex, lastIndex, direction, wrap);
++    } else {
++      nextElement.focus();
++      return nextIndex;
++    }
++  }
++  return -1;
++}
++
++function getNextIndex(currentIndex, lastIndex, direction, wrap) {
++  if (direction === 'next') {
++    if (currentIndex === lastIndex) {
++      return wrap ? 0 : -1;
++    }
++    return currentIndex + 1;
++  }
++  if (currentIndex === 0) {
++    return wrap ? lastIndex : -1;
++  }
++  return currentIndex - 1;
++}
++
++function defaultShouldFocus(element) {
++  return Boolean(
++    element &&
++    !element.hasAttribute('disabled') &&
++    element.getAttribute('aria-disabled') !== 'true' &&
++    element.hasAttribute('tabindex'),
++  );
++}
++
++function mergeRefs(...refs) {
++  return (node) => {
++    refs.forEach((ref) => setRef(ref, node));
++  };
++}
++
++function setRef(ref, node) {
++  if (typeof ref === 'function') {
++    ref(node);
++  } else if (ref) {
++    ref.current = node;
++  }
++}
++
++function shallowEqual(itemA, itemB) {
++  return (
++    itemA.id === itemB.id &&
++    itemA.element === itemB.element &&
++    itemA.disabled === itemB.disabled &&
++    itemA.selected === itemB.selected &&
++    itemA.skip === itemB.skip
++  );
++}

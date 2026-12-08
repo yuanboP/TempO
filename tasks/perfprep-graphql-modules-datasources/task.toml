@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-graphql-modules-datasources"
+description = "Initialize Apollo DataSource providers correctly in application and session scopes without leaking retained heap under TTL expiry."
+authors = [{ name = "Nodus Benchmark Engineering", email = "benchmark@nodus.invalid" }]
+keywords = ["typescript", "dependency-injection", "graphql", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Requires changing provider construction lifecycle across application and session injectors while preserving historical behavior."
+solution_explanation = "Adds an instance-created lifecycle callback and initializes DataSource-like providers with scope-appropriate arguments."
+verification_explanation = "Checks lifecycle behavior first, then compares retained heap under TTL expiry sweeps and an untouched-key control."
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1200.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 10240

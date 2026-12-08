@@ -1,0 +1,518 @@
+diff --git a/package.json b/package.json
+index 3395c43..e1bd740 100644
+--- a/package.json
++++ b/package.json
+@@ -43,11 +43,12 @@
+     "http-errors": "^1.5.1",
+     "jsonwebtoken": "^8.0.0",
+     "lodash": ">=3.5 <5",
++    "lru-cache": "4.1.2",
+     "parseurl": "^1.3.1",
+     "pg": ">=6.1.0 <8",
+     "pg-connection-string": "^0.1.3",
+     "pg-sql2": "2.0.0",
+-    "postgraphile-core": "4.0.0-beta.7",
++    "postgraphile-core": "4.0.0-beta.7.1",
+     "send": "^0.16.1",
+     "tslib": "^1.5.0"
+   },
+diff --git a/src/postgraphile/cli.ts b/src/postgraphile/cli.ts
+index f89846c..16cfc5f 100755
+--- a/src/postgraphile/cli.ts
++++ b/src/postgraphile/cli.ts
+@@ -91,6 +91,7 @@ program
+   .option('-N, --no-setof-functions-contain-nulls', 'if none of your `RETURNS SETOF compound_type` functions mix NULLs with the results then you may enable this to reduce the nullables in the GraphQL schema')
+   .option('-a, --classic-ids', 'use classic global id field name. required to support Relay 1')
+   .option('-M, --disable-default-mutations', 'disable default mutations, mutation will only be possible through Postgres functions')
++  .option('--simple-collections <omit|both|only>', 'set simple collections mode: omit, both, or only')
+ 
+ pluginHook('cli:flags:add:schema', addFlag)
+ 
+@@ -217,6 +218,7 @@ const {
+   classicIds = false,
+   dynamicJson = false,
+   disableDefaultMutations = false,
++  simpleCollections: rawSimpleCollections = 'omit',
+   exportSchemaJson: exportJsonSchemaPath,
+   exportSchemaGraphql: exportGqlSchemaPath,
+   showErrorStack,
+@@ -244,6 +246,13 @@ if (['omit', 'only', 'deprecated'].indexOf(rawLegacyRelations) < 0) {
+   legacyRelations = rawLegacyRelations
+ }
+ 
++let simpleCollections: 'omit' | 'both' | 'only'
++if (['omit', 'both', 'only'].indexOf(rawSimpleCollections) < 0) {
++  throw new Error(`Invalid argument to '--simple-collections' - expected one of 'omit', 'both', 'only'; but received '${rawSimpleCollections}'`)
++} else {
++  simpleCollections = rawSimpleCollections
++}
++
+ const noServer = !yesServer
+ 
+ // Add custom logic for getting the schemas from our CLI. If we are in demo
+@@ -330,6 +339,7 @@ const postgraphileOptions = pluginHook('cli:library:options', Object.assign({},
+   classicIds,
+   dynamicJson,
+   disableDefaultMutations,
++  simpleCollections,
+   graphqlRoute,
+   graphiqlRoute,
+   graphiql: !disableGraphiql,
+diff --git a/src/postgraphile/http/__tests__/createPostGraphileHttpRequestHandler-test.js b/src/postgraphile/http/__tests__/createPostGraphileHttpRequestHandler-test.js
+index 6e2031b..76e22e7 100644
+--- a/src/postgraphile/http/__tests__/createPostGraphileHttpRequestHandler-test.js
++++ b/src/postgraphile/http/__tests__/createPostGraphileHttpRequestHandler-test.js
+@@ -273,7 +273,7 @@ for (const [name, createServerFromHandler] of Array.from(serverCreators)) {
+         .expect({ data: { hello: 'world' } })
+     })
+ 
+-    test('will connect and release a Postgres client from the pool on every request', async () => {
++    test('will connect and release without a transaction for read-only requests', async () => {
+       pgPool.connect.mockClear()
+       pgClient.query.mockClear()
+       pgClient.release.mockClear()
+@@ -285,11 +285,11 @@ for (const [name, createServerFromHandler] of Array.from(serverCreators)) {
+         .expect('Content-Type', /json/)
+         .expect({ data: { hello: 'world' } })
+       expect(pgPool.connect.mock.calls).toEqual([[]])
+-      expect(pgClient.query.mock.calls).toEqual([['begin'], ['commit']])
++      expect(pgClient.query.mock.calls).toEqual([])
+       expect(pgClient.release.mock.calls).toEqual([[]])
+     })
+ 
+-    test('will setup a transaction for requests that use the Postgres client', async () => {
++    test('will not setup a transaction for read-only requests that use the Postgres client', async () => {
+       pgPool.connect.mockClear()
+       pgClient.query.mockClear()
+       pgClient.release.mockClear()
+@@ -301,11 +301,7 @@ for (const [name, createServerFromHandler] of Array.from(serverCreators)) {
+         .expect('Content-Type', /json/)
+         .expect({ data: { query: null } })
+       expect(pgPool.connect.mock.calls).toEqual([[]])
+-      expect(pgClient.query.mock.calls).toEqual([
+-        ['begin'],
+-        ['EXECUTE'],
+-        ['commit'],
+-      ])
++      expect(pgClient.query.mock.calls).toEqual([['EXECUTE']])
+       expect(pgClient.release.mock.calls).toEqual([[]])
+     })
+ 
+diff --git a/src/postgraphile/http/createPostGraphileHttpRequestHandler.js b/src/postgraphile/http/createPostGraphileHttpRequestHandler.js
+index b28b267..4a1bad9 100644
+--- a/src/postgraphile/http/createPostGraphileHttpRequestHandler.js
++++ b/src/postgraphile/http/createPostGraphileHttpRequestHandler.js
+@@ -5,6 +5,7 @@ import {
+   relative as relativePath,
+ } from 'path'
+ import { readFile } from 'fs'
++import { createHash } from 'crypto'
+ import { IncomingMessage, ServerResponse } from 'http'
+ import {
+   Source,
+@@ -33,6 +34,7 @@ const parseUrl = require('parseurl')
+ const finalHandler = require('finalhandler')
+ const bodyParser = require('body-parser')
+ const sendFile = require('send')
++const lruCache = require('lru-cache')
+ 
+ // Fast way of checking if an object is empty,
+ // faster than `Object.keys(value).length === 0`
+@@ -135,6 +137,12 @@ export default function createPostGraphileHttpRequestHandler(options) {
+     pgDefaultRole,
+   } = options
+   const pluginHook = pluginHookFromOptions(options)
++  const validationRules = pluginHook('postgraphile:validationRules', specifiedRules, { options })
++  const queryCache = new lruCache({
++    max: 100 * 1024 * 1024,
++    length: value => value.query.length,
++  })
++  let queryCacheSchema
+ 
+   if (pgDefaultRole && typeof pgSettings === 'function') {
+     throw new Error(
+@@ -199,6 +207,13 @@ export default function createPostGraphileHttpRequestHandler(options) {
+     // Parse `application/graphql` content type bodies as text.
+     bodyParser.text({ type: 'application/graphql' }),
+   ]
++  const parseBody = (req, res) => bodyParserMiddlewares.reduce(
++    (promise, middleware) => promise.then(() => new Promise((resolve, reject) => {
++      middleware(req, res, error => error ? reject(error) : resolve())
++    })),
++    Promise.resolve(),
++  )
++  const handleErrors = options.handleErrors || (errors => errors.map(formatError))
+ 
+   // Takes the original GraphiQL HTML file and replaces the default config object.
+   const graphiqlHtml = origGraphiqlHtml.then(html =>
+@@ -221,6 +236,8 @@ export default function createPostGraphileHttpRequestHandler(options) {
+    * @param {ServerResponse} res
+    */
+   const requestHandler = async (req, res, next) => {
++    const pathname = parseUrl(req).pathname
++    const isGraphqlRoute = pathname === graphqlRoute
+     // Add our CORS headers to be good web citizens (there are perf
+     // implications though so be careful!)
+     //
+@@ -233,14 +250,14 @@ export default function createPostGraphileHttpRequestHandler(options) {
+     // Serve GraphiQL and Related Assets
+     // ========================================================================
+ 
+-    if (options.graphiql) {
++    if (options.graphiql && !isGraphqlRoute) {
+       // ======================================================================
+       // Favicon
+       // ======================================================================
+ 
+       // If this is the favicon path and it has not yet been handled, let us
+       // serve our GraphQL favicon.
+-      if (parseUrl(req).pathname === '/favicon.ico') {
++      if (pathname === '/favicon.ico') {
+         // If this is the wrong method, we should let the client know.
+         if (!(req.method === 'GET' || req.method === 'HEAD')) {
+           res.statusCode = req.method === 'OPTIONS' ? 200 : 405
+@@ -270,7 +287,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+ 
+       // Serve the assets for GraphiQL on a namespaced path. This will basically
+       // serve up the built GraphiQL directory.
+-      if (parseUrl(req).pathname.startsWith('/_postgraphile/graphiql/')) {
++      if (pathname.startsWith('/_postgraphile/graphiql/')) {
+         // If using the incorrect method, let the user know.
+         if (!(req.method === 'GET' || req.method === 'HEAD')) {
+           res.statusCode = req.method === 'OPTIONS' ? 200 : 405
+@@ -284,7 +301,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+         const assetPath = resolvePath(
+           joinPath(
+             graphiqlDirectory,
+-            parseUrl(req).pathname.slice('/_postgraphile/graphiql/'.length),
++            pathname.slice('/_postgraphile/graphiql/'.length),
+           ),
+         )
+ 
+@@ -333,7 +350,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+       // ======================================================================
+ 
+       // Setup an event stream so we can broadcast events to graphiql, etc.
+-      if (parseUrl(req).pathname === '/_postgraphile/stream') {
++      if (pathname === '/_postgraphile/stream') {
+         if (!options.watchPg || req.headers.accept !== 'text/event-stream') {
+           res.statusCode = 405
+           res.end()
+@@ -348,7 +365,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+       // ======================================================================
+ 
+       // If this is the GraphiQL route, show GraphiQL and stop execution.
+-      if (parseUrl(req).pathname === graphiqlRoute) {
++      if (pathname === graphiqlRoute) {
+         // If we are developing PostGraphile, instead just redirect.
+         if (POSTGRAPHILE_ENV === 'development') {
+           res.writeHead(302, { Location: 'http://localhost:5783' })
+@@ -380,7 +397,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+     }
+ 
+     // Don’t handle any requests if this is not the correct route.
+-    if (parseUrl(req).pathname !== graphqlRoute) return next()
++    if (!isGraphqlRoute) return next()
+ 
+     // ========================================================================
+     // Execute GraphQL Queries
+@@ -406,7 +423,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+     // a result. We also keep track of `params`.
+     let paramsList
+     let results
+-    const queryTimeStart = process.hrtime()
++    const queryTimeStart = options.disableQueryLog ? null : process.hrtime()
+     let pgRole
+ 
+     debugRequest('GraphQL query request has begun.')
+@@ -431,19 +448,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+       //
+       // We also run our middleware inside the `try` so that we get the GraphQL
+       // error reporting style for syntax errors.
+-      await bodyParserMiddlewares.reduce(
+-        (promise, middleware) =>
+-          promise.then(
+-            () =>
+-              new Promise((resolve, reject) => {
+-                middleware(req, res, error => {
+-                  if (error) reject(error)
+-                  else resolve()
+-                })
+-              }),
+-          ),
+-        Promise.resolve(),
+-      )
++      await parseBody(req, res)
+ 
+       // If this is not one of the correct methods, throw an error.
+       if (req.method !== 'POST') {
+@@ -484,7 +489,6 @@ export default function createPostGraphileHttpRequestHandler(options) {
+         paramsList = [paramsList]
+       }
+       paramsList = pluginHook('postgraphile:httpParamsList', paramsList, { options, req, res, returnArray, httpError })
+-      const handleErrors = options.handleErrors || (errors => errors.map(formatError))
+       results = await Promise.all(paramsList.map(async (params) => {
+         let queryDocumentAst
+         let result
+@@ -527,30 +531,35 @@ export default function createPostGraphileHttpRequestHandler(options) {
+               `Operation name must be a string, not '${typeof params.operationName}'.`,
+             )
+ 
+-          const source = new Source(params.query, 'GraphQL Http Request')
+-
+-          // Catch an errors while parsing so that we can set the `statusCode` to
+-          // 400. Otherwise we don’t need to parse this way.
+-          try {
+-            queryDocumentAst = parseGraphql(source)
+-          } catch (error) {
+-            error.statusCode = 400
+-            throw error
++          if (queryCacheSchema !== gqlSchema) {
++            queryCache.reset()
++            queryCacheSchema = gqlSchema
++          }
++          const cacheable = params.query.length < 100000
++          const cacheKey = cacheable
++            ? createHash('sha1').update(params.query).digest('hex')
++            : null
++          const cached = cacheKey ? queryCache.get(cacheKey) : null
++          let validationErrors
++          if (cached && cached.query === params.query) {
++            queryDocumentAst = cached.queryDocumentAst
++            validationErrors = cached.validationErrors
++          } else {
++            const source = new Source(params.query, 'GraphQL Http Request')
++            try {
++              queryDocumentAst = parseGraphql(source)
++            } catch (error) {
++              error.statusCode = 400
++              throw error
++            }
++            validationErrors = validateGraphql(gqlSchema, queryDocumentAst, validationRules)
++            if (cacheKey) {
++              queryCache.set(cacheKey, { query: params.query, queryDocumentAst, validationErrors })
++            }
+           }
+ 
+           debugRequest('GraphQL query is parsed.')
+ 
+-          // Validate our GraphQL query using given rules.
+-          const validationRules = pluginHook('postgraphile:validationRules', specifiedRules, {
+-            options,
+-            req,
+-            res,
+-            variables: params.variables,
+-            operationName: params.operationName,
+-            meta,
+-          })
+-          const validationErrors = validateGraphql(gqlSchema, queryDocumentAst, validationRules)
+-
+           // If we have some validation errors, don’t execute the query. Instead
+           // send the errors to the client with a `400` code.
+           if (validationErrors.length > 0) {
+@@ -567,7 +576,7 @@ export default function createPostGraphileHttpRequestHandler(options) {
+               )
+ 
+             result = await withPostGraphileContextFromReqRes(req, res, {
+-              singleStatement: false,
++              operation: getOperationAST(queryDocumentAst, params.operationName),
+               queryDocumentAst,
+               variables: params.variables,
+               operationName: params.operationName,
+diff --git a/src/postgraphile/postgraphile.ts b/src/postgraphile/postgraphile.ts
+index 3c8752a..5dc0259 100644
+--- a/src/postgraphile/postgraphile.ts
++++ b/src/postgraphile/postgraphile.ts
+@@ -43,6 +43,8 @@ export type PostGraphileOptions = {
+   // types & fields. Database mutation will only be possible through Postgres
+   // functions.
+   disableDefaultMutations?: boolean,
++  // Controls whether table collections use Relay connections, simple lists, or both forms.
++  simpleCollections?: 'omit' | 'both' | 'only',
+   // Enables adding a `stack` field to the error response.  Can be either the
+   // boolean `true` (which results in a single stack string) or the string
+   // `json` (which causes the stack to become an array with elements for each
+diff --git a/src/postgraphile/withPostGraphileContext.ts b/src/postgraphile/withPostGraphileContext.ts
+index b7b9610..4f29479 100644
+--- a/src/postgraphile/withPostGraphileContext.ts
++++ b/src/postgraphile/withPostGraphileContext.ts
+@@ -2,7 +2,7 @@
+ import createDebugger = require('debug')
+ import jwt = require('jsonwebtoken')
+ import { Pool, Client } from 'pg'
+-import { ExecutionResult } from 'graphql'
++import { ExecutionResult, OperationDefinitionNode } from 'graphql'
+ import * as sql from 'pg-sql2'
+ import { $$pgClient } from '../postgres/inventory/pgClientFromContext'
+ import { pluginHookFromOptions } from './pluginHook'
+@@ -17,6 +17,8 @@ export type WithPostGraphileContextFn = (
+     jwtVerifyOptions?: jwt.VerifyOptions,
+     pgDefaultRole?: string,
+     pgSettings?: { [key: string]: mixed },
++    operation?: OperationDefinitionNode,
++    forceTransaction?: boolean,
+   },
+   callback: (context: mixed) => Promise<ExecutionResult>,
+ ) => Promise<ExecutionResult>
+@@ -31,6 +33,8 @@ const withDefaultPostGraphileContext: WithPostGraphileContextFn = async (
+     jwtVerifyOptions?: jwt.VerifyOptions,
+     pgDefaultRole?: string,
+     pgSettings?: { [key: string]: mixed },
++    operation?: OperationDefinitionNode,
++    forceTransaction?: boolean,
+   },
+   callback: (context: mixed) => Promise<ExecutionResult>,
+ ): Promise<ExecutionResult> => {
+@@ -43,38 +47,35 @@ const withDefaultPostGraphileContext: WithPostGraphileContextFn = async (
+     jwtVerifyOptions,
+     pgDefaultRole,
+     pgSettings,
++    operation,
++    forceTransaction,
+   } = options
+-  // Connect a new Postgres client and start a transaction.
++  const useTransaction = !!forceTransaction || !operation || operation.operation === 'mutation' ||
++    !!jwtToken || !!pgDefaultRole || !!pgSettings
+   const pgClient = await pgPool.connect()
+-
+-  // Enhance our Postgres client with debugging stuffs.
+   debugPgClient(pgClient)
++  if (useTransaction) await pgClient.query('begin')
+ 
+-  // Begin our transaction and set it up.
+-  await pgClient.query('begin')
+-
+-  // Run the function with a context object that can be passed through
+   try {
+-    const pgRole = await setupPgClientTransaction({
+-      pgClient,
+-      jwtToken,
+-      jwtSecret,
+-      jwtAudiences,
+-      jwtRole,
+-      jwtVerifyOptions,
+-      pgDefaultRole,
+-      pgSettings,
+-    })
++    const pgRole = useTransaction
++      ? await setupPgClientTransaction({
++        pgClient,
++        jwtToken,
++        jwtSecret,
++        jwtAudiences,
++        jwtRole,
++        jwtVerifyOptions,
++        pgDefaultRole,
++        pgSettings,
++      })
++      : undefined
+ 
+     return await callback({
+       [$$pgClient]: pgClient,
+       pgRole,
+     })
+-  }
+-  // Cleanup our Postgres client by ending the transaction and releasing
+-  // the client back to the pool. Always do this even if the query fails.
+-  finally {
+-    await pgClient.query('commit')
++  } finally {
++    if (useTransaction) await pgClient.query('commit')
+     pgClient.release()
+   }
+ }
+@@ -114,6 +115,8 @@ const withPostGraphileContext: WithPostGraphileContextFn = async (
+     jwtVerifyOptions?: jwt.VerifyOptions,
+     pgDefaultRole?: string,
+     pgSettings?: { [key: string]: mixed },
++    operation?: OperationDefinitionNode,
++    forceTransaction?: boolean,
+   },
+   callback: (context: mixed) => Promise<ExecutionResult>,
+ ): Promise<ExecutionResult> => {
+diff --git a/yarn.lock b/yarn.lock
+index fd8b50d..68e9abd 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -3306,13 +3306,14 @@ graceful-fs@^4.1.11, graceful-fs@^4.1.2, graceful-fs@^4.1.6, graceful-fs@^4.1.9:
+   version "1.0.1"
+   resolved "https://registry.yarnpkg.com/graceful-readlink/-/graceful-readlink-1.0.1.tgz#4cafad76bc62f02fa039b2f94e9a3dd3a391a725"
+ 
+-graphile-build-pg@4.0.0-beta.7:
+-  version "4.0.0-beta.7"
+-  resolved "https://registry.yarnpkg.com/graphile-build-pg/-/graphile-build-pg-4.0.0-beta.7.tgz#5004862d988effc89ff85b9a623f9e11f3456f95"
++graphile-build-pg@4.0.0-beta.7.1:
++  version "4.0.0-beta.7.1"
++  resolved "https://registry.yarnpkg.com/graphile-build-pg/-/graphile-build-pg-4.0.0-beta.7.1.tgz#2192a972b8000fb5518f5570dff296611a6d9c70"
++  integrity sha512-+ye33HJ3fpgOhWEQB5MDI5e0x9y/XHxMN3hEip9OPUotl3BDOtxuquqfmUvJw+FN1mAXaxpGSMvHXdqLhBq6lA==
+   dependencies:
+     chalk "^2.1.0"
+     debug ">=2 <3"
+-    graphile-build "4.0.0-beta.7"
++    graphile-build "4.0.0-beta.7.1"
+     graphql-iso-date "^3.2.0"
+     jsonwebtoken "^8.1.1"
+     lodash ">=4 <5"
+@@ -3320,12 +3321,13 @@ graphile-build-pg@4.0.0-beta.7:
+     pg-sql2 "2.0.0"
+     postgres-interval "1.1.1"
+ 
+-graphile-build@4.0.0-beta.7:
+-  version "4.0.0-beta.7"
+-  resolved "https://registry.yarnpkg.com/graphile-build/-/graphile-build-4.0.0-beta.7.tgz#39662340344596a658d1685a159e94195f1dfd87"
++graphile-build@4.0.0-beta.7.1:
++  version "4.0.0-beta.7.1"
++  resolved "https://registry.yarnpkg.com/graphile-build/-/graphile-build-4.0.0-beta.7.1.tgz#decb1190a4712f3c01c676a100e9463a7a8c1595"
++  integrity sha512-Dqv8iKNPAm2rm1PC/cwQlcGAqxYbs1KjKt38zgL3WWP/tHcCsbH9Z+f1XMMF/vHiPSXhw0U4IjYY9ymYWQWI3w==
+   dependencies:
+     debug ">=2 <3"
+-    graphql-parse-resolve-info "4.0.0-beta.7"
++    graphql-parse-resolve-info "4.0.0-beta.7.1"
+     lodash ">=4 <5"
+     pluralize "7.0.0"
+ 
+@@ -3400,9 +3402,10 @@ graphql-language-service-utils@^1.1.0:
+     graphql-config "1.1.4"
+     graphql-language-service-types "^1.1.0"
+ 
+-graphql-parse-resolve-info@4.0.0-beta.7:
+-  version "4.0.0-beta.7"
+-  resolved "https://registry.yarnpkg.com/graphql-parse-resolve-info/-/graphql-parse-resolve-info-4.0.0-beta.7.tgz#2e27e2faca95f3dfd3513af7166decd6d4eee3a1"
++graphql-parse-resolve-info@4.0.0-beta.7.1:
++  version "4.0.0-beta.7.1"
++  resolved "https://registry.yarnpkg.com/graphql-parse-resolve-info/-/graphql-parse-resolve-info-4.0.0-beta.7.1.tgz#7a2f657b2db7fb25068488b0c8dcead77b165435"
++  integrity sha512-eXXmZngSUZyaSGBAriffdogasA3QNX2ErYXr4ECy846obkyQSR4Y7BOxNba6pdemLuJ7NWYSDL/gcZtPIRwObg==
+   dependencies:
+     debug ">=2 <3"
+ 
+@@ -5092,9 +5095,10 @@ lru-cache@4.1.1:
+     pseudomap "^1.0.2"
+     yallist "^2.1.2"
+ 
+-lru-cache@^4.0.1:
++lru-cache@4.1.2, lru-cache@^4.0.1:
+   version "4.1.2"
+   resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-4.1.2.tgz#45234b2e6e2f2b33da125624c4664929a0224c3f"
++  integrity sha512-wgeVXhrDwAWnIF/yZARsFnMBtdFXOg1b8RIrhilp+0iDYN4mdQcNZElDZ0e4B64BhaxeQ5zN7PMyvu7we1kPeQ==
+   dependencies:
+     pseudomap "^1.0.2"
+     yallist "^2.1.2"
+@@ -6272,12 +6276,13 @@ postcss@^6.0.0, postcss@^6.0.1, postcss@^6.0.13:
+     source-map "^0.6.1"
+     supports-color "^5.3.0"
+ 
+-postgraphile-core@4.0.0-beta.7:
+-  version "4.0.0-beta.7"
+-  resolved "https://registry.yarnpkg.com/postgraphile-core/-/postgraphile-core-4.0.0-beta.7.tgz#4041bf1cba937170478b4f3b5e8a2b715bc7ef42"
++postgraphile-core@4.0.0-beta.7.1:
++  version "4.0.0-beta.7.1"
++  resolved "https://registry.yarnpkg.com/postgraphile-core/-/postgraphile-core-4.0.0-beta.7.1.tgz#84b542cbe5cc9e13b0fdb3585d63ce03b1727213"
++  integrity sha512-8HjQ5MYO6PC8wamSIJdA9C7fwFvItF/744DQjsGozn5w7KXyvjaYnefkz3/0QwG/1VBaQ+mAcUOFYTu6739iPg==
+   dependencies:
+-    graphile-build "4.0.0-beta.7"
+-    graphile-build-pg "4.0.0-beta.7"
++    graphile-build "4.0.0-beta.7.1"
++    graphile-build-pg "4.0.0-beta.7.1"
+ 
+ postgres-array@~1.0.0:
+   version "1.0.2"

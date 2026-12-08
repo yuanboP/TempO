@@ -1,0 +1,110 @@
+[
+ {
+  "task": "refit-null-form-values",
+  "model": "Sol medium",
+  "audit": {
+   "task": "refit-null-form-values",
+   "model": "Sol medium",
+   "class": "AGENT_REAL_FAIL",
+   "real_error": true,
+   "keep": true,
+   "root_cause": "Agent added SerializeNull with a short multi-line XML summary; SST1653 is an error in Refit so the oracle never compiled or tested serialization.",
+   "smoking_gun": "QueryAttribute.cs(56,9): error SST1653: This summary is short enough to fit on a single line",
+   "fix": {
+    "file": "src/Refit/QueryAttribute.cs",
+    "change": "Collapse the SerializeNull <summary> onto one line: /// <summary>...</summary>"
+   },
+   "notes": "Style-only compile fail; after collapsing the summary, form/query asserts and reflection-efficiency still discriminate careful vs naive."
+  }
+ },
+ {
+  "task": "ecto-many-to-many-join-conflict",
+  "model": "Luna xhigh",
+  "audit": {
+   "task": "ecto-many-to-many-join-conflict",
+   "model": "Luna xhigh",
+   "class": "AGENT_REAL_FAIL",
+   "real_error": true,
+   "keep": true,
+   "root_cause": "Candidate never added :on_join_through_conflict to many_to_many/3 valid options, so schema compile still raises Ecto's stock invalid-option error.",
+   "smoking_gun": "invalid option :on_join_through_conflict for many_to_many/3",
+   "fix": {
+    "file": "none",
+    "change": "no oracle or env change; agent must whitelist the option and pass it as join-row on_conflict"
+   },
+   "notes": "Oracle died in define_schemas before functional or batching checks; careful vs naive insert_all still discriminates once the option is implemented."
+  }
+ },
+ {
+  "task": "fl_chart-stacked-pie-segments",
+  "model": "Luna xhigh",
+  "audit": {
+   "task": "fl_chart-stacked-pie-segments",
+   "model": "Luna xhigh",
+   "class": "AGENT_REAL_FAIL",
+   "real_error": true,
+   "keep": true,
+   "root_cause": "Agent added PieChartStackSegmentData (oracle constructed it and painted both section fills) but never drew fill paths with stacked band colors, so concentric bands were not painted.",
+   "smoking_gun": "FAIL(correctness): missing band color 4278723814",
+   "fix": {
+    "file": "lib/src/chart/pie_chart/pie_chart_painter.dart",
+    "change": "After each section fill, paint every clamped positive-thickness segment as an annular overlay on the parent sweep using that segment color."
+   },
+   "notes": "Oracle found section A/B fills then failed on the first band (0xff0824e6); cost gate never ran; careful vs naive still holds."
+  }
+ },
+ {
+  "task": "unovis-graph-label-wrap",
+  "model": "Luna xhigh",
+  "audit": {
+   "task": "unovis-graph-label-wrap",
+   "model": "Luna xhigh",
+   "class": "AGENT_REAL_FAIL",
+   "real_error": true,
+   "keep": true,
+   "root_cause": "Agent wrap path calls wrapSVGText in graph node renderLabelText with no import/binding, so wrap mode throws and never draws multiline labels.",
+   "smoking_gun": "ReferenceError: wrapSVGText is not defined",
+   "fix": {
+    "file": "packages/ts/src/components/graph/modules/node/index.ts",
+    "change": "import wrapSVGText from @/utils/text (or implement estimate-based wrap) before calling it in renderLabelText"
+   },
+   "notes": "jsdom canvas getContext warning is non-fatal; Graph still loaded and crashed on wrap; oracle missed a canonical verdict only because the throw was uncaught."
+  }
+ },
+ {
+  "task": "gdu-show-symlink-target",
+  "model": "Luna xhigh",
+  "audit": {
+   "task": "gdu-show-symlink-target",
+   "model": "Luna xhigh",
+   "class": "ORACLE_DEFECT",
+   "real_error": false,
+   "keep": true,
+   "root_cause": "CLI gdu -n --show-symlink-target already printed every name -> target; TUI FAIL is from HarborPaint optionally calling undocumented SetShowSymlinkTarget(bool) and silently leaving the flag off if the method is missing or matches existing no-arg SetShowItemCount/SetShowMTime.",
+   "smoking_gun": "if s, ok := any(ui).(interface{ SetShowSymlinkTarget(bool) }); ok {",
+   "fix": {
+    "file": "oracle.py",
+    "change": "Turn the TUI flag on with a required hook that accepts both SetShowSymlinkTarget(bool) and no-arg SetShowSymlinkTarget(); fail loud if neither exists so a working CLI+TUI patch cannot be scored as missing targets."
+   },
+   "notes": "Cost bands remain valid after that small TUI-enable fix, so careful vs naive still discriminates."
+  }
+ },
+ {
+  "task": "erldns-pipeline-suspend",
+  "model": "Luna xhigh",
+  "audit": {
+   "task": "erldns-pipeline-suspend",
+   "model": "Luna xhigh",
+   "class": "AGENT_REAL_FAIL",
+   "real_error": true,
+   "keep": true,
+   "root_cause": "Agent intercepts {suspend,Msg,Opts,Fun} but never finishes Fun plus remaining pipes and gen_udp:send; a no-op would still answer because invalid pipe returns are skipped.",
+   "smoking_gun": "NOTE: no suspend response {error,timeout}",
+   "fix": {
+    "file": "src/listeners/udp/erldns_proto_udp.erl",
+    "change": "On {suspend,Msg,Opts,Fun} run Fun off the UDP worker, resume remaining pipes in order, encode and gen_udp:send the answer to the original client."
+   },
+   "notes": "Spawn-cost still separates pool vs spawn-per-lookup after a correct resume/send path."
+  }
+ }
+]

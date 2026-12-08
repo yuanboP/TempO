@@ -1,0 +1,1 @@
+Make pandas correctly localize and convert zoneinfo-backed timestamps for distant future dates, including dates after 2100 and ambiguous or nonexistent local times. Results should agree with Python's zoneinfo behavior while retaining existing behavior for ordinary dates and other timezone implementations.

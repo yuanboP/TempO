@@ -1,0 +1,250 @@
+diff -ruN pydantic-base/pydantic/errors.py pydantic-careful/pydantic/errors.py
+--- a/pydantic/errors.py	2021-12-12 00:13:48.000000000 +0000
++++ b/pydantic/errors.py	2026-07-21 11:29:06.917312605 +0000
+@@ -17,6 +17,8 @@
+     'NoneIsNotAllowedError',
+     'NoneIsAllowedError',
+     'WrongConstantError',
++    'DiscriminatedUnionMissingDiscriminator',
++    'DiscriminatedUnionInvalidDiscriminator',
+     'NotNoneError',
+     'BoolError',
+     'BytesError',
+@@ -166,6 +168,19 @@
+         return f'unexpected value; permitted: {permitted}'
+ 
+ 
++class DiscriminatedUnionMissingDiscriminator(PydanticValueError):
++    code = 'discriminated_union.missing_discriminator'
++    msg_template = "Discriminator {discriminator_key!r} is missing in value"
++
++
++class DiscriminatedUnionInvalidDiscriminator(PydanticValueError):
++    code = 'discriminated_union.invalid_discriminator'
++    msg_template = (
++        "No match for discriminator {discriminator_key!r} and value {discriminator_value!r}; "
++        'allowed values: {allowed_values}'
++    )
++
++
+ class NotNoneError(PydanticTypeError):
+     code = 'not_none'
+     msg_template = 'value is not None'
+diff -ruN pydantic-base/pydantic/fields.py pydantic-careful/pydantic/fields.py
+--- a/pydantic/fields.py	2021-12-12 00:13:48.000000000 +0000
++++ b/pydantic/fields.py	2026-07-21 11:29:06.833351483 +0000
+@@ -34,6 +34,7 @@
+     Callable,
+     ForwardRef,
+     NoArgAnyCallable,
++    all_literal_values,
+     display_as_type,
+     get_args,
+     get_origin,
+@@ -224,6 +225,7 @@
+     allow_mutation: bool = True,
+     regex: str = None,
+     repr: bool = True,
++    discriminator: str = None,
+     **extra: Any,
+ ) -> Any:
+     """
+@@ -271,6 +273,7 @@
+     :param regex: only applies to strings, requires the field match against a regular expression
+       pattern string. The schema will have a ``pattern`` validation keyword
+     :param repr: show this field in the representation
++    :param discriminator: the name of the field used to discriminate among union members
+     :param **extra: any additional keyword arguments will be added as is to the schema
+     """
+     field_info = FieldInfo(
+@@ -297,6 +300,7 @@
+         allow_mutation=allow_mutation,
+         regex=regex,
+         repr=repr,
++        discriminator=discriminator,
+         **extra,
+     )
+     field_info._validate()
+@@ -356,6 +360,9 @@
+         'shape',
+         'class_validators',
+         'parse_json',
++        'discriminator_key',
++        'discriminator_alias',
++        'sub_fields_mapping',
+     )
+ 
+     def __init__(
+@@ -392,6 +399,9 @@
+         self.pre_validators: Optional['ValidatorsList'] = None
+         self.post_validators: Optional['ValidatorsList'] = None
+         self.parse_json: bool = False
++        self.discriminator_key: Optional[str] = self.field_info.extra.get('discriminator')
++        self.discriminator_alias: Optional[str] = self.discriminator_key
++        self.sub_fields_mapping: Optional[Dict[Any, ModelField]] = None
+         self.shape: int = SHAPE_SINGLETON
+         self.model_config.prepare_field(self)
+         self.prepare()
+@@ -510,12 +520,80 @@
+             return
+ 
+         self._type_analysis()
++        self.prepare_discriminated_union_sub_fields()
+         if self.required is Undefined:
+             self.required = True
+         if self.default is Undefined and self.default_factory is None:
+             self.default = None
+         self.populate_validators()
+ 
++    def prepare_discriminated_union_sub_fields(self) -> None:
++        if not self.discriminator_key:
++            return
++        if not self.sub_fields:
++            raise errors_.ConfigError('`discriminator` can only be used with `Union` type with more than one variant')
++
++        mapping: Dict[Any, ModelField] = {}
++        aliases: Set[str] = set()
++        for sub_field in self.sub_fields:
++            info = self._discriminator_info(sub_field, self.discriminator_key)
++            if info is None:
++                self.sub_fields_mapping = None
++                return
++            alias, values = info
++            aliases.add(alias)
++            for value in values:
++                if value in mapping:
++                    raise errors_.ConfigError(f'Discriminator value {value!r} is mapped to more than one union member')
++                mapping[value] = sub_field
++        if len(aliases) != 1:
++            raise errors_.ConfigError(f'Aliases for discriminator {self.discriminator_key!r} must be the same')
++        self.discriminator_alias = aliases.pop()
++        self.sub_fields_mapping = mapping
++
++    @classmethod
++    def _discriminator_info(cls, field: 'ModelField', discriminator_key: str) -> Optional[Tuple[str, Tuple[Any, ...]]]:
++        from .main import BaseModel
++
++        field_type = field.type_
++        if field_type.__class__ is ForwardRef:
++            return None
++        model = getattr(field_type, '__pydantic_model__', field_type)
++        if lenient_issubclass(model, BaseModel):
++            model_fields = model.__fields__
++            discriminator_field = model_fields.get(discriminator_key)
++            if discriminator_field is None and '__root__' in model_fields:
++                root_field = model_fields['__root__']
++                infos = [cls._discriminator_info(item, discriminator_key) for item in (root_field.sub_fields or [])]
++                if not infos or any(info is None for info in infos):
++                    raise errors_.ConfigError(
++                        f'Model {display_as_type(model)!r} needs a discriminator field for key {discriminator_key!r}'
++                    )
++                aliases = {info[0] for info in infos if info is not None}
++                if len(aliases) != 1:
++                    raise errors_.ConfigError(f'Aliases for discriminator {discriminator_key!r} must be the same')
++                values = tuple(value for info in infos if info is not None for value in info[1])
++                return aliases.pop(), values
++            if discriminator_field is None:
++                raise errors_.ConfigError(
++                    f'Model {display_as_type(model)!r} needs a discriminator field for key {discriminator_key!r}'
++                )
++            if not is_literal_type(discriminator_field.type_):
++                raise errors_.ConfigError(
++                    f'Field {discriminator_key!r} of model {display_as_type(model)!r} needs to be a `Literal`'
++                )
++            return discriminator_field.alias, all_literal_values(discriminator_field.type_)
++        if field.sub_fields:
++            infos = [cls._discriminator_info(item, discriminator_key) for item in field.sub_fields]
++            if any(info is None for info in infos):
++                return None
++            aliases = {info[0] for info in infos if info is not None}
++            if len(aliases) != 1:
++                raise errors_.ConfigError(f'Aliases for discriminator {discriminator_key!r} must be the same')
++            values = tuple(value for info in infos if info is not None for value in info[1])
++            return aliases.pop(), values
++        raise errors_.ConfigError(f'Type {display_as_type(field_type)!r} is not a valid discriminated union member')
++
+     def _set_default_and_type(self) -> None:
+         """
+         Set the default value, infer the type if needed and check if `None` value is valid.
+@@ -965,6 +1043,8 @@
+         self, v: Any, values: Dict[str, Any], loc: 'LocStr', cls: Optional['ModelOrDc']
+     ) -> 'ValidateReturn':
+         if self.sub_fields:
++            if self.discriminator_key:
++                return self._validate_discriminated_union(v, values, loc, cls)
+             errors = []
+ 
+             if self.model_config.smart_union and is_union(get_origin(self.type_)):
+@@ -1005,6 +1085,34 @@
+         else:
+             return self._apply_validators(v, values, loc, cls, self.validators)
+ 
++    def _validate_discriminated_union(
++        self, v: Any, values: Dict[str, Any], loc: 'LocStr', cls: Optional['ModelOrDc']
++    ) -> 'ValidateReturn':
++        assert self.discriminator_key is not None
++        assert self.discriminator_alias is not None
++        assert self.sub_fields_mapping is not None
++        try:
++            if isinstance(v, Mapping):
++                discriminator_value = v[self.discriminator_alias]
++            else:
++                discriminator_value = getattr(v, self.discriminator_key)
++        except (KeyError, AttributeError):
++            return v, ErrorWrapper(
++                errors_.DiscriminatedUnionMissingDiscriminator(discriminator_key=self.discriminator_alias), loc
++            )
++        try:
++            sub_field = self.sub_fields_mapping[discriminator_value]
++        except (KeyError, TypeError):
++            return v, ErrorWrapper(
++                errors_.DiscriminatedUnionInvalidDiscriminator(
++                    discriminator_key=self.discriminator_alias,
++                    discriminator_value=discriminator_value,
++                    allowed_values=list(self.sub_fields_mapping),
++                ),
++                loc,
++            )
++        return sub_field.validate(v, values, loc=(loc, discriminator_value), cls=cls)
++
+     def _apply_validators(
+         self, v: Any, values: Dict[str, Any], loc: 'LocStr', cls: Optional['ModelOrDc'], validators: 'ValidatorsList'
+     ) -> 'ValidateReturn':
+diff -ruN pydantic-base/pydantic/schema.py pydantic-careful/pydantic/schema.py
+--- a/pydantic/schema.py	2021-12-12 00:13:48.000000000 +0000
++++ b/pydantic/schema.py	2026-07-21 11:29:14.386446461 +0000
+@@ -799,7 +799,7 @@
+     if field.sub_fields and (
+         (field.field_info and field.field_info.const) or not lenient_issubclass(field_type, BaseModel)
+     ):
+-        return field_singleton_sub_fields_schema(
++        sub_schema, definitions, nested_models = field_singleton_sub_fields_schema(
+             field.sub_fields,
+             by_alias=by_alias,
+             model_name_map=model_name_map,
+@@ -808,6 +808,14 @@
+             ref_template=ref_template,
+             known_models=known_models,
+         )
++        if field.discriminator_key:
++            mapping = {}
++            for value, sub_field in (field.sub_fields_mapping or {}).items():
++                model = getattr(sub_field.type_, '__pydantic_model__', sub_field.type_)
++                if lenient_issubclass(model, BaseModel) and model in model_name_map:
++                    mapping[str(value)] = (ref_prefix or '#/definitions/') + model_name_map[model]
++            sub_schema['discriminator'] = {'propertyName': field.discriminator_alias, 'mapping': mapping}
++        return sub_schema, definitions, nested_models
+     if field_type is Any or field_type is object or field_type.__class__ == TypeVar:
+         return {}, definitions, nested_models  # no restrictions
+     if is_none_type(field_type):
+diff -ruN pydantic-base/pydantic/typing.py pydantic-careful/pydantic/typing.py
+--- a/pydantic/typing.py	2021-12-12 00:13:48.000000000 +0000
++++ b/pydantic/typing.py	2026-07-21 11:29:06.997100312 +0000
+@@ -446,6 +446,7 @@
+     if field.sub_fields:
+         for sub_f in field.sub_fields:
+             update_field_forward_refs(sub_f, globalns=globalns, localns=localns)
++    field.prepare_discriminated_union_sub_fields()
+ 
+ 
+ def update_model_forward_refs(

@@ -1,0 +1,8 @@
+import io, os
+
+BODY = '# Read-only views of what a plan would do to a frame.\n\nfrom dataclasses import dataclass\n\nfrom . import registry\n\n\n@dataclass(frozen=True)\nclass SpecStatus:\n    handle: str\n    state: str\n    delta: int\n    position: object\n\n\ndef describe_spec(frame, spec):\n    strand = registry.strand_for(frame, spec.handle)\n    handle = registry.normalize_handle(spec.handle)\n    if strand is None:\n        return "%s: unmounted" % handle\n    return "%s: mounted at %d, tension %d" % (handle, strand.position, strand.tension)\n\n\ndef preview_plan(frame, plan):\n    rows = []\n    for spec in plan.specs:\n        handle = registry.normalize_handle(spec.handle)\n        strand = registry.strand_for(frame, spec.handle)\n        if strand is not None:\n            delta = spec.tension - strand.tension\n            state = "hold" if delta == 0 else "retension"\n            rows.append(SpecStatus(handle, state, delta, strand.position))\n            continue\n        older = None\n        if spec.supersedes:\n            older = registry.strand_for(frame, spec.supersedes)\n        if older is not None:\n            rows.append(\n                SpecStatus(handle, "swap", spec.tension - older.tension, older.position)\n            )\n        else:\n            rows.append(SpecStatus(handle, "mount", spec.tension, None))\n    return rows\n\n\ndef preview_counts(frame, plan):\n    counts = {"hold": 0, "retension": 0, "swap": 0, "mount": 0}\n    for row in preview_plan(frame, plan):\n        counts[row.state] = counts.get(row.state, 0) + 1\n    return counts\n'
+
+path = os.path.join("loomworks", "preview.py")
+with io.open(path, "w", encoding="utf-8") as handle:
+    handle.write(BODY)
+print("wrote", path)

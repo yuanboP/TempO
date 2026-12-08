@@ -1,0 +1,289 @@
+--- a/transport/src/main/java/io/netty/channel/CoalescingBufferQueue.java
++++ b/transport/src/main/java/io/netty/channel/CoalescingBufferQueue.java
+@@ -0,0 +1,111 @@
++/*
++ * Copyright 2015 The Netty Project
++ *
++ * The Netty Project licenses this file to you under the Apache License, version 2.0.
++ */
++package io.netty.channel;
++
++import io.netty.buffer.ByteBuf;
++import io.netty.buffer.ByteBufAllocator;
++import io.netty.buffer.CompositeByteBuf;
++import io.netty.buffer.Unpooled;
++import io.netty.util.ReferenceCountUtil;
++
++import java.util.ArrayDeque;
++
++public final class CoalescingBufferQueue {
++    private final ByteBufAllocator alloc;
++    private final ArrayDeque<Object> queue = new ArrayDeque<Object>();
++    private int readableBytes;
++
++    public CoalescingBufferQueue(ByteBufAllocator alloc) {
++        this.alloc = alloc;
++    }
++
++    public void add(ByteBuf buf, ChannelPromise promise) {
++        queue.add(buf);
++        if (!promise.isVoid()) {
++            queue.add(promise);
++        }
++        readableBytes += buf.readableBytes();
++    }
++
++    public int readableBytes() {
++        return readableBytes;
++    }
++
++    public ByteBuf remove(int bytes, final ChannelPromise aggregatePromise) {
++        if (bytes < 0 || bytes > readableBytes) {
++            throw new IllegalArgumentException("bytes: " + bytes + " (expected: 0-" + readableBytes + ')');
++        }
++        ByteBuf result = null;
++        int remaining = bytes;
++        while (!queue.isEmpty()) {
++            ByteBuf entry = (ByteBuf) queue.remove();
++            int readable = entry.readableBytes();
++            if (readable > remaining) {
++                ByteBuf slice = entry.readSlice(remaining).retain();
++                queue.addFirst(entry);
++                result = compose(result, slice);
++                readableBytes -= remaining;
++                break;
++            }
++            result = compose(result, entry);
++            readableBytes -= readable;
++            remaining -= readable;
++            if (!queue.isEmpty() && queue.peek() instanceof ChannelPromise) {
++                final ChannelPromise promise = (ChannelPromise) queue.remove();
++                aggregatePromise.addListener(new ChannelFutureListener() {
++                    @Override
++                    public void operationComplete(ChannelFuture future) throws Exception {
++                        if (future.isSuccess()) {
++                            promise.trySuccess();
++                        } else {
++                            promise.tryFailure(future.cause());
++                        }
++                    }
++                });
++            }
++            if (remaining == 0 && (queue.isEmpty() || ((ByteBuf) queue.peek()).readableBytes() != 0)) {
++                break;
++            }
++        }
++        return result == null ? Unpooled.EMPTY_BUFFER : result;
++    }
++
++    private ByteBuf compose(ByteBuf current, ByteBuf next) {
++        if (current == null) {
++            return next;
++        }
++        CompositeByteBuf composite;
++        if (current instanceof CompositeByteBuf) {
++            composite = (CompositeByteBuf) current;
++        } else {
++            composite = alloc.compositeBuffer(Integer.MAX_VALUE);
++            composite.addComponent(current);
++            composite.writerIndex(current.readableBytes());
++        }
++        composite.addComponent(next);
++        composite.writerIndex(composite.writerIndex() + next.readableBytes());
++        return composite;
++    }
++
++    public void copyTo(CoalescingBufferQueue destination) {
++        destination.queue.addAll(queue);
++        destination.readableBytes += readableBytes;
++        queue.clear();
++        readableBytes = 0;
++    }
++
++    public void releaseAndFailAll(Throwable cause) {
++        Object entry;
++        while ((entry = queue.poll()) != null) {
++            if (entry instanceof ByteBuf) {
++                ReferenceCountUtil.safeRelease(entry);
++            } else {
++                ((ChannelPromise) entry).tryFailure(cause);
++            }
++        }
++        readableBytes = 0;
++    }
++}
+--- a/codec-http2/src/main/java/io/netty/handler/codec/http2/DefaultHttp2ConnectionEncoder.java
++++ b/codec-http2/src/main/java/io/netty/handler/codec/http2/DefaultHttp2ConnectionEncoder.java
+@@ -19,13 +19,12 @@
+ import static io.netty.handler.codec.http2.Http2Exception.connectionError;
+ import static io.netty.util.internal.ObjectUtil.checkNotNull;
+ import io.netty.buffer.ByteBuf;
+-import io.netty.buffer.CompositeByteBuf;
+-import io.netty.buffer.SlicedByteBuf;
+ import io.netty.buffer.Unpooled;
+ import io.netty.channel.ChannelFuture;
+ import io.netty.channel.ChannelFutureListener;
+ import io.netty.channel.ChannelHandlerContext;
+ import io.netty.channel.ChannelPromise;
++import io.netty.channel.CoalescingBufferQueue;
+ import io.netty.handler.codec.http2.Http2Exception.ClosedStreamCreationException;
+ import io.netty.util.ReferenceCountUtil;
+ 
+@@ -318,85 +317,47 @@
+      * </p>
+      */
+     private final class FlowControlledData extends FlowControlledBase {
+-        private ByteBuf data;
+-        private int size;
++        private final CoalescingBufferQueue queue;
++        private ChannelPromise endOfStreamPromise;
+ 
+         private FlowControlledData(ChannelHandlerContext ctx, Http2Stream stream, ByteBuf buf, int padding,
+                                     boolean endOfStream, ChannelPromise promise) {
+             super(ctx, stream, padding, endOfStream, promise);
+-            this.data = buf;
+-            size = data.readableBytes() + padding;
++            queue = new CoalescingBufferQueue(ctx.alloc());
++            queue.add(buf, promise);
++            endOfStreamPromise = promise;
+         }
+ 
+         @Override
+         public int size() {
+-            return size;
++            return queue.readableBytes() + padding;
+         }
+ 
+         @Override
+         public void error(Throwable cause) {
+-            ReferenceCountUtil.safeRelease(data);
++            queue.releaseAndFailAll(cause);
+             lifecycleManager.onException(ctx, cause);
+-            data = null;
+-            size = 0;
+-            promise.tryFailure(cause);
+         }
+ 
+         @Override
+         public void write(int allowedBytes) {
+             int bytesWritten = 0;
+-            if (data == null || (allowedBytes == 0 && size != 0)) {
+-                // No point writing an empty DATA frame, wait for a bigger allowance.
++            if (allowedBytes == 0 && size() != 0) {
+                 return;
+             }
+-            try {
+-                int maxFrameSize = frameWriter().configuration().frameSizePolicy().maxFrameSize();
+-                do {
+-                    int allowedFrameSize = Math.min(maxFrameSize, allowedBytes - bytesWritten);
+-                    ByteBuf toWrite;
+-                    // Let data consume the frame before padding.
+-                    int writeableData = data.readableBytes();
+-                    if (writeableData > allowedFrameSize) {
+-                        writeableData = allowedFrameSize;
+-                        toWrite = data.readSlice(writeableData).retain();
+-                    } else {
+-                        // We're going to write the full buffer which will cause it to be released, for subsequent
+-                        // writes just use empty buffer to avoid over-releasing. Have to use an empty buffer
+-                        // as we may continue to write padding in subsequent frames.
+-                        toWrite = data;
+-                        data = Unpooled.EMPTY_BUFFER;
+-                    }
+-                    int writeablePadding = Math.min(allowedFrameSize - writeableData, padding);
+-                    padding -= writeablePadding;
+-                    bytesWritten += writeableData + writeablePadding;
+-                    ChannelPromise writePromise;
+-                    if (size == bytesWritten && !promise.isVoid()) {
+-                        // Can use the original promise if it's the last write
+-                        writePromise = promise;
+-                    } else {
+-                        // Create a new promise and listen to it for failure
+-                        writePromise = ctx.newPromise();
+-                        writePromise.addListener(this);
+-                    }
+-                    if (toWrite instanceof SlicedByteBuf && data instanceof CompositeByteBuf) {
+-                        // If we're writing a subset of a composite buffer then we want to release
+-                        // any underlying buffers that have been consumed. CompositeByteBuf only releases
+-                        // underlying buffers on write if all of its data has been consumed and its refCnt becomes
+-                        // 0.
+-                        final CompositeByteBuf toFree = (CompositeByteBuf) data;
+-                        writePromise.addListener(new ChannelFutureListener() {
+-                            @Override
+-                            public void operationComplete(ChannelFuture future) throws Exception {
+-                                toFree.discardReadComponents();
+-                            }
+-                        });
+-                    }
+-                    frameWriter().writeData(ctx, stream.id(), toWrite, writeablePadding,
+-                            size == bytesWritten && endOfStream, writePromise);
+-                } while (size != bytesWritten && allowedBytes > bytesWritten);
+-            } finally {
+-                size -= bytesWritten;
+-            }
++            int maxFrameSize = frameWriter().configuration().frameSizePolicy().maxFrameSize();
++            do {
++                int allowedFrameSize = Math.min(maxFrameSize, allowedBytes - bytesWritten);
++                int writeableData = Math.min(queue.readableBytes(), allowedFrameSize);
++                int writeablePadding = Math.min(allowedFrameSize - writeableData, padding);
++                padding -= writeablePadding;
++                bytesWritten += writeableData + writeablePadding;
++                ChannelPromise writePromise = ctx.newPromise();
++                writePromise.addListener(this);
++                ByteBuf toWrite = queue.remove(writeableData, writePromise);
++                frameWriter().writeData(ctx, stream.id(), toWrite, writeablePadding,
++                        size() == 0 && endOfStream, writePromise);
++            } while (size() != 0 && allowedBytes > bytesWritten);
+         }
+ 
+         @Override
+@@ -404,40 +365,19 @@
+             if (FlowControlledData.class != next.getClass()) {
+                 return false;
+             }
+-            final FlowControlledData nextData = (FlowControlledData) next;
+-            // Given that we're merging data into a frame it doesn't really make sense to accumulate padding.
++            FlowControlledData nextData = (FlowControlledData) next;
+             padding = Math.max(nextData.padding, padding);
+             endOfStream = nextData.endOfStream;
+-            final CompositeByteBuf compositeByteBuf;
+-            if (data instanceof CompositeByteBuf) {
+-                compositeByteBuf = (CompositeByteBuf) data;
+-            } else {
+-                compositeByteBuf = ctx.alloc().compositeBuffer(Integer.MAX_VALUE);
+-                compositeByteBuf.addComponent(data);
+-                compositeByteBuf.writerIndex(data.readableBytes());
+-                data = compositeByteBuf;
+-            }
+-            compositeByteBuf.addComponent(nextData.data);
+-            compositeByteBuf.writerIndex(compositeByteBuf.writerIndex() + nextData.data.readableBytes());
+-            size = data.readableBytes() + padding;
+-            if (!nextData.promise.isVoid()) {
+-                // Replace current promise if void otherwise chain them.
+-                if (promise.isVoid()) {
+-                    promise = nextData.promise;
+-                } else {
+-                    promise.addListener(new ChannelFutureListener() {
+-                        @Override
+-                        public void operationComplete(ChannelFuture future) throws Exception {
+-                            if (future.isSuccess()) {
+-                                nextData.promise.trySuccess();
+-                            } else {
+-                                nextData.promise.tryFailure(future.cause());
+-                            }
+-                        }
+-                    });
+-                }
+-            }
++            nextData.queue.copyTo(queue);
++            endOfStreamPromise = nextData.endOfStreamPromise;
+             return true;
++        }
++
++        @Override
++        public void writeComplete() {
++            if (endOfStream) {
++                lifecycleManager.closeStreamLocal(stream, endOfStreamPromise);
++            }
+         }
+     }
+ 

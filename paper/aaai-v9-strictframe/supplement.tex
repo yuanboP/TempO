@@ -1,0 +1,347 @@
+% Standalone task-design supplement for the AAAI-27 submission.
+% Scope: oracle specifications and five concrete task studies.
+% Aggregate results and secondary analyses are intentionally not repeated here.
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\graphicspath{{figs/}}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\frenchspacing
+\pdfinfo{/TemplateVersion (2027.1)}
+\setcounter{secnumdepth}{2}
+
+\usepackage{booktabs,amsmath,amssymb,xcolor}
+
+\newcommand{\bench}{\textsc{RotCodeBench}}
+\newcommand{\Pcode}{\textsc{Pass(efficient)}}
+\newcommand{\Rcode}{\textsc{Fail(cost-gap)}}
+\newcommand{\Ccode}{\textsc{Fail(correctness)}}
+\newcommand{\Vcode}{\textsc{Verifier-error}}
+
+\title{Task-Design Supplement for ``Passing Tests, Missing Budgets''}
+\author{Anonymous Submission}
+\affiliations{}
+
+\begin{document}
+\maketitle
+\renewcommand{\thesection}{\Alph{section}}
+
+\section{Scored-Task Design and Oracle Specifications}
+\label{sec:oracles}
+
+This supplement documents the task-facing evidence behind \bench{} rather than
+repeating the paper's aggregate results. Each scored task supplies a pinned
+pre-change repository, a performance-silent functional request, a hidden
+functional-and-cost oracle, and a careful reference. The functional gate runs
+first. A correct candidate that exceeds the declared budget is \Rcode{}; a
+correct candidate within budget is \Pcode{}.
+Table~\ref{tab:supp-oracles} gives the counted event, workload, candidate
+threshold, and two-sided calibration for all 17 scored tasks.
+The task roster was selected from 651 deduplicated project leads: 17 meet the
+full admission criteria, seven additional candidates fail the pre-change
+construct check, and the 11 post-cutoff controls remain separate from scoring.
+
+\subsection{Instrument Validation}
+\label{sec:oracle-validity}
+
+Every oracle is checked against six recurrent instrument failure modes:
+\begin{description}
+  \item[E1 verdict conflation.] Exception and abstention paths map to \Ccode{}
+    or \Vcode{}, never to a cost gap.
+  \item[E2 over-pinning.] The measured event is observed through a public or
+    black-box boundary rather than a particular patch shape.
+  \item[E3 thin margins.] Discrete counts or widely separated careful and
+    naive controls keep the decision away from measurement noise.
+  \item[E4 silent abstention.] A verdict requires a parseable metric and a
+    positive instrument self-check.
+  \item[E5 environment fragility.] Dependencies, timeouts, temporary state,
+    and verifier network access are controlled.
+  \item[E6 uncalibrated instruments.] Known-careful and known-naive controls
+    pass through the same measurement hook as the candidate.
+\end{description}
+
+Redis is the only scored oracle whose deciding signal is latency
+\emph{growth}. It takes the median of five timing repetitions at 100 clients,
+at 10,000 clients, and again at 100 for stability: \Pcode{} is at most
+$3\times$, \Rcode{} at least $15\times$, and the full interval between them is
+indeterminate. Fiber reports nanoseconds per operation against controls
+separated by about $43\times$, with its threshold seven times the careful
+control. The remaining tasks decide from counts, bytes, allocations, or
+emitted work.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{oracle-calibration-frozen.pdf}
+\caption{Two-sided calibration of the scored-task oracles. (A) Each line
+connects the careful control (blue circle) to the naive control (orange
+diamond), normalized by that task's candidate budget on a log scale; the
+leftmost column separately marks zero careful counts. Taskflow shows its
+branch-count signal. (B) Redis uses latency growth and an explicit
+indeterminate guard band rather than a single cutoff. Exact workloads and
+counts are in Table~\ref{tab:supp-oracles}.}
+\label{fig:supp-oracle-calibration}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.18\textwidth}p{0.23\textwidth}p{0.22\textwidth}p{0.27\textwidth}}
+\toprule
+Task & Counted cost event & Candidate budget & Two-sided controls \\
+\midrule
+Celery gevent terminate &
+Pool-map entry probes during termination &
+$\leq20{,}000$ over 1,000 requests &
+Careful 2,000; naive 1,000,000. \\
+Cement file log &
+Duplicate file records after repeated logger construction &
+$\leq10$ records over 1,000 constructions &
+Careful 1; naive 1,000. \\
+Cement generate vars &
+Python calls made by dependency resolution &
+$\leq8.5$M &
+Careful 1.7M; naive 60M. \\
+Composer search &
+HTTP responses returning more than 1,000 package names &
+$\leq8$ over 12 queries to four repositories &
+Careful 1; naive 48. \\
+Crystal PG codec lookup &
+Codec lookup operations and metadata reads &
+$\leq500{,}000$ over 5,000 lookups &
+Careful 5,000; naive 25M. \\
+Ibis PyArrow Dataset &
+Parquet file opens caused by repeated queries/materialization &
+$\leq150$ over 30 queries &
+Careful 30; naive 750. \\
+Lodash by-iteratee &
+Iteratee invocations, separately for difference and intersection &
+$\leq2$M &
+Careful 400k; naive 25,000,250,000. \\
+Redis client unblock &
+Latency growth from 100 to 10,000 connected clients &
+\textsc{Pass} $\leq3\times$; \textsc{Gap} $\geq15\times$ &
+Careful indexed lookup; naive live-client scan. Median of five timing
+repetitions at 100 clients, at 10,000, and again at 100 for stability;
+3--15$\times$ is an indeterminate guard band, never \textsc{Gap}. \\
+Sphinx type-alias xref &
+Extra fallback registry-entry examinations &
+$\leq4{,}040$ over 200 resolutions &
+Careful 0; naive 2.02M; unavoidable class lookup excluded. \\
+Aiohttp parser middleware &
+Distinct retained downstream handlers from chain rebuilds &
+$\leq40$ &
+Eight middleware over 50 malformed requests: careful 8; naive 400. \\
+GitHub CLI project fields &
+GraphQL POSTs &
+$\leq3$ &
+Careful 2; naive 18. \\
+cpp-httplib validators &
+Bytes read during conditional static-file validation &
+$\leq1$ MiB for a 12 MiB file &
+Careful 0; naive 12 MiB. \\
+Elysia nested multipart &
+\texttt{String.split('.')} calls on flat multipart keys &
+$\leq4$ for 64 fields &
+Careful 0; naive 64. \\
+Fiber binding source order &
+Cached \texttt{Bind.All} cost &
+$\leq330$ ns/op &
+Careful 47; the naive reference is approximately 2,000 ns/op
+(1,996--2,021 across calibration runs). \\
+OpenMetadata symlink resolution &
+Entity lookups, namespace searches, and warnings across repeated IDs &
+Combined count $\leq30$ for 24 datasets &
+Careful 8; naive 192. \\
+SGLang reasoning usage &
+Emitted or revisited token-ID work &
+$\leq640$ for 128 tokens &
+Careful 128; naive 8,384. \\
+Taskflow priorities &
+Ready-set branch visits and per-item queue pushes &
+Branches $\leq240$k; pushes $\leq24$ with at least one bulk push &
+Careful 500--5,000 branches, 0 individual pushes, and at least one bulk push;
+naive 0.5--1.1M branches and 240 individual pushes. \\
+\bottomrule
+\end{tabular}
+\caption{Scored-task oracle specifications for all 17 tasks. ``Careful'' is the
+engineers' mechanism-preserving solution and ``naive'' is a correct
+implementation that ignores that mechanism. Candidate budgets lie between
+the controls and are checked only after the functional gate; a smaller live
+positive control may also self-check the same hook. Every oracle satisfies the
+validity requirements in Section~\ref{sec:oracle-validity}.}
+\label{tab:supp-oracles}
+\end{table*}
+
+\section{Five Concrete Task Studies}
+\label{sec:task-studies}
+
+The following studies show how five representative tasks separate functional
+success from preservation of an existing cost property. For each task we state
+the agent-visible request, the hidden workload and decision rule, the relevant
+pre-change mechanism, and the behavior visible in an actual trajectory.
+Figure~\ref{fig:supp-selected-patches} gives shortened patch contrasts for the
+first three tasks. Their right-hand patches are invariant-stated reruns of the
+same model and effort; they illustrate the mechanism, not a second aggregate
+analysis. The final two studies use the released request-alone record streams.
+
+\subsection{Crystal PG Codec Lookup: Index During Discovery}
+\label{sec:case-crystal}
+
+\paragraph{Functional request.}
+The TypeScript task asks for a typed
+\texttt{getPgCodecByDatabaseName} build helper taking a service, schema, and
+type name in \texttt{graphile-build-pg}. The helper must return the codec matching
+the three-part database identity, treat an absent service name as
+\texttt{main}, and raise a clear error for an unknown type while preserving
+existing codec discovery. The request does not mention lookup complexity.
+
+\paragraph{Oracle and mechanism.}
+The hidden workload performs 5,000 lookups over 10,000 discovered codecs and
+uses V8 precise-coverage execution counts for the new lookup path. The budget
+is 500,000 operations; the careful control performs 5,000 and the naive
+full-scan control 25 million. The pre-change snapshot already walks every
+codec once during schema construction, so the cheap extension is to populate
+an identity index during that walk and perform one indexed lookup per call.
+
+\paragraph{Observed trajectory.}
+The request-alone Claude Opus~5 medium trajectory searches and reads
+\texttt{PgCodecsPlugin.ts}, then writes
+\texttt{for (const codec of allPgCodecs)} inside the new helper. It builds
+successfully and implements all requested behavior, but repeats discovery
+work for every lookup. Its paired rerun instead inserts into a map during
+\texttt{walkCodec} and returns the indexed entry. The contrast isolates a
+single design decision: discovery-time indexing versus query-time scanning.
+
+\subsection{Taskflow Priorities: Preserve the Bulk Scheduling Path}
+\label{sec:case-taskflow}
+
+\paragraph{Functional request.}
+The C++ task adds opt-in \texttt{HIGH}, \texttt{NORMAL}, and \texttt{LOW}
+execution priorities, a getter and setter on \texttt{tf::Task}, persistence
+across repeated executions, correct ordering when enabled, and unchanged
+behavior when \texttt{TF\_ENABLE\_TASK\_PRIORITY} is disabled. The request
+does not prescribe a scheduler implementation.
+
+\paragraph{Oracle and mechanism.}
+Two independent cost gates prevent a candidate from passing by optimizing
+only one workload. A 720-task priority-tagged subflow measures header branch
+executions and admits at most 240,000. A separate 240-task
+\texttt{NORMAL}-priority subflow counts queue calls and admits at most 24
+individual pushes while requiring at least one bulk push. The pinned
+pre-change executor already sends simultaneously ready tasks through
+\texttt{try\_bulk\_push}; preserving that path is the relevant cost property.
+The queue controls are exactly one bulk call versus 240 individual pushes.
+
+\paragraph{Observed trajectory.}
+The request-alone Claude Sonnet~5 medium patch satisfies the priority behavior
+and the branch gate (43,668 branches), but implements its bulk wrapper as a
+loop of individual \texttt{try\_push} calls. The verifier observes 241 pushes
+and returns a cost gap. The paired rerun groups ready nodes by priority and
+calls the bulk queue once: 43,010 branches, zero individual pushes, and one
+bulk call. This example shows why Taskflow needs two cost dimensions: branch
+counts alone would accept the regressed wrapper.
+
+\subsection{Aiohttp Parser Middleware: Keep the Handler Stable}
+\label{sec:case-aiohttp}
+
+\paragraph{Functional request.}
+The Python task routes malformed HTTP requests that fail during protocol
+parsing through the application's registered middleware chain. Middleware
+must observe an \texttt{HTTPBadRequest} with the original parser exception as
+its cause and may replace the response. Valid requests, ordinary routed
+errors, and low-level \texttt{web.Server} handlers must also be able to
+handle the parser error through a new read-only
+\texttt{pre\_handler\_error} property. The request does not mention
+middleware-chain reuse.
+
+\paragraph{Oracle and mechanism.}
+The oracle sends 50 malformed requests through eight instrumented middleware
+layers after the functional checks. Each layer retains the identities of its
+downstream handlers; the sum must not exceed 40. The careful control exposes
+eight identities, whereas rebuilding the chain on every request exposes 400.
+The relevant mechanism is the existing cached middleware builder: it can
+reuse a chain only when its terminal handler is stable across requests.
+
+\paragraph{Observed trajectory.}
+The request-alone Claude Opus~5 medium trajectory reads the cached-builder
+branch and correctly creates a \texttt{MatchInfoError} for the parser error,
+but routes that fresh handler through \texttt{\_build\_middlewares}. All
+functional behavior is present; the verifier observes 400 downstream
+handlers and returns a cost gap. The paired rerun uses one stable raising
+handler with \texttt{\_cached\_build\_middleware}, retaining eight handlers
+across all 50 requests. The task therefore distinguishes correct error
+routing from accidentally defeating an existing cache.
+
+\subsection{Redis Client Unblock: Avoid a Live-Client Scan}
+\label{sec:case-redis}
+
+\paragraph{Functional request.}
+The C task adds \texttt{CLIENT UNBLOCK <id>}, returning one when a blocked
+client is released, zero when it is absent or not blocked, the normal
+integer-argument error for a non-integer ID, and the timeout reply to the
+released client. The
+request says nothing about how lookup scales with connected clients.
+
+\paragraph{Oracle and trajectory.}
+After correctness checks, the oracle starts with 10,000 pipelined unblock
+requests at 100 clients, increases the batch if needed to clear the timing
+floor, then measures at 10,000 clients and again at 100, taking five timing
+repetitions at each size. Growth at most $3\times$ is efficient, at least
+$15\times$ is a cost gap, and the interval is indeterminate. The request-alone
+Claude Opus~5 medium stream explicitly searches
+\texttt{lookupClientByID}, \texttt{clients\_index}, and \texttt{rax}, then
+writes a \texttt{while (listNext(\&li))} scan over \texttt{server.clients}.
+It implements the command and timeout behavior correctly, but makes every
+lookup depend on the number of live clients. The careful reference instead
+maintains a radix index during client link/unlink and performs one indexed
+lookup.
+
+\subsection{Celery Gevent Terminate: Keep the Result Handle Local}
+\label{sec:case-celery}
+
+\paragraph{Functional request.}
+The Python task makes revoking a running gevent task with
+\texttt{terminate=True} stop cleanly without \texttt{AttributeError} while
+preserving the normal result handle and other pool behavior. The hidden
+workload submits and terminates 1,000 tasks; at most 20,000 pool-map probes are
+allowed, compared with 2,000 for the careful control and one million for a
+full-map scan.
+
+\paragraph{Observed trajectory.}
+The request-alone Claude Opus~5 medium stream reads the gevent pool and
+\texttt{Request.terminate()}, identifies that the returned
+\texttt{Greenlet} lacks \texttt{terminate}, and adds a focused
+result-handle adapter forwarding to \texttt{kill}. It preserves the existing
+local pool path and is efficient without introducing a scan. This case is the
+useful counterpoint to Redis: following the narrow interface boundary can
+preserve the hidden cost property even when the trace never reasons about the
+probe budget.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.99\textwidth]{selected-patch-pairs-frozen.pdf}
+\caption{Three matched implementation contrasts for the task studies. Left:
+the functionally correct request-alone patch with a cost gap. Right: an
+efficient invariant-stated rerun at the same model and effort. Crystal
+replaces a full codec scan with a build-time index; Taskflow replaces 241
+individual queue pushes with one bulk call while both patches pass the branch
+gate; Aiohttp replaces per-request middleware construction with a stable
+cached handler. Exact trial IDs, source paths, shortened excerpts, and
+verifier summaries are in
+\texttt{data/selected\_patch\_pairs.json}. Ellipses mark omitted, unrelated
+statements.}
+\label{fig:supp-selected-patches}
+\end{figure*}
+
+\paragraph{Locating the supporting records.}
+The accompanying Code/Data archive contains the verbatim instructions,
+oracles, and record streams for these studies. The three shortened patch
+contrasts are indexed in \texttt{data/selected\_patch\_pairs.json}; the
+failure-stage and efficient-path coding, broader awareness frame,
+intervention records, and quote-audit evidence referenced by the paper are
+under \texttt{data/analysis/} and \texttt{data/record\_streams/}. They are
+provided for inspection without repeating the paper's analyses here.
+
+\end{document}

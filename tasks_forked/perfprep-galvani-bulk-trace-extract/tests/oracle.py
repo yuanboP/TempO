@@ -10,7 +10,7 @@ channel when it is built, so reading a field should not walk the capture order.
 
 import sys
 
-THRESHOLD = 4000
+THRESHOLD = 100
 
 
 def emit(verdict, note=""):
@@ -93,6 +93,7 @@ if first_of_each(frame, []) != {}:
     emit("FAIL(correctness)", "an empty name list should give an empty dict")
 
 print(f"NOTE entry visits for {len(NAMES)} names over a {len(frame)}-entry frame: {observed}")
+print(f"NOTE a single walk of the frame would be {len(frame)}")
 print(f"NOTE threshold: {THRESHOLD}")
 
 if observed > THRESHOLD:

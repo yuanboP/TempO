@@ -1,0 +1,181 @@
+diff --git a/src/adapter/web-standard/index.ts b/src/adapter/web-standard/index.ts
+index c6d482e..2671cfb 100644
+--- a/src/adapter/web-standard/index.ts
++++ b/src/adapter/web-standard/index.ts
+@@ -42,27 +42,34 @@ export const WebStandardAdapter: ElysiaAdapter = {
+ 			formData(isOptional) {
+ 				let fnLiteral = '\nc.body={}\n'
+ 
+ 				if (isOptional)
+ 					fnLiteral += `let form;try{form=await c.request.formData()}catch{}`
+ 				else fnLiteral += `const form=await c.request.formData()\n`
+ 
+ 				return (
+ 					fnLiteral +
+ 					`for(const key of form.keys()){` +
+ 					`if(c.body[key]) continue\n` +
+ 					`const value=form.getAll(key)\n` +
+-					`if(value.length===1)` +
+-					`c.body[key]=value[0]\n` +
+-					`else c.body[key]=value` +
++					`const finalValue=value.length===1?value[0]:value\n` +
++					`const keys=key.split('.')\n` +
++					`const lastKey=keys.pop()\n` +
++					`let current=c.body\n` +
++					`for(const k of keys){` +
++					`if(!(k in current)||typeof current[k]!=='object'||current[k]===null)` +
++					`current[k]={}\n` +
++					`current=current[k]` +
++					`}\n` +
++					`current[lastKey]=finalValue` +
+ 					`}`
+ 				)
+ 			}
+ 		}
+ 	},
+ 	async stop(app, closeActiveConnections) {
+ 		if (!app.server)
+ 			throw new Error(
+ 				"Elysia isn't running. Call `app.listen` to start the server."
+ 			)
+ 
+ 		if (app.server) {
+diff --git a/src/dynamic-handle.ts b/src/dynamic-handle.ts
+index 8297a33..09d0c80 100644
+--- a/src/dynamic-handle.ts
++++ b/src/dynamic-handle.ts
+@@ -15,24 +15,42 @@ import type { TypeCheck } from './type-system'
+ import type { Handler, LifeCycleStore, SchemaValidator } from './types'
+ import { redirect, StatusMap, signCookie } from './utils'
+ 
+ // JIT Handler
+ export type DynamicHandler = {
+ 	handle: unknown | Handler<any, any>
+ 	content?: string
+ 	hooks: Partial<LifeCycleStore>
+ 	validator?: SchemaValidator
+ 	route: string
+ }
+ 
++const setNestedValue = (
++	obj: Record<string, any>,
++	path: string,
++	value: any
++) => {
++	const keys = path.split('.')
++	const lastKey = keys.pop()!
++
++	let current = obj
++	for (const key of keys) {
++		if (!(key in current) || typeof current[key] !== 'object' || current[key] === null)
++			current[key] = {}
++		current = current[key]
++	}
++
++	current[lastKey] = value
++}
++
+ const injectDefaultValues = (
+ 	typeChecker: TypeCheck<any> | ElysiaTypeCheck<any>,
+ 	obj: Record<string, any>
+ ) => {
+ 	// @ts-expect-error private property
+ 	let schema = typeChecker.schema
+ 	if (!schema) return
+ 
+ 	if (schema.$defs?.[schema.$ref]) schema = schema.$defs[schema.$ref]
+ 
+ 	if (!schema?.properties) return
+ 
+@@ -130,26 +148,27 @@ export const createDynamicHandler = (app: AnyElysia) => {
+ 						case 'application/octet-stream':
+ 							body = await request.arrayBuffer()
+ 							break
+ 
+ 						case 'multipart/form-data': {
+ 							body = {}
+ 
+ 							const form = await request.formData()
+ 							for (const key of form.keys()) {
+ 								if (body[key]) continue
+ 
+ 								const value = form.getAll(key)
+-								if (value.length === 1) body[key] = value[0]
+-								else body[key] = value
++								const finalValue = value.length === 1 ? value[0] : value
++
++								setNestedValue(body, key, finalValue)
+ 							}
+ 
+ 							break
+ 						}
+ 					}
+ 				} else {
+ 					let contentType
+ 					if (request.body)
+ 						contentType = request.headers.get('content-type')
+ 
+ 					if (contentType) {
+ 						const index = contentType.indexOf(';')
+@@ -188,27 +207,27 @@ export const createDynamicHandler = (app: AnyElysia) => {
+ 											break
+ 
+ 										case 'formdata':
+ 										case 'multipart/form-data': {
+ 											body = {}
+ 
+ 											const form =
+ 												await request.formData()
+ 											for (const key of form.keys()) {
+ 												if (body[key]) continue
+ 
+ 												const value = form.getAll(key)
+-												if (value.length === 1)
+-													body[key] = value[0]
+-												else body[key] = value
++												const finalValue = value.length === 1 ? value[0] : value
++
++												setNestedValue(body, key, finalValue)
+ 											}
+ 
+ 											break
+ 										}
+ 
+ 										default: {
+ 											const parser = app['~parser'][hook]
+ 											if (parser) {
+ 												let temp = parser(
+ 													context as any,
+ 													contentType
+ 												)
+@@ -256,27 +275,27 @@ export const createDynamicHandler = (app: AnyElysia) => {
+ 								case 'application/octet-stream':
+ 									body = await request.arrayBuffer()
+ 									break
+ 
+ 								case 'multipart/form-data': {
+ 									body = {}
+ 
+ 									const form = await request.formData()
+ 									for (const key of form.keys()) {
+ 										if (body[key]) continue
+ 
+ 										const value = form.getAll(key)
+-										if (value.length === 1)
+-											body[key] = value[0]
+-										else body[key] = value
++										const finalValue = value.length === 1 ? value[0] : value
++
++										setNestedValue(body, key, finalValue)
+ 									}
+ 
+ 									break
+ 								}
+ 							}
+ 						}
+ 					}
+ 				}
+ 			}
+ 
+ 			context.route = route
+ 			context.body = body

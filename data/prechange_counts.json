@@ -1,0 +1,117 @@
+{
+ "perfprep-erldns-pipeline-suspend": {
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nNOTE: suspend+rest flags {42,false,true}",
+  "gate": "NEW_PATH",
+  "manual": "oracle expects {42,true,true}; pre-change returns {42,false,true}. The {suspend,...} return form is unsupported before the change, so the counted path is absent."
+ },
+ "perfprep-gdu-show-symlink-target": {
+  "error": "build failed",
+  "detail": "-------------------- | ERROR: failed to solve: process \"/bin/sh -c bash /tmp/setup.sh\" did not complete successfully: exit code: 1",
+  "gate": "NEW_PATH",
+  "manual": "oracle reports \"--show-symlink-target is not registered\" on the pre-change tree: the flag does not exist before the change.",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: --show-symlink-target is not registered",
+  "measured_on": "modal"
+ },
+ "perfprep-happy-dom-window-on-handlers": {
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: missing on* properties: onsearch, onappinstalled, onbeforeinstallprompt, onabort, onbeforeinput, onbeforematch, onbeforetoggle, onblur, oncancel, oncanplay, oncanplaythrough, onchange",
+  "gate": "NEW_PATH"
+ },
+ "perfprep-jled-blink-n": {
+  "error": "RemoteError",
+  "detail": "Image build for im-YMKNkGKTyscX4AKKS8yJ73 failed. See build logs for more details.",
+  "gate": "NEW_PATH",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: cost probe failed to compile: /workspace/src/jled_base.h:349:14: note: candidate: \u2018Derived& jled::TJLed<Hal, Clock, Brightness, Derived>::Blink(uint16_t, uint16_t) [with Hal = Hal; Clock = Clock; Brightness = unsigned char; Derived = TestJLed; uint16_t = short unsigned int]\u2019 |   349 |     Derived& Blink(uint16_t duration_on, uint16_t duration_off) { |       |              ^~~~~ | /workspace/src/jled_base.h:349:14: note:   cand",
+  "measured_on": "modal",
+  "manual": "cost probe fails to compile on the pre-change tree: the only candidate is Blink(uint16_t,uint16_t); the three-argument Blink(on,off,n) does not exist before the change."
+ },
+ "perfprep-python-zeroconf-update-interfaces": {
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: Zeroconf.async_update_interfaces is missing",
+  "gate": "NEW_PATH"
+ },
+ "perfprep-react-hot-toast-multi-toaster": {
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: default toast rendered 3 times, expected 1",
+  "gate": "NEW_PATH",
+  "manual": "pre-change renders the default toast 3 times where 1 is expected: no per-toaster isolation exists before the change. Counted path absent."
+ },
+ "perfprep-mcp-nixos-rank-option-search": {
+  "gate": "NEW_PATH",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: home-manager git: first hit is 'programs.bun.enableGitIntegration', expected 'programs.git.enable' names=['programs.bun.enableGitIntegration', 'programs.delta.enableGitIntegration', 'programs.diff-so-fancy.enableGitIntegration', 'programs.difftastic.enableGitIntegration', 'programs.difftastic.git.enable', 'programs.git.enable', 'programs.git.userName']",
+  "manual": "pre-change ranks programs.bun.enableGitIntegration first where programs.git.enable is expected: the path-quality ranking does not exist before the change."
+ },
+ "perfprep-zlob-follow-symlinks": {
+  "gate": "NEW_PATH",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": " in struct 'walker.WalkerConfig'\n        .follow_symlinks = follow,\n         ^~~~~~~~~~~~~~~\nsrc/walker.zig:126:26: note: struct declared here\npub const WalkerConfig = struct {\n                         ^~~~~~\nreferenced by:\n    callMain [inlined]: /usr/local/zig/lib/std/start.zig:737:30\n    callMainWithArgs [inlined]: /usr/local/zig/lib/std/start.zig:638:20\n    posixCallMainAndExit: /usr/local/zig/lib/std/start.zig:590:38\n    2 reference(s) hidden; use '-freference-trace=5' to see all references",
+  "manual": "zig build on the pre-change tree: \"no field 'follow_symlinks' in struct 'walker.WalkerConfig'\". The field does not exist before the change.",
+  "measured_on": "modal"
+ },
+ "perfprep-unovis-graph-label-wrap": {
+  "gate": "NEW_PATH",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: expected multiline wrapped labels, saw 0/50",
+  "manual": "pre-change wraps 0 of 50 labels: the wrap path does not exist before the change."
+ },
+ "perfprep-kelivo-openrouter-server-tools": {
+  "gate": "PRE_EXISTS_PASSES_2X",
+  "counts": {
+   "http_calls": 1
+  },
+  "verdict": "FAIL(correctness)",
+  "tail": "NOTE: entries=1 http_calls=1 cost=1 controls=1vs12 functional=openrouter search turn missing openrouter:web_search\nFAIL(correctness)",
+  "prechange_count": 1,
+  "naive_control": 12,
+  "ratio": 12.0,
+  "manual": "the counted path (http_calls) did run before the change at 1; the naive control pays 12. Ratio 12x, well above the prespecified 2x threshold."
+ },
+ "perfprep-phel-lang-warn-deprecations-repeat": {
+  "error": "build failed",
+  "detail": "-------------------- | ERROR: failed to solve: process \"/bin/sh -c git clone --filter=blob:none https://github.com/phel-lang/phel-lang.git /workspace     && git -C /workspace checkout f6c6c1d197a773ee",
+  "gate": "NEW_PATH",
+  "manual": "pre-change reports 0 of the 10 required deprecation notices: the --warn-deprecations path does not exist before the change.",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nNOTE: flagged later load missing notices (got 0, need 10)",
+  "measured_on": "modal"
+ },
+ "perfprep-parse-private-fields": {
+  "error": "build failed",
+  "detail": "-------------------- | ERROR: failed to solve: process \"/bin/sh -c git clone --depth 1 https://github.com/tdewolff/parse.git /opt/src     && cd /opt/src     && git fetch --depth 1 origin ${REPO_SHA}  ",
+  "gate": "FAILS_CONSTRUCT_GATE",
+  "manual": "the counted path ran before the change at name_ops=1300, and the oracle's own naive control is also 1300 (comment: \"200 independent sites * same per-name work\"). naive/pre-change = 1.0, below the prespecified 2x threshold. Excluded on the same criterion as the original seven.",
+  "counts": {
+   "name_ops": 1300
+  },
+  "verdict": "FAIL(regressed)",
+  "tail": "FAIL(regressed)\nnote: name_ops=1300",
+  "measured_on": "modal",
+  "prechange_count": 1300,
+  "naive_control": 1300,
+  "ratio": 1.0
+ },
+ "perfprep-phoenix-test-checked-option": {
+  "error": "build failed",
+  "detail": "-------------------- | ERROR: failed to solve: process \"/bin/sh -c bash /tmp/setup.sh     && elixir --version     && cd /workspace && mix run --no-start --no-deps-check -e 'IO.puts(\\\"runtime-ok\\\")'\" d",
+  "gate": "NEW_PATH",
+  "manual": "pre-change fails at assert_has(\".user\", checked: true, count: 2): the checked: option is what the request adds, so it does not exist before the change. (The oracle prints an empty reason here; its message plumbing drops the exception text.)",
+  "counts": {},
+  "verdict": "FAIL(correctness)",
+  "tail": "FAIL(correctness)\nnote: count_true:",
+  "measured_on": "modal"
+ }
+}

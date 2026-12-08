@@ -10,4 +10,8 @@ RUN bash /tmp/setup.sh && rm -f /tmp/setup.sh
 
 WORKDIR /workspace/ast-grep
 ENV CARGO_NET_OFFLINE=true
+# Pin the toolchain the image installed: resolving a channel at test time
+# is a network call inside the verifier, and a reset there reads as a failed task.
+ENV RUSTUP_TOOLCHAIN=1.97
+
 ENV RUST_BACKTRACE=1

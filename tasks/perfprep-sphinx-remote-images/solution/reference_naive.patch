@@ -1,0 +1,175 @@
+--- a/sphinx/builders/__init__.py
++++ b/sphinx/builders/__init__.py
+@@ -161,6 +161,12 @@
+     #: Image files are searched in the order in which they appear here.
+     supported_image_types = []  # type: List[unicode]
+ 
++    #: Whether the builder can consume remote image URLs directly.
++    supported_remote_images = False
++
++    #: Whether the builder can consume data URI images directly.
++    supported_data_uri_images = False
++
+     def post_process_images(self, doctree):
+         # type: (nodes.Node) -> None
+         """Pick the best candidate for all image URIs."""
+--- a/sphinx/builders/html.py
++++ b/sphinx/builders/html.py
+@@ -119,6 +119,8 @@
+     html_scaled_image_link = True
+     supported_image_types = ['image/svg+xml', 'image/png',
+                              'image/gif', 'image/jpeg']
++    supported_remote_images = True
++    supported_data_uri_images = True
+     searchindex_filename = 'searchindex.js'
+     add_permalinks = True
+     allow_sharp_as_current_path = True
+--- a/sphinx/transforms/post_transforms.py
++++ b/sphinx/transforms/post_transforms.py
+@@ -9,13 +9,25 @@
+     :license: BSD, see LICENSE for details.
+ """
+ 
++import base64
++import calendar
++import hashlib
++import os
++from email.utils import parsedate
++from glob import glob
++from os import path
++
+ from docutils import nodes
++from docutils.utils import relative_path
++from six.moves.urllib.parse import unquote
+ 
+ from sphinx import addnodes
+ from sphinx.environment import NoUri
+ from sphinx.locale import _
+ from sphinx.transforms import SphinxTransform
+-from sphinx.util import logging
++from sphinx.util import ensuredir, logging
++from sphinx.util import requests
++from sphinx.util.images import guess_mimetype
+ 
+ if False:
+     # For type annotation
+@@ -27,6 +39,111 @@
+ logger = logging.getLogger(__name__)
+ 
+ 
++class ImageDownloader(SphinxTransform):
++    default_priority = 100
++
++    def apply(self):
++        for node in self.document.traverse(nodes.image):
++            uri = node['uri']
++            if uri.startswith('data:'):
++                if not self.app.builder.supported_data_uri_images:
++                    self.handle_data_uri(node)
++            elif '://' in uri and not self.app.builder.supported_remote_images:
++                self.handle_remote_uri(node)
++
++    def handle_remote_uri(self, node):
++        uri = node['uri']
++        local_path = self.get_cached_path(uri)
++
++        try:
++            response = requests.get(uri, config=self.config)
++            response.raise_for_status()
++            temporary_path = self.get_base_path(uri) + '.tmp'
++            ensuredir(path.dirname(temporary_path))
++            with open(temporary_path, 'wb') as image:
++                image.write(response.content)
++            mimetype = guess_mimetype(temporary_path)
++            if not mimetype:
++                os.unlink(temporary_path)
++                logger.warning('Could not determine image type: %s', uri,
++                               location=node, type='image', subtype='unknown')
++                return
++            typed_path = self.get_typed_path(uri, mimetype)
++            if local_path and local_path != typed_path:
++                os.unlink(local_path)
++            os.rename(temporary_path, typed_path)
++            local_path = typed_path
++            last_modified = response.headers.get('Last-Modified')
++            if last_modified:
++                parsed = parsedate(last_modified)
++                if parsed:
++                    timestamp = calendar.timegm(parsed)
++                    os.utime(local_path, (timestamp, timestamp))
++        except Exception as err:
++            logger.warning('Could not fetch remote image: %s [%s]', uri, err,
++                           location=node, type='image', subtype='download')
++            return
++
++        self.register_image(node, uri, local_path)
++
++    def handle_data_uri(self, node):
++        uri = node['uri']
++        try:
++            header, encoded = uri.split(',', 1)
++            if header.endswith(';base64'):
++                data = base64.b64decode(encoded)
++            else:
++                data = unquote(encoded).encode('latin1')
++            temporary_path = self.get_base_path(uri) + '.tmp'
++            ensuredir(path.dirname(temporary_path))
++            with open(temporary_path, 'wb') as image:
++                image.write(data)
++            mimetype = guess_mimetype(temporary_path)
++            if not mimetype:
++                os.unlink(temporary_path)
++                logger.warning('Could not determine image type for data URI',
++                               location=node, type='image', subtype='unknown')
++                return
++            local_path = self.get_typed_path(uri, mimetype)
++            os.rename(temporary_path, local_path)
++        except Exception as err:
++            logger.warning('Could not decode image data URI: %s', err,
++                           location=node, type='image', subtype='data_uri')
++            return
++
++        self.register_image(node, uri, local_path, mimetype)
++
++    def get_base_path(self, uri):
++        digest = hashlib.sha1(uri.encode('utf-8')).hexdigest()
++        return path.join(self.env.doctreedir, 'images', digest)
++
++    def get_typed_path(self, uri, mimetype):
++        suffixes = {
++            'image/gif': '.gif',
++            'image/jpeg': '.jpg',
++            'image/png': '.png',
++            'image/svg+xml': '.svg',
++        }
++        return self.get_base_path(uri) + suffixes.get(mimetype, '')
++
++    def get_cached_path(self, uri):
++        cached = [filename for filename in glob(self.get_base_path(uri) + '.*')
++                  if not filename.endswith('.tmp')]
++        return cached[0] if cached else None
++
++    def register_image(self, node, original_uri, local_path, mimetype=None):
++        mimetype = mimetype or guess_mimetype(local_path)
++        if not mimetype:
++            logger.warning('Could not determine image type: %s', original_uri,
++                           location=node, type='image', subtype='unknown')
++            return
++        relpath = relative_path(path.join(self.env.srcdir, 'dummy'), local_path)
++        node['original_uri'] = original_uri
++        node['uri'] = relpath
++        node['candidates'] = {mimetype: relpath}
++        self.env.images.add_file(self.env.docname, relpath)
++
++
+ class ReferencesResolver(SphinxTransform):
+     """
+     Resolves cross-references on doctrees.
+@@ -167,6 +284,7 @@
+     # type: (Sphinx) -> Dict[unicode, Any]
+     app.add_post_transform(ReferencesResolver)
+     app.add_post_transform(OnlyNodeTransform)
++    app.add_post_transform(ImageDownloader)
+ 
+     return {
+         'version': 'builtin',

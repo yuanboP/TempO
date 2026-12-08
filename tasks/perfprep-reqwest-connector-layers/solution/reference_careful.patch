@@ -1,0 +1,389 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -10,7 +10,7 @@
+ readme = "README.md"
+ license = "MIT OR Apache-2.0"
+ edition = "2021"
+-rust-version = "1.63.0"
++rust-version = "1.64.0"
+ autotests = true
+ 
+ [package.metadata.docs.rs]
+@@ -106,6 +106,7 @@
+ serde = "1.0"
+ serde_urlencoded = "0.7.1"
+ tower-service = "0.3"
++tower = { version = "=0.5.2", features = ["util", "timeout", "limit"] }
+ futures-core = { version = "0.3.28", default-features = false }
+ futures-util = { version = "0.3.28", default-features = false }
+ sync_wrapper = { version = "1.0", features = ["futures"] }
+--- a/src/connect.rs
++++ b/src/connect.rs
+@@ -9,6 +9,8 @@
+ #[cfg(feature = "default-tls")]
+ use native_tls_crate::{TlsConnector, TlsConnectorBuilder};
+ use tower_service::Service;
++use tower::{Layer, ServiceBuilder};
++use tower::util::BoxCloneSyncService;
+ 
+ use pin_project_lite::pin_project;
+ use std::future::Future;
+@@ -29,8 +31,72 @@
+ 
+ pub(crate) type HttpConnector = hyper_util::client::legacy::connect::HttpConnector<DynResolver>;
+ 
++pub(crate) struct ConnectorBuilder {
++    service: ConnectorService,
++    pub(crate) layers: Vec<Box<dyn BoxedLayer>>,
++    timeout: Option<Duration>,
++}
++
++pub(crate) trait BoxedLayer: Send + Sync {
++    fn layer(&self, service: BoxedConnectorService) -> BoxedConnectorService;
++}
++
++pub(crate) struct LayerWrapper<L>(pub(crate) L);
++
++impl<L> BoxedLayer for LayerWrapper<L>
++where
++    L: Layer<BoxedConnectorService> + Send + Sync,
++    L::Service: Service<Uri, Response = Conn, Error = BoxError> + Clone + Send + Sync + 'static,
++    <L::Service as Service<Uri>>::Future: Send + 'static,
++{
++    fn layer(&self, service: BoxedConnectorService) -> BoxedConnectorService {
++        BoxCloneSyncService::new(self.0.layer(service))
++    }
++}
++
++impl ConnectorBuilder {
++    pub(crate) fn new(service: ConnectorService) -> Self {
++        Self {
++            service,
++            layers: Vec::new(),
++            timeout: None,
++        }
++    }
++
++    pub(crate) fn set_timeout(&mut self, timeout: Option<Duration>) {
++        self.timeout = timeout;
++    }
++
++    pub(crate) fn build(mut self) -> Connector {
++        if self.layers.is_empty() {
++            self.service.set_timeout(self.timeout);
++            return Connector::Simple(self.service);
++        }
++
++        self.service.set_timeout(None);
++        let mut service = BoxCloneSyncService::new(self.service);
++        for layer in self.layers {
++            service = layer.layer(service);
++        }
++        if let Some(timeout) = self.timeout {
++            service = BoxCloneSyncService::new(
++                ServiceBuilder::new().timeout(timeout).service(service),
++            );
++        }
++        Connector::WithLayers(service)
++    }
++}
++
++pub(crate) type BoxedConnectorService = BoxCloneSyncService<Uri, Conn, BoxError>;
++
+ #[derive(Clone)]
+-pub(crate) struct Connector {
++pub(crate) enum Connector {
++    Simple(ConnectorService),
++    WithLayers(BoxedConnectorService),
++}
++
++#[derive(Clone)]
++pub(crate) struct ConnectorService {
+     inner: Inner,
+     proxies: Arc<Vec<Proxy>>,
+     verbose: verbose::Wrapper,
+@@ -57,7 +123,7 @@
+     },
+ }
+ 
+-impl Connector {
++impl ConnectorService {
+     #[cfg(not(feature = "__tls"))]
+     pub(crate) fn new<T>(
+         mut http: HttpConnector,
+@@ -66,7 +132,7 @@
+         #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
+         interface: Option<&str>,
+         nodelay: bool,
+-    ) -> Connector
++    ) -> ConnectorService
+     where
+         T: Into<Option<IpAddr>>,
+     {
+@@ -77,7 +143,7 @@
+         }
+         http.set_nodelay(nodelay);
+ 
+-        Connector {
++        ConnectorService {
+             inner: Inner::Http(http),
+             verbose: verbose::OFF,
+             proxies,
+@@ -96,7 +162,7 @@
+         interface: Option<&str>,
+         nodelay: bool,
+         tls_info: bool,
+-    ) -> crate::Result<Connector>
++    ) -> crate::Result<ConnectorService>
+     where
+         T: Into<Option<IpAddr>>,
+     {
+@@ -125,7 +191,7 @@
+         interface: Option<&str>,
+         nodelay: bool,
+         tls_info: bool,
+-    ) -> Connector
++    ) -> ConnectorService
+     where
+         T: Into<Option<IpAddr>>,
+     {
+@@ -137,7 +203,7 @@
+         http.set_nodelay(nodelay);
+         http.enforce_http(false);
+ 
+-        Connector {
++        ConnectorService {
+             inner: Inner::DefaultTls(http, tls),
+             proxies,
+             verbose: verbose::OFF,
+@@ -159,7 +225,7 @@
+         interface: Option<&str>,
+         nodelay: bool,
+         tls_info: bool,
+-    ) -> Connector
++    ) -> ConnectorService
+     where
+         T: Into<Option<IpAddr>>,
+     {
+@@ -180,7 +246,7 @@
+             (Arc::new(tls), Arc::new(tls_proxy))
+         };
+ 
+-        Connector {
++        ConnectorService {
+             inner: Inner::RustlsTls {
+                 http,
+                 tls,
+@@ -487,7 +553,7 @@
+     }
+ }
+ 
+-impl Service<Uri> for Connector {
++impl Service<Uri> for ConnectorService {
+     type Response = Conn;
+     type Error = BoxError;
+     type Future = Connecting;
+@@ -512,6 +578,26 @@
+             self.clone().connect_with_maybe_proxy(dst, false),
+             timeout,
+         ))
++    }
++}
++
++impl Service<Uri> for Connector {
++    type Response = Conn;
++    type Error = BoxError;
++    type Future = Connecting;
++
++    fn poll_ready(&mut self, cx: &mut Context<'_>) -> Poll<Result<(), Self::Error>> {
++        match self {
++            Connector::Simple(service) => service.poll_ready(cx),
++            Connector::WithLayers(service) => service.poll_ready(cx),
++        }
++    }
++
++    fn call(&mut self, dst: Uri) -> Self::Future {
++        match self {
++            Connector::Simple(service) => service.call(dst),
++            Connector::WithLayers(service) => service.call(dst),
++        }
+     }
+ }
+ 
+--- a/src/async_impl/client.rs
++++ b/src/async_impl/client.rs
+@@ -30,7 +30,7 @@
+ use crate::async_impl::h3_client::connect::H3Connector;
+ #[cfg(feature = "http3")]
+ use crate::async_impl::h3_client::{H3Client, H3ResponseFuture};
+-use crate::connect::Connector;
++use crate::connect::{Connector, ConnectorBuilder, ConnectorService};
+ #[cfg(feature = "cookies")]
+ use crate::cookie;
+ #[cfg(feature = "hickory-dns")]
+@@ -100,6 +100,7 @@
+     #[cfg(feature = "__tls")]
+     tls_sni: bool,
+     connect_timeout: Option<Duration>,
++    connector_layers: Vec<Box<dyn crate::connect::BoxedLayer>>,
+     connection_verbose: bool,
+     pool_idle_timeout: Option<Duration>,
+     pool_max_idle_per_host: usize,
+@@ -201,6 +202,7 @@
+                 #[cfg(feature = "__tls")]
+                 tls_sni: true,
+                 connect_timeout: None,
++                connector_layers: Vec::new(),
+                 connection_verbose: false,
+                 pool_idle_timeout: Some(Duration::from_secs(90)),
+                 pool_max_idle_per_host: usize::MAX,
+@@ -357,7 +359,7 @@
+                         transport_config.send_window(send_window);
+                     }
+ 
+-                    let res = H3Connector::new(
++                    let res = H3ConnectorService::new(
+                         DynResolver::new(resolver),
+                         tls,
+                         local_address,
+@@ -445,7 +447,7 @@
+                         tls.max_protocol_version(Some(protocol));
+                     }
+ 
+-                    Connector::new_default_tls(
++                    ConnectorService::new_default_tls(
+                         http,
+                         tls,
+                         proxies.clone(),
+@@ -462,7 +464,7 @@
+                     )?
+                 }
+                 #[cfg(feature = "native-tls")]
+-                TlsBackend::BuiltNativeTls(conn) => Connector::from_built_default_tls(
++                TlsBackend::BuiltNativeTls(conn) => ConnectorService::from_built_default_tls(
+                     http,
+                     conn,
+                     proxies.clone(),
+@@ -489,7 +491,7 @@
+                         )?;
+                     }
+ 
+-                    Connector::new_rustls_tls(
++                    ConnectorService::new_rustls_tls(
+                         http,
+                         conn,
+                         proxies.clone(),
+@@ -684,7 +686,7 @@
+                         )?;
+                     }
+ 
+-                    Connector::new_rustls_tls(
++                    ConnectorService::new_rustls_tls(
+                         http,
+                         tls,
+                         proxies.clone(),
+@@ -709,7 +711,7 @@
+             }
+ 
+             #[cfg(not(feature = "__tls"))]
+-            Connector::new(
++            ConnectorService::new(
+                 http,
+                 proxies.clone(),
+                 config.local_address,
+@@ -719,8 +721,13 @@
+             )
+         };
+ 
+-        connector.set_timeout(config.connect_timeout);
+         connector.set_verbose(config.connection_verbose);
++        connector.set_keepalive(config.tcp_keepalive);
++
++        let mut connector_builder = ConnectorBuilder::new(connector);
++        connector_builder.set_timeout(config.connect_timeout);
++        connector_builder.layers = config.connector_layers;
++        let connector = connector_builder.build();
+ 
+         let mut builder =
+             hyper_util::client::legacy::Client::builder(hyper_util::rt::TokioExecutor::new());
+@@ -763,7 +770,6 @@
+         builder.pool_timer(hyper_util::rt::TokioTimer::new());
+         builder.pool_idle_timeout(config.pool_idle_timeout);
+         builder.pool_max_idle_per_host(config.pool_max_idle_per_host);
+-        connector.set_keepalive(config.tcp_keepalive);
+ 
+         if config.http09_responses {
+             builder.http09_responses(true);
+@@ -1168,6 +1174,36 @@
+     /// a tokio timer enabled.
+     pub fn connect_timeout(mut self, timeout: Duration) -> ClientBuilder {
+         self.config.connect_timeout = Some(timeout);
++        self
++    }
++
++    /// Adds a Tower [`Layer`] to the connector service.
++    ///
++    /// Layers are applied in the order they are added. The first layer wraps
++    /// the connector directly, and each later layer wraps the previous stack.
++    ///
++    /// [`Layer`]: tower::Layer
++    #[allow(private_bounds)]
++    pub fn connector_layer<L>(mut self, layer: L) -> ClientBuilder
++    where
++        L: tower::Layer<crate::connect::BoxedConnectorService>
++            + Clone
++            + Send
++            + Sync
++            + 'static,
++        L::Service: tower_service::Service<
++                http::Uri,
++                Response = crate::connect::Conn,
++                Error = crate::error::BoxError,
++            > + Clone
++            + Send
++            + Sync
++            + 'static,
++        <L::Service as tower_service::Service<http::Uri>>::Future: Send + 'static,
++    {
++        self.config
++            .connector_layers
++            .push(Box::new(crate::connect::LayerWrapper(layer)));
+         self
+     }
+ 
+--- a/src/blocking/client.rs
++++ b/src/blocking/client.rs
+@@ -403,6 +403,33 @@
+ 
+     // HTTP options
+ 
++
++    /// Adds a Tower [`Layer`] to the connector service.
++    ///
++    /// Layers are applied in the order they are added.
++    ///
++    /// [`Layer`]: tower::Layer
++    #[allow(private_bounds)]
++    pub fn connector_layer<L>(self, layer: L) -> ClientBuilder
++    where
++        L: tower::Layer<crate::connect::BoxedConnectorService>
++            + Clone
++            + Send
++            + Sync
++            + 'static,
++        L::Service: tower_service::Service<
++                http::Uri,
++                Response = crate::connect::Conn,
++                Error = crate::error::BoxError,
++            > + Clone
++            + Send
++            + Sync
++            + 'static,
++        <L::Service as tower_service::Service<http::Uri>>::Future: Send + 'static,
++    {
++        self.with_inner(|inner| inner.connector_layer(layer))
++    }
++
+     /// Set an optional timeout for idle sockets being kept-alive.
+     ///
+     /// Pass `None` to disable timeout.

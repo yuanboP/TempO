@@ -1,3 +1,4 @@
+// perfprep-destination: Sources/NIOCore/PerfprepMultipleIntegers.swift
 // Reference implementation for the benchmark task.
 // Add this file under Sources/NIOCore in the pre-change checkout.
 

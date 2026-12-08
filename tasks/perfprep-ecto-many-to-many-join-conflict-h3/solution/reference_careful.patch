@@ -1,0 +1,193 @@
+diff --git a/lib/ecto/association.ex b/lib/ecto/association.ex
+index 01d9ecc8..d32594c9 100644
+--- a/lib/ecto/association.ex
++++ b/lib/ecto/association.ex
+@@ -625,9 +625,16 @@ defmodule Ecto.Association do
+          opts,
+          {parent, changes, halt, all_valid?}
+        ) do
+-    {changesets, structs, halt, valid?} =
+-      Enum.reduce(changesets, {[], [], halt, true}, fn
+-        %{action: action} = changeset, {changesets, structs, halt, valid?} ->
++    callback_opts =
++      if mod == Ecto.Association.ManyToMany and is_binary(Map.get(meta, :join_through)) do
++        Keyword.put(opts, :ecto_batch_many_to_many_join, true)
++      else
++        opts
++      end
++
++    {changesets, structs, joins, halt, valid?} =
++      Enum.reduce(changesets, {[], [], [], halt, true}, fn
++        %{action: action} = changeset, {changesets, structs, joins, halt, valid?} ->
+           check_action!(meta, action, repo_action)
+ 
+           case on_repo_change_unless_halted(
+@@ -637,21 +644,26 @@ defmodule Ecto.Association do
+                  parent_changeset,
+                  changeset,
+                  adapter,
+-                 opts
++                 callback_opts
+                ) do
+             {:ok, nil} ->
+-              {[changeset | changesets], structs, halt, valid?}
++              {[changeset | changesets], structs, joins, halt, valid?}
+ 
+             {:ok, struct} ->
+-              {[changeset | changesets], [struct | structs], halt, valid?}
++              {[changeset | changesets], [struct | structs], joins, halt, valid?}
++
++            {:ok, struct, join} ->
++              {[changeset | changesets], [struct | structs], [join | joins], halt, valid?}
+ 
+             {:error, error_changeset} ->
+-              {[error_changeset | changesets], structs, halted?(halt, changeset, error_changeset),
+-               false}
++              {[error_changeset | changesets], structs, joins,
++               halted?(halt, changeset, error_changeset), false}
+           end
+       end)
+ 
+     if valid? do
++      flush_join_batch(joins)
++
+       {Map.put(parent, field, Enum.reverse(structs)),
+        Map.put(changes, field, Enum.reverse(changesets)), halt, all_valid?}
+     else
+@@ -659,6 +671,14 @@ defmodule Ecto.Association do
+     end
+   end
+ 
++  defp flush_join_batch([]), do: :ok
++
++  defp flush_join_batch([{repo, join_through, data, opts} | joins]) do
++    rows = Enum.reverse([data | Enum.map(joins, &elem(&1, 2))])
++    repo.insert_all(join_through, rows, opts)
++    :ok
++  end
++
+   defp check_action!(%{related: schema}, :delete, :insert) do
+     raise ArgumentError,
+           "got action :delete in changeset for associated #{inspect(schema)} while inserting"
+@@ -1300,6 +1320,7 @@ defmodule Ecto.Association.ManyToMany do
+   @behaviour Ecto.Association
+   @on_delete_opts [:nothing, :delete_all]
+   @on_replace_opts [:raise, :mark_as_invalid, :delete]
++  @on_join_through_conflict_opts [:raise, :nothing]
+ 
+   defstruct [
+     :field,
+@@ -1312,6 +1333,7 @@ defmodule Ecto.Association.ManyToMany do
+     :join_keys,
+     :join_through,
+     :on_cast,
++    :on_join_through_conflict,
+     where: [],
+     join_where: [],
+     defaults: [],
+@@ -1355,7 +1377,9 @@ defmodule Ecto.Association.ManyToMany do
+ 
+     join_keys = opts[:join_keys]
+     join_through = opts[:join_through]
++    on_join_through_conflict = Keyword.get(opts, :on_join_through_conflict, :raise)
+     validate_join_through(name, join_through)
++    validate_on_join_through_conflict(name, on_join_through_conflict)
+ 
+     {owner_key, join_keys} =
+       case join_keys do
+@@ -1431,6 +1455,7 @@ defmodule Ecto.Association.ManyToMany do
+       queryable: queryable,
+       on_delete: on_delete,
+       on_replace: on_replace,
++      on_join_through_conflict: on_join_through_conflict,
+       unique: Keyword.get(opts, :unique, false),
+       defaults: defaults,
+       where: where,
+@@ -1544,6 +1569,7 @@ defmodule Ecto.Association.ManyToMany do
+         adapter,
+         opts
+       ) do
++    {batch_join?, opts} = Keyword.pop(opts, :ecto_batch_many_to_many_join, false)
+     changeset = Ecto.Association.update_parent_prefix(changeset, owner)
+ 
+     case apply(repo, action, [changeset, opts]) do
+@@ -1554,18 +1580,24 @@ defmodule Ecto.Association.ManyToMany do
+           owner_value = dump!(:insert, join_through, owner, owner_key, adapter)
+           related_value = dump!(:insert, join_through, related, related_key, adapter)
+           data = %{join_owner_key => owner_value, join_related_key => related_value}
+-
+-          case insert_join(join_through, refl, parent_changeset, data, opts) do
+-            {:error, join_changeset} ->
+-              {:error,
+-               %{
+-                 changeset
+-                 | errors: join_changeset.errors ++ changeset.errors,
+-                   valid?: join_changeset.valid? and changeset.valid?
+-               }}
+-
+-            _ ->
+-              {:ok, related}
++          join_table_opts = Keyword.put(opts, :on_conflict, refl.on_join_through_conflict)
++
++          if batch_join? and is_binary(join_through) do
++            join_table_opts = Keyword.put_new(join_table_opts, :prefix, owner.__meta__.prefix)
++            {:ok, related, {repo, join_through, data, join_table_opts}}
++          else
++            case insert_join(join_through, refl, parent_changeset, data, join_table_opts) do
++              {:error, join_changeset} ->
++                {:error,
++                 %{
++                   changeset
++                   | errors: join_changeset.errors ++ changeset.errors,
++                     valid?: join_changeset.valid? and changeset.valid?
++                 }}
++
++              _ ->
++                {:ok, related}
++            end
+           end
+         else
+           {:ok, related}
+@@ -1592,6 +1624,17 @@ defmodule Ecto.Association.ManyToMany do
+             "an atom (representing a schema) or a string (representing a table)"
+   end
+ 
++  defp validate_on_join_through_conflict(_name, on_join_through_conflict)
++       when on_join_through_conflict in @on_join_through_conflict_opts do
++    :ok
++  end
++
++  defp validate_on_join_through_conflict(name, other) do
++    raise ArgumentError,
++          "expected `:on_join_through_conflict` to be one of `:raise` or `:nothing` in " <>
++            "many-to-many association #{inspect(name)}, got: `#{inspect(other)}`"
++  end
++
+   defp insert_join?(%{action: :insert}, _, _field, _related_key), do: true
+   defp insert_join?(_, %{action: :insert}, _field, _related_key), do: true
+ 
+diff --git a/lib/ecto/schema.ex b/lib/ecto/schema.ex
+index 53ab8fcf..4ccff13c 100644
+--- a/lib/ecto/schema.ex
++++ b/lib/ecto/schema.ex
+@@ -1322,6 +1322,12 @@ defmodule Ecto.Schema do
+       associated records. See `Ecto.Changeset`'s section on related data
+       for more info.
+ 
++    * `:on_join_through_conflict` - If the association is part of an insert, Ecto
++      will automatically try to create the appropriate entry in the `:join_through`
++      table. This option allows you to configure the conflict resolution behaviour
++      when the record already exists. The allowed values are `:raise` or `:nothing`.
++      Defaults to `:raise`
++
+     * `:defaults` - Default values to use when building the association.
+       It may be a keyword list of options that override the association schema
+       or an `atom`/`{module, function, args}` that receives the association struct
+@@ -2193,6 +2199,7 @@ defmodule Ecto.Schema do
+     :on_delete,
+     :defaults,
+     :on_replace,
++    :on_join_through_conflict,
+     :unique,
+     :where,
+     :join_where,

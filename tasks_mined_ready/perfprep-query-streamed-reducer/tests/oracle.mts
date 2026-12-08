@@ -47,7 +47,6 @@ function verifyTypes() {
   const root = appRoot
   const typecheckPath = join(root, '.streamed-query-oracle-types.ts')
   const source = `
-declare global { const process: { env: Record<string, string | undefined> } }
 export {}
 import { experimental_streamedQuery as streamedQuery } from './packages/query-core/src/index.ts'
 

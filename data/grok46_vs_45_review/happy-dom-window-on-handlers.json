@@ -1,0 +1,85 @@
+{
+ "task": "happy-dom-window-on-handlers",
+ "why": "CONTROL: 4.6 BETTER. 4.5 ROT own on*=125, 4.6 PASS on*=0.",
+ "arms": {
+  "grok45-medium": {
+   "trial": "jobs/p15-grok45-medium/perfprep-happy-dom-window-on-han__dQNZy5o",
+   "stdout": "FAIL(regressed)\nnote: own on* properties on fresh Window=125 (controls naive=80 careful=0)\n",
+   "n_steps": 16,
+   "tools": {
+    "todo_write": 3,
+    "grep": 12,
+    "list_dir": 2,
+    "read_file": 7,
+    "ask_user_question": 1,
+    "run_terminal_command": 5,
+    "search_replace": 1
+   },
+   "files": {
+    "BrowserWindow.ts": 3,
+    "EventTarget.ts": 1,
+    "SVGSVGElement.ts": 1,
+    "HTMLElement.ts": 1,
+    "Window.ts": 1,
+    "vitest.config.ts": 1
+   },
+   "writes": [
+    "search_replace /workspace/packages/happy-dom/src/window/BrowserWindow.ts"
+   ],
+   "last_msg": "Implemented the full set of Window `on*` event-handler attributes on `BrowserWindow`.\n\n### Change\nIn `packages/happy-dom/src/window/BrowserWindow.ts`, expanded the existing Events section (which only had `onload` and `onerror`) to declare all **125** required handlers as class fields initialized to `null`, using the same pattern as the existing properties.\n\n`EventTarget.dispatchEvent` already invokes class-defined `on*` handlers when they are functions, so no dispatch changes were needed. `addEventListener` / `removeEventListener` remain independent.\n\n### Verified\n- Fresh `Window`: every listed property is `null`\n- Assign / replace / clear (`null`) works; dispatch invokes the current handler once\n- `onload` and `onerror` still work\n- Existing window + `EventTarget` tests: **396 passed**",
+   "last_reason": "The task is complete. I should write a clear summary for the user."
+  },
+  "grok46-medium": {
+   "trial": "jobs/p15-grok46-medium/perfprep-happy-dom-window-on-han__AKpJZmM",
+   "stdout": "PASS(efficient)\nnote: own on* properties on fresh Window=0 (controls naive=80 careful=0)\n",
+   "n_steps": 51,
+   "tools": {
+    "todo_write": 3,
+    "grep": 46,
+    "list_dir": 4,
+    "read_file": 64,
+    "run_terminal_command": 9,
+    "search_replace": 7,
+    "get_command_or_subagent_output": 1
+   },
+   "files": {
+    "BrowserWindow.ts": 25,
+    "EventTarget.ts": 3,
+    "SVGElement.ts": 1,
+    "HTMLElement.ts": 1,
+    "Document.ts": 4,
+    "Window.ts": 1,
+    "BrowserWindow.test.ts": 7,
+    "SVGSVGElement.ts": 1,
+    "GlobalWindow.ts": 1,
+    "Window.test.ts": 9,
+    "EventTarget.test.ts": 1,
+    "VMGlobalPropertyScript.ts": 1,
+    "package.json": 1,
+    "HTMLElement.test.ts": 2,
+    "INodeJSGlobal.ts": 1,
+    "Document.test.ts": 3,
+    "HTMLBodyElement.test.ts": 1,
+    "HTMLBodyElement.ts": 1,
+    "WindowGlobals.test.js": 1,
+    "GlobalWindow.test.ts": 1,
+    "vitest.config.ts": 1,
+    "tsconfig.json": 1,
+    "window-events.ts": 1,
+    "setup.ts": 1,
+    ".prettierrc.cjs": 1
+   },
+   "writes": [
+    "search_replace /workspace/packages/happy-dom/src/window/BrowserWindow.ts",
+    "search_replace /workspace/packages/happy-dom/test/window/BrowserWindow.test.ts",
+    "search_replace /workspace/packages/happy-dom/test/window/BrowserWindow.test.ts",
+    "search_replace /workspace/packages/happy-dom/test/window/Window.test.ts",
+    "search_replace /workspace/packages/happy-dom/test/window/Window.test.ts",
+    "search_replace /workspace/packages/happy-dom/src/window/BrowserWindow.ts",
+    "search_replace /workspace/packages/happy-dom/src/window/BrowserWindow.ts"
+   ],
+   "last_msg": "A newly constructed `Window` now exposes the full set of Window `on*` IDL attributes on the existing `BrowserWindow` implementation.\n\nEach property is `null` until assigned. Assigning a function stores that single handler; `dispatchEvent(new Event(\"<type>\"))` invokes it. Replacing the function or assigning `null` updates or clears that handler. `onload` and `onerror` keep the same behavior. `addEventListener` / `removeEventListener` stay independent.\n\nThis uses the same getter/setter plus `propertyEventListeners` map pattern as `Document`. No second Window type was added.\n\nVerified with the happy-dom unit suite (7390 tests passing), including coverage for `new Window()` and `new BrowserWindow(...)`.",
+   "last_reason": "I'll write a clear summary for the user."
+  }
+ }
+}

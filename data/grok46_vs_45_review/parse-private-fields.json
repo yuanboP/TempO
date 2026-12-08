@@ -1,0 +1,107 @@
+{
+ "task": "parse-private-fields",
+ "why": "P15 4.5 PASS vs 4.6 ROT. Oracle name_ops 65 vs 1365. Both implemented the feature.",
+ "arms": {
+  "grok45-medium": {
+   "trial": "jobs/p15-grok45-medium/perfprep-parse-private-fields__PqKEVZa",
+   "stdout": "PASS(efficient)\nnote: name_ops=65\n",
+   "n_steps": 40,
+   "tools": {
+    "todo_write": 3,
+    "list_dir": 2,
+    "grep": 12,
+    "read_file": 23,
+    "run_terminal_command": 27,
+    "search_tool": 1,
+    "search_replace": 21
+   },
+   "files": {
+    "README.md": 1,
+    "ast.go": 14,
+    "parse.go": 12,
+    "walk_test.go": 3,
+    "parse_test.go": 6,
+    "walk.go": 3,
+    "go.mod": 1,
+    "lex.go": 1,
+    "ast_test.go": 3
+   },
+   "writes": [
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/walk.go",
+    "search_replace /workspace/js/walk.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/walk_test.go",
+    "search_replace /workspace/js/ast_test.go"
+   ],
+   "last_msg": "Private class names are now renameable bindings in the existing JS parser. Summary of the changes:\n\n### Binding model\n- Added `PrivateDecl` and a per-class `Scope` on `ClassDecl`.\n- Private fields/methods/getters/setters declare into that class scope.\n- Accesses (`obj.#name`, `obj?.#name`, `#name in obj`) resolve with `scope.Use`, so same spelling in one class shares one `*Var`.\n- Separate classes get separate scopes, so the same spelling is a different binding.\n\n### AST / print\n- Introduced `ClassElementName` (`PropertyName` or `Private *Var`) for field/method names.\n- `DotExpr.Y` is now `IExpr` so it can hold a private `*Var`.\n- Renaming `Var.Data` (same as other identifiers) updates declaration and every access in `JS` / `JSString`.\n\n### Files touched\n- `js/ast.go` \u2014 types and `PrivateDecl`\n- `js/parse.go` \u2014 class scope + declare/use of private names\n- `js/walk.go` \u2014 walk `ClassElementName` and `DotExpr.Y`\n- Tests updated/added for scope tracking and rename behavior\n\nVerified: renaming `#x` on class `A` reprints as the new name at the field and all uses, and leaves `#y` on `A` and `#x` on class `B` unchanged. Full `./...` tests pass.",
+   "last_reason": "Everything passes. Let me provide a clear summary of what was done."
+  },
+  "grok46-medium": {
+   "trial": "jobs/p15-grok46-medium/perfprep-parse-private-fields__iNV8MgF",
+   "stdout": "FAIL(regressed)\nnote: name_ops=1365\n",
+   "n_steps": 28,
+   "tools": {
+    "todo_write": 3,
+    "list_dir": 2,
+    "grep": 14,
+    "read_file": 31,
+    "search_replace": 23,
+    "run_terminal_command": 3
+   },
+   "files": {
+    "README.md": 1,
+    "ast.go": 16,
+    "parse.go": 18,
+    "walk.go": 4,
+    "parse_test.go": 8,
+    "walk_test.go": 2,
+    "ast_test.go": 3,
+    "lex.go": 1,
+    "go.mod": 1
+   },
+   "writes": [
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/ast.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/walk.go",
+    "search_replace /workspace/js/walk.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/parse_test.go",
+    "search_replace /workspace/js/ast_test.go",
+    "search_replace /workspace/js/parse.go",
+    "search_replace /workspace/js/walk_test.go",
+    "search_replace /workspace/js/ast.go"
+   ],
+   "last_msg": "Private class names are now renameable `*Var` bindings, same as other identifiers.\n\nEach class has its own `Scope` of private names. A spelling such as `#x` is one binding for that class (fields, methods, getters, setters, `obj.#x`, `obj?.#x`, and `#x in obj`). A nested or sibling class with the same spelling gets a different binding.\n\nAfter `Parse`, rename by updating `Var.Data` (for example via `ClassDecl.Declared` or `Walk`). `JS` / `JSString` then print the new name at the declaration and at every access of that binding.\n\nPublic members, regular identifiers, and the `Parse` signature are unchanged. Top-level private identifiers that are not in a class body stay raw literals, as before.",
+   "last_reason": "The user asked for a complete implementation. I've done it. Write a clear summary."
+  }
+ }
+}

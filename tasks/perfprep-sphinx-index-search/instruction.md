@@ -1,0 +1,1 @@
+Make terms declared by explicit `.. index::` directives appear in HTML search results. When a query matches one of those terms, return the containing document and link to the directive target. Support the `single`, `pair`, `triple`, `see`, and `seealso` entry forms.

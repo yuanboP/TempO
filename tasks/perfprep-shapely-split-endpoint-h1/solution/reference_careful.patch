@@ -1,0 +1,34 @@
+--- a/shapely/ops.py
++++ b/shapely/ops.py
+@@ -429,12 +429,13 @@
+         assert(isinstance(line, LineString))
+         assert(isinstance(splitter, LineString) or isinstance(splitter, MultiLineString))
+ 
+-        if splitter.crosses(line):
+-            # The lines cross --> return multilinestring from the split
+-            return line.difference(splitter)
+-        elif splitter.relate_pattern(line, '1********'):
++        relation = splitter.relate(line)
++        if relation[0] == '1':
+             # The lines overlap at some segment (linear intersection of interiors)
+             raise ValueError('Input geometry segment overlaps with the splitter.')
++        elif relation[0] == '0' or relation[3] == '0':
++            # The lines cross or a splitter endpoint touches the line interior
++            return line.difference(splitter)
+         else:
+             # The lines do not cross --> return collection with identity line
+             return [line]
+--- a/tests/test_split.py
++++ b/tests/test_split.py
+@@ -122,6 +122,11 @@
+ 		self.assertTrue(splitter.touches(self.ls))
+ 		self.helper(self.ls, splitter, 1)
+ 
++		# splitter endpoint touches the line interior --> return 2 segments
++		splitter = LineString([(0, 1), (1, 1)])
++		self.assertTrue(splitter.touches(self.ls))
++		self.helper(self.ls, splitter, 2)
++
+ 	def test_split_line_with_multiline(self):
+ 		# crosses at one point --> return 2 segments
+ 		splitter = MultiLineString([[(0, 1), (1, 0)], [(0, 0), (2, -2)]])

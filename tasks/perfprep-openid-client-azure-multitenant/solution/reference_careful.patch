@@ -1,0 +1,116 @@
+--- a/lib/issuer.js
++++ b/lib/issuer.js
+@@ -6,6 +6,7 @@
+ const _ = require('lodash');
+ const pAny = require('p-any');
+ const LRU = require('lru-cache');
++const objectHash = require('object-hash');
+ 
+ const http = require('./helpers/http');
+ const httpRequest = require('./helpers/http_request');
+@@ -21,6 +22,8 @@
+ 
+ const privateProps = new WeakMap();
+ 
++const AZURE_AD_COMMON_DISCOVERY = 'https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration';
++
+ let defaultHttpOptions = _.clone(DEFAULT_HTTP_OPTIONS);
+ let httpClient;
+ 
+@@ -34,7 +37,7 @@
+    * @name constructor
+    * @api public
+    */
+-  constructor(meta = {}) {
++  constructor(meta = {}, allowMulti = false) {
+     ['introspection', 'revocation'].forEach((endpoint) => {
+       // e.g. defaults introspection_endpoint to token_introspection_endpoint value
+       if (
+@@ -72,6 +75,8 @@
+ 
+     instance(this).cache = new LRU({ max: 100 });
+ 
++    Object.defineProperty(this, 'allowMulti', { value: allowMulti });
++
+     registry.set(this.issuer, this);
+ 
+     const self = this;
+@@ -127,11 +132,16 @@
+    * @name key
+    * @api private
+    */
+-  key(def, allowMulti) {
++  key(def, allowMulti = false) {
+     const { cache } = instance(this);
++    const cacheKey = objectHash(_.pick(def, ['kid', 'kty', 'alg', 'use', 'key_ops']), {
++      ignoreUnknown: true,
++      unorderedArrays: true,
++      unorderedSets: true,
++    });
+ 
+     // refresh keystore on every unknown key but also only upto once every minute
+-    const freshJwksUri = cache.get(def) || cache.get('throttle');
++    const freshJwksUri = cache.get(cacheKey) || cache.get('throttle');
+ 
+     return this.keystore(!freshJwksUri)
+       .then(store => store.all(def))
+@@ -139,7 +149,7 @@
+         assert(keys.length, 'no valid key found');
+         if (!allowMulti) {
+           assert.equal(keys.length, 1, 'multiple matching keys, kid must be provided');
+-          cache.set(def, true);
++          cache.set(cacheKey, true);
+         }
+         return keys[0];
+       });
+@@ -196,7 +206,10 @@
+     if (parsed.pathname.includes('/.well-known/')) {
+       return this.httpClient.get(uri, this.httpOptions())
+         .then(expectResponseWithBody(200))
+-        .then(response => new this(Object.assign({}, ISSUER_DEFAULTS, JSON.parse(response.body))))
++        .then(response => new this(
++          Object.assign({}, ISSUER_DEFAULTS, JSON.parse(response.body)),
++          uri === AZURE_AD_COMMON_DISCOVERY
++        ))
+         .catch(errorHandler.bind(this));
+     }
+ 
+@@ -216,7 +229,10 @@
+       const wellKnownUri = url.format(Object.assign({}, parsed, { pathname }));
+       return this.httpClient.get(wellKnownUri, this.httpOptions())
+         .then(expectResponseWithBody(200))
+-        .then(response => new this(Object.assign({}, ISSUER_DEFAULTS, JSON.parse(response.body))));
++        .then(response => new this(
++          Object.assign({}, ISSUER_DEFAULTS, JSON.parse(response.body)),
++          wellKnownUri === AZURE_AD_COMMON_DISCOVERY
++        ));
+     }))
+       .catch((err) => {
+         if (err instanceof pAny.AggregateError) {
+--- a/lib/client.js
++++ b/lib/client.js
+@@ -570,7 +570,10 @@
+     }
+ 
+     if (payload.iss !== undefined) {
+-      assert.equal(payload.iss, this.issuer.issuer, 'unexpected iss value');
++      const expectedIssuer = this.issuer.allowMulti
++        ? this.issuer.issuer.replace('{tenantid}', payload.tid)
++        : this.issuer.issuer;
++      assert.equal(payload.iss, expectedIssuer, 'unexpected iss value');
+     }
+ 
+     if (payload.iat !== undefined) {
+--- a/package.json
++++ b/package.json
+@@ -42,8 +42,9 @@
+     "base64url": "^3.0.0",
+     "got": "^8.3.2",
+     "lodash": "^4.17.11",
+-    "lru-cache": "^4.1.3",
++    "lru-cache": "^5.1.1",
+     "node-jose": "^1.1.0",
++    "object-hash": "^1.3.1",
+     "oidc-token-hash": "^3.0.1",
+     "p-any": "^1.1.0"
+   },

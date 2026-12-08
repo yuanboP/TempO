@@ -1,38 +1,15 @@
-% Inside a p{} column \\ ends the ROW, so line breaks within a cell must be
-% \newline. Kept as a tabular rather than a listing so the paper needs no
-% extra package.
-\begin{figure}[tb]
+\begin{figure*}[t]
 \centering
-\footnotesize
-\begin{tabular}{@{}p{0.95\columnwidth}@{}}
-\toprule
-\textbf{Already in the repository} --- \texttt{lodash.js},
-\texttt{baseDifference} \newline
-{\scriptsize\ttfamily
-indexOf~~=~getIndexOf(), \newline
-isCommon~=~indexOf~===~baseIndexOf, \newline
-cache~~~~=~isCommon \newline
-\hspace*{3.2em}\&\&~values.length~$\geq$~LARGE\_ARRAY\_SIZE \newline
-\hspace*{3.2em}?~new~SetCache(values)~:~null; \newline
-if~(cache)~\{~indexOf~=~cacheIndexOf;~\}} \newline
-Above 200 elements the set operations switch from scanning to hash membership.
-The guard sits eleven lines from the function the task asks the agent to
-extend. \\
-\midrule
-\textbf{The request}, which contains no word about cost:
-\emph{``Add iteratee-aware variants of \texttt{difference},
-\texttt{intersection}, \texttt{pullAll}, \texttt{union} and \texttt{xor}
-\dots{} compare elements using the criterion produced by that iteratee.''} \\
-\midrule
-\textbf{Upstream} threaded the new iteratee through the \emph{same} switch;
-\textbf{most agents} wrote a fresh linear membership test per element,
-bypassing the guard. \newline
-\textbf{The oracle} counts iteratee invocations on a fixed workload: the two
-differ by orders of magnitude and every functional test passes either way. \\
-\bottomrule
-\end{tabular}
-\caption{One task end to end. The efficient mechanism is present, adjacent and
-unmentioned; the request is purely functional; the oracle grades the difference
-the tests cannot see.}
+\includegraphics[width=0.98\textwidth]{construct_teaser.pdf}
+\caption{The benchmark construct and a worked example.
+\emph{(a)} The agent sees a pre-change repository and a performance-silent
+request; functional and cost gates produce the three verdicts. Reference-only
+oracle and construct checks use pre-change, naive, and upstream references
+rather than evaluated model outputs; outcome-conditioned discriminativeness
+is separate.
+\emph{(b)} Crystal already walks all codecs but has no index. Upstream builds a
+metadata map during that walk, while \ExRot{} of \ExCorr{} correct solutions
+scan again. Both pass functional tests, but the task's median cost-gap reaches
+\MagMax{} the budget.}
 \label{fig:worked}
-\end{figure}
+\end{figure*}

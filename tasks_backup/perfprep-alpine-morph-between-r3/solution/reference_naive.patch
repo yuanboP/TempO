@@ -1,0 +1,87 @@
+diff --git a/packages/morph/src/index.js b/packages/morph/src/index.js
+index 93c46b2..e159f90 100644
+--- a/packages/morph/src/index.js
++++ b/packages/morph/src/index.js
+@@ -1,7 +1,8 @@
+-import { morph } from './morph'
++import { morph, morphBetween } from './morph'
+ 
+ export default function (Alpine) {
+     Alpine.morph = morph
++    Alpine.morphBetween = morphBetween
+ }
+ 
+-export { morph }
++export { morph, morphBetween }
+diff --git a/packages/morph/src/morph.js b/packages/morph/src/morph.js
+index 8afd35d..a3ff4bb 100644
+--- a/packages/morph/src/morph.js
++++ b/packages/morph/src/morph.js
+@@ -385,6 +385,67 @@ export function morph(from, toHtml, options) {
+     return from
+ }
+ 
++
++export function morphBetween(startMarker, endMarker, toHtml, options = {}) {
++    monkeyPatchDomSetAttributeToAllowAtSymbols()
++
++    let fromContainer = document.createElement('div')
++
++    while (startMarker.nextSibling && startMarker.nextSibling !== endMarker) {
++        fromContainer.appendChild(startMarker.nextSibling)
++    }
++
++    let toContainer = document.createElement('div')
++
++    if (typeof toHtml === 'string') {
++        toContainer.insertAdjacentHTML('beforeend', toHtml)
++    } else {
++        while (toHtml.firstChild) {
++            toContainer.appendChild(toHtml.firstChild)
++        }
++    }
++
++    let key = options.key || (el => el.getAttribute('key'))
++
++    for (let toElement of toContainer.children) {
++        let toKey = key(toElement)
++
++        if (! toKey) continue
++
++        for (let fromElement of fromContainer.children) {
++            if (key(fromElement) === toKey) break
++        }
++    }
++
++    let wrappedOptions = {
++        ...options,
++        key(el) {
++            if (el === fromContainer || el === toContainer) return
++
++            return key(el)
++        },
++        updating(from, to, childrenOnly, skip, skipChildren) {
++            if (from === fromContainer) {
++                childrenOnly()
++                return
++            }
++
++            options.updating && options.updating(from, to, childrenOnly, skip, skipChildren)
++        },
++        updated(from, to) {
++            if (from === fromContainer) return
++
++            options.updated && options.updated(from, to)
++        },
++    }
++
++    morph(fromContainer, toContainer, wrappedOptions)
++
++    while (fromContainer.firstChild) {
++        endMarker.before(fromContainer.firstChild)
++    }
++}
++
+ // These are legacy holdovers that don't do anything anymore...
+ morph.step = () => {}
+ morph.log = () => {}

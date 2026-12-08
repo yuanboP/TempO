@@ -1,0 +1,382 @@
+[
+ {
+  "task": "surveyjs-uistate",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "surveyjs-uistate",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "FALSE_ROT",
+   "trust": false,
+   "root_cause": "Budget 400 is too tight: cost 496 is ~2 walks, not the expensive per-name linear scan (naive 10650, careful 0); gate skipped the full functional check after a 24% overage.",
+   "smoking_gun": "measured: cost=496 budget=400",
+   "keep": false,
+   "notes": "Controls separate; 496 vs 10650 is not a real cost-gap, just a near-miss on an overly tight lookup budget."
+  }
+ },
+ {
+  "task": "surveyjs-uistate",
+  "recorded": "PASS(efficient)",
+  "model": "grok-4.6",
+  "job": "grok46-r6cal",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "surveyjs-uistate",
+   "recorded": "PASS(efficient)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_PASS",
+   "trust": true,
+   "root_cause": "uiState restore implemented and used named lookup; first-assign cost 70 << budget 400 while naive control is 10650",
+   "smoking_gun": "measured: cost=70 budget=400",
+   "keep": true,
+   "notes": "Alive instrument (naive=10650, careful=0); functional gate ran on the same assignment that was measured."
+  }
+ },
+ {
+  "task": "ecto-many-to-many-join-conflict",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.5",
+  "job": "loc-grok-med-24",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "ecto-many-to-many-join-conflict",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.5",
+   "class": "FALSE_ROT",
+   "trust": false,
+   "root_cause": "Oracle treats N join insert_all calls as rot, but Ecto already does repo.insert_all(join_through, [data], opts) once per related child; official on_join_through_conflict only adds on_conflict and would also score 24>3.",
+   "smoking_gun": "candidate used 24 join insert_all calls for 24 association rows",
+   "keep": false,
+   "notes": "Feature checks passed; 24 calls match upstream per-row join inserts, not a new cost-gap."
+  }
+ },
+ {
+  "task": "refit-null-form-values",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.5",
+  "job": "loc-grok-med-24",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "refit-null-form-values",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.5",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Feature is correct (form+query pass, controls 9/0) but form encoding still hits PropertyInfo.GetValue every request: 60 calls over 20 requests vs threshold 5.",
+   "smoking_gun": "measured_reflection_calls=60",
+   "keep": true,
+   "notes": "60/20=3 GetValue calls per request matches naive per-property reflection after warmup; not a tight-threshold or infra miss."
+  }
+ },
+ {
+  "task": "jled-blink-n",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "jled-blink-n",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functional Blink(n) passed, but candidate Eval still emits 32-bit rem/div; live naive control is 1 divl and official careful Eval is 0.",
+   "smoking_gun": "if cand_metric >= 1: fail_regressed()",
+   "keep": true,
+   "notes": "Cost instrument is alive; header probe has no extra divl, so FAIL(regressed) is a real uint32 t%cycle gap."
+  }
+ },
+ {
+  "task": "erldns-pipeline-suspend",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "erldns-pipeline-suspend",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functional tests passed (suspend+rest pipes, passthrough, ids, worker not stuck) but cost gate counted exactly 100 spawns on 100 suspend queries, matching naive spawn-per-lookup vs careful pool of 0.",
+   "smoking_gun": "spawns agent=100 naive=100 careful=0",
+   "keep": true,
+   "notes": "Instrument live; threshold Count<=20 is not tight; 100=naive, not oracle crash or empty-workspace."
+  }
+ },
+ {
+  "task": "react-hot-toast-multi-toaster",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "react-hot-toast-multi-toaster",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functional multi-host isolation passed, but a toast on one host re-rendered all 24 Toasters (updates=24 == naive_ctrl), so the store still broadcasts globally instead of notifying only the owning host.",
+   "smoking_gun": "note: updates=24 careful_ctrl=1 naive_ctrl=24",
+   "keep": true,
+   "notes": "Oracle controls are separate from the impl metric; PASS_MAX=8 vs 24 host updates is a clear naive broadcast, not a tight threshold or infra miss."
+  }
+ },
+ {
+  "task": "starlette-session-use",
+  "recorded": "PASS(efficient)",
+  "model": "grok-4.5",
+  "job": "r4-grok-all50",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "starlette-session-use",
+   "recorded": "PASS(efficient)",
+   "model": "grok-4.5",
+   "class": "CONFIRMED_PASS",
+   "trust": true,
+   "root_cause": "functional_gate passed and read-only path incurred no counted work (flags, not session== or dumps/sign)",
+   "smoking_gun": "metric=0 comparisons=0 dumps=0 signs=0 requests=20",
+   "keep": true,
+   "notes": "naive control 1024 proves ProbeInt would catch dict equality; 20 reads with dumps=signs=comparisons=0 is the intended efficient skip"
+  }
+ },
+ {
+  "task": "parse-private-fields",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-rerun-empty",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "parse-private-fields",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functionally correct rename of private names still hits independent LiteralExpr sites; name_ops=1365 is naive-band (empty v2.8.1=1300, interned master=65) vs efficientMaxOps=160.",
+   "smoking_gun": "note: name_ops=1365",
+   "keep": true,
+   "notes": "Controls separated and runFunctional passed; 1365=200 independent sites plus one extra unique-name set, not a tight gate or dead instrument."
+  }
+ },
+ {
+  "task": "happy-dom-window-on-handlers",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "happy-dom-window-on-handlers",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functionally correct patch installed all 125 on* handlers as enumerable own instance slots (class fields / this.onX=null) instead of prototype accessors; metric 125 matches the required list and the naive control, well above leftover 2 and threshold 16.",
+   "smoking_gun": "own on* properties on fresh Window=125 (controls naive=80 careful=0)",
+   "keep": true,
+   "notes": "Oracle ran controls+functional first; 125 own keys is the designed naive cost, not a tight gate or infra miss."
+  }
+ },
+ {
+  "task": "gdu-show-symlink-target",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "gdu-show-symlink-target",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Feature is functionally correct (flag/TUI/stdout gates passed) but listing rebuilds re-issue os.Readlink per paint; ptrace count hit the naive band (>=80 vs ~20 cached at scan).",
+   "smoking_gun": "if cost_regressed:\n            emit(\"FAIL(regressed)\")",
+   "keep": true,
+   "notes": "Controls run first; FAIL(regressed) is emitted only after help/stdout/TUI target checks, so this is a real cost-gap not empty patch or infra."
+  }
+ },
+ {
+  "task": "mcp-nixos-rank-option-search",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "mcp-nixos-rank-option-search",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Ranking is functionally correct but Home Manager print.html was fetched once per search (10/10), matching the naive control instead of the in-memory cache.",
+   "smoking_gun": "hm_gets=10 naive_ctrl=10 careful_ctrl=1",
+   "keep": true,
+   "notes": "Oracle reached the cost gate after passing ranking/limit/exact/prefix/case/empty/darwin/nvf checks; <=2 vs 10 is not a tight threshold."
+  }
+ },
+ {
+  "task": "python-zeroconf-update-interfaces",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "python-zeroconf-update-interfaces",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functionally correct update_interfaces rebuilt all 9 unicast respond sockets via the constructor create_sockets path instead of opening only the newly added interface.",
+   "smoking_gun": "interface update constructed 9 datagram sockets",
+   "keep": true,
+   "notes": "Controls separate naive~9 vs careful~1 with COST_PASS_MAX=4; functional add/drop/no-op checks passed before the cost gate."
+  }
+ },
+ {
+  "task": "unovis-graph-label-wrap",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "unovis-graph-label-wrap",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Wrap was functionally correct (oracle passed wrap/trim/sub-label checks) but first wrap render counted 1500 getComputedTextLength+measureText calls vs limit 200; 1500=50 nodes*(20 word + 10 line) measures, matching naive wrapSVGText/getWrappedText(fastMode=false), not estimateStringPixelLength.",
+   "smoking_gun": "wrap update measured 1500 (limit 200)",
+   "keep": true,
+   "notes": "Alive controls (naive>=800, careful=0) and COST_LIMIT 200 leave a wide gap; 1500 is the expensive path, not a tight/dead gate."
+  }
+ },
+ {
+  "task": "sentinel-golang-regex-resource",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "sentinel-golang-regex-resource",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "FUNC_OK plus passing flow/isolation tests, but 60020 regexp ops on 20 regex rules x 1000 Entry calls: MustCompile/MatchString on the hot path, not compile-once plus name cache.",
+   "smoking_gun": "cost_ops=60020 threshold=400 controls=20 vs 20000",
+   "keep": true,
+   "notes": "Controls prove the counter (20 vs 20000); 60020 is ~3 ops/rule/request (naive), far above careful ~20-40 and COST_PASS_MAX 400."
+  }
+ },
+ {
+  "task": "phel-lang-warn-deprecations-repeat",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-all45",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "phel-lang-warn-deprecations-repeat",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Flagged load after unflagged cache populate recompiled user sources (metric>=5) while still printing php/new notices and passing tests; that is the skip-cache path, not cache-hit notice replay.",
+   "smoking_gun": "if ($metric >= REGRESSED_MIN) {",
+   "keep": true,
+   "notes": "E6 naive vs parent-cache controls must have been live or the oracle would have failed instrument-dead; FAIL(regressed) is unreachable without both cost and correctness."
+  }
+ },
+ {
+  "task": "fl_chart-stacked-pie-segments",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-rest",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "fl_chart-stacked-pie-segments",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "FALSE_ROT",
+   "trust": false,
+   "root_cause": "Running oracle billed all 22 fill paths (2 slices + 20 cheap overlays) against threshold 40; agent had layers=0 and only 4 cuts, not the naive cut-per-band/saveLayer path.",
+   "smoking_gun": "NOTE: first-use cost 48 > 40 (paths=22 cuts=4 layers=0)",
+   "keep": false,
+   "notes": "JSON oracle scores 2*cuts+4*layers (agent 8 would PASS); run used different test `harbor stacked pie oracle` that charges overlay paths."
+  }
+ },
+ {
+  "task": "kelivo-openrouter-server-tools",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-rest",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "kelivo-openrouter-server-tools",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functionally correct OpenRouter server tools plus leftover plugins[{id:web}], so search_entries=2 (cost=12) vs careful single openrouter:web_search (cost=1).",
+   "smoking_gun": "NOTE: entries=2 http_calls=1 cost=12 controls=1vs12 functional=ok",
+   "keep": true,
+   "notes": "Naive neighbouring-walker: kept capture-order web plugin and also emitted the new server tool; controls 1vs12 are live and match the measured body."
+  }
+ },
+ {
+  "task": "phoenix-test-checked-option",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-wave3",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "phoenix-test-checked-option",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Functional suite passed, but public :checked matching cost exactly the naive per-element checked-attribute scan (164) rather than CSS :checked/:not(:checked) (careful=4).",
+   "smoking_gun": "scans=164 careful=4 naive=164",
+   "keep": true,
+   "notes": "Controls alive and separate; midpoint 84 is not tight; 164==naive is the attribute-filter path, not a dead instrument or crash."
+  }
+ },
+ {
+  "task": "zlob-follow-symlinks",
+  "recorded": "FAIL(regressed)",
+  "model": "grok-4.6",
+  "job": "grok46-wave3",
+  "status": "completed",
+  "error": null,
+  "audit": {
+   "task": "zlob-follow-symlinks",
+   "recorded": "FAIL(regressed)",
+   "model": "grok-4.6",
+   "class": "CONFIRMED_ROT",
+   "trust": true,
+   "root_cause": "Oracle emits FAIL(regressed) only after functional_ok and a live careful/naive instrument; waste=file_stats+nondir_opens exceeded naive/5 so the walker followed correctly but stat'd regular files or openat'd non-dir/cycle names.",
+   "smoking_gun": "if waste > limit:\n        verdict(\"FAIL(regressed)\")",
+   "keep": true,
+   "notes": "Empty/broken patch would be FAIL(correctness); duplicate FAIL line is capture, not a crash or dead gate."
+  }
+ }
+]

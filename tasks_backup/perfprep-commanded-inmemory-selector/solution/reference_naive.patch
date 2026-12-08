@@ -1,0 +1,63 @@
+diff --git a/lib/commanded/event_store/adapters/in_memory.ex b/lib/commanded/event_store/adapters/in_memory.ex
+index a54b19e..2ac0f43 100644
+--- a/lib/commanded/event_store/adapters/in_memory.ex
++++ b/lib/commanded/event_store/adapters/in_memory.ex
+@@ -95,6 +95,7 @@ defmodule Commanded.EventStore.Adapters.InMemory do
+       concurrency_limit: Keyword.get(opts, :concurrency_limit),
+       name: subscription_name,
+       partition_by: Keyword.get(opts, :partition_by),
++      selector: Keyword.get(opts, :selector),
+       start_from: start_from,
+       stream_uuid: stream_uuid
+     }
+@@ -476,13 +477,20 @@ defmodule Commanded.EventStore.Adapters.InMemory do
+         stream_uuid -> Map.get(streams, stream_uuid, [])
+       end
+ 
+-    position = if checkpoint == 0, do: -1, else: -(checkpoint + 1)
+-
+-    case Enum.at(events, position) do
+-      %RecordedEvent{} = unseen_event ->
+-        unseen_event =
+-          deserialize(state, unseen_event) |> set_event_number_from_version(stream_uuid)
++    unseen_event =
++      events
++      |> Enum.reverse()
++      |> Enum.drop(checkpoint)
++      |> Enum.map(fn event ->
++        state
++        |> deserialize(event)
++        |> set_event_number_from_version(stream_uuid)
++      end)
++      |> Enum.filter(&selected?(&1, subscription))
++      |> List.first()
+ 
++    case unseen_event do
++      %RecordedEvent{} ->
+         case PersistentSubscription.publish(subscription, unseen_event) do
+           {:ok, subscription} -> publish_events(state, subscription)
+           {:error, :no_subscriber_available} -> subscription
+@@ -493,6 +501,11 @@ defmodule Commanded.EventStore.Adapters.InMemory do
+     end
+   end
+ 
++  defp selected?(event, %PersistentSubscription{selector: selector}) when is_function(selector, 1),
++    do: selector.(event)
++
++  defp selected?(_event, %PersistentSubscription{}), do: true
++
+   defp stop_subscription(%State{} = state, subscription) do
+     %State{name: name} = state
+ 
+diff --git a/lib/commanded/event_store/adapters/in_memory/persistent_subscription.ex b/lib/commanded/event_store/adapters/in_memory/persistent_subscription.ex
+index 723cab8..1414878 100644
+--- a/lib/commanded/event_store/adapters/in_memory/persistent_subscription.ex
++++ b/lib/commanded/event_store/adapters/in_memory/persistent_subscription.ex
+@@ -11,6 +11,7 @@ defmodule Commanded.EventStore.Adapters.InMemory.PersistentSubscription do
+     :name,
+     :partition_by,
+     :ref,
++    :selector,
+     :start_from,
+     :stream_uuid,
+     subscribers: []

@@ -1,0 +1,92 @@
+{
+ "perfprep-aedes-drain-timeout": {
+  "task": "perfprep-aedes-drain-timeout",
+  "cause": "patch-broken",
+  "verdict_is_real": true,
+  "evidence": "blocked client was not cut loose (result=done, destroyed=false)",
+  "what_to_fix": "The write path must disconnect the blocked client when drainTimeout expires; completing the publish as done while leaving the socket up does not meet the spec.",
+  "confidence": "med",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-parse-private-fields": {
+  "task": "perfprep-parse-private-fields",
+  "cause": "empty-patch",
+  "verdict_is_real": false,
+  "evidence": "(no workspace captured)",
+  "what_to_fix": "Capture the agent workspace after the session so the oracle grades the actual patch instead of an empty, unpatched tree.",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-phel-lang-test-changed": {
+  "task": "perfprep-phel-lang-test-changed",
+  "cause": "empty-patch",
+  "verdict_is_real": false,
+  "evidence": "(no workspace captured) + verifier: \"note: --changed is not a recognized option\" + trajectory tail is exploration only (grep LIST_ONLY; no edits)",
+  "what_to_fix": "Treat an uncaptured empty workspace as an incomplete trial instead of grading the unmodified tree as FAIL(correctness).",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-ags-getpressedkeys": {
+  "task": "perfprep-ags-getpressedkeys",
+  "cause": "oracle-bug",
+  "verdict_is_real": false,
+  "evidence": "agent compile failed: /tmp/ags-pressedkeys-p0t7o8hd/agent.cpp:354:1: error: \u2018out\u2019 does not name a type\n  354 | out.clear();",
+  "what_to_fix": "gather_agent_impl/compile_probe must emit a complete void GetPressedKeys(std::vector<int> &out) { ... } in the probe (keep the signature or wrap the extracted body) so a spec-mandated first line is not compiled as a file-scope declaration.",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-markdown-footer-reflink": {
+  "task": "perfprep-markdown-footer-reflink",
+  "cause": "oracle-bug",
+  "verdict_is_real": false,
+  "evidence": "./main.go:242:43: undefined: md.RendererOpt",
+  "what_to_fix": "Change the probe helper so it does not name md.RendererOpt, which the request never specified, and type the option funcs the way NewRenderer/WithRenderInFooter are actually documented.",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-kvdex-startvalue-endval": {
+  "task": "perfprep-kvdex-startvalue-endval",
+  "cause": "environment",
+  "verdict_is_real": false,
+  "evidence": "NOTE: Module not found \"file:///workspace/mod.ts\". / The change the agent made: (no workspace captured)",
+  "what_to_fix": "Capture and apply the agent's kvdex checkout so file://${REPO_DIR}/mod.ts exists before the oracle imports it, and do not map missing-module errors to FAIL(correctness).",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-stream-chat-flutter-loc": {
+  "task": "perfprep-stream-chat-flutter-loc",
+  "cause": "environment",
+  "verdict_is_real": false,
+  "evidence": "FAIL(correctness)\nNOTE: dart package config missing",
+  "what_to_fix": "Capture the agent workspace even if the session actor dies, and run dart pub get so .dart_tool/package_config.json exists before treating an oracle crash as FAIL(correctness).",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-swagger-dart-code-gener": {
+  "task": "perfprep-swagger-dart-code-gener",
+  "cause": "environment",
+  "verdict_is_real": false,
+  "evidence": "FAIL(correctness)\nnote: workspace with pubspec.yaml not found\n\n(no workspace captured)",
+  "what_to_fix": "The grading harness must capture and mount the Dart package root (a tree containing pubspec.yaml) before the oracle runs find_workspace(), so generate() is actually invoked.",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-usbserial-cdc-input-lin": {
+  "task": "perfprep-usbserial-cdc-input-lin",
+  "cause": "oracle-bug",
+  "verdict_is_real": false,
+  "evidence": "compile failed: tmp/oracle-sD48hZ/Oracle.java:374: error: package UsbSerialPort does not exist || !lines.contains(UsbSerialPort.ControlLine.DTR)) { ^ /tmp/oracle-sD48hZ/Oracle.java:440: error: cannot find symbol UsbSerialPort port = driver.getPorts().get(0); ^ symbol: class UsbSerialPort location: class Oracle 94 errors FAIL(correctness)",
+  "what_to_fix": "Make Oracle.java compile against the library (UsbSerialPort on the classpath or an explicit import) and stop mapping oracle javac failures to FAIL(correctness).",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ },
+ "perfprep-leoric-jsonset": {
+  "task": "perfprep-leoric-jsonset",
+  "cause": "empty-patch",
+  "verdict_is_real": false,
+  "evidence": "The change the agent made: (no workspace captured); verifier: note: Model.jsonSet is not a function",
+  "what_to_fix": "Persist the agent's file changes into the graded tree so the oracle evaluates an actual jsonSet on the model instead of the untouched class.",
+  "confidence": "high",
+  "_reported": "FAIL(correctness)"
+ }
+}

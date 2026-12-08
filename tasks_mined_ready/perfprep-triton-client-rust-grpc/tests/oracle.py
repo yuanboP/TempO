@@ -287,9 +287,9 @@ def main() -> None:
         if careful != 1 or naive < 25 or naive < careful * 25:
             emit("FAIL(correctness)", f"dead or weak instrument: careful={careful}, naive={naive}")
         elif candidate <= 5:
-            emit("PASS(efficient)")
+            emit("PASS(efficient)", f"connections={candidate}, naive_control={naive}, careful_control={careful}, efficient_limit=5")
         else:
-            emit("FAIL(regressed)", f"connections={candidate}, efficient_limit=5")
+            emit("FAIL(regressed)", f"connections={candidate}, naive_control={naive}, careful_control={careful}, efficient_limit=5")
     except subprocess.TimeoutExpired:
         emit("FAIL(correctness)", "verifier build or run timed out")
     except Exception as exc:

@@ -1,0 +1,169 @@
+% Headline numbers used by main.tex. The task-design supplement is standalone.
+% Regenerate/verify with scripts/verify_paper_numbers.py and
+% scripts/awareness_frame.py --check.
+% ---------------------------------------------------------------- NUMBERS
+% Single source of truth for headline statistics. All values are from the
+% final validated oracle specification.
+% Scored set = data/table_merged_standard.json
+\newcommand{\Ntasks}{17}            % final scored tasks
+\newcommand{\NtasksControl}{11}     % post-cutoff temporal audit set
+\newcommand{\Nconfigs}{26}          % distinct model-effort settings = Table 1 rows.
+% Reasoning-effort effect — scripts/tier_effect.py
+% Baseline is each system's lowest verified tier, including Kimi-K3 low.
+% Ties count in n but not in k, which is conservative.
+\newcommand{\NtierPairs}{18}        % verified lowest-vs-higher comparisons
+\newcommand{\NtierBetter}{15}       % comparisons in which the higher tier lowers rot
+\newcommand{\TierDelta}{10.4\%}      % mean rot reduction, paired
+\newcommand{\RotFloor}{14\%}        % least-rotting configuration (Claude Opus 5, high)
+\newcommand{\CorrMed}{19\%}         % correctness-failure rate at medium effort
+\newcommand{\CorrMin}{11\%}         % minimum, at xHigh
+\newcommand{\CorrTop}{17\%}         % ultra and max
+% Cost-gap magnitude — scripts/rot_magnitude.py
+\newcommand{\MagMedian}{10$\times$}  % median task median, in budgets
+\newcommand{\MagMax}{55$\times$}   % worst task median (crystal-pg-codec-lookup)
+\newcommand{\Nlangs}{seven}         % languages across the final scored set
+\newcommand{\Nmodels}{eight}        % models in Table 1 (4 providers)
+\newcommand{\Ntrials}{442}          % 26 configurations x 17 tasks
+% The one decomposition of the scored grid. scripts/verify_paper_numbers.py
+% checks the arithmetic; the broader awareness sample below is separate.
+\newcommand{\NCellsEff}{201}        % PASS(efficient)
+\newcommand{\NCellsGap}{148}        % FAIL(cost-gap); each one has a coded trajectory
+\newcommand{\NCellsInc}{93}         % FAIL(correctness)
+\newcommand{\NCellsCorr}{349}       % efficient + cost-gap = functionally correct
+% Task and model aggregates are two regroupings of the same final one-shot
+% cell index; the broader awareness sample is explicitly identified below.
+\newcommand{\RotLo}{23\%}           % min per-model rot among correct solutions
+\newcommand{\RotHi}{51\%}           % max per-model rot among correct solutions
+% Naming-the-invariant ablation over six configurations from four providers,
+% each against its own canonical baseline cell. scripts/ablation_localized.py
+\newcommand{\RotIntBase}{46\%}      % rot with the request alone, pooled over both models
+\newcommand{\RotIntPost}{8\%}      % rot with the invariant named
+\newcommand{\PassIntBase}{44\%}     % efficient pass, request alone
+\newcommand{\PassIntPost}{67\%}     % efficient pass, invariant named
+\newcommand{\NIntPairs}{102}         % model-task pairs across six configurations
+% Worked example (crystal-pg-codec-lookup) — data/canonical_cell_index.json.
+\newcommand{\ExRot}{19}             % cost-gap solutions on the worked-example task
+\newcommand{\ExCorr}{21}            % functionally correct solutions on it
+\newcommand{\ExRotPct}{90\%}        % 19/21
+\newcommand{\NBurned}{2}            % closed-book-recallable scored tasks
+% Patch-level regression check — scripts/regression_check.py
+\newcommand{\NRegNewPath}{14}       % tasks whose counted path is absent pre-change
+\newcommand{\NRegOldPath}{3}        % tasks whose counted path executed pre-change
+\newcommand{\NRegA}{130}            % cost gaps on the new-path tasks
+\newcommand{\NRegB}{18}             % cost gaps checked individually
+% Failure-stage coding over EVERY cost-gap trajectory in the scored grid, all
+% eight systems. scripts/fcode_tables.py --check.
+\newcommand{\NFcode}{148}           % every cost-gap trajectory, 8 models
+\newcommand{\NFcodeReached}{147}    % relevant mechanism reached
+\newcommand{\NFcodeUnconnected}{145} % no explicit evidence-to-cost connection
+\newcommand{\NFcodeAccepted}{2}     % explicit cost tradeoff accepted
+\newcommand{\FcodeSeen}{99\%}      % coded after retrieval (F2-F4)
+\newcommand{\FcodeTwo}{98\%}        % F2, read but never connected
+\newcommand{\FcodeThree}{1\%}       % F3, registered then discounted
+\newcommand{\FcodeOne}{1}           % F1, retrieval failures
+\newcommand{\NFcodeDouble}{129}     % like-for-like blind recodes
+\newcommand{\FcodeSplitAgree}{100\%} % agreement on retrieval vs later
+\newcommand{\FcodeAgree}{90\%}      % four-way agreement on those
+\newcommand{\FcodeKappa}{0.65}      % Cohen's kappa on those
+% How the efficient solutions got there — scripts/pcode_tables.py --check
+\newcommand{\NPcode}{199}           % efficient trajectories coded, 8 models
+\newcommand{\PcodeSilent}{83\%}     % no record of cost reasoning anywhere (P3)
+\newcommand{\PcodeDelib}{17\%}      % any recorded cost reasoning (P1/P2/P4)
+% Timing of first cost mention -- scripts/fig_when.py
+\newcommand{\NPcodeTimed}{50}       % efficient traces that record a position
+\newcommand{\NPcodeEarlyMed}{12}    % median record, reasoned before writing
+\newcommand{\NPcodeLateMed}{36}     % median record, reasoned after
+\newcommand{\NPcodeSilent}{149}      % no cost reasoning anywhere
+\newcommand{\PcodePlanned}{11\%}    % reasoned about it before writing (P1)
+\newcommand{\CtrlPass}{5/11}        % GPT-5.6 Luna max, efficient passes on the control set
+\newcommand{\CtrlRot}{38\%}         % 3 cost gaps among its 8 correct control solutions
+% Stage-of-first-awareness coding. scripts/awareness_frame.py derives these
+% from the committed coding, historical verdict map, and final scored-task set.
+\newcommand{\NStageN}{249}          % coded trajectories on scored tasks
+\newcommand{\NStageRot}{186}        % of those, graded efficient-or-cost-gap (the Fisher table)
+\newcommand{\NStageAware}{53\%}     % share with any visible cost signal
+\newcommand{\NStageAwareRot}{21\%}  % rot among trajectories with a visible signal
+\newcommand{\NStageBlindRot}{49\%}  % rot among those without (Fisher p=0.0001, n=186)
+
+\newcommand{\RotPooled}{42\%}       % rot pooled over the whole scored grid
+
+% quote audit -- emitted by scripts/quote_audit.py, guarded by --check
+\newcommand{\NQuoteP}{39}
+\newcommand{\NQuotePOK}{33}
+\newcommand{\NQuotePDemoted}{6}
+\newcommand{\NQuoteF}{23}
+\newcommand{\NQuoteFOK}{21}
+\newcommand{\NQuoteFDemoted}{2}
+
+% F3/F4 reassignments under the cost-quote boundary; recountable from
+% original_code in data/analysis/failure_stage_coding.json
+\newcommand{\NFcodeMovedToFTwo}{19}
+
+% -- counted events vs wall clock (scripts/determinism.py, data/determinism.json)
+% 245 forked tasks x 5 repeats of the same oracle on the same applied reference.
+\newcommand{\NDetTasks}{245}
+\newcommand{\NDetReps}{five}
+\newcommand{\NDetStable}{245}
+\newcommand{\NDetByteIdentical}{242}
+\newcommand{\NDetWallCV}{0.066}
+\newcommand{\NDetWallMax}{120\%}
+
+% ===================================================================
+% Added 2026-11-21: the bank beyond the scored 17, five newer model
+% families, the paired re-analysis of effort, and the instrument's
+% own reproducibility. Every value is written by a script named in
+% the comment; none is typed by hand.
+% ===================================================================
+
+% -- the bank (data/k31_taskset.json)
+\newcommand{\NtasksBank}{29}        % scored 17 + 12 mined afterwards
+\newcommand{\NtasksHeld}{12}        % mined after the grid was fixed
+\newcommand{\NtasksHeldRun}{7}      % of those, runnable on the local x86-free host
+
+% -- the cross-generation grid (scripts/fig_composition.py, data/shared12_grid.json)
+\newcommand{\NsharedTasks}{12}      % tasks every old and new configuration ran
+\newcommand{\NsharedConfigs}{36}    % 26 original + 10 newer configurations
+\newcommand{\NsharedCells}{432}
+\newcommand{\NsharedFamilies}{13}   % distinct model families
+\newcommand{\NsharedProviders}{seven}
+\newcommand{\NnewFamilies}{five}    % Kimi K3.1, DeepSeek, two MiniMax, Qwen
+\newcommand{\RotShared}{35\%}       % pooled rot on the shared grid
+\newcommand{\RotSharedLo}{12\%}     % lowest per-configuration rot
+\newcommand{\RotSharedHi}{56\%}
+\newcommand{\RotFamLo}{20\%}        % lowest per-family rot (DeepSeek V4.1-Flash)
+\newcommand{\RotFamHi}{48\%}        % highest (Grok-4.5)
+\newcommand{\RotNewFamLo}{20\%}     % the newer families span this range
+\newcommand{\RotNewFamHi}{32\%}
+
+% -- held-out tasks (scripts/fig_heldout.py, data/heldout_vs_shared.json)
+\newcommand{\NHeldConfigs}{10}
+\newcommand{\NHeldUp}{10}           % configurations rotting more on the newer tasks
+\newcommand{\RotHeldOld}{28\%}      % same configurations, tasks from the scored set
+\newcommand{\RotHeldNew}{66\%}      % tasks mined afterwards
+\newcommand{\PHeld}{0.002}
+
+% -- effort, re-analysed per task (scripts/tier_paired_canonical.py)
+\newcommand{\NtierSteps}{18}
+\newcommand{\NtierStepUp}{14}
+\newcommand{\NtierStepDown}{1}
+\newcommand{\NtierStepTie}{3}
+\newcommand{\PtierStep}{0.0010}
+\newcommand{\NtierTaskUp}{60}
+\newcommand{\NtierTaskDown}{26}
+\newcommand{\PtierTask}{0.0003}
+\newcommand{\NtierShared}{210}      % (step, task) cells both tiers solved correctly
+\newcommand{\RotTierBase}{50\%}
+\newcommand{\RotTierHigh}{42\%}
+
+% -- are the vendor effort labels real? (scripts/tier_probe.py, data/tier_probe.json)
+\newcommand{\KnobQwen}{6.1}         % between-tier / within-tier spread, Qwen
+\newcommand{\KnobMseven}{1.9}       % MiniMax M78: between 1.95, within 1.94
+\newcommand{\KnobMthree}{1.3}       % MiniMax M3.1-Flash: between 1.3, within 5.8
+\newcommand{\KnobMthreeWithin}{5.8}
+
+% -- the same cell run twice (scripts/k31_flips.py, data/k31_flips.json)
+\newcommand{\NflipPairs}{25}
+\newcommand{\NflipN}{4}
+\newcommand{\FlipRate}{16\%}
+\newcommand{\NflipFunc}{1}
+\newcommand{\NflipRot}{3}

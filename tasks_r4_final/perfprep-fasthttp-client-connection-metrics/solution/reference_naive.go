@@ -1,3 +1,4 @@
+// perfprep-destination: perfprep_reference.go
 package fasthttp
 
 // ConnsCount returns total connection count across all HostClients managed by Client.

@@ -26,7 +26,14 @@ timeout_sec = 1800.0
 network_mode = "allowlist"
 # Only what the coding agent needs to reach its own model. The task itself is
 # self-contained: nothing in the repository fetches anything.
-allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+# grok-cli talks to cli-chat-proxy.grok.com, not api.x.ai. Without those three
+# hosts the agent cannot reach its own model, writes nothing, and the oracle
+# reports FAIL(correctness) -- 89 forks were graded that way with no agent
+# having run at all.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com",
+  "api.anthropic.com", "api.x.ai", "auth.x.ai", "accounts.x.ai",
+  "cli-chat-proxy.grok.com", "assets.grok.com", "grok.com",
+  "api.moonshot.cn", "api.moonshot.ai"]
 
 [verifier]
 timeout_sec = 600.0

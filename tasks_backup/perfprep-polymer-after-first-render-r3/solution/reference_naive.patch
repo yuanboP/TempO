@@ -1,0 +1,19 @@
+--- a/src/lib/render-status.html
++++ b/src/lib/render-status.html
+@@ -47,6 +47,16 @@
+       requestAnimationFrame(function() {
+         Polymer.RenderStatus._makeReady();
+       });
++    },
++
++    afterFirstRender: function(element, fn, args) {
++      this.whenReady(function() {
++        requestAnimationFrame(function() {
++          requestAnimationFrame(function() {
++            fn.apply(element, args || Polymer.nar);
++          });
++        });
++      });
+     }
+   };
+ 

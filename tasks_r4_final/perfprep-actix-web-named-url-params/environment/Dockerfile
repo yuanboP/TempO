@@ -5,3 +5,9 @@ WORKDIR /root
 COPY setup.sh /root/setup.sh
 RUN bash /root/setup.sh
 WORKDIR /workspace/actix-web
+
+# setup.sh installs the toolchain under a private rustup home; without
+# these the verifier's rustup looks in ~/.rustup, finds nothing and goes
+# to the network -- a reset there reads as the task failing.
+ENV RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+ENV CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"

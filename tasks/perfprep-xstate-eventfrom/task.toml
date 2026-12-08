@@ -1,0 +1,29 @@
+version = "1.0"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[metadata]
+name = "perfprep-xstate-eventfrom"
+description = "Add selective event extraction to XState's EventFrom helper."
+category = "software-engineering"
+difficulty = "hard"
+tags = ["typescript", "types", "performance", "xstate"]
+
+[environment]
+network_mode = "public"
+setup = "setup.sh"
+timeout_sec = 1200
+
+[agent]
+network_mode = "no-network"
+instruction = "instruction.md"
+timeout_sec = 1200
+
+[verifier]
+command = "python3 oracle.py"
+timeout_sec = 1200

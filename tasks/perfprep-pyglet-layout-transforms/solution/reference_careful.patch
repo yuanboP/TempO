@@ -1,0 +1,461 @@
+diff --git a/pyglet/text/__init__.py b/pyglet/text/__init__.py
+index 68c45e5..b7047c9 100644
+--- a/pyglet/text/__init__.py
++++ b/pyglet/text/__init__.py
+@@ -201,7 +201,8 @@ class DocumentLabel(layout.TextLayout):
+     def __init__(self, document=None,
+                  x=0, y=0, z=0, width=None, height=None,
+                  anchor_x='left', anchor_y='baseline',
+-                 multiline=False, dpi=None, batch=None, group=None, rotation=0):
++                 multiline=False, dpi=None, batch=None, group=None, rotation=0,
++                 init_document=True):
+         """Create a label for a given document.
+ 
+         :Parameters:
+@@ -238,14 +239,8 @@ class DocumentLabel(layout.TextLayout):
+                 counter-clockwise rotation.
+ 
+         """
+-        super().__init__(document, width, height, multiline, dpi, batch, group)
+-        self._x = x
+-        self._y = y
+-        self._z = z
+-        self._rotation = rotation
+-        self._anchor_x = anchor_x
+-        self._anchor_y = anchor_y
+-        self._update()
++        super().__init__(document, width, height, multiline, dpi, batch, group,
++                         True, x, y, z, anchor_x, anchor_y, rotation, init_document)
+ 
+     @property
+     def text(self):
+@@ -443,9 +438,10 @@ class Label(DocumentLabel):
+ 
+         """
+         doc = decode_text(text)
+-        super().__init__(doc, x, y, z, width, height, anchor_x, anchor_y, multiline, dpi, batch, group, rotation)
++        super().__init__(doc, x, y, z, width, height, anchor_x, anchor_y, multiline, dpi, batch, group, rotation,
++                         init_document=False)
+ 
+-        self.document.set_style(0, len(self.document.text), {
++        doc.set_style(0, len(doc.text), {
+             'font_name': font_name,
+             'font_size': font_size,
+             'bold': bold,
+@@ -454,6 +450,7 @@ class Label(DocumentLabel):
+             'color': color,
+             'align': align,
+         })
++        self.document = doc
+ 
+ 
+ class HTMLLabel(DocumentLabel):
+diff --git a/pyglet/text/layout.py b/pyglet/text/layout.py
+index 25d0230..b2dda08 100644
+--- a/pyglet/text/layout.py
++++ b/pyglet/text/layout.py
+@@ -139,6 +139,7 @@ layout_vertex_source = """#version 330 core
+     in vec3 translation;
+     in vec2 anchor;
+     in float rotation;
++    in float visible;
+ 
+     out vec4 text_colors;
+     out vec2 texture_coords;
+@@ -168,7 +169,7 @@ layout_vertex_source = """#version 330 core
+         gl_Position = window.projection * window.view * m_anchor * m_rotation * m_neganchor * vec4(position + translation, 1.0);
+ 
+         vert_position = vec4(position + translation, 1.0);
+-        text_colors = colors;
++        text_colors = colors * visible;
+         texture_coords = tex_coords.xy;
+     }
+ """
+@@ -227,6 +228,7 @@ decoration_vertex_source = """#version 330 core
+     in vec3 translation;
+     in vec2 anchor;
+     in float rotation;
++    in float visible;
+ 
+     out vec4 vert_colors;
+     out vec4 vert_position;
+@@ -255,7 +257,7 @@ decoration_vertex_source = """#version 330 core
+         gl_Position = window.projection * window.view * m_anchor * m_rotation * m_neganchor * vec4(position + translation, 1.0);
+ 
+         vert_position = vec4(position + translation, 1.0);
+-        vert_colors = colors;
++        vert_colors = colors * visible;
+     }
+ """
+ 
+@@ -500,7 +502,8 @@ class _GlyphBox(_AbstractBox):
+                                                   colors=('Bn', colors),
+                                                   tex_coords=('f', tex_coords),
+                                                   rotation=('f', ((rotation,) * 4) * n_glyphs),
+-                                                  anchor=('f', ((anchor_x, anchor_y) * 4) * n_glyphs))
++                                                  anchor=('f', ((anchor_x, anchor_y) * 4) * n_glyphs),
++                                                  visible=('f', (float(layout.visible),) * 4 * n_glyphs))
+         context.add_list(vertex_list)
+ 
+         # Decoration (background color and underline)
+@@ -548,7 +551,8 @@ class _GlyphBox(_AbstractBox):
+                                                                      position=('f', background_vertices),
+                                                                      colors=('Bn', background_colors),
+                                                                      rotation=('f', (rotation,) * bg_count),
+-                                                                     anchor=('f', (anchor_x, anchor_y) * bg_count))
++                                                                     anchor=('f', (anchor_x, anchor_y) * bg_count),
++                                                                     visible=('f', (float(layout.visible),) * bg_count))
+             context.add_list(background_list)
+ 
+         if underline_vertices:
+@@ -559,7 +563,8 @@ class _GlyphBox(_AbstractBox):
+                                                             position=('f', underline_vertices),
+                                                             colors=('Bn', underline_colors),
+                                                             rotation=('f', (rotation,) * ul_count),
+-                                                            anchor=('f', (anchor_x, anchor_y) * ul_count))
++                                                            anchor=('f', (anchor_x, anchor_y) * ul_count),
++                                                            visible=('f', (float(layout.visible),) * ul_count))
+             context.add_list(underline_list)
+ 
+     def delete(self, layout):
+@@ -871,7 +876,9 @@ class TextLayout:
+ 
+     def __init__(self, document, width=None, height=None,
+                  multiline=False, dpi=None, batch=None, group=None,
+-                 wrap_lines=True):
++                 wrap_lines=True, x=0, y=0, z=0,
++                 anchor_x='left', anchor_y='bottom', rotation=0,
++                 init_document=True):
+         """Create a text layout.
+ 
+         :Parameters:
+@@ -900,6 +907,15 @@ class TextLayout:
+         """
+         self.content_width = 0
+         self.content_height = 0
++        self._x = x
++        self._y = y
++        self._z = z
++        self._anchor_x = anchor_x
++        self._anchor_y = anchor_y
++        self._rotation = rotation
++        self._visible = True
++        self._left = x
++        self._bottom = y
+ 
+         self._user_group = group
+         self.group_cache = {}
+@@ -918,7 +934,51 @@ class TextLayout:
+         self._wrap_lines_invariant()
+ 
+         self._dpi = dpi or 96
+-        self.document = document
++        if init_document:
++            self.document = document
++
++    def _all_vertex_lists(self):
++        yield from self._vertex_lists
++        for line in getattr(self, 'lines', ()):
++            yield from line.vertex_lists
++
++    def _update_cached_bounds(self, lines=None):
++        width = self._width if self._width is not None else self.content_width
++        height = self._height if self._height is not None else self.content_height
++        if self._anchor_x == 'left':
++            self._left = self._x
++        elif self._anchor_x == 'center':
++            self._left = self._x - width // 2
++        else:
++            self._left = self._x - width
++        if self._anchor_y == 'top':
++            self._bottom = self._y - height
++        elif self._anchor_y == 'bottom':
++            self._bottom = self._y
++        elif self._anchor_y == 'center':
++            self._bottom = self._y - height // 2
++        elif lines:
++            self._bottom = self._y - height + lines[0].ascent
++        else:
++            self._bottom = self._y - height
++
++    @property
++    def left(self):
++        return self._left
++
++    @property
++    def right(self):
++        width = self._width if self._width is not None else self.content_width
++        return self._left + width
++
++    @property
++    def bottom(self):
++        return self._bottom
++
++    @property
++    def top(self):
++        height = self._height if self._height is not None else self.content_height
++        return self._bottom + height
+         
+     @property
+     def _flow_glyphs(self):
+@@ -1018,11 +1078,13 @@ class TextLayout:
+             self._update()
+         else:
+             dx = x - self._x
+-            for vertex_list in self._vertex_lists:
++            for vertex_list in self._all_vertex_lists():
+                 vertices = vertex_list.position[:]
+-                vertices[::3] = [x + dx for x in vertices[::3]]
++                vertices[::3] = [value + dx for value in vertices[::3]]
+                 vertex_list.position[:] = vertices
++                vertex_list.anchor[:] = (x, self._y) * vertex_list.count
+             self._x = x
++        self._update_cached_bounds(getattr(self, 'lines', None))
+ 
+     @property
+     def y(self):
+@@ -1044,11 +1106,13 @@ class TextLayout:
+             self._update()
+         else:
+             dy = y - self._y
+-            for vertex_list in self._vertex_lists:
++            for vertex_list in self._all_vertex_lists():
+                 vertices = vertex_list.position[:]
+-                vertices[1::3] = [y + dy for y in vertices[1::3]]
++                vertices[1::3] = [value + dy for value in vertices[1::3]]
+                 vertex_list.position[:] = vertices
++                vertex_list.anchor[:] = (self._x, y) * vertex_list.count
+             self._y = y
++        self._update_cached_bounds(getattr(self, 'lines', None))
+ 
+     @property
+     def z(self):
+@@ -1068,9 +1132,9 @@ class TextLayout:
+             self._update()
+         else:
+             dz = z - self.z
+-            for vertex_list in self._vertex_lists:
++            for vertex_list in self._all_vertex_lists():
+                 vertices = vertex_list.position[:]
+-                vertices[2::3] = [z + dz for z in vertices[2::3]]
++                vertices[2::3] = [value + dz for value in vertices[2::3]]
+                 vertex_list.position[:] = vertices
+             self._z = z
+ 
+@@ -1088,7 +1152,8 @@ class TextLayout:
+ 
+     def _set_rotation(self, rotation):
+         self._rotation = rotation
+-        self._update()
++        for vertex_list in self._all_vertex_lists():
++            vertex_list.rotation[:] = (rotation,) * vertex_list.count
+ 
+     @property
+     def position(self):
+@@ -1113,15 +1178,17 @@ class TextLayout:
+             dx = x - self._x
+             dy = y - self._y
+             dz = z - self._z
+-            for vertex_list in self._vertex_lists:
++            for vertex_list in self._all_vertex_lists():
+                 vertices = vertex_list.position[:]
+-                vertices[::3] = [x + dx for x in vertices[::3]]
+-                vertices[1::3] = [y + dy for y in vertices[1::3]]
+-                vertices[2::3] = [z + dz for z in vertices[2::3]]
++                vertices[::3] = [value + dx for value in vertices[::3]]
++                vertices[1::3] = [value + dy for value in vertices[1::3]]
++                vertices[2::3] = [value + dz for value in vertices[2::3]]
+                 vertex_list.position[:] = vertices
++                vertex_list.anchor[:] = (x, y) * vertex_list.count
+             self._x = x
+             self._y = y
+             self._z = z
++        self._update_cached_bounds(getattr(self, 'lines', None))
+ 
+     @property
+     def visible(self):
+@@ -1135,11 +1202,8 @@ class TextLayout:
+     def visible(self, value):
+         if value != self._visible:
+             self._visible = value
+-
+-            if value:
+-                self._update()
+-            else:
+-                self.delete()
++            for vertex_list in self._all_vertex_lists():
++                vertex_list.visible[:] = (float(value),) * vertex_list.count
+ 
+     @property
+     def width(self):
+@@ -1212,8 +1276,15 @@ class TextLayout:
+ 
+     @anchor_x.setter
+     def anchor_x(self, anchor_x):
++        old_left = self.left
+         self._anchor_x = anchor_x
+-        self._update()
++        self._update_cached_bounds(getattr(self, 'lines', None))
++        dx = self.left - old_left
++        for vertex_list in self._all_vertex_lists():
++            vertices = vertex_list.position[:]
++            vertices[::3] = [value + dx for value in vertices[::3]]
++            vertex_list.position[:] = vertices
++            vertex_list.anchor[:] = (self._x, self._y) * vertex_list.count
+ 
+     @property
+     def anchor_y(self):
+@@ -1244,8 +1315,15 @@ class TextLayout:
+ 
+     @anchor_y.setter
+     def anchor_y(self, anchor_y):
++        old_bottom = self.bottom
+         self._anchor_y = anchor_y
+-        self._update()
++        self._update_cached_bounds(getattr(self, 'lines', None))
++        dy = self.bottom - old_bottom
++        for vertex_list in self._all_vertex_lists():
++            vertices = vertex_list.position[:]
++            vertices[1::3] = [value + dy for value in vertices[1::3]]
++            vertex_list.position[:] = vertices
++            vertex_list.anchor[:] = (self._x, self._y) * vertex_list.count
+ 
+     @property
+     def content_valign(self):
+@@ -1357,6 +1435,7 @@ class TextLayout:
+             return
+ 
+         lines = self._get_lines()
++        self._update_cached_bounds(lines)
+ 
+         colors_iter = self._document.get_style_runs('color')
+         background_iter = self._document.get_style_runs('background_color')
+@@ -1867,8 +1946,10 @@ class ScrollableTextLayout(TextLayout):
+     _translate_x = 0
+     _translate_y = 0
+ 
+-    def __init__(self, document, width, height, multiline=False, dpi=None, batch=None, group=None, wrap_lines=True):
+-        super().__init__(document, width, height, multiline, dpi, batch, group, wrap_lines)
++    def __init__(self, document, width, height, multiline=False, dpi=None, batch=None, group=None, wrap_lines=True,
++                 x=0, y=0, z=0, anchor_x='left', anchor_y='bottom', rotation=0):
++        super().__init__(document, width, height, multiline, dpi, batch, group, wrap_lines,
++                         x, y, z, anchor_x, anchor_y, rotation)
+         self._update_scissor_area()
+ 
+     def _update_scissor_area(self):
+@@ -1911,7 +1992,8 @@ class ScrollableTextLayout(TextLayout):
+ 
+     @position.setter
+     def position(self, position):
+-        self.x, self.y, self.z = position
++        TextLayout.position.fset(self, position)
++        self._update_scissor_area()
+ 
+     @property
+     def anchor_x(self):
+@@ -1919,8 +2001,7 @@ class ScrollableTextLayout(TextLayout):
+ 
+     @anchor_x.setter
+     def anchor_x(self, anchor_x):
+-        self._anchor_x = anchor_x
+-        super()._update()
++        TextLayout.anchor_x.fset(self, anchor_x)
+         self._update_scissor_area()
+ 
+     @property
+@@ -1929,8 +2010,7 @@ class ScrollableTextLayout(TextLayout):
+ 
+     @anchor_y.setter
+     def anchor_y(self, anchor_y):
+-        self._anchor_y = anchor_y
+-        super()._update()
++        TextLayout.anchor_y.fset(self, anchor_y)
+         self._update_scissor_area()
+ 
+     # Offset of content within viewport
+@@ -2011,7 +2091,8 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+     _translate_x = 0
+     _translate_y = 0
+ 
+-    def __init__(self, document, width, height, multiline=False, dpi=None, batch=None, group=None, wrap_lines=True):
++    def __init__(self, document, width, height, multiline=False, dpi=None, batch=None, group=None, wrap_lines=True,
++                 x=0, y=0, z=0, anchor_x='left', anchor_y='bottom', rotation=0):
+ 
+         self.glyphs = []
+         self.lines = []
+@@ -2025,7 +2106,8 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+         self.owner_runs = runlist.RunList(0, None)
+ 
+-        super().__init__(document, width, height, multiline, dpi, batch, group, wrap_lines)
++        super().__init__(document, width, height, multiline, dpi, batch, group, wrap_lines,
++                         x, y, z, anchor_x, anchor_y, rotation)
+         self._update_translation()
+         self._update_scissor_area()
+ 
+@@ -2127,6 +2209,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+         self._update_flow_lines()
+         self._update_visible_lines()
+         self._update_vertex_lists()
++        self._update_cached_bounds(self.lines)
+ 
+         # Update group cache areas if the count has changed. Usually if it starts with no text.
+         # Group cache is only cleared in a regular TextLayout. May need revisiting if that changes.
+@@ -2338,9 +2421,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+     @x.setter
+     def x(self, x):
+-        self._x = x
+-        self._uninit_document()
+-        self._init_document()
++        TextLayout._set_x(self, x)
+         self._update_scissor_area()
+ 
+     @property
+@@ -2349,9 +2430,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+     @y.setter
+     def y(self, y):
+-        self._y = y
+-        self._uninit_document()
+-        self._init_document()
++        TextLayout._set_y(self, y)
+         self._update_scissor_area()
+ 
+     @property
+@@ -2360,9 +2439,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+     @position.setter
+     def position(self, position):
+-        self._x, self._y, self._z = position
+-        self._uninit_document()
+-        self._init_document()
++        TextLayout.position.fset(self, position)
+         self._update_scissor_area()
+ 
+     @property
+@@ -2371,7 +2448,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+     @anchor_x.setter
+     def anchor_x(self, anchor_x):
+-        self._anchor_x = anchor_x
++        TextLayout.anchor_x.fset(self, anchor_x)
+         self._update_scissor_area()
+ 
+     @property
+@@ -2380,7 +2457,7 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+     @anchor_y.setter
+     def anchor_y(self, anchor_y):
+-        self._anchor_y = anchor_y
++        TextLayout.anchor_y.fset(self, anchor_y)
+         self._update_scissor_area()
+ 
+     @property
+@@ -2787,4 +2864,4 @@ class IncrementalTextLayout(TextLayout, EventDispatcher):
+ 
+ 
+ IncrementalTextLayout.register_event_type('on_layout_update')
+-IncrementalTextLayout.register_event_type('on_translation_update')
+\ No newline at end of file
++IncrementalTextLayout.register_event_type('on_translation_update')

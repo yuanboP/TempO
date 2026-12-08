@@ -1,0 +1,186 @@
+--- base/lib/msal-common/src/telemetry/performance/PerformanceEvent.ts	2026-01-16 23:54:22.000000000 +0000
++++ src/lib/msal-common/src/telemetry/performance/PerformanceEvent.ts	2026-07-21 07:10:28.059650825 +0000
+@@ -678,6 +678,9 @@
+      */
+     success?: boolean | null;
+ 
++    /** Whether the authenticated account can reuse its existing SSO session. */
++    isSsoCapable?: boolean;
++
+     /**
+      * Add specific error code in case of failure
+      *
+--- base/lib/msal-browser/src/config/Configuration.ts	2026-01-16 23:54:22.000000000 +0000
++++ src/lib/msal-browser/src/config/Configuration.ts	2026-07-21 07:10:28.059805074 +0000
+@@ -113,6 +113,11 @@
+      * @deprecated This flag is deprecated and will be removed in the next major version where all extra query params will be encoded by default.
+      */
+     encodeExtraQueryParams?: boolean;
++    /**
++     * When enabled, verifies whether an account returned by an interactive
++     * authentication can reuse its server-side SSO session.
++     */
++    verifySSO?: boolean;
+ };
+ 
+ /** @internal */
+@@ -314,6 +319,7 @@
+         supportsNestedAppAuth: false,
+         instanceAware: false,
+         encodeExtraQueryParams: false,
++        verifySSO: false,
+     };
+ 
+     // Default cache options for browser
+--- base/lib/msal-browser/src/interaction_client/SilentIframeClient.ts	2026-01-16 23:54:22.000000000 +0000
++++ src/lib/msal-browser/src/interaction_client/SilentIframeClient.ts	2026-07-21 07:13:10.915142025 +0000
+@@ -16,6 +16,7 @@
+     ProtocolMode,
+     CommonAuthorizationUrlRequest,
+     HttpMethod,
++    AuthorizeProtocol,
+ } from "@azure/msal-common/browser";
+ import { StandardInteractionClient } from "./StandardInteractionClient.js";
+ import { BrowserConfiguration } from "../config/Configuration.js";
+@@ -141,6 +142,73 @@
+     }
+ 
+     /**
++     * Verifies that the supplied account can reuse its existing SSO session.
++     */
++    async verifySso(request: SsoSilentRequest): Promise<boolean> {
++        const inputRequest = {
++            ...request,
++            prompt: PromptValue.NONE,
++            scopes: ["openid"],
++        };
++        const silentRequest = await this.initializeAuthorizationRequest(
++            inputRequest,
++            InteractionType.Silent
++        );
++        const authClient = await this.createAuthCodeClient({
++            serverTelemetryManager: this.initializeServerTelemetryManager(
++                this.apiId
++            ),
++            requestAuthority: silentRequest.authority,
++            requestAzureCloudOptions: silentRequest.azureCloudOptions,
++            requestExtraQueryParameters: silentRequest.extraQueryParameters,
++            account: silentRequest.account,
++        });
++        const pkceCodes = await generatePkceCodes(
++            this.performanceClient,
++            this.logger,
++            silentRequest.correlationId
++        );
++        const requestWithPkce = {
++            ...silentRequest,
++            codeChallenge: pkceCodes.challenge,
++        };
++        const navigateUrl = await Authorize.getAuthCodeRequestUrl(
++            this.config,
++            authClient.authority,
++            requestWithPkce,
++            this.logger,
++            this.performanceClient
++        );
++        const frame = await initiateCodeRequest(
++            navigateUrl,
++            this.performanceClient,
++            this.logger,
++            silentRequest.correlationId,
++            this.config.system.navigateFrameWait
++        );
++        const responseType = this.config.auth.OIDCOptions.serverResponseType;
++        const responseString = await monitorIframeForHash(
++            frame,
++            this.config.system.iframeHashTimeout,
++            this.config.system.pollIntervalMilliseconds,
++            this.performanceClient,
++            this.logger,
++            silentRequest.correlationId,
++            responseType
++        );
++        const serverParams = ResponseHandler.deserializeResponse(
++            responseString,
++            responseType,
++            this.logger
++        );
++        AuthorizeProtocol.validateAuthorizationResponse(
++            serverParams,
++            silentRequest.state
++        );
++        return true;
++    }
++
++    /**
+      * Executes auth code + PKCE flow
+      * @param request
+      * @returns
+--- base/lib/msal-browser/src/controllers/StandardController.ts	2026-01-16 23:54:22.000000000 +0000
++++ src/lib/msal-browser/src/controllers/StandardController.ts	2026-07-21 07:10:28.060674390 +0000
+@@ -567,6 +567,7 @@
+                         undefined,
+                         result.account
+                     );
++                    this.verifySsoCapability(result);
+                 } else {
+                     /*
+                      * Instrument an event only if an error code is set. Otherwise, discard it when the redirect response
+@@ -930,6 +931,7 @@
+                     undefined,
+                     result.account
+                 );
++                this.verifySsoCapability(result);
+                 return result;
+             })
+             .catch((e: Error) => {
+@@ -968,6 +970,49 @@
+             });
+     }
+ 
++    private verifySsoCapability(result: AuthenticationResult): void {
++        if (!this.config.auth.verifySSO) {
++            return;
++        }
++
++        const correlationId = createNewGuid();
++        const measurement = this.performanceClient.startMeasurement(
++            "ssoCapability",
++            correlationId
++        );
++
++        setTimeout(() => {
++            const silentIframeClient =
++                this.createSilentIframeClient(correlationId);
++            silentIframeClient
++                .verifySso({
++                    account: result.account,
++                    correlationId,
++                    scopes: ["openid"],
++                })
++                .then((isSsoCapable) => {
++                    measurement.end(
++                        {
++                            success: true,
++                            isSsoCapable,
++                        },
++                        undefined,
++                        result.account
++                    );
++                })
++                .catch((error: unknown) => {
++                    measurement.end(
++                        {
++                            success: false,
++                            isSsoCapable: false,
++                        },
++                        error,
++                        result.account
++                    );
++                });
++        }, 0);
++    }
++
+     private trackPageVisibilityWithMeasurement(): void {
+         const measurement =
+             this.ssoSilentMeasurement ||

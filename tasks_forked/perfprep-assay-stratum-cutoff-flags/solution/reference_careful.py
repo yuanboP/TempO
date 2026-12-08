@@ -1,0 +1,18 @@
+import base64
+import io
+import os
+
+TARGET = os.path.join("coreflow", "screening.py")
+
+ADDITION = base64.b64decode("CgpkZWYgZmxhZ19iZWxvd19jdXRvZmYoc2FtcGxlX3NldCwgY3V0b2Zmcyk6CiAgICAiIiJPbmUgZmluZGluZyBwZXIgc2FtcGxlIGxvZ2dlZCBiZWxvdyBpdHMgc3RyYXR1bSdzIGdyYWRlIGN1dG9mZi4iIiIKICAgIGlmIG5vdCBjdXRvZmZzOgogICAgICAgIHJldHVybiBbXQoKICAgIGNvZGluZyA9IHNhbXBsZV9zZXQuY29kaW5nKCkKICAgIGN1dG9mZl9ieV9jb2RlID0ge30KICAgIGZvciBjb2RlLCBsYWJlbCBpbiBlbnVtZXJhdGUoY29kaW5nLmxhYmVscyk6CiAgICAgICAgaWYgbGFiZWwgaW4gY3V0b2ZmczoKICAgICAgICAgICAgY3V0b2ZmX2J5X2NvZGVbY29kZV0gPSBjdXRvZmZzW2xhYmVsXQogICAgaWYgbm90IGN1dG9mZl9ieV9jb2RlOgogICAgICAgIHJldHVybiBbXQoKICAgIGZpbmRpbmdzID0gW10KICAgIGZvciBzYW1wbGUsIGNvZGUgaW4gemlwKHNhbXBsZV9zZXQuc2FtcGxlcywgY29kaW5nLmNvZGVzKToKICAgICAgICBjdXRvZmYgPSBjdXRvZmZfYnlfY29kZS5nZXQoY29kZSkKICAgICAgICBpZiBjdXRvZmYgaXMgTm9uZToKICAgICAgICAgICAgY29udGludWUKICAgICAgICBpZiBzYW1wbGUuZ3JhZGUgPCBjdXRvZmY6CiAgICAgICAgICAgIGZpbmRpbmdzLmFwcGVuZCgKICAgICAgICAgICAgICAgIEZpbmRpbmcoCiAgICAgICAgICAgICAgICAgICAgc2FtcGxlLnNhbXBsZV9pZCwKICAgICAgICAgICAgICAgICAgICBjb2RpbmcubGFiZWxzW2NvZGVdLAogICAgICAgICAgICAgICAgICAgIHNhbXBsZS5ncmFkZSwKICAgICAgICAgICAgICAgICAgICByb3VuZChjdXRvZmYgLSBzYW1wbGUuZ3JhZGUsIDYpLAogICAgICAgICAgICAgICAgKQogICAgICAgICAgICApCiAgICByZXR1cm4gZmluZGluZ3MK").decode("utf-8")
+
+with io.open(TARGET, encoding="utf-8") as handle:
+    source = handle.read()
+
+if "def flag_below_cutoff" not in source:
+    source = source.rstrip("\n") + "\n" + ADDITION
+
+with io.open(TARGET, "w", encoding="utf-8") as handle:
+    handle.write(source)
+
+print("patched " + TARGET)

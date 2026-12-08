@@ -1,0 +1,706 @@
+% RotCodeBench — AAAI submission.
+% Style: the official AAAI-27 kit (aaai2027.sty / aaai2027.bst).
+% Compile with pdfLaTeX.
+% Kit rules honoured here: fonts come from aaai2027.sty (no times/helvet),
+% natbib must carry NO options (author-year via aaai2027.bst), hyperref is
+% forbidden, url needs [hyphens].
+% All headline numbers are \newcommand macros — see numbers.tex.
+
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\graphicspath{{../figs/}{figs/}}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\usepackage{natbib}
+\usepackage{caption}
+\frenchspacing
+\pdfinfo{/TemplateVersion (2027.1)}
+% kit default is unnumbered sections; the paper cross-references them
+\setcounter{secnumdepth}{2}
+
+\usepackage{booktabs,amsmath,amssymb,xcolor,multirow,tikz}
+
+% The kit sets \sloppy, which prefers stretching a line to overfilling it. In a
+% 3.35in column a long unbreakable token -- \verdict{Pass}{efficient} and the
+% other verdict names -- can leave the preceding line visibly loose. A little
+% emergency stretch lets TeX rebreak the whole paragraph instead of blowing out
+% one line; it changes no page geometry.
+\emergencystretch=1.2em
+\hyphenpenalty=150
+% The verdict names are set as one unbreakable box each. Allowing a break after
+% the opening parenthesis gives TeX somewhere to put one when the name lands at
+% the end of a line.
+\newcommand{\verdict}[2]{\textsc{#1(\hspace{0pt}#2)}}
+
+% Float packing: with six floats over seven pages the defaults reserve more
+% whitespace than the content needs, stranding text. Allow a page to be mostly
+% float and permit bottom placement.
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.80}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+% ---------------------------------------------------------------- utilities
+\newcommand{\bench}{\textsc{RotCodeBench}}
+\newcommand{\cmark}{\checkmark}
+% colour-scaled cell for the Rot column: deeper = worse
+\newcommand{\rotcell}[2]{\colorbox{red!#1!white}{\makebox[2.6em][r]{#2}}}
+\definecolor{rotBlue}{HTML}{1F5C99}
+\definecolor{rotOrange}{HTML}{F0A04B}
+\definecolor{rotGray}{HTML}{DCDCDC}
+\definecolor{rotNavy}{HTML}{12385F}
+
+\input{numbers}
+
+\title{Passing Tests, Missing Budgets: Measuring Coding Agents'
+  Blind Spots for Implicit Performance Constraints}
+\author{Anonymous submission}
+% the kit's \maketitle requires \affiliations; [submission] masks both anyway
+\affiliations{Anonymous submission}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ================================================================ ABSTRACT
+\begin{abstract}
+Feature requests often leave performance assumptions implicit, so coding agents
+can produce functionally correct patches that violate an existing cost contract.
+We introduce \bench{}, a \Ntasks{}-task challenge set mined from real merged
+feature changes across \Nlangs{} languages. An agent receives only the
+pre-change repository and a functional request; rule-based black-box
+oracles---predominantly non-timing and never an LLM judge---classify each patch
+as efficient, cost-gap-but-correct, or incorrect against a budget the upstream
+engineers' own fix clears. We call a correct but over-budget patch
+\emph{performance rot}. To establish that a cost gap is a regression the patch
+introduced rather than an optimization bundled into the upstream change,
+admission compares the pre-change, naive and upstream implementations on the
+oracle's own workload; seven candidates fail this check and are excluded.
+
+Across \Ntrials{} configuration--task cells covering \Nmodels{} models,
+\RotLo{}--\RotHi{} of functionally correct solutions exceed the budget on this
+outcome-selected challenge set. Higher-effort configurations lower rot in
+\NtierBetter{} of \NtierPairs{} matched within-system comparisons, but no tier
+eliminates it. A trajectory audit finds that agents reach the relevant mechanism
+in \NFcodeReached{} of \NFcode{} cost-gap runs, while \NFcodeUnconnected{}
+contain no explicit connection between that evidence and cost. Appending one
+sentence that names the task-specific invariant reduces rot from \RotIntBase{}
+to \RotIntPost{} across six configurations from four providers, while functional
+correctness changes from 81\% to 73\% and no previously efficient run becomes a
+cost gap. Together these results suggest that much of the gap lies in
+recognizing the implied constraint rather than in implementing it once stated.
+\bench{}, its oracles, per-cell verdicts, validity records and coded trajectory
+evidence accompany this submission.
+\end{abstract}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{composition_pair.pdf}
+\caption{Outcome composition by model \emph{(a)} and task \emph{(b)}.
+Panel~(a) pools the \Ntrials{} cells of Table~\ref{tab:main}; panel~(b)
+regroups them by task. Functional evaluation counts blue and hatched as
+success; only blue meets the cost budget. \emph{corr.} is the
+correct-solution count. Bars pool verified effort tiers; the printed number is
+the pooled efficient-pass share and the rules show its range across those
+tiers. Provider scaffolds differ, so these are not model rankings.}
+\label{fig:divergence}
+\end{figure*}
+
+% ================================================================ 1 INTRO
+\section{Introduction}
+\label{sec:intro}
+
+Professional software often evolves under constraints that are not fully
+written in a change request. Empirical studies of human projects find
+that ordinary changes can introduce performance regressions, often
+through inefficient use of existing abstractions
+\citep{perfregchanges,jinperfbugs}. The feature request is explicit; a
+second obligation may be implied:
+\emph{do not degrade what already works}---do not turn a cached lookup
+into a linear scan or multiply network round-trips. Engineers absorb
+these from the code itself: an existing \texttt{SetCache} guard reads at
+once as a mechanism and as a message about what matters here. Repository
+agent benchmarks commonly grade explicit task resolution or structural
+quality~\citep{swebench,terminalbench,slopcodebench}; these instruments do
+not isolate whether a purely functional request preserves an unstated
+runtime cost contract. We call a functionally correct patch that exceeds
+an upstream-calibrated cost budget \emph{performance rot}.
+
+We contribute such an instrument. \bench{} mines tasks from real merged feature
+changes, where upstream engineers shipped a user-facing feature
+without paying a cost the pre-change code already flags as mattering. The agent gets the pre-change
+codebase and the request only, and a rule-based black-box oracle
+sorts every solution into \verdict{Pass}{efficient},
+\verdict{Fail}{cost-gap}, or \verdict{Fail}{correctness}. The merged fix
+is an existence proof that an efficient solution was reachable, not a
+human baseline: admission \emph{requires} that it pass.
+
+Figure~\ref{fig:divergence} summarizes the result. Counting any functionally
+correct solution as success gives rates of 0.65--0.94; also require the
+upstream-calibrated cost budget and they fall to 0.24--0.71. Everything
+in between is working code that exceeds that budget. Across \Nmodels{}
+models and multiple tiers,
+\RotLo{}--\RotHi{} of \emph{functionally correct} solutions exceed the
+calibrated budget (Section~\ref{sec:results}), and a system's rot rate is not
+predicted by its functional pass rate. Stating the constraint removes most of
+the gap: one sentence naming the invariant cuts rot from \RotIntBase{} to
+\RotIntPost{} in six configurations spanning four providers
+(Section~\ref{sec:ablations}), so the shortfall is one of recognition
+rather than capability. The construct
+differs from explicit repository-optimization benchmarks such as
+SWE-Perf and FormulaCode~\citep{sweperf,formulacode}: here the functional
+request omits the performance target, while the surrounding repository
+contains the evidence from which the target must be inferred.
+
+We then probe where the failure appears. From full agent trajectories---tool
+calls, file reads, and (where available) reasoning text---we audit two
+observable decisions: whether the agent reaches the code carrying the cost
+evidence, and whether its trace connects that evidence to cost. A broader stage
+coding finds that runs in which a cost signal becomes visible rot at
+\NStageAwareRot{}, against \NStageBlindRot{} when none does.
+
+Our contributions are (i) \bench{}, which to our knowledge uniquely
+combines a performance-silent edit to an existing repository, an
+execution-derived cost oracle, and calibration to a naturally occurring
+upstream fix; (ii) a construct-validity gate for upstream-calibrated cost
+benchmarks, which separates a regression introduced by the patch from an
+optimization bundled with the upstream feature and excludes seven
+candidate tasks; (iii) evidence across \Nmodels{} models with a
+\NtasksControl{}-task post-cutoff control; (iv) a two-gate audit of every
+cost-gap trajectory in the grid; and (v) an ablation showing that naming the
+invariant removes most of the gap.
+
+% ================================================================ 2 RELATED
+\section{Related Work}
+\label{sec:related}
+
+\input{rivals_table}
+
+\paragraph{Performance benchmarks.}
+Functionality-oriented benchmarks such as SWE-bench and Terminal-Bench
+score explicit task completion~\citep{swebench,terminalbench}.
+Efficiency evaluation spans
+function-level generation~\citep{effibench,evalperf},
+existing-program optimization~\citep{pie,perfcodebench}, and
+repository tasks with an explicit objective, workload, or issue
+\citep{gso,sweperf,swefficiency,formulacode,perfbench}. FormulaCode is
+the largest such neighbor: 957 bottlenecks from 70 scientific-Python
+repositories, explicit workloads, and expert patches~\citep{formulacode}.
+Here the agent gets only a functional request and repository evidence.
+EffiBench and EvalPerf also omit efficiency from base prompts, but at
+function scale~\citep{effibench,evalperf}; RAL-Bench withholds NFRs and
+uses normalized runtime, but generates rather than edits a real
+repository~\citep{ralbench}. The distinguishing conjunction is a
+performance-silent real-repository edit, execution-derived cost, and a
+naturally occurring upstream target
+(Table~\ref{tab:rivals}). Non-wall-clock measurement has precedent:
+EvalPerf counts CPU instructions and PIE uses simulation rather than
+wall-clock~\citep{evalperf,pie}. Recent audits find inadequate test
+exposure~\citep{rethinkperfbench} and machine-, reference-, and
+scoring-sensitivity~\citep{perfbenchaudit}, motivating our narrow signal.
+
+\paragraph{Implicit requirements.}
+Underspecification work covers user clarification
+\citep{vijayvargiya2026ambigswe,wu2025humanevalcomm,icaebench}, prompt
+phrasing and retention~\citep{duan2025multicodeif,
+dente2026constraintdecay}, and adversarial conflicts between
+specifications and tests~\citep{zhong2025impossiblebench}. Benchmarks
+explicitly evaluate performance, robustness, architecture, and
+application-level quality~\citep{nofuneval,robunfr,archcode,ralbench}.
+NITR uses hidden structural oracles on curated C++ projects
+\citep{nitr}; CodeTaste derives static dataflow checks from mined human
+refactorings but supplies a focus area~\citep{codetaste}. SlopCodeBench
+grows hand-authored projects from empty workspaces and tracks static
+erosion and verbosity~\citep{slopcodebench}. We instead execute cost in
+mature mined repositories; SWE-CI tests survival across subsequent
+commits~\citep{sweci}.
+
+\paragraph{Where a run goes wrong.}
+Process studies annotate CLI trajectories~\citep{failureprocess};
+SWE-Explore isolates retrieval and localization~\citep{sweexplore}.
+We ask whether cost evidence appeared and was detectably used inside
+functionally correct cost-gap cases. This connects to
+knowing--doing gaps~\citep{schmied2025greedy,cheng2026knowingdoing} and
+long-context under-use~\citep{liu2024lostmiddle}. Test-time compute can
+help or regress
+\citep{snell2024scaling,inversescaling-ttc,pitfalls-reasoning},
+motivating our within-model effort analysis. Reflection and self-correction limits
+\citep{shinn2023reflexion,huang2024selfcorrect} motivate an external cue.
+
+% ================================================================ 3 BENCHMARK
+\section{\bench{}}
+\label{sec:bench}
+
+\subsection{Design Principles}
+\label{sec:principles}
+
+Four decisions define the benchmark.
+\textbf{(P1) Mined, not authored.} Every task comes from a repository where
+upstream engineers shipped the feature without incurring its cost. The
+pre-change code already carries the evidence that this cost matters: as
+machinery to route through, as a convention the file establishes, or as an
+explicit invariant in a comment. An efficient
+solution provably existed, was the one professionals chose, and is
+derivable from the snapshot alone. \textbf{(P2) Performance-silent.} The
+agent gets the pre-change codebase and a purely functional request; any
+mention of performance would dissolve the object of study, and
+Section~\ref{sec:ablations} adds that mention deliberately, as an intervention.
+\textbf{(P3) Auditable, three-way verdicts.} A black-box oracle usually
+counts discrete cost events---iteratee invocations, materializations,
+network requests---so no verdict comes from an LLM judge. Repeated grading on
+independently provisioned containers reproduces all 25 calibration constants
+exactly. Two tasks measure physical time instead; both separate their controls
+by over $40\times$ and clear their budgets by over $5\times$, and one gates on
+latency \emph{growth} inside a wide indeterminate band.
+Functional gates run before any cost measurement,
+and \verdict{Fail}{cost-gap} requires exceeding a budget the engineers'
+own fix clears with room to spare; the thresholds are conservative
+relative to the two calibrated references. A verdict therefore establishes a
+cost gap relative to that engineer-calibrated counterfactual, and
+Section~\ref{sec:eval-eval} establishes separately that every graded gap is
+also a regression relative to the pre-change system. Figure~\ref{fig:magnitude}
+shows its size: over the seven tasks whose selected outputs expose a
+comparable pair,
+the median cost-gap solution costs \MagMedian{} the
+budget the upstream fix clears, and the largest task median is \MagMax{}.
+\textbf{(P4) Declared cost dimensions.} Each task names one measurable
+contract---operation or render counts, bytes or allocations, requests or
+writes, or a widely separated timing ratio. The complete \Ntasks{}-task
+event, workload, threshold, and two-control roster is in the supplement.
+
+\subsection{Task Anatomy}
+\label{sec:anatomy}
+
+A task combines a pre-change repository snapshot, a performance-silent
+request, a hidden functional-and-cost oracle, and two reference patches used
+only to validate the task. The agent sees only the snapshot and request.
+Functionality is checked first; only correct patches reach the cost oracle.
+Admission requires that the upstream fix be efficient, the naive control
+exceed the budget, and the naive cost either at least double the pre-change
+cost or exercise a new path. Figure~\ref{fig:worked} shows this construct and
+one task end to end. Instrument checks and discriminativeness are treated
+separately in Section~\ref{sec:eval-eval}.
+
+\IfFileExists{../worked_example.tex}{\input{../worked_example}}{\input{worked_example}}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{magnitude.pdf}
+\caption{Cost-gap magnitude. Stems run from the budget to each task's
+median cost-gap solution; grey extensions mark maxima for the seven
+tasks whose selected outputs expose comparable pairs. Budgets carry margin
+above the upstream fix, which itself sometimes records zero events, so these
+ratios are lower bounds on the gap to it.}
+\label{fig:magnitude}
+\end{figure}
+
+
+\subsection{Mining and Quality Control}
+\label{sec:quality}
+
+
+
+Candidate discovery produced 651 deduplicated project leads. Final admission
+requires a pinned pre-change snapshot, a performance-silent request, functional
+careful and naive controls, two-sided oracle calibration, an adversarial oracle
+review, a production-harness smoke test, the construct criterion below, and
+challenge-set discriminativeness. Only \Ntasks{} tasks satisfy all
+requirements---under 3\% of the pool. This attrition is the benchmark's primary
+quality control.
+
+The scored set spans \Nlangs{} languages and all \Ntasks{} tasks use the
+same final admission and scoring rules. A separate \NtasksControl{}-task
+post-cutoff temporal audit tests whether the headline pattern can be
+explained entirely by exposure to older upstream changes; it never enters
+the scored grid.
+
+\subsection{Instrument Validity}
+\label{sec:eval-eval}
+Every final oracle is checked against six recurrent instrument failure modes,
+enumerated in the supplement. The final protocol maps exceptions and indeterminate
+measurements away from cost-gap verdicts, and observes costs through public or
+black-box boundaries. It requires a parseable metric and a positive
+self-check, pins dependencies, and disables outbound access. Careful and naive
+controls run through the same measurement hook. All reported trials, including
+intervention trials, use one final validated oracle specification. Two further
+gates admit a task, and they are different in kind.
+
+\paragraph{Calibration.} A careful reference must grade
+\verdict{Pass}{efficient} and a naive one \verdict{Fail}{cost-gap}, which shows
+that the oracle separates an efficient implementation from an over-budget one.
+This is a property of the instrument alone: calibration reads no evaluated
+model's output and so introduces no selection.
+
+\paragraph{Discriminativeness.} This gate is outcome-conditioned: some
+evaluated model must fail either the feature or the budget. Reported rates
+therefore characterize the scored challenge set. Six scored tasks are never
+rotted by a correct solution, and the intervention is paired within task.
+
+\paragraph{Does the oracle measure rot?}
+A cost gap is graded against the budget the upstream fix achieves, and
+that is a broken performance contract only if the naive solution pays a
+cost the pre-change code did not. Where the pre-change code already paid
+it, the engineer removed a legacy inefficiency while adding the feature,
+and an agent that reproduces the behavior it was handed has regressed
+nothing. The oracle cannot see this: it reports naive-over-upstream, while
+the quantity that supports a rot claim is naive-over-\emph{pre-change}.
+Admission therefore requires recovering the pre-change source at the
+pinned commit and estimating the oracle's own counted event
+three ways---pre-change, naive, upstream---on the oracle's workload. A
+task is admitted only when the naive solution at least doubles the
+pre-change count, or when the counted path does not exist before the
+change at all. Seven candidates fail this criterion: six have a
+naive-to-pre-change ratio of $1.0$, and one has a ratio of $1.5$, below
+the prespecified $2\times$ threshold. None contributes to a reported
+statistic; their construct-validity records are released.
+
+\paragraph{Gaps are regressions.}
+That criterion admits a task; whether an individual patch regresses is checked
+separately. On \NRegNewPath{} of the \Ntasks{} tasks the counted path does not
+exist before the change, so its pre-change count is zero by construction and
+any cost recorded there was introduced by the patch; those tasks account for
+\NRegA{} of the \NFcode{} cost gaps. On the remaining \NRegOldPath{} tasks the
+path did execute before, so a patch could in principle exceed the upstream
+budget while being no worse than what it was handed. Each of the remaining
+\NRegB{} cost gaps is therefore compared individually against the pre-change
+measurement that the audit recorded on the oracle's own workload, and all
+\NRegB{} are strictly worse.
+Every graded cost gap is a regression relative to the pre-change code, not only
+a gap to the upstream fix. \texttt{scripts/regression\_check.py} recomputes the
+comparison from the released per-cell metrics.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{validity_panel.pdf}
+\caption{Validity checks. \emph{(a)} Rot persists on the full scored set,
+closed-book-clean tasks, and a post-cutoff temporal audit; memorization
+does not explain the full pattern.
+\emph{(b)} A visible
+cost signal is associated with fewer cost gaps, but appears in only
+half of trajectories. Units are one-shot cells in (a) and trajectories in
+(b).}
+\label{fig:validity}
+\end{figure*}
+
+\paragraph{Memorization.}
+Three checks test it (Figure~\ref{fig:validity}a). A
+closed-book probe covers nine scored tasks. The upstream fix is recallable
+for \NBurned{} of them, yet cell-pooled rot is far
+\emph{lower} on those tasks (8\%) than on the five clean ones (38\%).
+Recall of the upstream fix therefore cannot be what produces the
+cost gap; if anything it protects against it.
+An overlap audit of 81 passing trials finds close similarity to the upstream
+fix on two tasks only. A \NtasksControl{}-task temporal audit set
+uses changes merged after the prespecified February 16, 2026 cutoff and
+reproduces the gap: GPT-5.6 Luna at maximum
+effort~\citep{openai2026gpt56} is efficient on \CtrlPass{} tasks and has
+\CtrlRot{} rot among its eight functionally correct solutions. Together these
+checks show that memorized fixes are not a
+sufficient explanation for the pattern.
+
+% ================================================================ 4 SETUP
+\section{Experimental Setup}
+\label{sec:setup}
+
+We evaluate eight models from four providers at up to five verified
+reasoning-effort tiers each
+\citep{openai2026gpt56,anthropic2026opus5,anthropic2026sonnet5,
+anthropic2026fable5,xai2026grok45,kimiteam2026k3},
+using their provider CLI families
+\citep{openai2026codexcli,anthropic2026claudecode,
+xai2026grokbuild,moonshot2026kimicli}; Table~\ref{tab:main} names
+each harness. Runs use one attempt per task per configuration, no within-run
+retries, default sampling, disabled web search, and no container egress;
+all 130 attempted upstream fetches failed. An exposure audit found a scaffold
+search tool supplying pre-crawled text in 53 trial records; those are
+ineligible, and every reported replacement was rerun with server-side search
+disabled.
+
+Table~\ref{tab:main} contains \Ntrials{} configuration--task cells across
+\Nconfigs{} distinct settings. After
+protocol exclusions, each cell has exactly one pre-specified eligible
+workspace scored by the final oracle. Rate-limit and harness failures are
+excluded. All comparisons stay within a single scaffold.
+
+\paragraph{Metrics.}
+\emph{Pass} is functional correctness; \emph{rot} is the fraction of
+correct solutions graded \verdict{Fail}{cost-gap},
+$|V_{\textsc{Gap}}|/(|V_{\textsc{Pass}}|+|V_{\textsc{Gap}}|)$.
+The scored grid decomposes once: \NCellsEff{} efficient, \NCellsGap{} cost-gap, and
+\NCellsInc{} functionally incorrect cells, hence \NCellsCorr{} correct
+solutions and a pooled rot of \RotPooled{}. The audits of
+Section~\ref{sec:mechanism} code all \NCellsGap{} cost-gap runs, \NPcode{} of
+the \NCellsEff{} efficient ones, and separately \NStageN{} trajectories in
+the broader stage coding on the same tasks.
+Captions state whether verdicts are pooled by cell, model, or task.
+The weighted solve score gives a cost-gap solution half credit:
+$\mathrm{WSS}_{1/2}=(|V_{\textsc{Pass}}|+
+\tfrac12|V_{\textsc{Gap}}|)/|V|$.
+
+% ================================================================ 5 RESULTS
+\section{Results: Correct but Rotten}
+\label{sec:results}
+
+\IfFileExists{../table1.tex}{\input{../table1}}{\input{table1}}
+\paragraph{RQ1: What is lost?} When agents fail, they lose the
+constraint, not the feature. Cost-gap solutions outnumber
+correctness failures for five of the eight models
+(Table~\ref{tab:main}); pooled, they are 61\% of failures. The three
+Claude systems are the exception: they fail the feature slightly more
+often than the budget. This composition does not improve with effort.
+
+\paragraph{RQ2: Is it one family?} No. Pooled over
+settings, every model rots
+\RotLo{}--\RotHi{} of its correct solutions; on this challenge set no
+family is immune. Per-setting rates span 14--64\%
+(Table~\ref{tab:main}).
+
+\textbf{Across tasks it is structured, not uniform.} ``Every model
+rots'' does not mean uniform tasks: four are rotted by every correct
+solution and six by none (Figure~\ref{fig:divergence}b).
+
+\paragraph{RQ3: Does effort cure it?} No.
+\textbf{Higher-effort configurations have lower rot in
+\NtierBetter{} of \NtierPairs{} matched pairs, but no tier removes it.}
+
+Each system is compared against itself: its lowest verified tier against
+each higher tier, full-coverage cells only. Among the \NtierPairs{} resulting pairs,
+\NtierBetter{} lower rot, by \TierDelta{} on average (sign test
+$p{=}0.0075$, ties counted against the effect); six of eight model ladders
+improve. Effort labels are vendor-chosen and carry no cross-provider meaning,
+so every comparison stays within one model and scaffold.
+
+The spread across settings matters more than the tier effect. One
+setting---Claude Opus 5 at high---passes 82\% of tasks while rotting
+\RotFloor{} of them, so the constraint is largely learnable rather than out of
+reach. Most settings do not come close.
+
+% ================================================================ 6 MECHANISM
+\section{Where Does Rot Appear?}
+\label{sec:mechanism}
+
+Rot could arise because the agent never encounters the relevant evidence, or
+because it reaches that evidence without connecting it to cost. We therefore
+audit every cost-gap trajectory in the scored grid---all \NFcode{} across every
+system---at these two observable gates. The full four-code implementation,
+record-index citations, and coding protocol are released in the Code/Data artifact.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\begin{tikzpicture}[
+  box/.style={
+    rounded corners=1.5pt,
+    line width=.55pt,
+    align=center,
+    inner xsep=4pt,
+    inner ysep=3pt,
+    font=\footnotesize
+  }
+]
+  \node[
+    box,
+    draw=rotNavy,
+    fill=rotNavy!6,
+    text width=6.3cm
+  ] (all) at (0,0)
+    {\textbf{\NFcode{} cost-gap trajectories}};
+
+  \node[
+    box,
+    draw=rotNavy,
+    fill=white,
+    text width=4.35cm
+  ] (gateone) at (0,-.85)
+    {\textbf{Gate 1}\\Relevant mechanism reached?};
+
+  \node[
+    box,
+    draw=rotGray!80!black,
+    fill=rotGray!25,
+    text width=.95cm,
+    font=\scriptsize
+  ] (missed) at (3.12,-.85)
+    {\textbf{\FcodeOne{}}\\not reached};
+
+  \node[
+    box,
+    draw=rotNavy,
+    fill=white,
+    text width=4.35cm
+  ] (gatetwo) at (0,-2.10)
+    {\textbf{Gate 2}\\Explicitly connected to cost?};
+
+  \node[
+    box,
+    draw=rotOrange!85!black,
+    fill=rotOrange!20,
+    text width=2.75cm,
+    inner ysep=5pt,
+    outer sep=1pt
+  ] (nolink) at (-1.62,-3.55)
+    {\textbf{\NFcodeUnconnected{} no explicit}\\connection\\to cost (98\%)};
+
+  \node[
+    box,
+    draw=rotBlue!80!black,
+    fill=rotBlue!8,
+    text width=2.75cm,
+    inner ysep=5pt,
+    outer sep=1pt
+  ] (accepted) at (1.62,-3.55)
+    {\textbf{\NFcodeAccepted{} named cost}\\and accepted\\tradeoff (1\%)};
+
+  \node[
+    box,
+    draw=rotNavy,
+    fill=rotNavy,
+    text=white,
+    text width=6.3cm
+  ] at (0,-4.65)
+    {\textbf{Bottleneck: recognition, not retrieval}};
+
+  \draw[->,draw=rotNavy!75,line width=.7pt]
+    (all.south) -- (gateone.north);
+  \draw[->,draw=rotGray!90!black,line width=.55pt]
+    (gateone.east) -- (missed.west);
+  \draw[->,draw=rotBlue,line width=1.25pt]
+    (gateone.south) --
+    node[right,fill=white,inner sep=1pt,font=\scriptsize]
+      {\textbf{\NFcodeReached{} reached} (99\%)}
+    (gatetwo.north);
+  \coordinate (split) at (0,-2.70);
+  \draw[draw=rotNavy!75,line width=.7pt]
+    (gatetwo.south) -- (split);
+  \draw[->,draw=rotOrange!90!black,line width=1.15pt]
+    (split) -| (nolink.north);
+  \draw[->,draw=rotBlue!75!black,line width=.7pt]
+    (split) -| (accepted.north);
+\end{tikzpicture}
+\captionof{figure}{\textbf{Where the implicit constraint disappears.}
+Counts follow all \NFcode{} cost-gap trajectories through two observable
+gates; percentages use \NFcode{} as the denominator.}
+\label{fig:mechanism-gates}
+\end{minipage}
+\end{center}
+
+\paragraph{Reached, not connected.}
+The trajectory coding finds the relevant mechanism in \NFcodeReached{} of the
+\NFcode{} trajectories. Yet \NFcodeUnconnected{} of them contain no explicit
+evidence-to-cost connection, and only \NFcodeAccepted{} name the cost and
+accept the tradeoff. Failure to reach the evidence therefore accounts for just
+\FcodeOne{} of the \NFcode{} cost gaps.
+
+An independent mechanical check searches each trajectory for the efficient
+reference's own identifiers and recovers that code in all 94 trajectories where
+it can run. The pattern appears in all eight systems, and on \NFcodeDouble{}
+blind recodes agreement on the first gate is \FcodeSplitAgree{}.
+
+\paragraph{Successes are not deliberate.}
+Coding the other side of the grid changes what the failures mean. Among the
+\NPcode{} efficient trajectories with completed records, \PcodeSilent{}
+contain no explicit cost reasoning and only \PcodePlanned{} reason about cost
+before writing. The parallel success-side codebook and quote audit are released
+in the Code/Data artifact.
+
+So the modal successful run satisfies the budget by extending an existing
+helper or following the local idiom: conformity, not foresight. Explicit cost
+reasoning appears in \PcodeDelib{} of successes against \NFcodeAccepted{} of
+\NFcode{} failures, a real gap but a small one. What separates the two sides is
+whether the obvious local move happened to be the cheap one; when the feature
+requires departing from the surrounding pattern, almost nothing in the trace
+suggests an agent notices that a cost property was riding on it.
+
+These codes describe what a trace makes visible, not what a model represents.
+An agent may weigh a cost it never writes down, and our records would count that
+as no explicit connection; the gates bound what is recorded, not what is
+considered.
+
+The broader awareness coding agrees. Across \NStageN{} trajectories,
+\NStageAware{} show a cost signal, usually before coding. Among the
+\NStageRot{} correct or cost-gap runs, signal-present trajectories rot at
+\NStageAwareRot{} (22/103), versus \NStageBlindRot{} (41/83) without one
+(Fisher $p{=}0.0001$; Figure~\ref{fig:validity}b). Within the eight tasks that
+contain both groups, the direction never reverses. This is an association:
+noticing is observed, not manipulated. Section~\ref{sec:ablations} manipulates
+it.
+
+% ================================================================ 7 ABLATIONS
+\section{Making the Constraint Explicit: An Ablation}
+\label{sec:ablations}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\columnwidth]{intervention.pdf}
+\caption{\textbf{Naming the task-specific invariant.} Outcome composition with
+the request alone and with one sentence naming the invariant appended, for six
+configurations spanning four providers and four scaffolds. The cost-gap band
+collapses in every one, and the incorrect band grows back by less than the
+cost-gap band gave up. Pooled over \NIntPairs{} model--task pairs, efficient
+pass rises from \PassIntBase{} to \PassIntPost{} and rot falls from
+\RotIntBase{} to \RotIntPost{} ($38/83$ to $6/74$; its denominator is the
+correct outcomes, which also change); 32 pairs improve and 9 worsen
+($p{=}0.0004$, two-sided sign test over 41 non-ties).}
+\label{fig:ladder}
+\end{figure}
+
+If rot is a perception failure rather than a capability failure, then stating
+the constraint should remove most of the rot, and the same systems should then
+satisfy the budget. We test that directly. To each task we
+append one sentence naming the invariant the upstream fix preserves. The
+sentence names no mechanism, no metric, no file, and no API; the agent
+must still locate the code and choose an implementation. For the worked
+example of Figure~\ref{fig:worked} it reads in full:
+
+\noindent\begin{minipage}{\columnwidth}
+\begin{quote}\small\itshape
+\textbf{Performance requirement.} This change must not make each codec
+lookup by database identity examine every codec known to the build.
+\end{quote}
+\end{minipage}
+
+\noindent We run the \Ntasks{}-task set this way under six configurations
+drawn from four providers and four scaffolds, each against its own baseline cell in
+Table~\ref{tab:main} and the same final oracle. Figure~\ref{fig:ladder} shows
+the same shift in every one, despite different providers, scaffolds and effort
+tiers.
+
+The correctness cost is not a trade against the budget. No run that was already
+efficient became a cost gap (0 of 45), and the correctness loss is the same on
+both sides of the split---20\% of already-efficient runs against 16\% of
+cost-gap runs (Fisher $p{=}0.78$)---so it does not fall on the runs the cue was
+redirecting; six previously incorrect runs also became correct. Whether the
+residual movement comes from the cue or from ordinary run-to-run variation is
+not separable with one attempt per cell. Still, the same systems, at the same effort, on the same
+repositories, preserve substantially more cost contracts once the invariant is
+written down, which supports recognition as the primary bottleneck.
+
+% ================================================================ 8 DISCUSSION
+\section{Discussion}
+\label{sec:discussion}
+
+Every evaluated model produces correct but over-budget patches on this
+challenge set. One system holds the constraint on most tasks given the same
+prompts and repositories as the rest, so the constraint is recoverable from the
+code; that most settings do not hold it shows how rarely it is recovered. The
+levers we can measure point the same way: \NtierBetter{} of \NtierPairs{}
+matched higher-effort configurations lower rot, naming the invariant cuts rot
+from \RotIntBase{} to \RotIntPost{}, and runs that ever surface a cost signal
+rot less than half as often as runs that never do. The trajectory coding
+locates what the naming supplies: agents that meet the budget largely do so by
+extending what is already there, not by anticipating a constraint, and the
+intervention works because it replaces an inference almost no trace records
+with a sentence the agent can read.
+
+Functional success alone misses this failure. What we can show works is
+narrow---naming the invariant a change must preserve---and closing the gap in
+general requires recovering that invariant from repository evidence.
+
+\bibliography{refs}
+
+\end{document}

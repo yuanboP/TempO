@@ -1,0 +1,37 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-pyglet-layout-transforms"
+description = "Add constructor transforms and positioned bounds to pyglet text layouts while preserving interactive allocation/timing performance."
+authors = [{ name = "Nodus", email = "benchmark@example.invalid" }]
+keywords = ["python", "pyglet", "text-layout", "graphics", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty_explanation = "Constructor plumbing is small, but positioned/anchored bounds and change handling must avoid extra vertex-list allocations and keep bounds reads O(1)."
+solution_explanation = "Threads x/y/z/anchor/rotation through layout constructors and adds read-only left/right/bottom/top bounds computed from explicit or content extents."
+verification_explanation = "Headless OpenGL checks constructor and post-change bounds for every layout/label type, then counts vertex-list allocations and times bounds reads."
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 20480

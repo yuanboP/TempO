@@ -1,24 +1,24 @@
 # AAAI-27 Reproducibility Checklist — draft answers
 
-Filled against the AAAI-26 checklist wording (stable across years; AAAI-27 uploads it as a
-separate submission field). Each answer is followed by the evidence or the sentence in the
-paper that supports it. `⚠` marks answers that are not a clean "yes" and the mitigation.
+Working answers for the separate AAAI-27 reproducibility field. Each answer
+points to evidence in the current main paper, supplement, or review artifact.
+`⚠` marks answers that are not a clean "yes" and the mitigation.
 
 ## General
 
 | Item | Answer | Evidence |
 |---|---|---|
-| Includes a conceptual outline and/or pseudocode of methods introduced | **yes** | §Task Anatomy states the task triple $(y_0,x,\Omega)$ and the formal admission predicate (two-sided calibration ∧ discriminativeness ∧ audit). |
-| Clearly delineates statements that are opinions/hypothesis/speculation from objective facts | **yes** | Findings are stated with their n and source table; the generalization beyond performance is explicitly labelled "plausibly governs" and placed in Discussion. |
-| Provides well-marked pedagogical references for less-familiar readers | **yes** | Related Work cites the benchmark families a reader needs (SWE-bench, SWE-Perf/GSO, NFR benchmarks, SlopCodeBench). |
+| Includes a conceptual outline and/or pseudocode of methods introduced | **yes** | Figure 2 and §Task Anatomy show the complete construct: pre-change repository plus performance-silent request, functional gate, cost oracle, three verdicts, and reference-only construct checks. |
+| Clearly delineates statements that are opinions/hypothesis/speculation from objective facts | **yes** | Rates are explicitly scoped to the outcome-conditioned challenge set; §Where Does Rot Appear? distinguishes observed association from the intervention in §Making the Constraint Explicit. |
+| Provides well-marked pedagogical references for less-familiar readers | **yes** | Related Work separately covers repository benchmarks, efficiency benchmarks, implicit requirements, and process studies, including SWE-bench, SWE-Perf, FormulaCode, and SlopCodeBench. |
 
 ## Datasets
 
 | Item | Answer | Evidence |
 |---|---|---|
-| A motivation is given for why the experiments are conducted on the selected datasets | **yes** | §Design Principles P1–P4 and the admission funnel; the discriminativeness filter and its interpretive consequence are stated in §Evaluating the Evaluation. |
-| All novel datasets introduced are included in a data appendix | **yes** | All 39 scored tasks (13 headline + 15 second wave + 11 post-cutoff control) ship as containerized environments with oracles and both reference patches in the code/data supplement. |
-| All novel datasets will be made publicly available with a research-use license | **yes** | Released at submission time, not upon acceptance. Every task derives from a permissively licensed upstream repository (BSD/MIT/Apache-2.0); each ships repository, parent commit, and the merged upstream fix. |
+| A motivation is given for why the experiments are conducted on the selected datasets | **yes** | §Design Principles defines the mined, performance-silent, auditable, and declared-cost criteria; §Mining and Quality Control explains the admission process and challenge-set scope. |
+| All novel datasets introduced are included in a data appendix | **yes** | The artifact contains all 17 scored tasks and the separate 11-task post-cutoff temporal audit, with pinned environments, functional/cost oracles, careful references, and construct-calibration records. The supplement provides the complete task and cost-signal roster. |
+| All novel datasets will be made publicly available with a research-use license | **yes** | The anonymous code/data artifact is released with the submission under a research-review license; third-party repository source remains under its original permissive license. |
 | Datasets from existing literature are cited | **NA** | No task is drawn from an existing benchmark; all are mined from upstream repository history. |
 | Datasets from existing literature are publicly available | **NA** | — |
 | Non-public datasets are described in detail with justification | **NA** | — |
@@ -27,31 +27,51 @@ paper that supports it. `⚠` marks answers that are not a clean "yes" and the m
 
 | Item | Answer | Evidence |
 |---|---|---|
-| Specifies computing infrastructure (hardware/software, versions) | **⚠ partial** | Containerized task environments, harness, and per-provider agentic CLI versions are released with the trials. All eight models are **named**, with effort tiers and evaluation dates; three GPT-5.6 variants were private previews at evaluation time, so those exact endpoints may not be reachable later. Every artifact needed to *re-grade* our runs or to *run any new model* is released. |
-| States number and range of values tried per hyper-parameter, with the selection criterion | **yes** | Reasoning-effort is the only swept parameter; all available tiers per provider are reported rather than selected (Table 1). No tuning was performed on the benchmark. |
-| Lists all final hyper-parameters used | **yes** | §Configuration: one attempt per task, no retries, provider-default sampling, 30-min agent budget, 10-min verifier budget, web search disabled at the scaffold level, effort per tier. |
-| Describes seed handling if the method depends on randomness | **⚠ partial** | Commercial endpoints do not expose seeds. Mitigation: variability is *measured* rather than assumed — five pairs of runs repeat a configuration with nothing changed, giving an observed run-to-run swing of 0–3 tasks out of 13. The paper states this noise floor explicitly and refuses to interpret any difference inside it. |
-| States the number of algorithm runs used to compute each reported result | **yes** | Per-cell N in Table 1 ($N$ column, 304 scored trials total); per-wave counts for every intervention arm (Table 3). |
-| Analysis goes beyond single-dimensional summaries to include variation/confidence | **yes** | Bootstrap 95% intervals on per-tier cells (half-widths 0.12–0.23 WSS); an empirically measured run-to-run noise floor from five repeat pairs; the (pass rate, rot rate) pair reported alongside WSS; weight-sensitivity analysed on a tier-matched pair. |
-| Significance judged using appropriate statistical tests | **yes** | Wilcoxon signed-rank, paired by task within one model–tier, for the intervention: $W=28$, $p=0.008$ (cost envelope), $p=0.031$ (generic advice). Per-tier differences are explicitly **not** claimed as significant. |
-| Formally describes evaluation metrics and motivates them | **yes** | §Metrics gives $\mathrm{rot}$ and $\mathrm{WSS}_w$ in closed form and argues the choice, including a tier-matched demonstration that a three-task lead at $w{=}1$ becomes an exact tie at $w{=}0$. |
-| All source code for conducting and analyzing experiments is included | **yes** | Task builders, oracles, dispatch scripts, re-adjudication scripts, scoring, statistical tests (`stats_paired_tests.py`), and three guards are released: `verify_paper_numbers.py` (table vs canonical data), `check_paper_vs_data.py` (recomputes nine headline numbers from source and confirms the compiled PDF states each), and `page_budget.py`. |
-| Source code will be publicly available with a research-use license | **yes** | Released at submission, research-use license. |
-| Pre-processing code included | **yes** | Mining, task-build, and regrade-packaging scripts are included. |
+| Specifies computing infrastructure (hardware/software, versions) | **⚠ partial** | All eight public models, 26 model–effort settings, provider CLI families, and pinned task environments are identified. Hosted-provider hardware is not exposed; the released environments and oracles support independent evaluation with a new model. |
+| States number and range of values tried per hyper-parameter, with the selection criterion | **yes** | Reasoning effort is the only swept parameter, with up to five provider-supported tiers. All 26 settings are reported rather than selected. The paired analysis anchors models with a verified medium tier on medium; Kimi low/high/max is reported in the complete table and excluded from that comparison. |
+| Lists all final hyper-parameters used | **yes** | §Experimental Setup states one attempt per configuration–task cell, no within-run retries, provider-default sampling, the reported effort tier, disabled server-side search, and no task-container egress. |
+| Describes seed handling if the method depends on randomness | **⚠ partial** | Hosted endpoints do not expose seeds. The paper therefore reports a one-shot 26×17 grid, labels all comparisons as within-system and within-scaffold, and does not interpret vendor effort labels as comparable across providers. |
+| States the number of algorithm runs used to compute each reported result | **yes** | Table 1 reports $N=17$ for each of 26 configurations, totaling 442 one-shot configuration–task cells. The primary intervention contains 102 paired model–task comparisons; the temporal audit contains 22 control cells, including 11 Luna-max cells. |
+| Analysis goes beyond single-dimensional summaries to include variation/confidence | **yes** | Pass, rot, and WSS are reported together; effort and intervention effects use within-task paired directions; the supplement reports WSS-weight sensitivity and measured repeat variation. |
+| Significance judged using appropriate statistical tests | **⚠ partial** | The medium-anchored effort analysis uses a two-sided sign test over 16 matched comparisons ($p=0.0042$; ties retained in the denominator); the primary intervention uses a two-sided sign test over 41 non-ties ($p=0.0004$); the awareness association uses Fisher's exact test ($p=0.0001$, $n=186$). The same 17 tasks recur across configurations, so these tests describe the paired cell evidence and should not be interpreted as task-independent population inference. |
+| Formally describes evaluation metrics and motivates them | **yes** | §Metrics defines functional pass, rot among functionally correct solutions, and $\mathrm{WSS}_{1/2}$ in closed form; captions state the pooling unit. The supplement reports sensitivity over $w\in\{0,\tfrac12,1\}$. |
+| All source code for conducting and analyzing experiments is included | **⚠ partial** | Every task ships as a runnable Harbor environment with its oracle and careful reference. The artifact includes the canonical 442-cell index and a standard-library-only `scripts/recompute.py --check` command that rejects missing, duplicate, or inconsistent cells and regenerates the released aggregates. Provider credentials, private dispatch infrastructure, and raw workspaces are not distributed. |
+| Source code will be publicly available with a research-use license | **yes** | The anonymous code/data artifact is released with the submission under its included research-review license. |
+| Pre-processing code included | **⚠ partial** | The canonical cell-selection record and deterministic validation/aggregation code are included, so the reported tables require no manual preprocessing. Candidate-mining and private dispatch utilities are outside the anonymous review artifact. |
 | New-method source code carries implementation comments referencing the paper | **yes** | Oracles document the cost signal they count and the calibration margin they enforce. |
 
 ## Responsible research practices
 
 | Concern | How addressed |
 |---|---|
-| Contamination / memorization | Three instruments, all reported in-body: closed-book recall probes (6/13 headline tasks recallable, retained but excluded from construction claims), a verbatim-overlap audit whose false positives we document, and an 11-task post-cutoff control set mined only from commits merged after every evaluated model's knowledge cutoff. Rot replicates on the control set (38%/44%). |
-| Retrieval of the upstream fix during a trial | Web search is disabled at the scaffold level for every scored trial. |
-| LLM-assisted annotation | The trajectory coding is a two-layer protocol: a deterministic layer decides the retrieval class, an LLM layer assigns the rest with mandatory item-level citations. A **blind second coding of every trajectory** reports agreement on the frame the paper uses (83%, $\kappa=0.73$ four-way; 89%, $\kappa=0.68$ on the load-bearing split), both codings put the headline share at exactly 78%, and the paper drops the sub-split the reliability check does not support. |
-| Instrument validity | Six oracle-disease classes (E1–E6) were found by auditing our own instruments against field trials; repair re-adjudicated 456 historical verdicts. Verdicts from different oracle versions are never mixed, and the intervention arms were re-adjudicated under repaired oracles so that grader repair cannot masquerade as a treatment effect. |
+| Contamination / memorization | A closed-book probe covers nine scored tasks and finds 2/9 potentially recallable; rot is lower on those tasks (8%) than on the five clean tasks (38%). A separate overlap audit and an 11-task post-cutoff temporal audit reproduce the analysis from different angles; Luna max has five efficient, three cost-gap, and three incorrect outcomes, or 38% rot among eight functionally correct solutions. |
+| Retrieval of the upstream fix during a trial | Task containers have no outbound network and all 130 attempted upstream fetches failed. Trials exposed to a separate pre-crawled search channel are ineligible; every reported replacement was run with server-side search disabled. |
+| LLM-assisted annotation | Failure-stage codes require item-level trajectory citations. A blind second coder re-coded 129 trajectories: 90% four-way agreement ($\kappa=0.65$) and 100% agreement on the load-bearing retrieval-versus-post-retrieval split. The broader awareness analysis relies on the within-task association rather than absolute prevalence. |
+| Instrument validity | Every final oracle is checked against six recurrent failure modes and calibrated with careful and naive references through the same hook. All reported cells use one final validated oracle specification; a separate pre-change construct check excludes seven candidates that reflect legacy cleanup rather than patch-induced rot. |
 | Human subjects / sensitive data | None. All source material is public open-source repository history. |
 | Generative-AI use in manuscript preparation | To be disclosed in the camera-ready per AAAI policy; authors are responsible for all content. |
 
+## Environment drift, and what was repaired
+
+A pinned commit does not pin a build. Three task images stopped building between
+the grid runs and 2026-11-07, each because an unpinned build input moved under
+them. None is a defect in the task, and each repair was verified not to move the
+instrument.
+
+| Task | What drifted | Repair | Verification |
+|---|---|---|---|
+| `perfprep-cement-file-log` | `pdm-backend` 2.5.0 (2026-09-30) began rejecting the repository's `dynamic = ["version", "README"]`, so an unpinned backend refused to build cement | pin `pdm-backend==2.4.9`, build isolation off, `setuptools`/`wheel` in the project venv | the careful reference still grades `PASS(efficient)`, records 0/0/1 against a budget of 10 (`scripts/careful_check.py`) |
+| `perfprep-composer-search` | `php:8.0-cli` is a bullseye image; `deb.debian.org` serves a bullseye-security index whose advertised package files are gone, and `apt-get install` 404s | source list repointed at the frozen `archive.debian.org` | image builds; the frozen archive keeps building the same way |
+| all tasks, agent setup | `@moonshot-ai/kimi-code` began importing `zlib.createZstdDecompress`, which needs Node 22.15+, and several images pin their own Node 18/20 for the oracle | install Node 22 under `/opt`, invoke the CLI through a wrapper that names its interpreter, leave the image's `node` on `PATH` | the agent reaches its model on both image shapes; the image's Node is unchanged after setup |
+
+Two further failures are properties of the host rather than of the tasks. Five
+images build an x86 toolchain or run an x86 binary and die under arm64
+emulation; they were run on x86 instead. One task wrote its reward outside
+`/logs/verifier`, which a read-only task mount turned into a missing-reward
+error even though the oracle had printed its verdict.
+
 ## Known non-"yes" answers, consolidated
 
-1. **Private-preview endpoints** (infrastructure item). All models are named, but three GPT-5.6 variants were private previews, so a third party may not be able to reach those exact endpoints. Everything else is released; anyone can re-grade our artifacts and run any new model.
-2. **No seed control** (randomness item). Not exposed by commercial endpoints; mitigated by five repeat pairs that measure the noise floor (0–3 of 13 tasks) and by refusing to interpret any difference inside it.
+1. **Hosted inference infrastructure.** Provider-side hardware is not exposed. Models, effort settings, scaffold families, pinned task environments, and all grading artifacts are disclosed.
+2. **No seed control.** Commercial endpoints do not expose seeds. Results are reported as one pre-specified attempt per configuration–task cell, and effort comparisons remain within each model and scaffold.
+3. **Task dependence in significance tests.** The 17 scored tasks recur across configurations. The reported paired and exact tests quantify the observed cell-level directions; they do not establish a task-independent prevalence estimate.

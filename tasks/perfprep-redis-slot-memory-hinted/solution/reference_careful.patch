@@ -1,0 +1,274 @@
+--- a/src/server.h
++++ b/src/server.h
+@@ -1051,12 +1051,14 @@
+                              * If set, then this object is of type kvobj */
+     unsigned refcount : OBJ_REFCOUNT_BITS;
+     void *ptr;
++    size_t accounted_size;
+ };
+ 
+ /* The string name for an object's type as listed above
+  * Native types are checked against the OBJ_STRING, OBJ_LIST, OBJ_* defines,
+  * and Module types have their registered name returned. */
+ char *getObjectTypeName(robj*);
++size_t kvobjComputeSize(robj *key, kvobj *o, size_t sample_size, int dbid);
+ 
+ /* Macro used to initialize a Redis object allocated on the stack.
+  * Note that this macro is taken near the structure definition to make sure
+@@ -1069,6 +1071,7 @@
+     _var.expirable = 0; \
+     _var.iskvobj = 0; \
+     _var.ptr = _ptr; \
++    _var.accounted_size = 0; \
+ } while(0)
+ 
+ struct evictionPoolEntry; /* Defined in evict.c */
+@@ -3675,6 +3678,7 @@
+ 
+ static inline kvobj *dictGetKV(const dictEntry *de) {return (kvobj *) dictGetKey(de);}
+ kvobj *dbAdd(redisDb *db, robj *key, robj **valref);
++void updateSlotAllocSize(redisDb *db, robj *key);
+ kvobj *dbAddByLink(redisDb *db, robj *key, robj **valref, dictEntryLink *link);
+ kvobj *dbAddInternal(redisDb *db, robj *key, robj **valref, dictEntryLink *link, long long expire);
+ kvobj *dbAddRDBLoad(redisDb *db, sds key, robj **valref, long long expire);
+--- a/src/object.c
++++ b/src/object.c
+@@ -60,6 +60,7 @@
+     o->refcount = 1;
+     o->lru = 0;
+     o->iskvobj = 1;
++    o->accounted_size = 0;
+ 
+     /* If extra space allows, pre-allocate anyway expiration */
+     if ((!hasExpire) && (bufsize >= min_size + sizeof(long long))) {
+@@ -93,6 +94,7 @@
+     o->lru = 0;
+     o->iskvobj = 0;
+     o->expirable = 0;
++    o->accounted_size = 0;
+     return o;
+ }
+ 
+@@ -168,6 +170,7 @@
+     o->lru = 0;
+     o->expirable = (hasExpire != 0);
+     o->iskvobj = 1;
++    o->accounted_size = 0;
+ 
+     /* If the allocation has enough space for an expire field, add it even if we
+      * don't need it now. Then we don't need to realloc if it's needed later. */
+@@ -219,6 +222,7 @@
+     o->lru = 0;
+     o->expirable = 0;
+     o->iskvobj = 0;
++    o->accounted_size = 0;
+ 
+     /* The memory after the struct where we embedded data. */
+     char *data = (char *)(o + 1);
+@@ -276,6 +280,7 @@
+  * the old object's reference counter is decremented and possibly freed. Use the
+  * returned object instead of 'val' after calling this function. */
+ kvobj *kvobjSet(sds key, robj *val, int hasExpire) {
++    size_t accounted_size = val->iskvobj ? val->accounted_size : 0;
+     if (val->type == OBJ_STRING && val->encoding == OBJ_ENCODING_EMBSTR) {
+         kvobj *kv;
+         size_t len = sdslen(val->ptr);
+@@ -292,6 +297,7 @@
+         }
+ 
+         kv->lru = val->lru;
++        kv->accounted_size = accounted_size;
+         decrRefCount(val);
+         return kv;
+     }
+@@ -316,6 +322,7 @@
+     robj *new = kvobjCreate(val->type, key, valptr, hasExpire);
+     new->encoding = val->encoding;
+     new->lru = val->lru;
++    new->accounted_size = accounted_size;
+     decrRefCount(val);
+     return new;
+ }
+--- a/src/kvstore.h
++++ b/src/kvstore.h
+@@ -42,6 +42,7 @@
+ /* Like kvstoreMetadata, this one per dict */
+ typedef struct {
+     int64_t keysizes_hist[MAX_KEYSIZES_TYPES][MAX_KEYSIZES_BINS];
++    size_t alloc_size;
+ } kvstoreDictMetadata;
+ 
+ typedef struct _kvstore kvstore;
+@@ -110,6 +111,8 @@
+ int kvstoreDictDelete(kvstore *kvs, int didx, const void *key);
+ dict *kvstoreGetDict(kvstore *kvs, int didx);
+ kvstoreDictMetadata *kvstoreGetDictMetadata(kvstore *kvs, int didx);
++size_t kvstoreDictAllocSize(kvstore *kvs, int didx);
++void kvstoreDictUpdateAllocSize(kvstore *kvs, int didx, ssize_t delta);
+ kvstoreMetadata *kvstoreGetMetadata(kvstore *kvs);
+ 
+ dictEntryLink kvstoreDictFindLink(kvstore *kvs, int didx, void *key, dictEntryLink *bucket);
+--- a/src/kvstore.c
++++ b/src/kvstore.c
+@@ -904,6 +904,21 @@
+     return &(metadata->meta);
+ }
+ 
++size_t kvstoreDictAllocSize(kvstore *kvs, int didx) {
++    kvstoreDictMetadata *metadata = kvstoreGetDictMetadata(kvs, didx);
++    return metadata ? metadata->alloc_size : 0;
++}
++
++void kvstoreDictUpdateAllocSize(kvstore *kvs, int didx, ssize_t delta) {
++    kvstoreDictMetadata *metadata = kvstoreGetDictMetadata(kvs, didx);
++    serverAssert(metadata != NULL);
++    serverAssert(delta >= 0 || metadata->alloc_size >= (size_t)-delta);
++    if (delta >= 0)
++        metadata->alloc_size += delta;
++    else
++        metadata->alloc_size -= (size_t)-delta;
++}
++
+ kvstoreMetadata *kvstoreGetMetadata(kvstore *kvs) {
+     return (kvstoreMetadata *) &kvs->metadata;
+ }
+--- a/src/db.c
++++ b/src/db.c
+@@ -44,6 +44,19 @@
+ 
+ static keyStatus expireIfNeeded(redisDb *db, robj *key, kvobj *kv, int flags);
+ 
++void updateSlotAllocSize(redisDb *db, robj *key) {
++    int slot = calculateKeySlot(key->ptr);
++    kvobj *kv = dbFind(db, key->ptr);
++    if (!kv) return;
++
++    size_t new_size = kvobjComputeSize(key, kv, LLONG_MAX, db->id);
++    ssize_t delta = new_size >= kv->accounted_size
++        ? (ssize_t)(new_size - kv->accounted_size)
++        : -(ssize_t)(kv->accounted_size - new_size);
++    kvstoreDictUpdateAllocSize(db->keys, slot, delta);
++    kv->accounted_size = new_size;
++}
++
+ /* Update LFU when an object is accessed.
+  * Firstly, decrement the counter if the decrement time is reached.
+  * Then logarithmically increment the counter, and update the access time. */
+@@ -341,6 +354,9 @@
+     /* Add to expires. Leverage setExpireByLink() to reuse the key link. */
+     if (hasExpire) kv = setExpireByLink(NULL, db, key->ptr, expire, *link);
+ 
++    kv->accounted_size = 0;
++    updateSlotAllocSize(db, key);
++
+     signalKeyAsReady(db, key, kv->type);
+     notifyKeyspaceEvent(NOTIFY_NEW,"new",key,db->id);
+     updateKeysizesHist(db, slot, kv->type, -1, getObjectLength(kv)); /* add hist */
+@@ -443,6 +459,11 @@
+     if (expire != -1)
+         kv = setExpireByLink(NULL, db, key, expire, bucket);
+ 
++    kv->accounted_size = 0;
++    robj keyobj;
++    initStaticStringObject(keyobj, key);
++    updateSlotAllocSize(db, &keyobj);
++
+     updateKeysizesHist(db, slot, kv->type, -1, (int64_t) getObjectLength(kv));
+     return *valref = kv;
+ }
+@@ -475,6 +496,7 @@
+     }
+     kvobj *old = dictGetKV(*link);
+     kvobj *kvNew;
++    size_t old_accounted_size = old->accounted_size;
+ 
+     int64_t oldlen = (int64_t) getObjectLength(old);
+     int oldtype = old->type;
+@@ -552,6 +574,10 @@
+         }
+     }
+ 
++    kvstoreDictUpdateAllocSize(db->keys, slot, -(ssize_t)old_accounted_size);
++    kvNew->accounted_size = 0;
++    updateSlotAllocSize(db, key);
++
+     if (server.io_threads_num > 1 && old->encoding == OBJ_ENCODING_RAW) {
+         /* In multi-threaded mode, the OBJ_ENCODING_RAW string object usually is
+          * allocated in the IO thread, so we defer the free to the IO thread.
+@@ -714,6 +740,7 @@
+ 
+         /* Because of dbUnshareStringValue, the val in db may change. */
+         kv = dictGetKV(*link);
++        kvstoreDictUpdateAllocSize(db->keys, slot, -(ssize_t)kv->accounted_size);
+         
+         /* if expirable, delete an entry from the expires dict is not decrRefCount of kvobj */
+         if (kvobjGetExpire(kv) != -1)
+@@ -965,6 +992,7 @@
+ /* Note that the 'c' argument may be NULL if the key was modified out of
+  * a context of a client. */
+ void signalModifiedKey(client *c, redisDb *db, robj *key) {
++    updateSlotAllocSize(db, key);
+     touchWatchedKey(db,key);
+     trackingInvalidateKey(c,key,1);
+ }
+--- a/src/defrag.c
++++ b/src/defrag.c
+@@ -1031,6 +1031,10 @@
+     } else {
+         serverPanic("Unknown object type");
+     }
++
++    robj key;
++    initStaticStringObject(key, kvobjGetKey(ob));
++    updateSlotAllocSize(db, &key);
+ }
+ 
+ /* Defrag scan callback for the main db dictionary. */
+--- a/src/cluster_slot_stats.c
++++ b/src/cluster_slot_stats.c
+@@ -17,6 +17,7 @@
+ 
+ typedef enum {
+     KEY_COUNT,
++    MEMORY_BYTES,
+     CPU_USEC,
+     NETWORK_BYTES_IN,
+     NETWORK_BYTES_OUT,
+@@ -48,6 +49,7 @@
+ static uint64_t getSlotStat(int slot, slotStatType stat_type) {
+     switch (stat_type) {
+     case KEY_COUNT: return countKeysInSlot(slot);
++    case MEMORY_BYTES: return kvstoreDictAllocSize(server.db[0].keys, slot);
+     case CPU_USEC: return server.cluster_slot_stats[slot].cpu_usec;
+     case NETWORK_BYTES_IN: return server.cluster_slot_stats[slot].network_bytes_in;
+     case NETWORK_BYTES_OUT: return server.cluster_slot_stats[slot].network_bytes_out;
+@@ -99,6 +101,8 @@
+     /* Any additional metrics aside from key-count come with a performance trade-off,
+      * and are aggregated and returned based on its server config. */
+     if (server.cluster_slot_stats_enabled) {
++        addReplyBulkCString(c, "memory-bytes");
++        addReplyLongLong(c, kvstoreDictAllocSize(server.db[0].keys, slot));
+         addReplyBulkCString(c, "cpu-usec");
+         addReplyLongLong(c, server.cluster_slot_stats[slot].cpu_usec);
+         addReplyBulkCString(c, "network-bytes-in");
+@@ -291,6 +295,8 @@
+         slotStatType order_by = INVALID;
+         if (!strcasecmp(c->argv[3]->ptr, "key-count")) {
+             order_by = KEY_COUNT;
++        } else if (!strcasecmp(c->argv[3]->ptr, "memory-bytes") && server.cluster_slot_stats_enabled) {
++            order_by = MEMORY_BYTES;
+         } else if (!strcasecmp(c->argv[3]->ptr, "cpu-usec") && server.cluster_slot_stats_enabled) {
+             order_by = CPU_USEC;
+         } else if (!strcasecmp(c->argv[3]->ptr, "network-bytes-in") && server.cluster_slot_stats_enabled) {
+--- a/src/commands/cluster-slot-stats.json
++++ b/src/commands/cluster-slot-stats.json
+@@ -36,6 +36,9 @@
+                             "key-count": {
+                                 "type": "integer"
+                             },
++                            "memory-bytes": {
++                                "type": "integer"
++                            },
+                             "cpu-usec": {
+                                 "type": "integer"
+                             },

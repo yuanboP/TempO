@@ -1,0 +1,38 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-crossplane-provider-protection"
+description = "Implement provider deletion protection without regressing managed-resource watch efficiency."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["go", "kubernetes", "crossplane", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "hard"
+difficulty_explanation = "Requires wiring an opt-in alpha controller that maintains deterministic ClusterUsages across ProviderRevision-owned managed resources while reacting to create/delete events without a full poll and without opening extra watch streams."
+solution_explanation = "Adds the --enable-provider-deletion-protection flag (gated on --enable-usages), a controller that maintains one ClusterUsage per active managed-resource type via a shared informer, and event-driven cleanup on last-instance deletion."
+verification_explanation = "Builds the binary, checks the CLI flag and usages-dependency validation, runs focused unit tests, then spins up envtest and counts active managed-resource watch streams through a counting proxy while exercising creation, deletion blocking, and cleanup."
+
+[agent]
+timeout_sec = 7200.0
+network_mode = "allowlist"
+allowed_hosts = ["data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 3600.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 20480

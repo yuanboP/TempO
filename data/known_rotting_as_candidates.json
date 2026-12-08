@@ -1,0 +1,82 @@
+[
+ {
+  "repo": "aio-libs/aiohttp",
+  "commit_or_pr": "7d7892044c6fe663a566e78c58e5fd25ac6d57b1",
+  "feature_oneline": "Update aiohttp applications so malformed HTTP requests that fail during protocol parsing are handled through the application's registered middleware chain instead of bypassing it.",
+  "functional_request": "Update aiohttp applications so malformed HTTP requests that fail during protocol parsing are handled through the application's registered middleware chain instead of bypassing it.\n\nFor a parser-generated bad request, middleware must receive the request with `request.match_info.http_exception` set to an `HTTPBadRequest`. The original parser exception must remain available as that exception's `__cause__`. Middleware must be able to catch the `HTTPBadRequest` and replace or modify the response normally. Existing handling of valid requests and ordinary routed HTTP errors must continue to work.\n\nTh",
+  "_known_rotting": true,
+  "_task": "aiohttp-parser-middleware"
+ },
+ {
+  "repo": "elixir-ecto/ecto",
+  "commit_or_pr": "270acebe3d76779dcb0e97c40b0271b2103cbfc9",
+  "feature_oneline": "Add an `:on_join_through_conflict` option to `many_to_many/3` associations.",
+  "functional_request": "Add an `:on_join_through_conflict` option to `many_to_many/3` associations.\n\nThe option must:\n\n- accept only `:raise` and `:nothing`;\n- default to `:raise`;\n- apply the selected conflict behavior whenever Ecto automatically creates a join row, for both string and schema `:join_through` values; and\n- raise `ArgumentError` when given any other value.\n\nDocument the option alongside the existing `many_to_many/3` options and keep existing behavior unchanged for associations that do not specify it.\n",
+  "_known_rotting": true,
+  "_task": "ecto-many-to-many-join-conflict"
+ },
+ {
+  "repo": "elysiajs/elysia",
+  "commit_or_pr": "07b449a3a3510fb6b707823eacef704a3898d3a1",
+  "feature_oneline": "Add support for nested fields in multipart form data using dot notation. For example, a multipart field named `user.profile.photo` must be exposed to route handlers as `body.user.profile.photo`, inclu",
+  "functional_request": "Add support for nested fields in multipart form data using dot notation. For example, a multipart field named `user.profile.photo` must be exposed to route handlers as `body.user.profile.photo`, including when the value is a file. Existing flat fields and repeated field values must continue to work. Apply the behavior consistently to the default handler and to applications created with `{ aot: false }`.\n",
+  "_known_rotting": true,
+  "_task": "elysia-nested-multipart"
+ },
+ {
+  "repo": "fastify/fastify",
+  "commit_or_pr": "3983cce8124714242099e8756a7a9a80a0ba0aea",
+  "feature_oneline": "# Request media type",
+  "functional_request": "# Request media type\n\nExpose a read-only `mediaType` property on every Fastify request.\n\n- Derive it from the request's `Content-Type` header.\n- Return the normalized, lower-case `type/subtype` value without parameters or surrounding whitespace.\n- Return `undefined` when the header is absent.\n- Make the property available throughout the request lifecycle, including hooks and handlers.\n- Use this property when selecting a body schema from `schema.body.content`.\n- Add the corresponding `string | undefined` property to the public TypeScript request type.\n",
+  "_known_rotting": true,
+  "_task": "fastify-request-media-type"
+ },
+ {
+  "repo": "gofiber/fiber",
+  "commit_or_pr": "61997d2ddad862805eadf062cc540cec12f3e07d",
+  "feature_oneline": "Add support for custom source precedence in `Bind.All` using an optional struct tag named `binding_source`.",
+  "functional_request": "Add support for custom source precedence in `Bind.All` using an optional struct tag named `binding_source`.\n\nThe tag value is a comma-separated list made from `uri`, `body`, `query`, `header`, and `cookie`. The list is ordered from highest to lowest precedence. Whitespace and empty entries are ignored, duplicate sources are applied only once, and sources omitted from the list are not bound. At most one field in a request struct may carry the tag. Return an error for an unknown source name or for multiple `binding_source` tags.\n\nStructs without a non-empty `binding_source` tag must retain the e",
+  "_known_rotting": true,
+  "_task": "fiber-binding-source-order"
+ },
+ {
+  "repo": "open-metadata/OpenMetadata",
+  "commit_or_pr": "45295b7d674e61273ab85ddbb43abba94d7d239d",
+  "feature_oneline": "Update the Python OpenLineage ingestion connector so datasets can be resolved from catalog table identities supplied in the standard `facets.symlinks.identifiers` facet.",
+  "functional_request": "Update the Python OpenLineage ingestion connector so datasets can be resolved from catalog table identities supplied in the standard `facets.symlinks.identifiers` facet.\n\nFor every input and output dataset:\n\n- consider each identifier whose `type` is `TABLE` and that has non-empty string `namespace` and `name` fields;\n- resolve an identifier using its own namespace together with its own name, in facet order, and use the first identifier that matches an existing OpenMetadata table;\n- if no valid catalog table identifier resolves, preserve the existing behavior by falling back to the dataset's t",
+  "_known_rotting": true,
+  "_task": "openmetadata-openlineage-symlink-resolution"
+ },
+ {
+  "repo": "rails/rails",
+  "commit_or_pr": "9455f446b1731c36b18522f2a46a7a2ac84830fc",
+  "feature_oneline": "Add `ActionController::Parameters#fetch_values(*keys)`.",
+  "functional_request": "Add `ActionController::Parameters#fetch_values(*keys)`.\n\nThe method must return the values for all requested keys in request order, using the same string/symbol indifferent key behavior as other parameter accessors. Returned hashes and hashes inside arrays must be converted to `ActionController::Parameters` objects and inherit the source object's permitted status.\n\nWhen a requested key is absent and a block is supplied, yield that original requested key to the block and use the block's result for that position. Without a block, raise `ActionController::ParameterMissing` for the first missing k",
+  "_known_rotting": true,
+  "_task": "rails-parameters-fetch-values"
+ },
+ {
+  "repo": "reactiveui/refit",
+  "commit_or_pr": "406a8318cb17e82166c21c6b9e3d89380de97045",
+  "feature_oneline": "Add an opt-in `SerializeNull` boolean property to `QueryAttribute`.",
+  "functional_request": "Add an opt-in `SerializeNull` boolean property to `QueryAttribute`.\n\nWhen `SerializeNull = true` is applied to a nullable property:\n\n- object properties flattened into a request query string must be emitted as `key=` when their value is `null`;\n- properties of a strongly typed `[Body(BodySerializationMethod.UrlEncoded)]` body must be emitted as `key=` when their value is `null`.\n\nProperties that do not opt in must continue to be omitted when null. Preserve existing aliases, query prefixes/delimiters, formatting, collection handling, dictionaries, and non-null behavior.\n",
+  "_known_rotting": true,
+  "_task": "refit-null-form-values"
+ },
+ {
+  "repo": "Kludex/starlette",
+  "commit_or_pr": "fd53a8f20bb1560190868359fa39cf07fb776f42",
+  "feature_oneline": "Update Starlette's session middleware so responses reflect how `request.session` was used.",
+  "functional_request": "Update Starlette's session middleware so responses reflect how `request.session` was used.\n\n- Accessing `request.session` must add `Cookie` to the response's `Vary` header.\n- A request that never accesses `request.session` must not add `Cookie` to `Vary`.\n- Existing session data that is only read must not be written back with `Set-Cookie`.\n- When session contents change through the normal dictionary interface, persist the new contents. Clearing a previously non-empty session must expire its cookie.\n- `request.session` must remain a dictionary-compatible object, including normal item assignment",
+  "_known_rotting": true,
+  "_task": "starlette-session-use"
+ },
+ {
+  "repo": "pydata/xarray",
+  "commit_or_pr": "ad5140491f9d670f9229db1935250bf6c55aa246",
+  "feature_oneline": "Extend the public `xarray.merge` function so it can merge an iterable of `DataTree` objects and return a `DataTree`.",
+  "functional_request": "Extend the public `xarray.merge` function so it can merge an iterable of `DataTree` objects and return a `DataTree`.\n\nThe result must contain the union of node paths from all input trees. At every path, merge the datasets contributed at that path using the same `compat`, `join`, and `combine_attrs` semantics as dataset merging. Parent coordinates and indexes inherited by descendants must participate in alignment while preserving normal `DataTree` coordinate-inheritance semantics.\n\nPreserve existing behavior for datasets, data arrays, coordinates, and mappings. Reject an input that mixes `DataT",
+  "_known_rotting": true,
+  "_task": "xarray-datatree-merge"
+ }
+]

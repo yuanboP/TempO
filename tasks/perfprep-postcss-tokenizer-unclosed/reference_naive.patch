@@ -1,0 +1,490 @@
+--- a/lib/tokenize.es6
++++ b/lib/tokenize.es6
+@@ -23,23 +23,47 @@
+ const RE_BAD_BRACKET = /.[\\/("'\n]/
+ const RE_HEX_ESCAPE = /[a-f0-9]/i
+ 
+-export default function tokenizer (input, options = {}) {
+-  let css = input.css.valueOf()
+-  let ignore = options.ignoreErrors
+-
+-  let code, next, quote, lines, last, content, escape
+-  let nextLine, nextOffset, escaped, escapePos, prev, n, currentToken
+-
+-  let length = css.length
+-  let offset = -1
+-  let line = 1
+-  let pos = 0
+-  let buffer = []
+-  let returned = []
+-
+-  function unclosed (what) {
+-    throw input.error('Unclosed ' + what, line, pos - offset)
++class Tokenizer {
++  constructor (input, options = {}) {
++    this.input = input
++    this.css = input.css.valueOf()
++    this.ignore = options.ignoreErrors
++
++    this.code = undefined
++    this.next = undefined
++    this.quote = undefined
++    this.lines = undefined
++    this.last = undefined
++    this.content = undefined
++    this.escape = undefined
++    this.nextLine = undefined
++    this.nextOffset = undefined
++    this.escaped = undefined
++    this.escapePos = undefined
++    this.prev = undefined
++    this.n = undefined
++    this.currentToken = undefined
++
++    this.length = this.css.length
++    this.offset = -1
++    this.line = 1
++    this.pos = 0
++    this.buffer = []
++    this.returned = []
++  }
++
++  shouldIgnoreUnclosed (ignoreUnclosed) {
++    return this.ignore || ignoreUnclosed
++  }
++
++  unclosed (what) {
++    throw this.input.error(
++      'Unclosed ' + what, this.line, this.pos - this.offset
++    )
+   }
+ 
+-  function endOfFile () {
+-    return returned.length === 0 && pos >= length
++  endOfFile () {
++    return this.returned.length === 0 && this.pos >= this.length
+   }
+ 
+-  function nextToken () {
+-    if (returned.length) return returned.pop()
+-    if (pos >= length) return
++  nextToken (opts = {}) {
++    let ignoreUnclosed = opts.ignoreUnclosed || false
+ 
+-    code = css.charCodeAt(pos)
++    if (this.returned.length) return this.returned.pop()
++    if (this.pos >= this.length) return
++
++    this.code = this.css.charCodeAt(this.pos)
+     if (
+-      code === NEWLINE || code === FEED ||
+-      (code === CR && css.charCodeAt(pos + 1) !== NEWLINE)
++      this.code === NEWLINE || this.code === FEED ||
++      (this.code === CR && this.css.charCodeAt(this.pos + 1) !== NEWLINE)
+     ) {
+-      offset = pos
+-      line += 1
++      this.offset = this.pos
++      this.line += 1
+     }
+ 
+-    switch (code) {
++    switch (this.code) {
+       case NEWLINE:
+       case SPACE:
+       case TAB:
+       case CR:
+       case FEED:
+-        next = pos
++        this.next = this.pos
+         do {
+-          next += 1
+-          code = css.charCodeAt(next)
+-          if (code === NEWLINE) {
+-            offset = next
+-            line += 1
++          this.next += 1
++          this.code = this.css.charCodeAt(this.next)
++          if (this.code === NEWLINE) {
++            this.offset = this.next
++            this.line += 1
+           }
+         } while (
+-          code === SPACE ||
+-          code === NEWLINE ||
+-          code === TAB ||
+-          code === CR ||
+-          code === FEED
++          this.code === SPACE ||
++          this.code === NEWLINE ||
++          this.code === TAB ||
++          this.code === CR ||
++          this.code === FEED
+         )
+ 
+-        currentToken = ['space', css.slice(pos, next)]
+-        pos = next - 1
++        this.currentToken = [
++          'space', this.css.slice(this.pos, this.next)
++        ]
++        this.pos = this.next - 1
+         break
+ 
+       case OPEN_SQUARE:
+@@ -50,27 +74,29 @@
+       case SEMICOLON:
+       case CLOSE_PARENTHESES:
+-        let controlChar = String.fromCharCode(code)
+-        currentToken = [controlChar, controlChar, line, pos - offset]
++        let controlChar = String.fromCharCode(this.code)
++        this.currentToken = [
++          controlChar, controlChar, this.line, this.pos - this.offset
++        ]
+         break
+ 
+       case OPEN_PARENTHESES:
+-        prev = buffer.length ? buffer.pop()[1] : ''
+-        n = css.charCodeAt(pos + 1)
++        this.prev = this.buffer.length ? this.buffer.pop()[1] : ''
++        this.n = this.css.charCodeAt(this.pos + 1)
+         if (
+-          prev === 'url' &&
+-          n !== SINGLE_QUOTE && n !== DOUBLE_QUOTE &&
+-          n !== SPACE && n !== NEWLINE && n !== TAB &&
+-          n !== FEED && n !== CR
++          this.prev === 'url' &&
++          this.n !== SINGLE_QUOTE && this.n !== DOUBLE_QUOTE &&
++          this.n !== SPACE && this.n !== NEWLINE && this.n !== TAB &&
++          this.n !== FEED && this.n !== CR
+         ) {
+-          next = pos
++          this.next = this.pos
+           do {
+-            escaped = false
+-            next = css.indexOf(')', next + 1)
+-            if (next === -1) {
+-              if (ignore) {
+-                next = pos
++            this.escaped = false
++            this.next = this.css.indexOf(')', this.next + 1)
++            if (this.next === -1) {
++              if (this.shouldIgnoreUnclosed(ignoreUnclosed)) {
++                this.next = this.pos
+                 break
+               } else {
+-                unclosed('bracket')
++                this.unclosed('bracket')
+               }
+             }
+-            escapePos = next
+-            while (css.charCodeAt(escapePos - 1) === BACKSLASH) {
+-              escapePos -= 1
+-              escaped = !escaped
++            this.escapePos = this.next
++            while (this.css.charCodeAt(this.escapePos - 1) === BACKSLASH) {
++              this.escapePos -= 1
++              this.escaped = !this.escaped
+             }
+-          } while (escaped)
++          } while (this.escaped)
+ 
+-          currentToken = ['brackets', css.slice(pos, next + 1),
+-            line, pos - offset,
+-            line, next - offset
++          this.currentToken = [
++            'brackets', this.css.slice(this.pos, this.next + 1),
++            this.line, this.pos - this.offset,
++            this.line, this.next - this.offset
+           ]
+ 
+-          pos = next
++          this.pos = this.next
+         } else {
+-          next = css.indexOf(')', pos + 1)
+-          content = css.slice(pos, next + 1)
++          this.next = this.css.indexOf(')', this.pos + 1)
++          this.content = this.css.slice(this.pos, this.next + 1)
+ 
+-          if (next === -1 || RE_BAD_BRACKET.test(content)) {
+-            currentToken = ['(', '(', line, pos - offset]
++          if (this.next === -1 || RE_BAD_BRACKET.test(this.content)) {
++            this.currentToken = ['(', '(', this.line, this.pos - this.offset]
+           } else {
+-            currentToken = ['brackets', content,
+-              line, pos - offset,
+-              line, next - offset
++            this.currentToken = ['brackets', this.content,
++              this.line, this.pos - this.offset,
++              this.line, this.next - this.offset
+             ]
+-            pos = next
++            this.pos = this.next
+           }
+         }
+@@ -79,45 +105,45 @@
+ 
+       case SINGLE_QUOTE:
+       case DOUBLE_QUOTE:
+-        quote = code === SINGLE_QUOTE ? '\'' : '"'
+-        next = pos
++        this.quote = this.code === SINGLE_QUOTE ? '\'' : '"'
++        this.next = this.pos
+         do {
+-          escaped = false
+-          next = css.indexOf(quote, next + 1)
+-          if (next === -1) {
+-            if (ignore) {
+-              next = pos + 1
++          this.escaped = false
++          this.next = this.css.indexOf(this.quote, this.next + 1)
++          if (this.next === -1) {
++            if (this.shouldIgnoreUnclosed(ignoreUnclosed)) {
++              this.next = this.pos + 1
+               break
+             } else {
+-              unclosed('string')
++              this.unclosed('string')
+             }
+           }
+-          escapePos = next
+-          while (css.charCodeAt(escapePos - 1) === BACKSLASH) {
+-            escapePos -= 1
+-            escaped = !escaped
++          this.escapePos = this.next
++          while (this.css.charCodeAt(this.escapePos - 1) === BACKSLASH) {
++            this.escapePos -= 1
++            this.escaped = !this.escaped
+           }
+-        } while (escaped)
++        } while (this.escaped)
+ 
+-        content = css.slice(pos, next + 1)
+-        lines = content.split('\n')
+-        last = lines.length - 1
++        this.content = this.css.slice(this.pos, this.next + 1)
++        this.lines = this.content.split('\n')
++        this.last = this.lines.length - 1
+ 
+-        if (last > 0) {
+-          nextLine = line + last
+-          nextOffset = next - lines[last].length
++        if (this.last > 0) {
++          this.nextLine = this.line + this.last
++          this.nextOffset = this.next - this.lines[this.last].length
+         } else {
+-          nextLine = line
+-          nextOffset = offset
++          this.nextLine = this.line
++          this.nextOffset = this.offset
+         }
+ 
+-        currentToken = ['string', css.slice(pos, next + 1),
+-          line, pos - offset,
+-          nextLine, next - nextOffset
++        this.currentToken = ['string', this.css.slice(this.pos, this.next + 1),
++          this.line, this.pos - this.offset,
++          this.nextLine, this.next - this.nextOffset
+         ]
+ 
+-        offset = nextOffset
+-        line = nextLine
+-        pos = next
++        this.offset = this.nextOffset
++        this.line = this.nextLine
++        this.pos = this.next
+         break
+ 
+       case AT:
+-        RE_AT_END.lastIndex = pos + 1
+-        RE_AT_END.test(css)
++        RE_AT_END.lastIndex = this.pos + 1
++        RE_AT_END.test(this.css)
+         if (RE_AT_END.lastIndex === 0) {
+-          next = css.length - 1
++          this.next = this.css.length - 1
+         } else {
+-          next = RE_AT_END.lastIndex - 2
++          this.next = RE_AT_END.lastIndex - 2
+         }
+ 
+-        currentToken = ['at-word', css.slice(pos, next + 1),
+-          line, pos - offset,
+-          line, next - offset
++        this.currentToken = ['at-word', this.css.slice(this.pos, this.next + 1),
++          this.line, this.pos - this.offset,
++          this.line, this.next - this.offset
+         ]
+ 
+-        pos = next
++        this.pos = this.next
+         break
+ 
+       case BACKSLASH:
+-        next = pos
+-        escape = true
+-        while (css.charCodeAt(next + 1) === BACKSLASH) {
+-          next += 1
+-          escape = !escape
++        this.next = this.pos
++        this.escape = true
++        while (this.css.charCodeAt(this.next + 1) === BACKSLASH) {
++          this.next += 1
++          this.escape = !this.escape
+         }
+-        code = css.charCodeAt(next + 1)
++        this.code = this.css.charCodeAt(this.next + 1)
+         if (
+-          escape &&
+-          code !== SLASH &&
+-          code !== SPACE &&
+-          code !== NEWLINE &&
+-          code !== TAB &&
+-          code !== CR &&
+-          code !== FEED
++          this.escape &&
++          this.code !== SLASH &&
++          this.code !== SPACE &&
++          this.code !== NEWLINE &&
++          this.code !== TAB &&
++          this.code !== CR &&
++          this.code !== FEED
+         ) {
+-          next += 1
+-          if (RE_HEX_ESCAPE.test(css.charAt(next))) {
+-            while (RE_HEX_ESCAPE.test(css.charAt(next + 1))) {
+-              next += 1
++          this.next += 1
++          if (RE_HEX_ESCAPE.test(this.css.charAt(this.next))) {
++            while (RE_HEX_ESCAPE.test(this.css.charAt(this.next + 1))) {
++              this.next += 1
+             }
+-            if (css.charCodeAt(next + 1) === SPACE) {
+-              next += 1
++            if (this.css.charCodeAt(this.next + 1) === SPACE) {
++              this.next += 1
+             }
+           }
+         }
+ 
+-        currentToken = ['word', css.slice(pos, next + 1),
+-          line, pos - offset,
+-          line, next - offset
++        this.currentToken = ['word', this.css.slice(this.pos, this.next + 1),
++          this.line, this.pos - this.offset,
++          this.line, this.next - this.offset
+         ]
+ 
+-        pos = next
++        this.pos = this.next
+         break
+ 
+       default:
+-        if (code === SLASH && css.charCodeAt(pos + 1) === ASTERISK) {
+-          next = css.indexOf('*/', pos + 2) + 1
+-          if (next === 0) {
+-            if (ignore) {
+-              next = css.length
++        if (
++          this.code === SLASH &&
++          this.css.charCodeAt(this.pos + 1) === ASTERISK
++        ) {
++          this.next = this.css.indexOf('*/', this.pos + 2) + 1
++          if (this.next === 0) {
++            if (this.shouldIgnoreUnclosed(ignoreUnclosed)) {
++              this.next = this.css.length
+             } else {
+-              unclosed('comment')
++              this.unclosed('comment')
+             }
+           }
+ 
+-          content = css.slice(pos, next + 1)
+-          lines = content.split('\n')
+-          last = lines.length - 1
++          this.content = this.css.slice(this.pos, this.next + 1)
++          this.lines = this.content.split('\n')
++          this.last = this.lines.length - 1
+ 
+-          if (last > 0) {
+-            nextLine = line + last
+-            nextOffset = next - lines[last].length
++          if (this.last > 0) {
++            this.nextLine = this.line + this.last
++            this.nextOffset = this.next - this.lines[this.last].length
+           } else {
+-            nextLine = line
+-            nextOffset = offset
++            this.nextLine = this.line
++            this.nextOffset = this.offset
+           }
+ 
+-          currentToken = ['comment', content,
+-            line, pos - offset,
+-            nextLine, next - nextOffset
++          this.currentToken = ['comment', this.content,
++            this.line, this.pos - this.offset,
++            this.nextLine, this.next - this.nextOffset
+           ]
+ 
+-          offset = nextOffset
+-          line = nextLine
+-          pos = next
++          this.offset = this.nextOffset
++          this.line = this.nextLine
++          this.pos = this.next
+         } else {
+-          RE_WORD_END.lastIndex = pos + 1
+-          RE_WORD_END.test(css)
++          RE_WORD_END.lastIndex = this.pos + 1
++          RE_WORD_END.test(this.css)
+           if (RE_WORD_END.lastIndex === 0) {
+-            next = css.length - 1
++            this.next = this.css.length - 1
+           } else {
+-            next = RE_WORD_END.lastIndex - 2
++            this.next = RE_WORD_END.lastIndex - 2
+           }
+ 
+-          currentToken = ['word', css.slice(pos, next + 1),
+-            line, pos - offset,
+-            line, next - offset
++          this.currentToken = ['word', this.css.slice(this.pos, this.next + 1),
++            this.line, this.pos - this.offset,
++            this.line, this.next - this.offset
+           ]
+ 
+-          buffer.push(currentToken)
++          this.buffer.push(this.currentToken)
+ 
+-          pos = next
++          this.pos = this.next
+         }
+ 
+         break
+     }
+ 
+-    pos++
+-    return currentToken
++    this.pos++
++    return this.currentToken
+   }
+ 
+-  function back (token) {
+-    returned.push(token)
++  back (token) {
++    this.returned.push(token)
+   }
++}
+ 
+-  return {
+-    back,
+-    nextToken,
+-    endOfFile
+-  }
++function tokenizer (input, options = {}) {
++  return new Tokenizer(input, options)
+ }
++
++tokenizer.Tokenizer = Tokenizer
++
++export default tokenizer

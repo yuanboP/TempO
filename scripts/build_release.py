@@ -27,9 +27,33 @@ PROBLEMS_ONLY = True
 # secrets: real shapes only. The working tree also contains a documentation
 # placeholder (ghp_aBcDeFgH...Z0123456789) which is deliberately not matched by
 # requiring non-sequential entropy in the tail.
+# Two shapes this missed until 2026-12-08, both of which the project had
+# actually handled live keys in:
+#   ndk_[A-Za-z0-9]{20,} required 20 unbroken alphanumerics, but real nodus
+#   keys carry '-' and '_' well inside the first 20 characters, so the one
+#   hardcoded in five dispatch scripts scanned clean.
+#   A bare sk- key (the OpenAI-compatible gateways issue sk- + 64 hex, and
+#   DashScope/MiniMax issue sk-ws-/sk-api- forms) matched no branch at all;
+#   only the sk-proj-/sk-ant- vendor prefixes were covered.
+# The 40-character floor on the generic sk- branch is what keeps task slugs
+# out: 'perfprep-dask-reverse-label-slicing' contains 'sk-reverse-label-slicing'
+# and used to be the reason a looser pattern was rejected. Any change here must
+# keep scripts/selftest_secret_regex.py passing.
+# The (?<![A-Za-z0-9_-]) guard is load-bearing, not tidiness. Codex writes an
+# encrypted reasoning payload into its trajectory as one unbroken base64 run of
+# several hundred characters; without the guard the generic sk- branch matches
+# a 456-character slice in the middle of that blob, and the trajectory archive
+# reports a credential it does not contain. A gate that cries wolf on every
+# codex transcript is a gate someone turns off.
+_B = r'(?<![A-Za-z0-9_-])'
 SECRET = re.compile(
-    r'sk-proj-[A-Za-z0-9_-]{30,}|sk-ant-[A-Za-z0-9_-]{30,}|ndk_[A-Za-z0-9]{20,}'
-    r'|xai-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,}'
+    _B + r'sk-proj-[A-Za-z0-9_-]{30,}'
+    r'|' + _B + r'sk-ant-[A-Za-z0-9_-]{30,}'
+    r'|' + _B + r'sk-[A-Za-z0-9][A-Za-z0-9_.-]{39,}'
+    r'|' + _B + r'ndk_[A-Za-z0-9][A-Za-z0-9_.-]{18,}'
+    r'|' + _B + r'xai-[A-Za-z0-9][A-Za-z0-9_.-]{18,}'
+    r'|' + _B + r'ghp_[A-Za-z0-9]{36}'
+    r'|' + _B + r'glpat-[A-Za-z0-9_-]{20,}'
     r'|-----BEGIN [A-Z ]*PRIVATE KEY-----')
 # Matched case-insensitively against every shipped file. 'daclub' rather than
 # the full address: Modal derives a workspace hostname from the account, and

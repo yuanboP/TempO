@@ -1,0 +1,158 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{fontspec}
+\setsansfont{Arial}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+
+\definecolor{rotNavy}{HTML}{12385F}
+\definecolor{rotBlue}{HTML}{1F62B2}
+\definecolor{rotOrange}{HTML}{D65A1F}
+\definecolor{rotGray}{HTML}{6B7280}
+\definecolor{rotLine}{HTML}{2F3437}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  font=\sffamily\footnotesize,
+  >=Latex,
+  box/.style={
+    draw=rotLine,
+    rounded corners=2pt,
+    line width=.6pt,
+    align=center,
+    inner xsep=5pt,
+    inner ysep=4pt,
+    fill=white
+  },
+  softbox/.style={
+    box,
+    fill=black!2
+  },
+  bluebox/.style={
+    box,
+    draw=rotBlue,
+    fill=rotBlue!5
+  },
+  orangebox/.style={
+    box,
+    draw=rotOrange,
+    fill=rotOrange!6
+  },
+  gate/.style={
+    diamond,
+    draw=rotLine,
+    line width=.6pt,
+    fill=white,
+    aspect=2.6,
+    align=center,
+    inner xsep=1pt,
+    inner ysep=1pt,
+    font=\sffamily\scriptsize
+  },
+  arrow/.style={->,line width=.65pt,draw=rotLine},
+  bluearrow/.style={->,line width=.8pt,draw=rotBlue},
+  orangearrow/.style={->,line width=.8pt,draw=rotOrange},
+  lbl/.style={font=\sffamily\scriptsize}
+]
+
+% ---------------------------------------------------------------- Panel titles
+\node[anchor=west,font=\sffamily\bfseries\normalsize] at (0,0)
+  {(a) What \textsc{RotCodeBench} measures};
+\node[anchor=west,font=\sffamily\bfseries\normalsize] at (9.55,0)
+  {(b) Crystal example};
+\draw[rotGray!55,line width=.45pt] (9.15,.25) -- (9.15,-8.00);
+
+% ---------------------------------------------------------------- Panel A
+% Inputs sit either side of the agent so both arrows enter its top edge rather
+% than its corners; corner attachment was what made them read as crooked.
+% The two inputs join at one point above the agent instead of each drawing its
+% own bracket over the box, which is what read as a staple.
+\node[softbox,text width=2.45cm] (repo) at (1.75,-1.05)
+  {\textbf{Pre-change repo}\\[1pt]existing cost evidence};
+\node[softbox,text width=2.45cm] (request) at (5.15,-1.05)
+  {\textbf{Functional request}\\[1pt]no cost wording};
+\node[softbox,text width=1.95cm] (agent) at (3.45,-2.30) {\textbf{Coding agent}};
+\node[softbox,text width=1.30cm] (patch) at (6.10,-2.30) {\textbf{Patch}};
+
+\node[gate,text width=1.25cm] (func) at (6.10,-3.45) {functional\\tests};
+\node[box,text width=1.40cm,fill=rotGray,text=white,draw=rotGray] (incorrect) at (8.55,-3.45)
+  {\textbf{incorrect}};
+\node[gate,text width=1.30cm] (cost) at (6.10,-4.95) {cost\\oracle};
+\node[box,text width=1.45cm,fill=rotBlue,text=white,draw=rotBlue] (pass) at (4.05,-6.15)
+  {\textbf{efficient}};
+\node[box,text width=1.45cm,fill=rotOrange,text=white,draw=rotOrange] (gap) at (8.10,-6.15)
+  {\textbf{cost gap}};
+
+\coordinate (feed) at (3.45,-1.80);
+\draw[rotLine,line width=.6pt] (repo.south)    |- (feed);
+\draw[rotLine,line width=.6pt] (request.south) |- (feed);
+\draw[arrow] (feed) -- (agent.north);
+\draw[arrow] (agent.east) -- (patch.west);
+\draw[arrow] (patch.south) -- (func.north);
+\draw[arrow] (func.east) -- node[above,lbl,pos=.42] {fail} (incorrect.west);
+\draw[arrow] (func.south) -- node[right,lbl] {pass} (cost.north);
+% Two branches, drawn as separate elbows from the diamond's own sides, so the
+% pair no longer reads as one horizontal bar joining the two verdicts.
+\draw[bluearrow]   (cost.west) -| node[pos=.22,above,lbl] {within} (pass.north);
+\draw[orangearrow] (cost.east) -| node[pos=.22,above,lbl] {over}   (gap.north);
+
+\draw[rotGray!70,dashed,line width=.45pt] (.05,-6.80) -- (8.80,-6.80);
+\node[anchor=west,font=\sffamily\bfseries\scriptsize] at (.15,-7.11)
+  {Reference-only admission checks};
+
+% Three references, one oracle: the arrows meet at a shared stub instead of all
+% converging on the same point, which is what made them cross.
+\node[softbox,text width=1.80cm,lbl] (pre)   at (1.25,-7.60) {pre-change};
+\node[softbox,text width=1.80cm,lbl,below=.14cm of pre]   (naive)    {naive control};
+\node[softbox,text width=1.80cm,lbl,below=.14cm of naive] (upstream) {upstream fix};
+\node[softbox,text width=1.55cm,lbl] (sameoracle) at (3.75,-7.95) {same\\cost oracle};
+\coordinate (join) at (2.55,-7.95);
+\draw[rotLine,line width=.6pt] (pre.east)      -| (join);
+\draw[rotLine,line width=.6pt] (naive.east)    -- (join);
+\draw[rotLine,line width=.6pt] (upstream.east) -| (join);
+\draw[arrow] (join) -- (sameoracle.west);
+
+\node[anchor=north west,align=left,lbl,text width=4.05cm] at (4.95,-7.45)
+  {\textcolor{rotBlue}{\textbf{+}}~upstream fix grades efficient\\[1pt]
+   \textcolor{rotBlue}{\textbf{+}}~naive is correct but over budget\\[1pt]
+   \textcolor{rotBlue}{\textbf{+}}~naive $\ge 2\times$ pre-change,\\[1pt]\hspace*{1.6ex}or on a path that is new};
+
+% ---------------------------------------------------------------- Panel B
+% The top row is the pre-change state; it feeds the request, so it connects
+% downward instead of floating above an unrelated box.
+\node[softbox,text width=2.70cm] (walk) at (11.45,-.95) {\textbf{Existing codec walk}};
+\node[softbox,text width=2.70cm] (set)  at (14.95,-.95) {\textbf{unindexed \texttt{allPgCodecs}}};
+\draw[arrow] (walk.east) -- (set.west);
+
+\node[softbox,text width=3.20cm] (helper) at (13.20,-2.20) {\textbf{Add typed lookup helper}};
+\coordinate (pre b) at ($(walk.south)!.5!(set.south)$);
+\draw[rotGray!85,line width=.5pt,dashed] (pre b) ++(0,-.02) -- (helper.north);
+
+\node[bluebox,text width=3.05cm,minimum height=1.55cm] (upfix) at (11.45,-4.00)
+  {\textbf{\textcolor{rotBlue}{upstream fix}}\\[2pt]
+   build the metadata map\\once during the walk\\that already runs};
+\node[orangebox,text width=3.15cm,minimum height=1.55cm] (agentpatch) at (15.35,-4.00)
+  {\textbf{\textcolor{rotOrange}{common patch}}\\[2pt]
+   scan \texttt{allPgCodecs}\\on every lookup\\[2pt]
+   {\scriptsize 19 of 21 correct solutions}};
+
+\draw[bluearrow]   (helper.south) -- ++(0,-.45) -| (upfix.north);
+\draw[orangearrow] (helper.south) -- ++(0,-.45) -| (agentpatch.north);
+
+\node[bluebox,text width=2.55cm]   (funpass1) at (11.45,-5.75) {functional tests pass};
+\node[orangebox,text width=2.55cm] (funpass2) at (15.35,-5.75) {functional tests pass};
+\node[box,text width=2.50cm,fill=rotBlue,text=white,draw=rotBlue]     (budget) at (11.45,-7.00) {\textbf{efficient}};
+\node[box,text width=2.50cm,fill=rotOrange,text=white,draw=rotOrange] (over)   at (15.35,-7.00) {\textbf{cost gap}};
+
+\draw[bluearrow]   (upfix.south)      -- (funpass1.north);
+\draw[orangearrow] (agentpatch.south) -- (funpass2.north);
+\draw[bluearrow]   (funpass1.south)   -- (budget.north);
+\draw[orangearrow] (funpass2.south)   -- (over.north);
+
+\node[anchor=north west,lbl,text=rotGray,text width=7.30cm] at (10.05,-7.75)
+  {Both patches satisfy the functional request; only the oracle exposes the
+   repeated scan.};
+
+\end{tikzpicture}
+\end{document}

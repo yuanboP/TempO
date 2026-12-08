@@ -1,0 +1,2877 @@
+diff --git a/docs/generated/settings/settings-for-tenants.txt b/docs/generated/settings/settings-for-tenants.txt
+index eb2fe46fc9b..962fbb6afdf 100644
+--- a/docs/generated/settings/settings-for-tenants.txt
++++ b/docs/generated/settings/settings-for-tenants.txt
+@@ -201,6 +201,8 @@ sql.contention.event_store.capacity	byte size	64 MiB	the in-memory storage capac
+ sql.contention.event_store.duration_threshold	duration	0s	minimum contention duration to cause the contention events to be collected into crdb_internal.transaction_contention_events	application
+ sql.contention.record_serialization_conflicts.enabled	boolean	true	enables recording 40001 errors with conflicting txn meta as SERIALIZATION_CONFLICTcontention events into crdb_internal.transaction_contention_events	application
+ sql.contention.txn_id_cache.max_size	byte size	64 MiB	the maximum byte size TxnID cache will use (set to 0 to disable)	application
++sql.crdb_internal.tsdb_query.max_rows	integer	500000	maximum number of rows a single crdb_internal.tsdb_query call may return; queries that would return more error before any rows are surfaced. Set to 0 to disable the cap.	application
++sql.crdb_internal.tsdb_query.max_time_range	duration	168h0m0s	maximum effective time range that a single crdb_internal.tsdb_query call may cover; the requested end_time is first clamped to the current wall-clock time before this cap is checked	application
+ sql.cross_db_fks.enabled	boolean	false	if true, creating foreign key references across databases is allowed	application
+ sql.cross_db_sequence_owners.enabled	boolean	false	if true, creating sequences owned by tables from other databases is allowed	application
+ sql.cross_db_sequence_references.enabled	boolean	false	if true, sequences referenced by tables from other databases are allowed	application
+@@ -447,4 +449,4 @@ trace.zipkin.collector	string		the address of a Zipkin instance to receive trace
+ ui.database_locality_metadata.enabled	boolean	true	if enabled shows extended locality data about databases and tables in DB Console which can be expensive to compute	application
+ ui.default_timezone	string		the default timezone used to format timestamps in the ui	application
+ ui.display_timezone	enumeration	etc/utc	the timezone used to format timestamps in the ui. This setting is deprecatedand will be removed in a future version. Use the 'ui.default_timezone' setting instead. 'ui.default_timezone' takes precedence over this setting. [etc/utc = 0, america/new_york = 1]	application
+-version	version	1000026.2-upgrading-to-1000026.3-step-010	set the active cluster version in the format '<major>.<minor>'	application
++version	version	1000026.2-upgrading-to-1000026.3-step-012	set the active cluster version in the format '<major>.<minor>'	application
+diff --git a/docs/generated/settings/settings.html b/docs/generated/settings/settings.html
+index 1928833caa4..c95df0a2972 100644
+--- a/docs/generated/settings/settings.html
++++ b/docs/generated/settings/settings.html
+@@ -238,6 +238,8 @@
+ <tr><td><div id="setting-sql-contention-event-store-duration-threshold" class="anchored"><code>sql.contention.event_store.duration_threshold</code></div></td><td>duration</td><td><code>0s</code></td><td>minimum contention duration to cause the contention events to be collected into crdb_internal.transaction_contention_events</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-sql-contention-record-serialization-conflicts-enabled" class="anchored"><code>sql.contention.record_serialization_conflicts.enabled</code></div></td><td>boolean</td><td><code>true</code></td><td>enables recording 40001 errors with conflicting txn meta as SERIALIZATION_CONFLICTcontention events into crdb_internal.transaction_contention_events</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-sql-contention-txn-id-cache-max-size" class="anchored"><code>sql.contention.txn_id_cache.max_size</code></div></td><td>byte size</td><td><code>64 MiB</code></td><td>the maximum byte size TxnID cache will use (set to 0 to disable)</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
++<tr><td><div id="setting-sql-crdb-internal-tsdb-query-max-rows" class="anchored"><code>sql.crdb_internal.tsdb_query.max_rows</code></div></td><td>integer</td><td><code>500000</code></td><td>maximum number of rows a single crdb_internal.tsdb_query call may return; queries that would return more error before any rows are surfaced. Set to 0 to disable the cap.</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
++<tr><td><div id="setting-sql-crdb-internal-tsdb-query-max-time-range" class="anchored"><code>sql.crdb_internal.tsdb_query.max_time_range</code></div></td><td>duration</td><td><code>168h0m0s</code></td><td>maximum effective time range that a single crdb_internal.tsdb_query call may cover; the requested end_time is first clamped to the current wall-clock time before this cap is checked</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-sql-cross-db-fks-enabled" class="anchored"><code>sql.cross_db_fks.enabled</code></div></td><td>boolean</td><td><code>false</code></td><td>if true, creating foreign key references across databases is allowed</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-sql-cross-db-sequence-owners-enabled" class="anchored"><code>sql.cross_db_sequence_owners.enabled</code></div></td><td>boolean</td><td><code>false</code></td><td>if true, creating sequences owned by tables from other databases is allowed</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-sql-cross-db-sequence-references-enabled" class="anchored"><code>sql.cross_db_sequence_references.enabled</code></div></td><td>boolean</td><td><code>false</code></td><td>if true, sequences referenced by tables from other databases are allowed</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+@@ -408,6 +410,6 @@
+ <tr><td><div id="setting-ui-database-locality-metadata-enabled" class="anchored"><code>ui.database_locality_metadata.enabled</code></div></td><td>boolean</td><td><code>true</code></td><td>if enabled shows extended locality data about databases and tables in DB Console which can be expensive to compute</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-ui-default-timezone" class="anchored"><code>ui.default_timezone</code></div></td><td>string</td><td><code></code></td><td>the default timezone used to format timestamps in the ui</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ <tr><td><div id="setting-ui-display-timezone" class="anchored"><code>ui.display_timezone</code></div></td><td>enumeration</td><td><code>etc/utc</code></td><td>the timezone used to format timestamps in the ui. This setting is deprecatedand will be removed in a future version. Use the &#39;ui.default_timezone&#39; setting instead. &#39;ui.default_timezone&#39; takes precedence over this setting. [etc/utc = 0, america/new_york = 1]</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+-<tr><td><div id="setting-version" class="anchored"><code>version</code></div></td><td>version</td><td><code>1000026.2-upgrading-to-1000026.3-step-010</code></td><td>set the active cluster version in the format &#39;&lt;major&gt;.&lt;minor&gt;&#39;</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
++<tr><td><div id="setting-version" class="anchored"><code>version</code></div></td><td>version</td><td><code>1000026.2-upgrading-to-1000026.3-step-012</code></td><td>set the active cluster version in the format &#39;&lt;major&gt;.&lt;minor&gt;&#39;</td><td>Basic/Standard/Advanced/Self-Hosted</td></tr>
+ </tbody>
+ </table>
+diff --git a/pkg/clusterversion/cockroach_versions.go b/pkg/clusterversion/cockroach_versions.go
+index 65f4bc24dcf..a9f21c98ba3 100644
+--- a/pkg/clusterversion/cockroach_versions.go
++++ b/pkg/clusterversion/cockroach_versions.go
+@@ -290,6 +290,10 @@ const (
+ 	// to persist per-tenant resource group configurations.
+ 	V26_3_AddResourceGroupsTable
+ 
++	// V26_3_CrdbInternalTSDB gates SQL access to the in-cluster TSDB through
++	// the crdb_internal.tsdb_query generator builtin.
++	V26_3_CrdbInternalTSDB
++
+ 	// *************************************************
+ 	// Step (1) Add new versions above this comment.
+ 	// Do not add new versions to a patch release.
+@@ -380,6 +384,8 @@ var versionTable = [numKeys]roachpb.Version{
+ 	V26_3_AlterStatementsTablePK: {Major: 26, Minor: 2, Internal: 8},
+ 
+ 	V26_3_AddResourceGroupsTable: {Major: 26, Minor: 2, Internal: 10},
++
++	V26_3_CrdbInternalTSDB: {Major: 26, Minor: 2, Internal: 12},
+ 	// *************************************************
+ 	// Step (2): Add new versions above this comment.
+ 	// *************************************************
+diff --git a/pkg/server/server.go b/pkg/server/server.go
+index 36215ef3a65..5a37b2d92d5 100644
+--- a/pkg/server/server.go
++++ b/pkg/server/server.go
+@@ -1300,6 +1300,7 @@ func NewServer(cfg Config, stopper *stop.Stopper) (serverctl.ServerStartupInterf
+ 		sqlCPUProvider:           sqlCPUProvider,
+ 		rangeDescIteratorFactory: rangedesc.NewIteratorFactory(db),
+ 		tenantCapabilitiesReader: sql.MakeSystemTenantOnly[tenantcapabilities.Reader](tenantCapabilitiesWatcher),
++		timeSeriesQuerier:        ts.NewSQLAdapter(&sTS),
+ 	})
+ 	if err != nil {
+ 		return nil, err
+diff --git a/pkg/server/server_sql.go b/pkg/server/server_sql.go
+index 70e88266c27..c94cb632190 100644
+--- a/pkg/server/server_sql.go
++++ b/pkg/server/server_sql.go
+@@ -429,6 +429,12 @@ type sqlServerArgs struct {
+ 	// tenantTimeSeriesServer is used to make TSDB queries by the DB Console.
+ 	tenantTimeSeriesServer *ts.TenantServer
+ 
++	// timeSeriesQuerier exposes the TSDB to SQL through
++	// crdb_internal.tsdb_query generator builtin.
++	// For the system tenant this wraps *ts.Server;
++	// For secondary tenants it wraps *ts.TenantServer.
++	timeSeriesQuerier eval.TimeSeriesQuerier
++
+ 	tenantCapabilitiesReader sql.SystemTenantOnly[tenantcapabilities.Reader]
+ }
+ 
+@@ -1008,6 +1014,7 @@ func newSQLServer(ctx context.Context, cfg sqlServerArgs) (*SQLServer, error) {
+ 		SQLLiveness:             cfg.sqlLivenessProvider,
+ 		JobRegistry:             jobRegistry,
+ 		VirtualSchemas:          virtualSchemas,
++		TimeSeriesQuerier:       cfg.timeSeriesQuerier,
+ 		HistogramWindowInterval: cfg.HistogramWindowInterval(),
+ 		RangeDescriptorCache:    cfg.distSender.RangeDescriptorCache(),
+ 		RoleMemberCache: rolemembershipcache.NewMembershipCache(
+diff --git a/pkg/server/tenant.go b/pkg/server/tenant.go
+index 71f63972bb2..4321ff10f62 100644
+--- a/pkg/server/tenant.go
++++ b/pkg/server/tenant.go
+@@ -1488,6 +1488,7 @@ func makeTenantSQLServerArgs(
+ 		sqlCPUProvider:           sqlCPUProvider,
+ 		rangeDescIteratorFactory: tenantConnect,
+ 		tenantTimeSeriesServer:   sTS,
++		timeSeriesQuerier:        ts.NewTenantSQLAdapter(sTS),
+ 		tenantCapabilitiesReader: sql.EmptySystemTenantOnly[tenantcapabilities.Reader](),
+ 	}, nil
+ }
+diff --git a/pkg/sql/exec_util.go b/pkg/sql/exec_util.go
+index 4141ad7f90c..8f4b5e80520 100644
+--- a/pkg/sql/exec_util.go
++++ b/pkg/sql/exec_util.go
+@@ -1780,6 +1780,11 @@ type ExecutorConfig struct {
+ 	// system.cluster_metrics. Implemented by cmwriter.Writer.
+ 	ClusterMetricsWriter ClusterMetricAdder
+ 
++	// TimeSeriesQuerier exposes TSDB to SQL.
++	// Implemented by an adapter in pkg/ts. May be nil in test
++	// configurations that do not bring up a TSDB server.
++	TimeSeriesQuerier eval.TimeSeriesQuerier
++
+ 	TestingKnobs                         ExecutorTestingKnobs
+ 	UpgradeTestingKnobs                  *upgradebase.TestingKnobs
+ 	PGWireTestingKnobs                   *PGWireTestingKnobs
+diff --git a/pkg/sql/faketreeeval/evalctx.go b/pkg/sql/faketreeeval/evalctx.go
+index 77ef427dde0..5bdaf5a86e5 100644
+--- a/pkg/sql/faketreeeval/evalctx.go
++++ b/pkg/sql/faketreeeval/evalctx.go
+@@ -351,6 +351,11 @@ func (*DummyEvalPlanner) ExecutorConfig() interface{} {
+ 	return nil
+ }
+ 
++// TimeSeriesQuerier is part of the eval.Planner interface.
++func (*DummyEvalPlanner) TimeSeriesQuerier() eval.TimeSeriesQuerier {
++	return nil
++}
++
+ // Optimizer is part of the cat.Catalog interface.
+ func (*DummyEvalPlanner) Optimizer() interface{} {
+ 	return nil
+diff --git a/pkg/sql/logictest/testdata/logic_test/crdb_internal_tsdb_query b/pkg/sql/logictest/testdata/logic_test/crdb_internal_tsdb_query
+new file mode 100644
+index 00000000000..fa846eb737c
+--- /dev/null
++++ b/pkg/sql/logictest/testdata/logic_test/crdb_internal_tsdb_query
+@@ -0,0 +1,230 @@
++# LogicTest: !3node-tenant-default-configs !local-mixed-25.4 !local-mixed-26.1 !local-mixed-26.2
++
++# crdb_internal.tsdb_query is a privilege-gated generator that returns
++# raw per-source datapoints from the in-cluster TSDB. The asserts below
++# focus on the schema, argument validation, and access control. End-to-
++# end coverage that round-trips a written datapoint through the bridge
++# lives in pkg/ts/sql_adapter_e2e_test.go.
++
++# Schema: a labelled tuple of (timestamp, value, source).
++query TFT colnames
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz
++) LIMIT 0
++----
++timestamp  value  source
++
++# An unknown metric name returns zero rows (not an error).
++query TFT
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz
++)
++----
++
++# end_time must be strictly greater than start_time.
++query error pq: crdb_internal.tsdb_query end_time .* must be greater than start_time
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:00+00'::timestamptz
++)
++
++# A NULL name argument is rejected by the typing layer (calledOnNullInput
++# defaults to false for generators); the underlying generator is never
++# constructed.
++query TFT
++SELECT * FROM crdb_internal.tsdb_query(
++  NULL,
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz
++)
++----
++
++# A future-only window is clamped to "now" by the adapter, so the call
++# returns zero rows rather than erroring.
++query TFT
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2999-01-01 00:00:00+00'::timestamptz,
++  '2999-01-01 00:00:01+00'::timestamptz
++)
++----
++
++# PREPARE/EXECUTE with placeholders for all three arguments.
++statement ok
++PREPARE p AS
++  SELECT * FROM crdb_internal.tsdb_query($1, $2, $3) LIMIT 0
++
++query TFT colnames
++EXECUTE p('cr.node.sql.query.count',
++          '2026-05-01 00:00:00+00'::timestamptz,
++          '2026-05-01 00:00:01+00'::timestamptz)
++----
++timestamp  value  source
++
++subtest options_jsonb
++
++# 4-arg with empty options is equivalent to 3-arg.
++query TFT colnames
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{}'::jsonb
++) LIMIT 0
++----
++timestamp  value  source
++
++# 4-arg with NULL options is equivalent to 3-arg.
++query TFT colnames
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  NULL
++) LIMIT 0
++----
++timestamp  value  source
++
++# Unknown JSONB field is rejected.
++query error pq: unknown option "downsamplr"; accepted options: downsampler, interval, derivative, source_aggregator, sources
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"downsamplr":"SUM"}'::jsonb
++)
++
++# Invalid downsampler enum.
++query error pq: invalid downsampler "sun"; must be one of AVG, SUM, MAX, MIN
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"downsampler":"sun","interval":"1m"}'::jsonb
++)
++
++# downsampler without interval is rejected.
++query error pq: "downsampler" requires "interval" to be set
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"downsampler":"SUM"}'::jsonb
++)
++
++# interval not a multiple of 10s is rejected.
++query error pq: interval must be a positive multiple of 10s; got 15s
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"interval":"15s"}'::jsonb
++)
++
++# interval with month components is rejected.
++query error pq: interval must not contain month or year components
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"interval":"1 month"}'::jsonb
++)
++
++# source_aggregator FIRST is rejected. The eval.Aggregator enum mirrors
++# tspb and includes FIRST/LAST/VARIANCE, but the TSDB server does not
++# implement them, so the parser refuses them at the SQL boundary
++# rather than letting an opaque server-internal error reach the user.
++query error pq: invalid source_aggregator "FIRST"; must be one of AVG, SUM, MAX, MIN
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"source_aggregator":"FIRST"}'::jsonb
++)
++
++# downsampler VARIANCE is rejected at the parser boundary for the same
++# reason — the TSDB server's verifyDownsampler in pkg/ts/query.go does
++# not yet support VARIANCE.
++query error pq: invalid downsampler "VARIANCE"; must be one of AVG, SUM, MAX, MIN
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"downsampler":"VARIANCE","interval":"1m"}'::jsonb
++)
++
++# sources must be an array of strings.
++query error pq: option "sources" must be an array of strings, got string
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz,
++  '{"sources":"1"}'::jsonb
++)
++
++# Case-insensitive enum parsing.
++query TFT colnames
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:01:00+00'::timestamptz,
++  '{"downsampler":"sum","interval":"1m","derivative":"non_negative_derivative"}'::jsonb
++) LIMIT 0
++----
++timestamp  value  source
++
++# PREPARE/EXECUTE with placeholders including JSONB.
++statement ok
++PREPARE q AS
++  SELECT * FROM crdb_internal.tsdb_query($1, $2, $3, $4) LIMIT 0
++
++query TFT colnames
++EXECUTE q('cr.node.does_not_exist',
++          '2026-05-01 00:00:00+00'::timestamptz,
++          '2026-05-01 00:00:01+00'::timestamptz,
++          '{"interval":"10s"}'::jsonb)
++----
++timestamp  value  source
++
++subtest caps
++
++# Time-range cap: a window larger than max_time_range trips before any
++# TSDB I/O. The error message names the cluster setting so an operator
++# can find and tune it.
++statement ok
++SET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_time_range = '1m'
++
++query error pq: crdb_internal\.tsdb_query effective window of .* exceeds the configured maximum of 1m0s
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.sql.query.count',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 01:00:00+00'::timestamptz
++)
++
++statement ok
++RESET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_time_range
++
++# Row-count cap: setting max_rows to 0 disables the cap entirely;
++# the call returns its full result set without any row-count check.
++# The cap-trip path on positive row counts is exercised in the e2e
++# test where a known datapoint can be staged deterministically;
++# logic tests run against an empty TSDB so they can't reliably force
++# a positive row count.
++statement ok
++SET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_rows = 0
++
++query TFT
++SELECT * FROM crdb_internal.tsdb_query(
++  'cr.node.does_not_exist',
++  '2026-05-01 00:00:00+00'::timestamptz,
++  '2026-05-01 00:00:01+00'::timestamptz
++)
++----
++
++statement ok
++RESET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_rows
+diff --git a/pkg/sql/logictest/tests/fakedist-disk/generated_test.go b/pkg/sql/logictest/tests/fakedist-disk/generated_test.go
+index c42e500c5cd..0a50a44a63d 100644
+--- a/pkg/sql/logictest/tests/fakedist-disk/generated_test.go
++++ b/pkg/sql/logictest/tests/fakedist-disk/generated_test.go
+@@ -505,6 +505,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/fakedist-vec-off/generated_test.go b/pkg/sql/logictest/tests/fakedist-vec-off/generated_test.go
+index 7d7ff52f91a..6ccdb234203 100644
+--- a/pkg/sql/logictest/tests/fakedist-vec-off/generated_test.go
++++ b/pkg/sql/logictest/tests/fakedist-vec-off/generated_test.go
+@@ -505,6 +505,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/fakedist/generated_test.go b/pkg/sql/logictest/tests/fakedist/generated_test.go
+index bd275cf5c32..4c593edc350 100644
+--- a/pkg/sql/logictest/tests/fakedist/generated_test.go
++++ b/pkg/sql/logictest/tests/fakedist/generated_test.go
+@@ -512,6 +512,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local-legacy-schema-changer/generated_test.go b/pkg/sql/logictest/tests/local-legacy-schema-changer/generated_test.go
+index fb61f4243c9..4522932734c 100644
+--- a/pkg/sql/logictest/tests/local-legacy-schema-changer/generated_test.go
++++ b/pkg/sql/logictest/tests/local-legacy-schema-changer/generated_test.go
+@@ -498,6 +498,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local-prepared/generated_test.go b/pkg/sql/logictest/tests/local-prepared/generated_test.go
+index 16b158635ad..f2d817e3207 100644
+--- a/pkg/sql/logictest/tests/local-prepared/generated_test.go
++++ b/pkg/sql/logictest/tests/local-prepared/generated_test.go
+@@ -435,6 +435,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local-read-committed/generated_test.go b/pkg/sql/logictest/tests/local-read-committed/generated_test.go
+index bb9bdaa612e..fa3208abfcd 100644
+--- a/pkg/sql/logictest/tests/local-read-committed/generated_test.go
++++ b/pkg/sql/logictest/tests/local-read-committed/generated_test.go
+@@ -519,6 +519,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local-repeatable-read/generated_test.go b/pkg/sql/logictest/tests/local-repeatable-read/generated_test.go
+index ace932088fe..d8206f9ba8c 100644
+--- a/pkg/sql/logictest/tests/local-repeatable-read/generated_test.go
++++ b/pkg/sql/logictest/tests/local-repeatable-read/generated_test.go
+@@ -505,6 +505,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local-vec-off/generated_test.go b/pkg/sql/logictest/tests/local-vec-off/generated_test.go
+index e698a0736be..ec507f28242 100644
+--- a/pkg/sql/logictest/tests/local-vec-off/generated_test.go
++++ b/pkg/sql/logictest/tests/local-vec-off/generated_test.go
+@@ -505,6 +505,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/logictest/tests/local/generated_test.go b/pkg/sql/logictest/tests/local/generated_test.go
+index bb2293880f1..0926fb84dc8 100644
+--- a/pkg/sql/logictest/tests/local/generated_test.go
++++ b/pkg/sql/logictest/tests/local/generated_test.go
+@@ -589,6 +589,13 @@ func TestLogic_crdb_internal_default_privileges(
+ 	runLogicTest(t, "crdb_internal_default_privileges")
+ }
+ 
++func TestLogic_crdb_internal_tsdb_query(
++	t *testing.T,
++) {
++	defer leaktest.AfterTest(t)()
++	runLogicTest(t, "crdb_internal_tsdb_query")
++}
++
+ func TestLogic_create_as(
+ 	t *testing.T,
+ ) {
+diff --git a/pkg/sql/planner.go b/pkg/sql/planner.go
+index 84c32619fd7..c564109d3d7 100644
+--- a/pkg/sql/planner.go
++++ b/pkg/sql/planner.go
+@@ -918,6 +918,11 @@ func (p *planner) ExecutorConfig() interface{} {
+ 	return p.execCfg
+ }
+ 
++// TimeSeriesQuerier implements the eval.Planner interface.
++func (p *planner) TimeSeriesQuerier() eval.TimeSeriesQuerier {
++	return p.execCfg.TimeSeriesQuerier
++}
++
+ // statementPreparer is an interface used when deserializing a session in order
+ // to prepare statements.
+ type statementPreparer interface {
+diff --git a/pkg/sql/sem/builtins/BUILD.bazel b/pkg/sql/sem/builtins/BUILD.bazel
+index fb772605ebc..37a52c135de 100644
+--- a/pkg/sql/sem/builtins/BUILD.bazel
++++ b/pkg/sql/sem/builtins/BUILD.bazel
+@@ -60,6 +60,7 @@ go_library(
+         "//pkg/security/username",
+         "//pkg/server/telemetry",
+         "//pkg/settings",
++        "//pkg/settings/cluster",
+         "//pkg/sql/appstatspb",
+         "//pkg/sql/catalog",
+         "//pkg/sql/catalog/catalogkeys",
+diff --git a/pkg/sql/sem/builtins/fixed_oids.go b/pkg/sql/sem/builtins/fixed_oids.go
+index 8fe742a2f4d..012aa998dba 100644
+--- a/pkg/sql/sem/builtins/fixed_oids.go
++++ b/pkg/sql/sem/builtins/fixed_oids.go
+@@ -2959,6 +2959,8 @@ var builtinOidsArray = []string{
+ 	3004: `pg_table_size(relation_oid: oid) -> int`,
+ 	3005: `pg_total_relation_size(relation_oid: oid) -> int`,
+ 	3006: `pg_indexes_size(relation_oid: oid) -> int`,
++	3007: `crdb_internal.tsdb_query(name: string, start_time: timestamptz, end_time: timestamptz) -> tuple{timestamptz AS timestamp, float AS value, string AS source}`,
++	3008: `crdb_internal.tsdb_query(name: string, start_time: timestamptz, end_time: timestamptz, options: jsonb) -> tuple{timestamptz AS timestamp, float AS value, string AS source}`,
+ }
+ 
+ var builtinOidsBySignature map[string]oid.Oid
+diff --git a/pkg/sql/sem/builtins/generator_builtins.go b/pkg/sql/sem/builtins/generator_builtins.go
+index c4ca67c29e6..df40e05993e 100644
+--- a/pkg/sql/sem/builtins/generator_builtins.go
++++ b/pkg/sql/sem/builtins/generator_builtins.go
+@@ -14,14 +14,17 @@ import (
+ 	"strconv"
+ 	"strings"
+ 	"time"
++	"unsafe"
+ 
+ 	"github.com/cockroachdb/cockroach/pkg/build"
++	"github.com/cockroachdb/cockroach/pkg/clusterversion"
+ 	"github.com/cockroachdb/cockroach/pkg/jobs/jobspb"
+ 	"github.com/cockroachdb/cockroach/pkg/keys"
+ 	"github.com/cockroachdb/cockroach/pkg/kv"
+ 	"github.com/cockroachdb/cockroach/pkg/kv/kvpb"
+ 	"github.com/cockroachdb/cockroach/pkg/roachpb"
+ 	"github.com/cockroachdb/cockroach/pkg/settings"
++	"github.com/cockroachdb/cockroach/pkg/settings/cluster"
+ 	"github.com/cockroachdb/cockroach/pkg/sql/lexbase"
+ 	"github.com/cockroachdb/cockroach/pkg/sql/opt/workloadindexrec"
+ 	"github.com/cockroachdb/cockroach/pkg/sql/parserutils"
+@@ -237,6 +240,37 @@ func (g *aclexplodeGenerator) Values() (tree.Datums, error) {
+ 	return tree.Datums{row.grantor, row.grantee, row.privilegeType, row.isGrantable}, nil
+ }
+ 
++// tsdbQueryMaxTimeRange caps the size of a single
++// crdb_internal.tsdb_query window, measured against end_time clamped
++// to wall-clock now. The 30-day hard maximum is the largest window
++// the underlying TSDB resolutions can serve without turning the
++// default row-count cap into a guaranteed trip.
++var tsdbQueryMaxTimeRange = settings.RegisterDurationSetting(
++	settings.ApplicationLevel,
++	"sql.crdb_internal.tsdb_query.max_time_range",
++	"maximum effective time range that a single crdb_internal.tsdb_query "+
++		"call may cover; the requested end_time is first clamped to the "+
++		"current wall-clock time before this cap is checked",
++	7*24*time.Hour,
++	settings.NonNegativeDurationWithMaximum(30*24*time.Hour),
++	settings.WithPublic,
++)
++
++// tsdbQueryMaxRows caps the number of rows a single
++// crdb_internal.tsdb_query call may return. Enforced after the bridge
++// materializes rows (no streaming today), so peak memory before the
++// trip is bounded by the cap.
++var tsdbQueryMaxRows = settings.RegisterIntSetting(
++	settings.ApplicationLevel,
++	"sql.crdb_internal.tsdb_query.max_rows",
++	"maximum number of rows a single crdb_internal.tsdb_query call may "+
++		"return; queries that would return more error before any rows "+
++		"are surfaced. Set to 0 to disable the cap.",
++	500_000,
++	settings.IntInRange(0, 5_000_000),
++	settings.WithPublic,
++)
++
+ // generators is a map from name to slice of Builtins for all built-in
+ // generators.
+ //
+@@ -976,6 +1010,56 @@ The last argument is a JSONB object containing the following optional fields:
+ 			volatility.Volatile,
+ 		),
+ 	),
++	"crdb_internal.tsdb_query": makeBuiltin(
++		tree.FunctionProperties{
++			Category:         builtinconstants.CategorySystemInfo,
++			DistsqlBlocklist: true, // local-only; calls into the gateway's TSDB
++		},
++		makeGeneratorOverload(
++			tree.ParamTypes{
++				{Name: "name", Typ: types.String},
++				{Name: "start_time", Typ: types.TimestampTZ},
++				{Name: "end_time", Typ: types.TimestampTZ},
++			},
++			tsdbQueryGeneratorType,
++			makeTSDBQueryGenerator,
++			"Returns datapoints from the in-cluster TSDB for the metric "+
++				"`name` over the time window from `start_time` to "+
++				"`end_time` (both endpoints best-effort inclusive, subject "+
++				"to the underlying TSDB sample resolution). end_time must "+
++				"be strictly greater than start_time, and end_time is "+
++				"clamped to the current wall-clock time so future windows "+
++				"return zero rows. The result aggregates across all sources "+
++				"and renders the source column NULL. Requires "+
++				"VIEWCLUSTERMETADATA.",
++			volatility.Volatile,
++		),
++		makeGeneratorOverload(
++			tree.ParamTypes{
++				{Name: "name", Typ: types.String},
++				{Name: "start_time", Typ: types.TimestampTZ},
++				{Name: "end_time", Typ: types.TimestampTZ},
++				{Name: "options", Typ: types.Jsonb},
++			},
++			tsdbQueryGeneratorType,
++			makeTSDBQueryGeneratorWithOptions,
++			"Returns datapoints from the in-cluster TSDB for the metric "+
++				"`name` between `start_time` and `end_time`, with `options` "+
++				"controlling downsampling, derivative, source filtering, "+
++				"and cross-source aggregation. Expressing these via "+
++				"`options` is preferred over equivalent filters or "+
++				"aggregation in the surrounding SQL query. Accepted "+
++				"option keys: downsampler (AVG|SUM|MAX|MIN), "+
++				"interval (positive multiple of 10s), derivative "+
++				"(NONE|DERIVATIVE|NON_NEGATIVE_DERIVATIVE), "+
++				"source_aggregator (AVG|SUM|MAX|MIN), "+
++				"sources (array of strings). When sources is listed without "+
++				"source_aggregator, returns per-source rows; otherwise returns "+
++				"one row per bucket with source column NULL. Requires "+
++				"VIEWCLUSTERMETADATA.",
++			volatility.Volatile,
++		),
++	),
+ }
+ 
+ var decodePlanGistGeneratorType = types.String
+@@ -2793,6 +2877,190 @@ func (sp *spanKeyIterator) ResolvedType() *types.T {
+ 	return spanKeyIteratorType
+ }
+ 
++var tsdbQueryGeneratorType = types.MakeLabeledTuple(
++	[]*types.T{types.TimestampTZ, types.Float, types.String},
++	[]string{"timestamp", "value", "source"},
++)
++
++// tsdbQueryGenerator backs crdb_internal.tsdb_query. It calls the
++// eval.TimeSeriesQuerier once during Start, materializes the rows,
++// and serves them out via Next/Values.
++type tsdbQueryGenerator struct {
++	query    eval.TimeSeriesQuery
++	querier  eval.TimeSeriesQuerier
++	settings *cluster.Settings
++	// emptyResult is set by the factory when start_time lies at or
++	// after the clamped end (the window has collapsed). Start skips the
++	// bridge in that case, which also avoids calling UnixNano on a
++	// timestamp past year ~2262, where the int64 nanosecond
++	// representation overflows.
++	emptyResult bool
++	acc         mon.BoundAccount
++	rows        []eval.TimeSeriesRow
++	index       int
++	// buf avoids re-allocating the Datums slice on every Values call.
++	buf [3]tree.Datum
++}
++
++// tsdbQueryRowSize covers the eval.TimeSeriesRow struct only; Source
++// strings (typically a node ID as decimal) are not charged separately.
++const tsdbQueryRowSize = int64(unsafe.Sizeof(eval.TimeSeriesRow{}))
++
++// newTSDBQueryGenerator builds the per-call generator state shared by
++// both overloads of crdb_internal.tsdb_query. The caller may further
++// mutate the returned generator's eval.TimeSeriesQuery (e.g. to merge
++// JSONB options) before returning it.
++func newTSDBQueryGenerator(
++	ctx context.Context, evalCtx *eval.Context, nameArg, startArg, endArg tree.Datum,
++) (*tsdbQueryGenerator, error) {
++	// ActiveVersionOrEmpty (not IsActive): IsActive log.Fatals when the
++	// version handle is uninitialized, which is reachable from tests
++	// using a fresh cluster.Settings. Empty version sorts below any
++	// real version, so the Less check degrades to FeatureNotSupported.
++	gateVersion := clusterversion.V26_3_CrdbInternalTSDB.Version()
++	activeVersion := evalCtx.Settings.Version.ActiveVersionOrEmpty(ctx)
++	if activeVersion.Version.Less(gateVersion) {
++		return nil, errors.WithHint(
++			pgerror.Newf(pgcode.FeatureNotSupported,
++				"crdb_internal.tsdb_query requires cluster version %s to be active",
++				gateVersion),
++			"wait for the rolling upgrade to finalize and re-issue the query",
++		)
++	}
++	querier := evalCtx.Planner.TimeSeriesQuerier()
++	if querier == nil {
++		return nil, pgerror.New(pgcode.FeatureNotSupported,
++			"crdb_internal.tsdb_query is not available in this server configuration")
++	}
++	name := string(tree.MustBeDString(nameArg))
++	startTS := tree.MustBeDTimestampTZ(startArg)
++	endTS := tree.MustBeDTimestampTZ(endArg)
++	if !endTS.Time.After(startTS.Time) {
++		return nil, pgerror.Newf(pgcode.InvalidParameterValue,
++			"crdb_internal.tsdb_query end_time (%s) must be greater than start_time (%s)",
++			endTS.Time, startTS.Time)
++	}
++	// The time-range cap is measured against the now-clamped end, so a
++	// window partially in the future is not charged for the
++	// unrealizable portion. The same clamped end is forwarded to the
++	// bridge so the cap-checked and dispatched ends match. The
++	// bridge's own start-clamp can stretch the dispatched window by up
++	// to one bucket; that's fine since this cap is a guardrail, not a
++	// hard QoS limit (the row-count cap is the operator backstop).
++	effectiveEnd := endTS.Time
++	if now := timeutil.Now(); effectiveEnd.After(now) {
++		effectiveEnd = now
++	}
++	// Short-circuit in time.Time space (not bridge-side) to avoid
++	// calling UnixNano on a startTS past year ~2262, which overflows
++	// the int64 nanosecond representation.
++	if !effectiveEnd.After(startTS.Time) {
++		return &tsdbQueryGenerator{emptyResult: true}, nil
++	}
++	effectiveSpan := effectiveEnd.Sub(startTS.Time)
++	if maxRange := tsdbQueryMaxTimeRange.Get(&evalCtx.Settings.SV); effectiveSpan > maxRange {
++		return nil, errors.WithHintf(
++			pgerror.Newf(pgcode.ProgramLimitExceeded,
++				"crdb_internal.tsdb_query effective window of %s exceeds the configured maximum of %s",
++				effectiveSpan, maxRange),
++			"raise the cluster setting %s, or shrink the requested window",
++			tsdbQueryMaxTimeRange.Name())
++	}
++	return &tsdbQueryGenerator{
++		query: eval.TimeSeriesQuery{
++			MetricName: name,
++			StartNanos: startTS.UnixNano(),
++			EndNanos:   effectiveEnd.UnixNano(),
++		},
++		querier:  querier,
++		settings: evalCtx.Settings,
++		acc:      evalCtx.Planner.ExecMon().MakeBoundAccount(),
++	}, nil
++}
++
++func makeTSDBQueryGenerator(
++	ctx context.Context, evalCtx *eval.Context, args tree.Datums,
++) (eval.ValueGenerator, error) {
++	return newTSDBQueryGenerator(ctx, evalCtx, args[0], args[1], args[2])
++}
++
++func makeTSDBQueryGeneratorWithOptions(
++	ctx context.Context, evalCtx *eval.Context, args tree.Datums,
++) (eval.ValueGenerator, error) {
++	gen, err := newTSDBQueryGenerator(ctx, evalCtx, args[0], args[1], args[2])
++	if err != nil {
++		return nil, err
++	}
++	// Generators run with calledOnNullInput=false, so any NULL arg
++	// short-circuits before we reach here.
++	if err := eval.ParseTSDBQueryOptions(tree.MustBeDJSON(args[3]).JSON, &gen.query); err != nil {
++		return nil, err
++	}
++	return gen, nil
++}
++
++// ResolvedType implements the eval.ValueGenerator interface.
++func (*tsdbQueryGenerator) ResolvedType() *types.T { return tsdbQueryGeneratorType }
++
++// Start implements the eval.ValueGenerator interface.
++func (g *tsdbQueryGenerator) Start(ctx context.Context, _ *kv.Txn) error {
++	if g.emptyResult {
++		g.index = -1
++		return nil
++	}
++	// The bridge enforces the cap (pre-check and post-check) and
++	// returns eval.ErrTooManyTimeSeriesRows on trip; we just attach
++	// the SQL-surface hint here.
++	g.query.MaxRows = tsdbQueryMaxRows.Get(&g.settings.SV)
++	rows, err := g.querier.QueryTimeSeries(ctx, g.query)
++	if err != nil {
++		if errors.Is(err, eval.ErrTooManyTimeSeriesRows) {
++			return errors.WithHintf(
++				pgerror.Wrapf(err, pgcode.ProgramLimitExceeded, "crdb_internal.tsdb_query"),
++				"raise the cluster setting %s, or shrink the requested window",
++				tsdbQueryMaxRows.Name())
++		}
++		return err
++	}
++	if err := g.acc.Grow(ctx, int64(len(rows))*tsdbQueryRowSize); err != nil {
++		return err
++	}
++	g.rows = rows
++	g.index = -1
++	return nil
++}
++
++// Next implements the eval.ValueGenerator interface.
++func (g *tsdbQueryGenerator) Next(_ context.Context) (bool, error) {
++	g.index++
++	return g.index < len(g.rows), nil
++}
++
++// Values implements the eval.ValueGenerator interface.
++func (g *tsdbQueryGenerator) Values() (tree.Datums, error) {
++	row := g.rows[g.index]
++	ts, err := tree.MakeDTimestampTZ(timeutil.Unix(0, row.TimestampNanos), time.Microsecond)
++	if err != nil {
++		return nil, err
++	}
++	g.buf[0] = ts
++	g.buf[1] = tree.NewDFloat(tree.DFloat(row.Value))
++	// Empty Source means the row was produced by an aggregating
++	// dispatch path; render NULL so the column is unambiguous.
++	if row.Source == "" {
++		g.buf[2] = tree.DNull
++	} else {
++		g.buf[2] = tree.NewDString(row.Source)
++	}
++	return g.buf[:], nil
++}
++
++// Close implements the eval.ValueGenerator interface.
++func (g *tsdbQueryGenerator) Close(ctx context.Context) {
++	g.acc.Close(ctx)
++	g.rows = nil
++}
++
+ type rangeKeyIterator struct {
+ 	// rangeID is the ID of the range to iterate over. rangeID is set
+ 	// by the constructor of the rangeKeyIterator.
+diff --git a/pkg/sql/sem/eval/BUILD.bazel b/pkg/sql/sem/eval/BUILD.bazel
+index f512a04fa37..2131a21f51c 100644
+--- a/pkg/sql/sem/eval/BUILD.bazel
++++ b/pkg/sql/sem/eval/BUILD.bazel
+@@ -28,6 +28,8 @@ go_library(
+         "parse_doid.go",
+         "settings.go",
+         "testing_knobs.go",
++        "tsdb.go",
++        "tsdb_options.go",
+         "tuple.go",
+         "unary_op.go",
+         "unsupported_types.go",
+@@ -129,6 +131,7 @@ go_test(
+         "match_test.go",
+         "parse_doid_test.go",
+         "timeconv_test.go",
++        "tsdb_options_test.go",
+         "window_funcs_test.go",
+     ],
+     data = glob(["testdata/**"]),
+@@ -159,6 +162,7 @@ go_test(
+         "//pkg/testutils",
+         "//pkg/testutils/datapathutils",
+         "//pkg/util/hlc",
++        "//pkg/util/json",
+         "//pkg/util/leaktest",
+         "//pkg/util/log",
+         "//pkg/util/randutil",
+diff --git a/pkg/sql/sem/eval/deps.go b/pkg/sql/sem/eval/deps.go
+index 496075be212..de3f0122efc 100644
+--- a/pkg/sql/sem/eval/deps.go
++++ b/pkg/sql/sem/eval/deps.go
+@@ -345,6 +345,11 @@ type Planner interface {
+ 	// DecodeGist exposes gist functionality to the builtin functions.
+ 	DecodeGist(ctx context.Context, gist string, external bool) ([]string, error)
+ 
++	// TimeSeriesQuerier returns the TSDB bridge wired into ExecutorConfig
++	// at server startup, or nil in test configurations that do not bring
++	// up a TSDB server.
++	TimeSeriesQuerier() TimeSeriesQuerier
++
+ 	// SerializeSessionState serializes the variables in the current session
+ 	// and returns a state, in bytes form.
+ 	SerializeSessionState() (*tree.DBytes, error)
+diff --git a/pkg/sql/sem/eval/tsdb.go b/pkg/sql/sem/eval/tsdb.go
+new file mode 100644
+index 00000000000..fbe842626d4
+--- /dev/null
++++ b/pkg/sql/sem/eval/tsdb.go
+@@ -0,0 +1,127 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package eval
++
++import (
++	"context"
++
++	"github.com/cockroachdb/cockroach/pkg/sql/pgwire/pgcode"
++	"github.com/cockroachdb/cockroach/pkg/sql/pgwire/pgerror"
++	"github.com/cockroachdb/errors"
++)
++
++// ErrTooManyTimeSeriesRows is returned (wrapped) when a query would,
++// or did, exceed TimeSeriesQuery.MaxRows. Detect with errors.Is.
++var ErrTooManyTimeSeriesRows = errors.New("time series query result exceeds row cap")
++
++// TimeSeriesQuerier exposes TSDB to the SQL layer.
++type TimeSeriesQuerier interface {
++	// QueryTimeSeries returns one TimeSeriesRow per datapoint produced
++	// by the underlying TSDB. The Source field is populated only when
++	// the adapter dispatches a per-source batch (Sources listed without
++	// SourceAggregator); it is empty otherwise. Callers that require a
++	// specific row ordering must ORDER BY explicitly.
++	QueryTimeSeries(ctx context.Context, query TimeSeriesQuery) ([]TimeSeriesRow, error)
++}
++
++// TimeSeriesQuery describes a TSDB query with optional downsampling,
++// derivative, source filter, and cross-source aggregation. All time
++// fields use nanoseconds since the Unix epoch.
++type TimeSeriesQuery struct {
++	// MetricName is the fully-qualified TSDB metric (e.g.
++	// "cr.node.sql.select.count"). Required.
++	MetricName string
++	// StartNanos is the lower bound of the query window. Best-effort
++	// inclusive: the underlying TSDB samples on a fixed resolution and
++	// rounds to the enclosing bucket; the implementation may also pull
++	// this bound earlier to keep the window inside the queryable range.
++	StartNanos int64
++	// EndNanos is the upper bound of the query window. Implementations
++	// clamp this down to wall-clock now; a window entirely in the
++	// future returns zero rows.
++	EndNanos int64
++	// Downsampler is the per-bucket aggregation function. Zero value
++	// uses the TSDB default (AVG). Meaningful only when SampleNanos > 0.
++	Downsampler Aggregator
++	// SampleNanos is the downsampling bucket size in nanoseconds. Must
++	// be a positive multiple of 10s (validated upstream), or 0 for
++	// native resolution.
++	SampleNanos int64
++	// Derivative converts datapoints to rate-of-change. Zero value
++	// uses the TSDB default (NONE).
++	Derivative Derivative
++	// SourceAggregator is the cross-source aggregator applied per
++	// bucket. Zero value uses the TSDB default (SUM). Ignored on the
++	// per-source dispatch path; see pkg/ts/sql_adapter.go.
++	SourceAggregator Aggregator
++	// Sources restricts the query to a subset of sources. Nil or empty
++	// means all sources. The slice is captured by reference: the
++	// implementation may pass it through to a tspb.Query without
++	// copying, so callers must not mutate it after the call.
++	Sources []string
++	// MaxRows, when > 0, causes the implementation to refuse a query
++	// that returns more than this many rows. Trips return an error
++	// wrapping ErrTooManyTimeSeriesRows.
++	MaxRows int64
++}
++
++// Validate checks that q's fields are mutually consistent, returning
++// a pgerror with code InvalidParameterValue on a violation.
++//
++// The SQL-side parser already enforces these invariants. Validate
++// defends against a Go caller constructing a literal
++// TimeSeriesQuery{} that the TSDB would silently no-op.
++func (q *TimeSeriesQuery) Validate() error {
++	if q.MetricName == "" {
++		return pgerror.New(pgcode.InvalidParameterValue,
++			"TimeSeriesQuery requires a non-empty MetricName")
++	}
++	if q.Downsampler != AggregatorDefault && q.SampleNanos == 0 {
++		return pgerror.New(pgcode.InvalidParameterValue,
++			"TimeSeriesQuery: Downsampler is set but SampleNanos is 0; "+
++				"the downsampler would silently no-op in the TSDB")
++	}
++	return nil
++}
++
++// TimeSeriesRow is one datapoint for a single source.
++type TimeSeriesRow struct {
++	TimestampNanos int64
++	Value          float64
++	// Source is the raw TSDB source identifier — typically the node ID
++	// rendered as a decimal string for cr.node.* metrics.
++	Source string
++}
++
++// Aggregator names a TSDB aggregation function. It mirrors
++// tspb.TimeSeriesQueryAggregator but adds AggregatorDefault as the
++// zero value, so a literal TimeSeriesQuery{} uses the TSDB
++// proto's defaults; the adapter translates it into "field unset" on
++// tspb.Query.
++type Aggregator int
++
++const (
++	AggregatorDefault Aggregator = iota
++	AggregatorAvg
++	AggregatorSum
++	AggregatorMax
++	AggregatorMin
++	AggregatorFirst
++	AggregatorLast
++	AggregatorVariance
++)
++
++// Derivative names a TSDB rate-of-change function. Mirrors
++// tspb.TimeSeriesQueryDerivative; DerivativeDefault is the zero
++// value — see Aggregator.
++type Derivative int
++
++const (
++	DerivativeDefault Derivative = iota
++	DerivativeNone
++	DerivativeFirstOrder
++	DerivativeNonNegativeFirstOrder
++)
+diff --git a/pkg/sql/sem/eval/tsdb_options.go b/pkg/sql/sem/eval/tsdb_options.go
+new file mode 100644
+index 00000000000..c6c94b76981
+--- /dev/null
++++ b/pkg/sql/sem/eval/tsdb_options.go
+@@ -0,0 +1,236 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package eval
++
++import (
++	"strings"
++
++	"github.com/cockroachdb/cockroach/pkg/sql/pgwire/pgcode"
++	"github.com/cockroachdb/cockroach/pkg/sql/pgwire/pgerror"
++	"github.com/cockroachdb/cockroach/pkg/sql/types"
++	"github.com/cockroachdb/cockroach/pkg/util/arith"
++	"github.com/cockroachdb/cockroach/pkg/util/duration"
++	"github.com/cockroachdb/cockroach/pkg/util/json"
++)
++
++// acceptedTSDBQueryOptions enumerates JSONB keys recognized by
++// ParseTSDBQueryOptions, used in the unknown-field error message.
++var acceptedTSDBQueryOptions = []string{
++	"downsampler",
++	"interval",
++	"derivative",
++	"source_aggregator",
++	"sources",
++}
++
++// ParseTSDBQueryOptions parses the JSONB options blob accepted as
++// the fourth argument of crdb_internal.tsdb_query and merges the
++// parsed values into q. Missing fields, null fields, and a null blob
++// all leave q unchanged for those fields. Parse errors return a
++// pgerror with code InvalidParameterValue.
++func ParseTSDBQueryOptions(opts json.JSON, q *TimeSeriesQuery) error {
++	if opts == nil || opts.Type() == json.NullJSONType {
++		return nil
++	}
++	if opts.Type() != json.ObjectJSONType {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"crdb_internal.tsdb_query options must be a JSON object, got %s",
++			opts.Type())
++	}
++	iter, err := opts.ObjectIter()
++	if err != nil {
++		return err
++	}
++	for iter.Next() {
++		key := iter.Key()
++		val := iter.Value()
++		if val.Type() == json.NullJSONType {
++			continue // explicit null means use default
++		}
++		switch key {
++		case "downsampler":
++			if err := parseAggregator(val, "downsampler", &q.Downsampler); err != nil {
++				return err
++			}
++		case "source_aggregator":
++			if err := parseAggregator(val, "source_aggregator", &q.SourceAggregator); err != nil {
++				return err
++			}
++		case "derivative":
++			if err := parseDerivative(val, &q.Derivative); err != nil {
++				return err
++			}
++		case "interval":
++			if err := parseInterval(val, &q.SampleNanos); err != nil {
++				return err
++			}
++		case "sources":
++			if err := parseSources(val, &q.Sources); err != nil {
++				return err
++			}
++		default:
++			return pgerror.Newf(pgcode.InvalidParameterValue,
++				"unknown option %q; accepted options: %s",
++				key, strings.Join(acceptedTSDBQueryOptions, ", "))
++		}
++	}
++	// downsampler without interval would silently no-op; reject.
++	if q.Downsampler != AggregatorDefault && q.SampleNanos == 0 {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			`"downsampler" requires "interval" to be set`)
++	}
++	return nil
++}
++
++// parseAggregator parses a case-insensitive JSON string into an
++// Aggregator. The accept list is the intersection of eval.Aggregator
++// and what the TSDB server supports today; FIRST/LAST/VARIANCE are
++// rejected here so the user sees a clean InvalidParameterValue rather
++// than the TSDB's non-pgcoded "not yet supported" error.
++func parseAggregator(v json.JSON, fieldName string, out *Aggregator) error {
++	if v.Type() != json.StringJSONType {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string, got %s", fieldName, v.Type())
++	}
++	sptr, err := v.AsText()
++	if err != nil || sptr == nil {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string", fieldName)
++	}
++	switch strings.ToUpper(*sptr) {
++	case "AVG":
++		*out = AggregatorAvg
++	case "SUM":
++		*out = AggregatorSum
++	case "MAX":
++		*out = AggregatorMax
++	case "MIN":
++		*out = AggregatorMin
++	default:
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"invalid %s %q; must be one of AVG, SUM, MAX, MIN",
++			fieldName, *sptr)
++	}
++	return nil
++}
++
++// parseDerivative parses a JSON string into a Derivative.
++// Case-insensitive.
++func parseDerivative(v json.JSON, out *Derivative) error {
++	if v.Type() != json.StringJSONType {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string, got %s", "derivative", v.Type())
++	}
++	sptr, err := v.AsText()
++	if err != nil || sptr == nil {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string", "derivative")
++	}
++	switch strings.ToUpper(*sptr) {
++	case "NONE":
++		*out = DerivativeNone
++	case "DERIVATIVE":
++		*out = DerivativeFirstOrder
++	case "NON_NEGATIVE_DERIVATIVE":
++		*out = DerivativeNonNegativeFirstOrder
++	default:
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"invalid derivative %q; must be one of NONE, DERIVATIVE, NON_NEGATIVE_DERIVATIVE",
++			*sptr)
++	}
++	return nil
++}
++
++// parseInterval parses a JSON string into nanoseconds. Rejects month
++// or year components (calendar-dependent length) and requires the
++// result be a positive multiple of 10 seconds. Days are treated as
++// exactly 24 hours, since TSDB bucketing operates on absolute
++// nanoseconds rather than local calendar time.
++func parseInterval(v json.JSON, out *int64) error {
++	if v.Type() != json.StringJSONType {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string, got %s", "interval", v.Type())
++	}
++	sptr, err := v.AsText()
++	if err != nil || sptr == nil {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be a string", "interval")
++	}
++	d, err := duration.ParseInterval(duration.IntervalStyle_POSTGRES, *sptr, types.DefaultIntervalTypeMetadata)
++	if err != nil {
++		return pgerror.Wrapf(err, pgcode.InvalidParameterValue, "invalid interval %q", *sptr)
++	}
++	if d.Months != 0 {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"interval must not contain month or year components")
++	}
++	// Days and sub-day Nanos can each be near the int64 limits; a naive
++	// d.Days*nanosPerDay + d.Nanos() could wrap silently past the
++	// "must be positive" guard below. Check each step.
++	const nanosPerDay = int64(24 * 60 * 60 * 1_000_000_000)
++	daysAsNanos, ok := arith.MulHalfPositiveWithOverflow(d.Days, nanosPerDay)
++	if !ok {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"interval is out of range")
++	}
++	nanos, ok := arith.AddWithOverflow(daysAsNanos, d.Nanos())
++	if !ok {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"interval is out of range")
++	}
++	if nanos <= 0 {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"interval must be positive")
++	}
++	const tenSecNanos = int64(10 * 1_000_000_000)
++	if nanos%tenSecNanos != 0 {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"interval must be a positive multiple of 10s; got %s", *sptr)
++	}
++	*out = nanos
++	return nil
++}
++
++// parseSources parses a JSON array of strings. Empty array yields
++// nil (no source filter). Duplicates are dropped (first wins): the
++// per-source dispatch path fans out one query per element, so leaving
++// duplicates in would emit the same datapoint multiple times.
++func parseSources(v json.JSON, out *[]string) error {
++	if v.Type() != json.ArrayJSONType {
++		return pgerror.Newf(pgcode.InvalidParameterValue,
++			"option %q must be an array of strings, got %s", "sources", v.Type())
++	}
++	n := v.Len()
++	if n == 0 {
++		*out = nil
++		return nil
++	}
++	result := make([]string, 0, n)
++	seen := make(map[string]struct{}, n)
++	for i := range n {
++		elem, err := v.FetchValIdx(i)
++		if err != nil {
++			return err
++		}
++		if elem.Type() != json.StringJSONType {
++			return pgerror.Newf(pgcode.InvalidParameterValue,
++				"option %q must contain only strings; element %d is %s",
++				"sources", i, elem.Type())
++		}
++		s, err := elem.AsText()
++		if err != nil || s == nil {
++			return pgerror.Newf(pgcode.InvalidParameterValue,
++				"option %q element %d is not a valid string", "sources", i)
++		}
++		if _, ok := seen[*s]; ok {
++			continue
++		}
++		seen[*s] = struct{}{}
++		result = append(result, *s)
++	}
++	*out = result
++	return nil
++}
+diff --git a/pkg/sql/sem/eval/tsdb_options_test.go b/pkg/sql/sem/eval/tsdb_options_test.go
+new file mode 100644
+index 00000000000..eeed7695cc2
+--- /dev/null
++++ b/pkg/sql/sem/eval/tsdb_options_test.go
+@@ -0,0 +1,278 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package eval
++
++import (
++	"testing"
++
++	"github.com/cockroachdb/cockroach/pkg/util/json"
++	"github.com/stretchr/testify/require"
++)
++
++func mustJSON(t *testing.T, s string) json.JSON {
++	t.Helper()
++	j, err := json.ParseJSON(s)
++	require.NoError(t, err)
++	return j
++}
++
++func TestParseAggregator(t *testing.T) {
++	cases := []struct {
++		name  string
++		jsonV string
++		want  Aggregator
++		err   string // substring; empty = no error
++	}{
++		{"avg-upper", `"AVG"`, AggregatorAvg, ""},
++		{"avg-lower", `"avg"`, AggregatorAvg, ""},
++		{"avg-mixed", `"Avg"`, AggregatorAvg, ""},
++		{"sum", `"SUM"`, AggregatorSum, ""},
++		{"max", `"MAX"`, AggregatorMax, ""},
++		{"min", `"MIN"`, AggregatorMin, ""},
++		// FIRST/LAST/VARIANCE exist in the enum but the TSDB rejects them.
++		{"first-rejected", `"FIRST"`, AggregatorDefault, `invalid downsampler "FIRST"; must be one of AVG, SUM, MAX, MIN`},
++		{"last-rejected", `"LAST"`, AggregatorDefault, `invalid downsampler "LAST"; must be one of AVG, SUM, MAX, MIN`},
++		{"variance-rejected", `"VARIANCE"`, AggregatorDefault, `invalid downsampler "VARIANCE"; must be one of AVG, SUM, MAX, MIN`},
++		{"unknown-string", `"sun"`, AggregatorDefault, `invalid downsampler "sun"`},
++		{"number", `5`, AggregatorDefault, `must be a string, got numeric`},
++		{"array", `[]`, AggregatorDefault, `must be a string, got array`},
++		{"object", `{}`, AggregatorDefault, `must be a string, got object`},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var got Aggregator
++			err := parseAggregator(mustJSON(t, tc.jsonV), "downsampler", &got)
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.want, got)
++		})
++	}
++}
++
++func TestParseDerivative(t *testing.T) {
++	cases := []struct {
++		name  string
++		jsonV string
++		want  Derivative
++		err   string
++	}{
++		{"none", `"NONE"`, DerivativeNone, ""},
++		{"none-lower", `"none"`, DerivativeNone, ""},
++		{"derivative", `"DERIVATIVE"`, DerivativeFirstOrder, ""},
++		{"non-negative", `"NON_NEGATIVE_DERIVATIVE"`, DerivativeNonNegativeFirstOrder, ""},
++		{"non-negative-lower", `"non_negative_derivative"`, DerivativeNonNegativeFirstOrder, ""},
++		{"unknown", `"rate"`, DerivativeDefault, `invalid derivative "rate"; must be one of NONE, DERIVATIVE, NON_NEGATIVE_DERIVATIVE`},
++		{"number", `0`, DerivativeDefault, `must be a string, got numeric`},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var got Derivative
++			err := parseDerivative(mustJSON(t, tc.jsonV), &got)
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.want, got)
++		})
++	}
++}
++
++func TestParseInterval(t *testing.T) {
++	cases := []struct {
++		name  string
++		jsonV string
++		want  int64 // nanoseconds; ignored if err != ""
++		err   string
++	}{
++		{"10s", `"10s"`, int64(10 * 1_000_000_000), ""},
++		{"1m", `"1m"`, int64(60 * 1_000_000_000), ""},
++		{"1 minute", `"1 minute"`, int64(60 * 1_000_000_000), ""},
++		{"30s", `"30s"`, int64(30 * 1_000_000_000), ""},
++		{"1h", `"1h"`, int64(3600 * 1_000_000_000), ""},
++		{"sub-10s", `"5s"`, 0, "must be a positive multiple of 10s"},
++		{"not-multiple", `"15s"`, 0, "must be a positive multiple of 10s"},
++		{"zero", `"0s"`, 0, "must be positive"},
++		{"negative", `"-10s"`, 0, "must be positive"},
++		{"month", `"1 month"`, 0, "must not contain month or year components"},
++		{"year", `"1 year"`, 0, "must not contain month or year components"},
++		{"non-string", `60`, 0, "must be a string, got numeric"},
++		{"unparseable", `"hello"`, 0, "invalid interval"},
++		{"1 day", `"1 day"`, int64(24 * 3600 * 1_000_000_000), ""},
++		{"1d", `"1d"`, int64(24 * 3600 * 1_000_000_000), ""},
++		{"1 week", `"1 week"`, int64(7 * 24 * 3600 * 1_000_000_000), ""},
++		{"day plus hour", `"1 day 2 hours"`, int64((24 + 2) * 3600 * 1_000_000_000), ""},
++		{"negative day", `"-1 day"`, 0, "must be positive"},
++		{"empty-string", `""`, 0, "invalid interval"},
++		// 200000 days × 86_400_000_000_000 ns/day wraps int64; without
++		// the overflow guard the wrap could survive the positive/multiple
++		// checks and produce a corrupt bucket.
++		{"days-overflow", `"200000 days"`, 0, "interval is out of range"},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var got int64
++			err := parseInterval(mustJSON(t, tc.jsonV), &got)
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.want, got)
++		})
++	}
++}
++
++func TestParseSources(t *testing.T) {
++	cases := []struct {
++		name  string
++		jsonV string
++		want  []string
++		err   string
++	}{
++		{"empty", `[]`, nil, ""},
++		{"single", `["1"]`, []string{"1"}, ""},
++		{"multi", `["1","2","3"]`, []string{"1", "2", "3"}, ""},
++		{"composite-source", `["1-2"]`, []string{"1-2"}, ""}, // store IDs use node-store format
++		{"dedup-adjacent", `["1","1","2"]`, []string{"1", "2"}, ""},
++		{"dedup-non-adjacent", `["1","2","1","3","2"]`, []string{"1", "2", "3"}, ""},
++		{"dedup-all-same", `["1","1","1"]`, []string{"1"}, ""},
++		{"non-array", `"1"`, nil, "must be an array of strings"},
++		{"non-string-element", `[1, 2]`, nil, "must contain only strings; element 0 is numeric"},
++		{"mixed-element", `["1", 2]`, nil, "must contain only strings; element 1 is numeric"},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var got []string
++			err := parseSources(mustJSON(t, tc.jsonV), &got)
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.want, got)
++		})
++	}
++}
++
++func TestTimeSeriesQuery_Validate(t *testing.T) {
++	cases := []struct {
++		name string
++		q    TimeSeriesQuery
++		err  string // substring; empty = no error
++	}{
++		{
++			name: "fully-default-with-metric-name",
++			q:    TimeSeriesQuery{MetricName: "cr.node.foo"},
++		},
++		{
++			name: "downsampler-and-sample-set",
++			q: TimeSeriesQuery{
++				MetricName:  "cr.node.foo",
++				Downsampler: AggregatorSum,
++				SampleNanos: int64(60 * 1_000_000_000),
++			},
++		},
++		{
++			name: "empty-metric-name",
++			q:    TimeSeriesQuery{},
++			err:  "TimeSeriesQuery requires a non-empty MetricName",
++		},
++		{
++			name: "downsampler-without-sample",
++			q: TimeSeriesQuery{
++				MetricName:  "cr.node.foo",
++				Downsampler: AggregatorAvg,
++			},
++			err: "Downsampler is set but SampleNanos is 0",
++		},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			err := tc.q.Validate()
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++		})
++	}
++}
++
++func TestParseTSDBQueryOptions(t *testing.T) {
++	cases := []struct {
++		name  string
++		input string // empty = nil JSONB
++		check func(t *testing.T, q TimeSeriesQuery)
++		err   string
++	}{
++		{"nil-blob", "", func(t *testing.T, q TimeSeriesQuery) {
++			require.Equal(t, TimeSeriesQuery{}, q)
++		}, ""},
++		{"null-blob", "null", func(t *testing.T, q TimeSeriesQuery) {
++			require.Equal(t, TimeSeriesQuery{}, q)
++		}, ""},
++		{"empty-obj", `{}`, func(t *testing.T, q TimeSeriesQuery) {
++			require.Equal(t, TimeSeriesQuery{}, q)
++		}, ""},
++		{"all-five-knobs", `{
++			"downsampler":"SUM","interval":"1 minute",
++			"derivative":"NON_NEGATIVE_DERIVATIVE",
++			"source_aggregator":"MAX","sources":["1","2"]
++		}`, func(t *testing.T, q TimeSeriesQuery) {
++			require.Equal(t, AggregatorSum, q.Downsampler)
++			require.Equal(t, int64(60*1_000_000_000), q.SampleNanos)
++			require.Equal(t, DerivativeNonNegativeFirstOrder, q.Derivative)
++			require.Equal(t, AggregatorMax, q.SourceAggregator)
++			require.Equal(t, []string{"1", "2"}, q.Sources)
++		}, ""},
++		{"null-field-keeps-default", `{"downsampler":null,"interval":"1m"}`, func(t *testing.T, q TimeSeriesQuery) {
++			require.Equal(t, AggregatorDefault, q.Downsampler)
++			require.Equal(t, int64(60*1_000_000_000), q.SampleNanos)
++		}, ""},
++		{"unknown-field", `{"downsamplr":"SUM"}`, nil,
++			`unknown option "downsamplr"; accepted options: downsampler, interval, derivative, source_aggregator, sources`},
++		{"non-object", `5`, nil, "must be a JSON object, got numeric"},
++		{"array", `[]`, nil, "must be a JSON object, got array"},
++		{"source-aggregator-first", `{"source_aggregator":"FIRST"}`, nil,
++			`invalid source_aggregator "FIRST"; must be one of AVG, SUM, MAX, MIN`},
++		{"source-aggregator-last", `{"source_aggregator":"LAST"}`, nil,
++			`invalid source_aggregator "LAST"; must be one of AVG, SUM, MAX, MIN`},
++		{"source-aggregator-variance", `{"source_aggregator":"VARIANCE"}`, nil,
++			`invalid source_aggregator "VARIANCE"; must be one of AVG, SUM, MAX, MIN`},
++		{"downsampler-variance", `{"downsampler":"VARIANCE","interval":"1m"}`, nil,
++			`invalid downsampler "VARIANCE"; must be one of AVG, SUM, MAX, MIN`},
++		{"downsampler-without-interval", `{"downsampler":"SUM"}`, nil,
++			`"downsampler" requires "interval" to be set`},
++		{"avg-explicit-without-interval-also-rejected", `{"downsampler":"AVG"}`, nil,
++			`"downsampler" requires "interval" to be set`},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			var jBlob json.JSON
++			if tc.input != "" {
++				jBlob = mustJSON(t, tc.input)
++			}
++			var q TimeSeriesQuery
++			err := ParseTSDBQueryOptions(jBlob, &q)
++			if tc.err != "" {
++				require.Error(t, err)
++				require.Contains(t, err.Error(), tc.err)
++				return
++			}
++			require.NoError(t, err)
++			tc.check(t, q)
++		})
++	}
++}
+diff --git a/pkg/ts/BUILD.bazel b/pkg/ts/BUILD.bazel
+index 26bf78f2f0c..41e4518b4fb 100644
+--- a/pkg/ts/BUILD.bazel
++++ b/pkg/ts/BUILD.bazel
+@@ -14,6 +14,7 @@ go_library(
+         "resolution.go",
+         "rollup.go",
+         "server.go",
++        "sql_adapter.go",
+         "timespan.go",
+     ],
+     importpath = "github.com/cockroachdb/cockroach/pkg/ts",
+@@ -29,6 +30,7 @@ go_library(
+         "//pkg/roachpb",
+         "//pkg/settings",
+         "//pkg/settings/cluster",
++        "//pkg/sql/sem/eval",
+         "//pkg/storage",
+         "//pkg/ts/tspb",
+         "//pkg/ts/tsutil",
+@@ -65,6 +67,8 @@ go_test(
+         "query_test.go",
+         "rollup_test.go",
+         "server_test.go",
++        "sql_adapter_e2e_test.go",
++        "sql_adapter_test.go",
+         "timeseries_test.go",
+     ],
+     embed = [":ts"],
+@@ -73,6 +77,7 @@ go_test(
+         "//pkg/keys",
+         "//pkg/kv",
+         "//pkg/kv/kvclient/kvcoord",
++        "//pkg/kv/kvclient/kvtenant",
+         "//pkg/kv/kvpb",
+         "//pkg/kv/kvserver",
+         "//pkg/multitenant/tenantcapabilitiespb",
+@@ -82,10 +87,12 @@ go_test(
+         "//pkg/security/username",
+         "//pkg/server",
+         "//pkg/settings/cluster",
++        "//pkg/sql/sem/eval",
+         "//pkg/storage",
+         "//pkg/testutils",
+         "//pkg/testutils/localtestcluster",
+         "//pkg/testutils/serverutils",
++        "//pkg/testutils/sqlutils",
+         "//pkg/testutils/testcluster",
+         "//pkg/ts/testmodel",
+         "//pkg/ts/tspb",
+@@ -95,6 +102,7 @@ go_test(
+         "//pkg/util/metric",
+         "//pkg/util/mon",
+         "//pkg/util/stop",
++        "//pkg/util/syncutil",
+         "//pkg/util/timeutil",
+         "@com_github_cockroachdb_errors//:errors",
+         "@com_github_gogo_protobuf//proto",
+diff --git a/pkg/ts/sql_adapter.go b/pkg/ts/sql_adapter.go
+new file mode 100644
+index 00000000000..58aa01643b2
+--- /dev/null
++++ b/pkg/ts/sql_adapter.go
+@@ -0,0 +1,300 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package ts
++
++import (
++	"context"
++	"time"
++
++	"github.com/cockroachdb/cockroach/pkg/sql/sem/eval"
++	"github.com/cockroachdb/cockroach/pkg/ts/tspb"
++	"github.com/cockroachdb/cockroach/pkg/util/timeutil"
++	"github.com/cockroachdb/errors"
++)
++
++// queryFn is the subset of the TSDB server Query API that SQLAdapter
++// depends on. Both *Server (system tenant) and *TenantServer (secondary
++// tenants) satisfy it.
++type queryFn func(ctx context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error)
++
++// SQLAdapter bridges the SQL layer to the TSDB. It implements
++// eval.TimeSeriesQuerier on top of a Query function so that pkg/sql
++// can query historical metrics without taking a direct dependency on
++// pkg/ts. See QueryTimeSeries for the dispatch rules.
++type SQLAdapter struct {
++	query queryFn
++	// Defaults to timeutil.Now;
++	now func() time.Time
++}
++
++var _ eval.TimeSeriesQuerier = (*SQLAdapter)(nil)
++
++// NewSQLAdapter constructs an adapter that delegates to the supplied
++// system-tenant TSDB server.
++func NewSQLAdapter(server *Server) *SQLAdapter {
++	return &SQLAdapter{query: server.Query, now: timeutil.Now}
++}
++
++// NewTenantSQLAdapter constructs an adapter that delegates to a
++// secondary-tenant TSDB server. Tenant queries are scoped by the
++// underlying TenantServer to that tenant's metrics only.
++func NewTenantSQLAdapter(server *TenantServer) *SQLAdapter {
++	return &SQLAdapter{query: server.Query, now: timeutil.Now}
++}
++
++// clampBounds mutates q to keep the query window inside the
++// resolution's queryable range.
++//
++//  1. Clamp EndNanos to wall-clock now.
++//  2. If StartNanos > EndNanos (future-only window), the caller
++//     short-circuits.
++//  3. Clamp StartNanos to at most nowNanos - sampleNanos. The TSDB
++//     rejects queries whose StartNanos lies inside the most recent
++//     sample bucket.
++func (a *SQLAdapter) clampBounds(q *eval.TimeSeriesQuery) {
++	now := a.now
++	if now == nil {
++		now = timeutil.Now
++	}
++	nowNanos := now().UnixNano()
++	sampleNanos := q.SampleNanos
++	if sampleNanos == 0 {
++		sampleNanos = Resolution10s.SampleDuration()
++	}
++	if q.EndNanos > nowNanos {
++		q.EndNanos = nowNanos
++	}
++	if q.StartNanos > q.EndNanos {
++		return
++	}
++	if floor := nowNanos - sampleNanos; q.StartNanos > floor {
++		q.StartNanos = floor
++	}
++}
++
++func countDatapoints(resp *tspb.TimeSeriesQueryResponse) int64 {
++	var total int64
++	for i := range resp.Results {
++		total += int64(len(resp.Results[i].Datapoints))
++	}
++	return total
++}
++
++func markTooManyRows(err error) error {
++	return errors.Mark(err, eval.ErrTooManyTimeSeriesRows)
++}
++
++// QueryTimeSeries implements eval.TimeSeriesQuerier. Dispatch:
++//
++//   - If q.Sources is non-empty AND q.SourceAggregator is the zero
++//     value, issue one tspb.Query per listed source ("per-source
++//     batch"). The result preserves per-source breakdown.
++//   - Otherwise, issue a single tspb.Query that lets the TSDB
++//     pipeline collapse sources via source_aggregator. Each row's
++//     Source field is empty; the SQL layer renders NULL.
++func (a *SQLAdapter) QueryTimeSeries(
++	ctx context.Context, q eval.TimeSeriesQuery,
++) ([]eval.TimeSeriesRow, error) {
++	if err := q.Validate(); err != nil {
++		return nil, err
++	}
++	a.clampBounds(&q)
++	if q.StartNanos > q.EndNanos {
++		return nil, nil
++	}
++	if len(q.Sources) > 0 && q.SourceAggregator == eval.AggregatorDefault {
++		return a.queryPerSource(ctx, q)
++	}
++	return a.queryAggregate(ctx, q)
++}
++
++// queryAggregate dispatches a single tspb.Query that lets the TSDB
++// pipeline collapse sources via source_aggregator. The returned rows
++// have an empty Source field.
++func (a *SQLAdapter) queryAggregate(
++	ctx context.Context, q eval.TimeSeriesQuery,
++) ([]eval.TimeSeriesRow, error) {
++	tsQuery := tspb.Query{
++		Name:    q.MetricName,
++		Sources: q.Sources,
++	}
++	dsVal, dsHasValue, err := aggregatorToTSPB(q.Downsampler)
++	if err != nil {
++		return nil, err
++	}
++	if dsHasValue {
++		tsQuery.Downsampler = dsVal.Enum()
++	}
++	saVal, saHasValue, err := aggregatorToTSPB(q.SourceAggregator)
++	if err != nil {
++		return nil, err
++	}
++	if saHasValue {
++		tsQuery.SourceAggregator = saVal.Enum()
++	}
++	derivVal, derivHasValue, err := derivativeToTSPB(q.Derivative)
++	if err != nil {
++		return nil, err
++	}
++	if derivHasValue {
++		tsQuery.Derivative = derivVal.Enum()
++	}
++	resp, err := a.query(ctx, &tspb.TimeSeriesQueryRequest{
++		StartNanos:  q.StartNanos,
++		EndNanos:    q.EndNanos,
++		SampleNanos: q.SampleNanos,
++		Queries:     []tspb.Query{tsQuery},
++	})
++	if err != nil {
++		return nil, err
++	}
++	total := countDatapoints(resp)
++	if q.MaxRows > 0 && total > q.MaxRows {
++		return nil, markTooManyRows(errors.Newf(
++			"returned %d rows exceeds row cap of %d", total, q.MaxRows))
++	}
++	rows := make([]eval.TimeSeriesRow, 0, total)
++	for i := range resp.Results {
++		for _, dp := range resp.Results[i].Datapoints {
++			rows = append(rows, eval.TimeSeriesRow{
++				TimestampNanos: dp.TimestampNanos,
++				Value:          dp.Value,
++			})
++		}
++	}
++	return rows, nil
++}
++
++// queryPerSource dispatches one tspb.Query per listed source so the
++// result preserves per-source breakdown. No discovery call: the
++// user-provided source list drives dispatch.
++func (a *SQLAdapter) queryPerSource(
++	ctx context.Context, q eval.TimeSeriesQuery,
++) ([]eval.TimeSeriesRow, error) {
++	// Pre-check from an upper bound (sources × buckets) so an obvious
++	// blowup never reaches the TSDB.
++	if q.MaxRows > 0 {
++		upper := upperBoundRows(q, len(q.Sources))
++		if upper > q.MaxRows {
++			return nil, markTooManyRows(errors.Newf(
++				"upper-bound estimate of %d rows (%d sources × %d buckets) exceeds row cap of %d",
++				upper, len(q.Sources), bucketsInWindow(q), q.MaxRows))
++		}
++	}
++	dsVal, dsHasValue, err := aggregatorToTSPB(q.Downsampler)
++	if err != nil {
++		return nil, err
++	}
++	derivVal, derivHasValue, err := derivativeToTSPB(q.Derivative)
++	if err != nil {
++		return nil, err
++	}
++	queries := make([]tspb.Query, len(q.Sources))
++	for i, src := range q.Sources {
++		queries[i] = tspb.Query{
++			Name:    q.MetricName,
++			Sources: []string{src},
++		}
++		if dsHasValue {
++			queries[i].Downsampler = dsVal.Enum()
++		}
++		if derivHasValue {
++			queries[i].Derivative = derivVal.Enum()
++		}
++		// SourceAggregator left unset: with one source per query, it
++		// would be a no-op.
++	}
++	resp, err := a.query(ctx, &tspb.TimeSeriesQueryRequest{
++		StartNanos:  q.StartNanos,
++		EndNanos:    q.EndNanos,
++		SampleNanos: q.SampleNanos,
++		Queries:     queries,
++	})
++	if err != nil {
++		return nil, err
++	}
++	total := countDatapoints(resp)
++	rows := make([]eval.TimeSeriesRow, 0, total)
++	for i, result := range resp.Results {
++		src := q.Sources[i]
++		for _, dp := range result.Datapoints {
++			rows = append(rows, eval.TimeSeriesRow{
++				TimestampNanos: dp.TimestampNanos,
++				Value:          dp.Value,
++				Source:         src,
++			})
++		}
++	}
++	return rows, nil
++}
++
++// bucketsInWindow returns the number of sample buckets in the query
++// window, rounding partial trailing buckets up.
++func bucketsInWindow(q eval.TimeSeriesQuery) int64 {
++	bucketNanos := q.SampleNanos
++	if bucketNanos == 0 {
++		bucketNanos = Resolution10s.SampleDuration()
++	}
++	windowNanos := q.EndNanos - q.StartNanos
++	return (windowNanos + bucketNanos - 1) / bucketNanos
++}
++
++// upperBoundRows returns the maximum number of rows the per-source
++// path could produce. Not every (source, bucket) pair has data, so
++// over-rejection is the safe direction.
++func upperBoundRows(q eval.TimeSeriesQuery, sourceCount int) int64 {
++	return int64(sourceCount) * bucketsInWindow(q)
++}
++
++// aggregatorToTSPB translates an eval.Aggregator into its tspb
++// counterpart. hasValue=false means the field should be omitted from
++// tspb.Query so the proto-level default applies (AVG for downsampler,
++// SUM for source_aggregator). An unknown enum returns an assertion
++// error rather than silently defaulting, so a missing case here or a
++// cast-from-int caller surfaces loudly.
++func aggregatorToTSPB(
++	a eval.Aggregator,
++) (val tspb.TimeSeriesQueryAggregator, hasValue bool, err error) {
++	switch a {
++	case eval.AggregatorDefault:
++		return 0, false, nil
++	case eval.AggregatorAvg:
++		return tspb.TimeSeriesQueryAggregator_AVG, true, nil
++	case eval.AggregatorSum:
++		return tspb.TimeSeriesQueryAggregator_SUM, true, nil
++	case eval.AggregatorMax:
++		return tspb.TimeSeriesQueryAggregator_MAX, true, nil
++	case eval.AggregatorMin:
++		return tspb.TimeSeriesQueryAggregator_MIN, true, nil
++	case eval.AggregatorFirst:
++		return tspb.TimeSeriesQueryAggregator_FIRST, true, nil
++	case eval.AggregatorLast:
++		return tspb.TimeSeriesQueryAggregator_LAST, true, nil
++	case eval.AggregatorVariance:
++		return tspb.TimeSeriesQueryAggregator_VARIANCE, true, nil
++	default:
++		return 0, false, errors.AssertionFailedf("unknown eval.Aggregator %d", int(a))
++	}
++}
++
++// derivativeToTSPB translates an eval.Derivative into its tspb
++// counterpart. See aggregatorToTSPB.
++func derivativeToTSPB(
++	d eval.Derivative,
++) (val tspb.TimeSeriesQueryDerivative, hasValue bool, err error) {
++	switch d {
++	case eval.DerivativeDefault:
++		return 0, false, nil
++	case eval.DerivativeNone:
++		return tspb.TimeSeriesQueryDerivative_NONE, true, nil
++	case eval.DerivativeFirstOrder:
++		return tspb.TimeSeriesQueryDerivative_DERIVATIVE, true, nil
++	case eval.DerivativeNonNegativeFirstOrder:
++		return tspb.TimeSeriesQueryDerivative_NON_NEGATIVE_DERIVATIVE, true, nil
++	default:
++		return 0, false, errors.AssertionFailedf("unknown eval.Derivative %d", int(d))
++	}
++}
+diff --git a/pkg/ts/sql_adapter_e2e_test.go b/pkg/ts/sql_adapter_e2e_test.go
+new file mode 100644
+index 00000000000..bbdebefe144
+--- /dev/null
++++ b/pkg/ts/sql_adapter_e2e_test.go
+@@ -0,0 +1,250 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package ts_test
++
++import (
++	"context"
++	"testing"
++	"time"
++
++	"github.com/cockroachdb/cockroach/pkg/base"
++	"github.com/cockroachdb/cockroach/pkg/kv/kvserver"
++	"github.com/cockroachdb/cockroach/pkg/testutils/serverutils"
++	"github.com/cockroachdb/cockroach/pkg/testutils/sqlutils"
++	"github.com/cockroachdb/cockroach/pkg/ts"
++	"github.com/cockroachdb/cockroach/pkg/ts/tspb"
++	"github.com/cockroachdb/cockroach/pkg/util/leaktest"
++	"github.com/cockroachdb/cockroach/pkg/util/log"
++	"github.com/stretchr/testify/require"
++)
++
++// TestSQLAdapter_EndToEnd round-trips datapoints through the full
++// SQL → SQLAdapter → TSDB stack via crdb_internal.tsdb_query. The
++// unit tests cover dispatch and clamping against a stub; this test
++// exercises the real TSDB read path and the generator plumbing.
++//
++// The TSDB maintenance queue is disabled per-store: it periodically
++// prunes raw samples and would race with the SELECT.
++func TestSQLAdapter_EndToEnd(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	defer log.Scope(t).Close(t)
++
++	ctx := context.Background()
++	s := serverutils.StartServerOnly(t, base.TestServerArgs{
++		// Pin to the system tenant; secondary-tenant plumbing is
++		// already covered by the NewTenantSQLAdapter unit test.
++		DefaultTestTenant: base.TestIsSpecificToStorageLayerAndNeedsASystemTenant,
++		Knobs: base.TestingKnobs{
++			Store: &kvserver.StoreTestingKnobs{
++				DisableTimeSeriesMaintenanceQueue: true,
++			},
++		},
++	})
++	defer s.Stopper().Stop(ctx)
++
++	tsdb := s.TsDB().(*ts.DB)
++	sqlDB := sqlutils.MakeSQLRunner(s.ApplicationLayer().SQLConn(t))
++
++	// Each subtest uses its own metric name to avoid cross-contamination.
++	storeOne := func(t *testing.T, metricName, source string, sampleTime time.Time, value float64) {
++		t.Helper()
++		require.NoError(t, tsdb.StoreData(ctx, ts.Resolution10s, []tspb.TimeSeriesData{{
++			Name:   metricName,
++			Source: source,
++			Datapoints: []tspb.TimeSeriesDatapoint{{
++				TimestampNanos: sampleTime.UnixNano(),
++				Value:          value,
++			}},
++		}}))
++	}
++
++	t.Run("sources filter with single source returns per-source row", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.sources_single"
++		const source = "1"
++		const value = 42.0
++		sampleTime := time.Now().Add(-30 * time.Second).Truncate(10 * time.Second)
++		storeOne(t, metricName, source, sampleTime, value)
++
++		rows := sqlDB.QueryStr(t, `
++SELECT value, source
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{"sources":["1"]}'::jsonb
++  )
++`, metricName, sampleTime)
++		require.Equal(t, [][]string{{"42", source}}, rows)
++	})
++
++	t.Run("sources filter without aggregator preserves per-source breakdown", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.sources_per_source"
++		sampleTime := time.Now().Add(-30 * time.Second).Truncate(10 * time.Second)
++		for i, src := range []string{"1", "2", "3"} {
++			storeOne(t, metricName, src, sampleTime, float64(100+i))
++		}
++
++		rows := sqlDB.QueryStr(t, `
++SELECT source, value
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{"sources":["1","2","3"]}'::jsonb
++  )
++ ORDER BY source
++`, metricName, sampleTime)
++		require.Equal(t, [][]string{
++			{"1", "100"},
++			{"2", "101"},
++			{"3", "102"},
++		}, rows)
++	})
++
++	t.Run("no source filter collapses across sources via default aggregator", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.no_sources_aggregate"
++		sampleTime := time.Now().Add(-30 * time.Second).Truncate(10 * time.Second)
++		storeOne(t, metricName, "1", sampleTime, 10.0)
++		storeOne(t, metricName, "2", sampleTime, 20.0)
++
++		// Default source_aggregator is SUM.
++		rows := sqlDB.QueryStr(t, `
++SELECT value, source
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{}'::jsonb
++  )
++`, metricName, sampleTime)
++		require.Len(t, rows, 1)
++		require.Equal(t, "30", rows[0][0])   // 10 + 20 = 30
++		require.Equal(t, "NULL", rows[0][1]) // source column rendered as SQL NULL
++	})
++
++	t.Run("sources filter with source_aggregator collapses the named subset", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.sources_with_aggregator"
++		sampleTime := time.Now().Add(-30 * time.Second).Truncate(10 * time.Second)
++		storeOne(t, metricName, "1", sampleTime, 5.0)
++		storeOne(t, metricName, "2", sampleTime, 15.0)
++		storeOne(t, metricName, "3", sampleTime, 25.0)
++
++		// Query only sources 1 and 3 with MAX aggregator.
++		rows := sqlDB.QueryStr(t, `
++SELECT value, source
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{"sources":["1","3"],"source_aggregator":"MAX"}'::jsonb
++  )
++`, metricName, sampleTime)
++		require.Len(t, rows, 1)
++		require.Equal(t, "25", rows[0][0])   // max(5, 25) = 25
++		require.Equal(t, "NULL", rows[0][1]) // source column rendered as SQL NULL
++	})
++
++	t.Run("time-range cap fires before TSDB I/O", func(t *testing.T) {
++		// Cap is computed from the requested window before any TSDB
++		// I/O, so no datapoint needs to exist. The hint must name the
++		// setting so the operator can find the knob from the error.
++		sqlDB.Exec(t, `SET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_time_range = '1m'`)
++		defer sqlDB.Exec(t, `RESET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_time_range`)
++
++		sqlDB.ExpectErrWithHint(t,
++			`crdb_internal\.tsdb_query effective window of .* exceeds the configured maximum of 1m0s`,
++			`sql\.crdb_internal\.tsdb_query\.max_time_range`,
++			`SELECT * FROM crdb_internal.tsdb_query(
++			   'cr.node.sql.query.count',
++			   now() - INTERVAL '1 hour',
++			   now())`,
++		)
++	})
++
++	t.Run("downsampler aggregates within buckets", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.downsampler"
++		const source = "1"
++		baseTime := time.Now().Add(-2 * time.Minute).Truncate(10 * time.Second)
++		// Six 10s datapoints (10..60) inside the first 1m bucket.
++		for i := 0; i < 6; i++ {
++			storeOne(t, metricName, source, baseTime.Add(time.Duration(i)*10*time.Second), float64(10*(i+1)))
++		}
++
++		rows := sqlDB.QueryStr(t, `
++SELECT value, source
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{"sources":["1"],"downsampler":"MAX","interval":"1m"}'::jsonb
++  )
++ ORDER BY value DESC
++ LIMIT 1
++`, metricName, baseTime)
++		require.Len(t, rows, 1)
++		require.Equal(t, "60", rows[0][0]) // max of [10,20,30,40,50,60]
++		require.Equal(t, source, rows[0][1])
++	})
++
++	t.Run("derivative computes rate of change", func(t *testing.T) {
++		const metricName = "test.tsdb.e2e.derivative"
++		const source = "1"
++		baseTime := time.Now().Add(-90 * time.Second).Truncate(10 * time.Second)
++		// Monotonic counter incrementing by 10 every 10s.
++		for i := 0; i < 5; i++ {
++			storeOne(t, metricName, source, baseTime.Add(time.Duration(i)*10*time.Second), float64(i*10))
++		}
++
++		rows := sqlDB.QueryStr(t, `
++SELECT value
++  FROM crdb_internal.tsdb_query(
++    $1,
++    $2::TIMESTAMPTZ - INTERVAL '5 minutes',
++    now(),
++    '{"sources":["1"],"derivative":"NON_NEGATIVE_DERIVATIVE"}'::jsonb
++  )
++`, metricName, baseTime)
++		// All derivatives ~1.0 (10 / 10s); the first sample has no
++		// predecessor and is skipped.
++		require.Greater(t, len(rows), 0)
++		for _, row := range rows {
++			require.Equal(t, "1", row[0])
++		}
++	})
++
++	t.Run("row-count cap pre-check trips before I/O when per-source upper bound exceeds cap", func(t *testing.T) {
++		// The per-source dispatch's upper bound is sources ×
++		// samples-in-window; tighten the cap below that to trip the
++		// pre-check before any I/O.
++		const metricName = "test.tsdb.e2e.row_cap_per_source"
++		const source = "1"
++		sampleTime := time.Now().Add(-30 * time.Second).Truncate(10 * time.Second)
++		require.NoError(t, tsdb.StoreData(ctx, ts.Resolution10s, []tspb.TimeSeriesData{{
++			Name:   metricName,
++			Source: source,
++			Datapoints: []tspb.TimeSeriesDatapoint{{
++				TimestampNanos: sampleTime.UnixNano(),
++				Value:          1,
++			}},
++		}}))
++
++		sqlDB.Exec(t, `SET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_rows = 2`)
++		defer sqlDB.Exec(t, `RESET CLUSTER SETTING sql.crdb_internal.tsdb_query.max_rows`)
++
++		// 1 source × ceil(5min / 10s) = 30 samples upper bound, well
++		// above the cap of 2.
++		sqlDB.ExpectErrWithHint(t,
++			`crdb_internal\.tsdb_query: upper-bound estimate of \d+ rows .* exceeds row cap of 2`,
++			`sql\.crdb_internal\.tsdb_query\.max_rows`,
++			`SELECT * FROM crdb_internal.tsdb_query(
++			   $1,
++			   now() - INTERVAL '5 minutes',
++			   now(),
++			   '{"sources":["1"]}'::jsonb)`,
++			metricName,
++		)
++	})
++}
+diff --git a/pkg/ts/sql_adapter_test.go b/pkg/ts/sql_adapter_test.go
+new file mode 100644
+index 00000000000..59c8825a3cb
+--- /dev/null
++++ b/pkg/ts/sql_adapter_test.go
+@@ -0,0 +1,655 @@
++// Copyright 2026 The Cockroach Authors.
++//
++// Use of this software is governed by the CockroachDB Software License
++// included in the /LICENSE file.
++
++package ts
++
++import (
++	"context"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/cockroachdb/cockroach/pkg/kv/kvclient/kvtenant"
++	"github.com/cockroachdb/cockroach/pkg/roachpb"
++	"github.com/cockroachdb/cockroach/pkg/sql/sem/eval"
++	"github.com/cockroachdb/cockroach/pkg/ts/tspb"
++	"github.com/cockroachdb/cockroach/pkg/util/leaktest"
++	"github.com/cockroachdb/cockroach/pkg/util/metric"
++	"github.com/cockroachdb/cockroach/pkg/util/syncutil"
++	"github.com/cockroachdb/cockroach/pkg/util/timeutil"
++	"github.com/cockroachdb/errors"
++	"github.com/stretchr/testify/require"
++)
++
++func TestAggregatorToTSPB(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	cases := []struct {
++		name      string
++		in        eval.Aggregator
++		want      tspb.TimeSeriesQueryAggregator
++		hasValue  bool
++		expectErr bool
++	}{
++		{name: "default-unset", in: eval.AggregatorDefault, hasValue: false},
++		{name: "avg", in: eval.AggregatorAvg, want: tspb.TimeSeriesQueryAggregator_AVG, hasValue: true},
++		{name: "sum", in: eval.AggregatorSum, want: tspb.TimeSeriesQueryAggregator_SUM, hasValue: true},
++		{name: "max", in: eval.AggregatorMax, want: tspb.TimeSeriesQueryAggregator_MAX, hasValue: true},
++		{name: "min", in: eval.AggregatorMin, want: tspb.TimeSeriesQueryAggregator_MIN, hasValue: true},
++		{name: "first", in: eval.AggregatorFirst, want: tspb.TimeSeriesQueryAggregator_FIRST, hasValue: true},
++		{name: "last", in: eval.AggregatorLast, want: tspb.TimeSeriesQueryAggregator_LAST, hasValue: true},
++		{name: "variance", in: eval.AggregatorVariance, want: tspb.TimeSeriesQueryAggregator_VARIANCE, hasValue: true},
++		{name: "unknown-rejected", in: eval.Aggregator(999), expectErr: true},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			got, hasValue, err := aggregatorToTSPB(tc.in)
++			if tc.expectErr {
++				require.Error(t, err)
++				require.True(t, errors.HasAssertionFailure(err))
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.hasValue, hasValue)
++			if hasValue {
++				require.Equal(t, tc.want, got)
++			}
++		})
++	}
++}
++
++func TestDerivativeToTSPB(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	cases := []struct {
++		name      string
++		in        eval.Derivative
++		want      tspb.TimeSeriesQueryDerivative
++		hasValue  bool
++		expectErr bool
++	}{
++		{name: "default-unset", in: eval.DerivativeDefault, hasValue: false},
++		{name: "none", in: eval.DerivativeNone, want: tspb.TimeSeriesQueryDerivative_NONE, hasValue: true},
++		{name: "first-order", in: eval.DerivativeFirstOrder, want: tspb.TimeSeriesQueryDerivative_DERIVATIVE, hasValue: true},
++		{name: "non-negative", in: eval.DerivativeNonNegativeFirstOrder, want: tspb.TimeSeriesQueryDerivative_NON_NEGATIVE_DERIVATIVE, hasValue: true},
++		{name: "unknown-rejected", in: eval.Derivative(999), expectErr: true},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			got, hasValue, err := derivativeToTSPB(tc.in)
++			if tc.expectErr {
++				require.Error(t, err)
++				require.True(t, errors.HasAssertionFailure(err))
++				return
++			}
++			require.NoError(t, err)
++			require.Equal(t, tc.hasValue, hasValue)
++			if hasValue {
++				require.Equal(t, tc.want, got)
++			}
++		})
++	}
++}
++
++func TestUpperBoundRows(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	const tenSec = int64(10 * time.Second)
++	const oneMin = int64(60 * time.Second)
++	const oneHr = int64(60 * time.Minute)
++	cases := []struct {
++		name        string
++		startNanos  int64
++		endNanos    int64
++		sampleNanos int64
++		sourceCount int
++		want        int64
++	}{
++		{"native-1-source-1hr", 0, oneHr, 0, 1, 360}, // 3600s / 10s
++		{"native-3-sources-1hr", 0, oneHr, 0, 3, 3 * 360},
++		{"1m-1-source-1hr", 0, oneHr, oneMin, 1, 60},                 // 60min / 1min
++		{"1m-10-sources-1day", 0, 24 * oneHr, oneMin, 10, 10 * 1440}, // 1440min/day
++		{"window-not-multiple-of-bucket-rounds-up", 0, 15 * int64(time.Second), tenSec, 1, 2},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			q := eval.TimeSeriesQuery{
++				StartNanos:  tc.startNanos,
++				EndNanos:    tc.endNanos,
++				SampleNanos: tc.sampleNanos,
++			}
++			got := upperBoundRows(q, tc.sourceCount)
++			require.Equal(t, tc.want, got)
++		})
++	}
++}
++
++func TestQueryTimeSeries_NoSources_SingleQuery(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	var seen *tspb.TimeSeriesQueryRequest
++	adapter := &SQLAdapter{
++		query: func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			seen = req
++			return &tspb.TimeSeriesQueryResponse{
++				Results: []tspb.TimeSeriesQueryResponse_Result{{
++					Datapoints: []tspb.TimeSeriesDatapoint{
++						{TimestampNanos: 1_000_000_000, Value: 42},
++					},
++				}},
++			}, nil
++		},
++		now: func() time.Time { return timeutil.Unix(1000, 0) },
++	}
++	rows, err := adapter.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName: "cr.node.foo",
++		StartNanos: 0,
++		EndNanos:   500_000_000_000,
++	})
++	require.NoError(t, err)
++	require.Len(t, seen.Queries, 1)
++	require.Empty(t, seen.Queries[0].Sources)
++	require.Len(t, rows, 1)
++	require.Equal(t, int64(1_000_000_000), rows[0].TimestampNanos)
++	require.Equal(t, "", rows[0].Source)
++}
++
++func TestQueryTimeSeries_NoSources_PropagatesDownsamplerAndDerivative(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	var seen *tspb.TimeSeriesQueryRequest
++	adapter := &SQLAdapter{
++		query: func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			seen = req
++			return &tspb.TimeSeriesQueryResponse{}, nil
++		},
++		now: func() time.Time { return timeutil.Unix(1000, 0) },
++	}
++	_, err := adapter.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName:  "cr.node.foo",
++		StartNanos:  0,
++		EndNanos:    500_000_000_000,
++		Downsampler: eval.AggregatorMax,
++		SampleNanos: int64(time.Minute),
++		Derivative:  eval.DerivativeNonNegativeFirstOrder,
++	})
++	require.NoError(t, err)
++	require.Len(t, seen.Queries, 1)
++	require.NotNil(t, seen.Queries[0].Downsampler)
++	require.Equal(t, tspb.TimeSeriesQueryAggregator_MAX, *seen.Queries[0].Downsampler)
++	require.NotNil(t, seen.Queries[0].Derivative)
++	require.Equal(t, tspb.TimeSeriesQueryDerivative_NON_NEGATIVE_DERIVATIVE, *seen.Queries[0].Derivative)
++	require.Equal(t, int64(time.Minute), seen.SampleNanos)
++}
++
++func TestQueryTimeSeries_SourcesWithAggregator_CollapsedResult(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	var seen *tspb.TimeSeriesQueryRequest
++	adapter := &SQLAdapter{
++		query: func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			seen = req
++			return &tspb.TimeSeriesQueryResponse{
++				Results: []tspb.TimeSeriesQueryResponse_Result{{
++					Datapoints: []tspb.TimeSeriesDatapoint{{TimestampNanos: 0, Value: 99}},
++				}},
++			}, nil
++		},
++		now: func() time.Time { return timeutil.Unix(1000, 0) },
++	}
++	rows, err := adapter.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName:       "cr.node.cpu",
++		StartNanos:       0,
++		EndNanos:         500_000_000_000,
++		Sources:          []string{"1", "2", "3"},
++		SourceAggregator: eval.AggregatorMax,
++	})
++	require.NoError(t, err)
++	require.Len(t, seen.Queries, 1) // single query, NOT per-source
++	require.Equal(t, []string{"1", "2", "3"}, seen.Queries[0].Sources)
++	require.NotNil(t, seen.Queries[0].SourceAggregator)
++	require.Equal(t, tspb.TimeSeriesQueryAggregator_MAX, *seen.Queries[0].SourceAggregator)
++	require.Equal(t, "", rows[0].Source) // empty even though Sources was set
++}
++
++func TestQueryTimeSeries_PerSourceBreakdown_PreCheckTrips(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	adapter := &SQLAdapter{
++		query: func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			t.Fatal("query should not be invoked when pre-check trips")
++			return nil, nil
++		},
++		now: func() time.Time { return timeutil.Unix(1000, 0) },
++	}
++	_, err := adapter.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName: "cr.node.foo",
++		StartNanos: 0,
++		EndNanos:   int64(time.Hour),
++		Sources:    []string{"1", "2"},
++		MaxRows:    10, // 2 sources × 360 buckets = 720 > 10
++	})
++	require.Error(t, err)
++	require.True(t, errors.Is(err, eval.ErrTooManyTimeSeriesRows))
++}
++
++func TestQueryTimeSeries_NoSources_NoPreCheck(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++	// No source-count multiplier on this path; pre-check is skipped.
++	called := false
++	adapter := &SQLAdapter{
++		query: func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			called = true
++			return &tspb.TimeSeriesQueryResponse{}, nil
++		},
++		now: func() time.Time { return timeutil.Unix(1000, 0) },
++	}
++	_, err := adapter.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName: "cr.node.foo",
++		StartNanos: 0,
++		EndNanos:   int64(time.Hour),
++		MaxRows:    10,
++	})
++	require.NoError(t, err)
++	require.True(t, called, "no-sources path skips pre-check; query should be invoked")
++}
++
++// TestSQLAdapter exercises SQLAdapter against a stubbed queryFn.
++func TestSQLAdapter(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++
++	const metric = "cr.node.sql.select.count"
++
++	t.Run("per-source breakdown: dispatch and ordering", func(t *testing.T) {
++		var calls []*tspb.TimeSeriesQueryRequest
++		stub := func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			calls = append(calls, req)
++			results := make([]tspb.TimeSeriesQueryResponse_Result, len(req.Queries))
++			for i, q := range req.Queries {
++				require.Len(t, q.Sources, 1,
++					"per-source query must restrict to a single source")
++				src := q.Sources[0]
++				// Two datapoints per source so we can assert order.
++				results[i] = tspb.TimeSeriesQueryResponse_Result{
++					Datapoints: []tspb.TimeSeriesDatapoint{
++						{TimestampNanos: 100, Value: float64(100 + len(src))},
++						{TimestampNanos: 200, Value: float64(200 + len(src))},
++					},
++				}
++			}
++			return &tspb.TimeSeriesQueryResponse{Results: results}, nil
++		}
++
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++			StartNanos: 0,
++			EndNanos:   1000,
++			Sources:    []string{"3", "1", "2"},
++		})
++		require.NoError(t, err)
++
++		require.Len(t, calls, 1)
++		require.Len(t, calls[0].Queries, 3)
++
++		// User-provided source order is preserved.
++		gotSources := make([]string, 0, len(calls[0].Queries))
++		for _, q := range calls[0].Queries {
++			gotSources = append(gotSources, q.Sources[0])
++		}
++		require.Equal(t, []string{"3", "1", "2"}, gotSources)
++
++		require.Len(t, rows, 6)
++		expected := []eval.TimeSeriesRow{
++			{Source: "3", TimestampNanos: 100, Value: 101},
++			{Source: "3", TimestampNanos: 200, Value: 201},
++			{Source: "1", TimestampNanos: 100, Value: 101},
++			{Source: "1", TimestampNanos: 200, Value: 201},
++			{Source: "2", TimestampNanos: 100, Value: 101},
++			{Source: "2", TimestampNanos: 200, Value: 201},
++		}
++		require.Equal(t, expected, rows)
++	})
++
++	t.Run("no sources: empty results", func(t *testing.T) {
++		var calls int
++		stub := func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			calls++
++			return &tspb.TimeSeriesQueryResponse{}, nil
++		}
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++		})
++		require.NoError(t, err)
++		require.Empty(t, rows)
++		require.Equal(t, 1, calls, "no-sources path: single query call")
++	})
++
++	t.Run("no sources: error propagates", func(t *testing.T) {
++		queryErr := errors.New("boom from query")
++		var calls int
++		stub := func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			calls++
++			return nil, queryErr
++		}
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++		})
++		require.Nil(t, rows)
++		require.True(t, errors.Is(err, queryErr))
++		require.Equal(t, 1, calls)
++	})
++
++	t.Run("per-source breakdown: error propagates", func(t *testing.T) {
++		batchErr := errors.New("boom from batch")
++		stub := func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			return nil, batchErr
++		}
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++			Sources:    []string{"1", "2"},
++		})
++		require.Nil(t, rows)
++		require.True(t, errors.Is(err, batchErr))
++	})
++
++	// Pins the resp.Results[i] ↔ request.Queries[i] alignment the
++	// adapter relies on, plus verbatim source propagation for
++	// non-numeric sources (e.g. "<nodeID>-<storeID>"). The stub
++	// embeds the source identity in the datapoint value so a
++	// misalignment shows up as a wrong (source, value) pair.
++	t.Run("per-source breakdown: preserves all source strings verbatim", func(t *testing.T) {
++		sourceValue := func(src string) float64 {
++			var v float64
++			for i := 0; i < len(src); i++ {
++				v = v*256 + float64(src[i])
++			}
++			return v
++		}
++		stub := func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			results := make([]tspb.TimeSeriesQueryResponse_Result, len(req.Queries))
++			for i, q := range req.Queries {
++				require.Len(t, q.Sources, 1,
++					"per-source query must restrict to a single source")
++				results[i] = tspb.TimeSeriesQueryResponse_Result{
++					Datapoints: []tspb.TimeSeriesDatapoint{{
++						TimestampNanos: 100,
++						Value:          sourceValue(q.Sources[0]),
++					}},
++				}
++			}
++			return &tspb.TimeSeriesQueryResponse{Results: results}, nil
++		}
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++			Sources:    []string{"3", "abc", "1-2", "1"},
++		})
++		require.NoError(t, err)
++
++		gotSources := make([]string, 0, len(rows))
++		for _, r := range rows {
++			gotSources = append(gotSources, r.Source)
++		}
++		require.Equal(t, []string{"3", "abc", "1-2", "1"}, gotSources)
++		for _, r := range rows {
++			require.Equal(t, sourceValue(r.Source), r.Value,
++				"row for source %q has wrong value; sources/results misaligned?", r.Source)
++		}
++	})
++
++	// Smoke test for adapter concurrency safety; run under -race.
++	t.Run("concurrent calls are safe", func(t *testing.T) {
++		var queryCount int64
++		var mu syncutil.Mutex
++		stub := func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			atomic.AddInt64(&queryCount, 1)
++			mu.Lock()
++			defer mu.Unlock()
++			results := make([]tspb.TimeSeriesQueryResponse_Result, len(req.Queries))
++			for i := range req.Queries {
++				results[i] = tspb.TimeSeriesQueryResponse_Result{
++					Datapoints: []tspb.TimeSeriesDatapoint{
++						{TimestampNanos: 100, Value: 1},
++						{TimestampNanos: 200, Value: 2},
++					},
++				}
++			}
++			return &tspb.TimeSeriesQueryResponse{Results: results}, nil
++		}
++		a := &SQLAdapter{query: stub}
++
++		const goroutines = 8
++		var wg sync.WaitGroup
++		errCh := make(chan error, goroutines)
++		for i := 0; i < goroutines; i++ {
++			wg.Add(1)
++			go func() {
++				defer wg.Done()
++				rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++					MetricName: metric,
++					Sources:    []string{"1", "2"},
++				})
++				if err != nil {
++					errCh <- err
++					return
++				}
++				if len(rows) != 4 {
++					errCh <- errors.Newf("expected 4 rows, got %d", len(rows))
++				}
++			}()
++		}
++		wg.Wait()
++		close(errCh)
++		for err := range errCh {
++			t.Fatal(err)
++		}
++		// One stub call per goroutine.
++		require.Equal(t, int64(goroutines), atomic.LoadInt64(&queryCount))
++	})
++
++	t.Run("per-source breakdown: MaxRows pre-check fires", func(t *testing.T) {
++		var calls int
++		stub := func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			calls++
++			t.Fatal("stub should not be called when pre-check trips")
++			return nil, nil
++		}
++		a := &SQLAdapter{query: stub}
++		// 3 sources × ceil(1h / 10s) = 3 × 360 = 1080 rows upper bound,
++		// well above MaxRows = 100. Pre-check trips.
++		_, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++			StartNanos: 0,
++			EndNanos:   int64(time.Hour),
++			Sources:    []string{"1", "2", "3"},
++			MaxRows:    100,
++		})
++		require.True(t, errors.Is(err, eval.ErrTooManyTimeSeriesRows),
++			"pre-check error must wrap eval.ErrTooManyTimeSeriesRows; got %v", err)
++		require.Contains(t, err.Error(), "upper-bound estimate")
++		require.Equal(t, 0, calls, "pre-check must prevent the TSDB call")
++	})
++
++	t.Run("MaxRows zero disables the cap", func(t *testing.T) {
++		stub := func(_ context.Context, _ *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			return &tspb.TimeSeriesQueryResponse{
++				Results: []tspb.TimeSeriesQueryResponse_Result{{
++					Datapoints: []tspb.TimeSeriesDatapoint{
++						{TimestampNanos: 0, Value: 1},
++					},
++				}},
++			}, nil
++		}
++		a := &SQLAdapter{query: stub}
++		rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++			MetricName: metric,
++			StartNanos: 0,
++			EndNanos:   int64(time.Hour),
++			Sources:    []string{"1"},
++			MaxRows:    0,
++		})
++		require.NoError(t, err)
++		require.Len(t, rows, 1)
++	})
++
++	// Pins the time-clamping contract: EndNanos is clamped down to
++	// now; a fully-future window short-circuits without a TSDB call;
++	// StartNanos is clamped to nowNanos - sampleNanos so the TSDB
++	// does not reject with "cannot query time series in the future".
++	t.Run("time clamping", func(t *testing.T) {
++		now := time.Unix(1_000_000, 0)
++
++		for _, tc := range []struct {
++			name              string
++			startNanos        int64
++			endNanos          int64
++			sampleNanos       int64
++			expectedDispatch  bool
++			expectedSeenStart int64
++			expectedSeenEnd   int64
++		}{
++			{
++				name:              "end exceeding now is clamped to now",
++				startNanos:        0,
++				endNanos:          now.UnixNano() + int64(time.Hour),
++				expectedDispatch:  true,
++				expectedSeenStart: 0,
++				expectedSeenEnd:   now.UnixNano(),
++			},
++			{
++				name:             "future-only window short-circuits without dispatching",
++				startNanos:       now.UnixNano() + int64(time.Hour),
++				endNanos:         now.UnixNano() + 2*int64(time.Hour),
++				expectedDispatch: false,
++			},
++			{
++				name:              "fully-past window is left unmodified",
++				startNanos:        100,
++				endNanos:          200,
++				expectedDispatch:  true,
++				expectedSeenStart: 100,
++				expectedSeenEnd:   200,
++			},
++			{
++				// Start 5s before now is inside the 10s bucket the
++				// TSDB rejects; clamp pulls it to now - 10s.
++				name:              "native resolution: start inside most recent bucket is clamped to nowNanos - 10s",
++				startNanos:        now.UnixNano() - int64(5*time.Second),
++				endNanos:          now.UnixNano(),
++				expectedDispatch:  true,
++				expectedSeenStart: now.UnixNano() - Resolution10s.SampleDuration(),
++				expectedSeenEnd:   now.UnixNano(),
++			},
++			{
++				// Regression for hard-coded 10s headroom: a 1m
++				// downsample requires a 60s floor, not 10s.
++				name:              "interval=1m: start inside most recent bucket is clamped to nowNanos - 1m",
++				startNanos:        now.UnixNano() - int64(30*time.Second),
++				endNanos:          now.UnixNano(),
++				sampleNanos:       int64(time.Minute),
++				expectedDispatch:  true,
++				expectedSeenStart: now.UnixNano() - int64(time.Minute),
++				expectedSeenEnd:   now.UnixNano(),
++			},
++		} {
++			t.Run(tc.name, func(t *testing.T) {
++				var calls int
++				var seenStart, seenEnd int64
++				stub := func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++					calls++
++					seenStart, seenEnd = req.StartNanos, req.EndNanos
++					return &tspb.TimeSeriesQueryResponse{}, nil
++				}
++				a := &SQLAdapter{query: stub, now: func() time.Time { return now }}
++				_, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++					MetricName:  metric,
++					StartNanos:  tc.startNanos,
++					EndNanos:    tc.endNanos,
++					SampleNanos: tc.sampleNanos,
++				})
++				require.NoError(t, err)
++				if !tc.expectedDispatch {
++					require.Equal(t, 0, calls,
++						"adapter must not dispatch when the window lies entirely past now")
++					return
++				}
++				require.Equal(t, 1, calls,
++					"adapter dispatched exactly one tspb.Query (no source filter)")
++				require.Equal(t, tc.expectedSeenStart, seenStart, "StartNanos clamp")
++				require.Equal(t, tc.expectedSeenEnd, seenEnd, "EndNanos clamp")
++			})
++		}
++	})
++}
++
++// stubTenantConnector embeds kvtenant.Connector so the stub satisfies
++// the type without implementing every method; only Query is
++// exercised. Unimplemented methods nil-deref loudly if hit.
++type stubTenantConnector struct {
++	kvtenant.Connector
++	queryFn func(context.Context, *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error)
++}
++
++func (s *stubTenantConnector) Query(
++	ctx context.Context, req *tspb.TimeSeriesQueryRequest,
++) (*tspb.TimeSeriesQueryResponse, error) {
++	return s.queryFn(ctx, req)
++}
++
++// TestNewTenantSQLAdapter pins the secondary-tenant wiring:
++// QueryTimeSeries must dispatch into TenantServer.Query (and from
++// there into the supplied connector). The SQLAdapter unit tests use
++// a struct literal with a stubbed query function, so they don't
++// cover the bound-method-value path the production constructor uses.
++func TestNewTenantSQLAdapter(t *testing.T) {
++	defer leaktest.AfterTest(t)()
++
++	const metricName = "cr.node.sql.select.count"
++	tenantID := roachpb.MustMakeTenantID(123)
++
++	// Route through the per-source path so we exercise the
++	// per-source dispatch.
++	var queries []*tspb.TimeSeriesQueryRequest
++	stub := &stubTenantConnector{
++		queryFn: func(_ context.Context, req *tspb.TimeSeriesQueryRequest) (*tspb.TimeSeriesQueryResponse, error) {
++			queries = append(queries, req)
++			results := make([]tspb.TimeSeriesQueryResponse_Result, len(req.Queries))
++			for i := range req.Queries {
++				results[i] = tspb.TimeSeriesQueryResponse_Result{
++					Datapoints: []tspb.TimeSeriesDatapoint{{TimestampNanos: 100, Value: 1}},
++				}
++			}
++			return &tspb.TimeSeriesQueryResponse{Results: results}, nil
++		},
++	}
++
++	// Empty registry: tenant-tagging is server.go's contract, not
++	// the adapter's.
++	server := &TenantServer{
++		tenantID:       tenantID,
++		tenantConnect:  stub,
++		tenantRegistry: metric.NewRegistry(),
++	}
++
++	a := NewTenantSQLAdapter(server)
++	require.NotNil(t, a, "NewTenantSQLAdapter must not return nil")
++
++	now := time.Unix(1_000_000, 0)
++	a.now = func() time.Time { return now }
++	rows, err := a.QueryTimeSeries(context.Background(), eval.TimeSeriesQuery{
++		MetricName: metricName,
++		StartNanos: 0,
++		EndNanos:   now.UnixNano(),
++		Sources:    []string{"1-123"}, // per-source batch
++	})
++	require.NoError(t, err)
++	require.Len(t, rows, 1)
++	require.Equal(t, "1-123", rows[0].Source)
++
++	// Confirms the wrapped TenantServer.Query is what the adapter
++	// calls, not some unrelated bound method.
++	require.Len(t, queries, 1)
++	require.Len(t, queries[0].Queries, 1)
++	require.Equal(t, []string{"1-123"}, queries[0].Queries[0].Sources,
++		"per-source batch must be keyed by the user-supplied source")
++}

@@ -1,0 +1,75 @@
+diff --git a/celery/result.py b/celery/result.py
+index 5f02a79..c7b9e95 100644
+--- a/celery/result.py
++++ b/celery/result.py
+@@ -349,6 +349,10 @@ class AsyncResult(ResultBase):
+         """
+         return self.state in self.backend.READY_STATES
+ 
++    def exists(self):
++        """Return whether the backend contains a result for this task."""
++        return self.backend.task_result_exists(self.id)
++
+     def successful(self):
+         """Return :const:`True` if the task executed successfully."""
+         return self.state == states.SUCCESS
+diff --git a/celery/backends/base.py b/celery/backends/base.py
+index 5a79191..bfe566e 100644
+--- a/celery/backends/base.py
++++ b/celery/backends/base.py
+@@ -680,6 +680,12 @@ class Backend:
+         """Get the state of a task."""
+         return self.get_task_meta(task_id)['status']
+ 
++    def task_result_exists(self, task_id):
++        """Return whether a stored task result exists."""
++        meta = self.get_task_meta(task_id)
++        missing = {'status': states.PENDING, 'result': None}
++        return meta.get('status') != states.PENDING or meta != missing
++
+     get_status = get_state  # XXX compat
+ 
+     def get_traceback(self, task_id):
+@@ -965,6 +971,9 @@ class BaseKeyValueStoreBackend(Backend):
+     def get(self, key):
+         raise NotImplementedError('Must implement the get method.')
+ 
++    def task_result_exists(self, task_id):
++        return self.get(self.get_key_for_task(task_id)) is not None
++
+     def mget(self, keys):
+         raise NotImplementedError('Does not support get_many')
+ 
+diff --git a/celery/backends/database/__init__.py b/celery/backends/database/__init__.py
+index e4b4f7f..d2100a0 100644
+--- a/celery/backends/database/__init__.py
++++ b/celery/backends/database/__init__.py
+@@ -184,6 +184,14 @@ class DatabaseBackend(BaseBackend):
+             session.commit()
+             return result
+ 
++    def task_result_exists(self, task_id):
++        session = self.ResultSession()
++        with session_cleanup(session):
++            query = session.query(self.task_cls).filter(
++                self.task_cls.task_id == task_id
++            )
++            return query.first() is not None
++
+     def _restore_group(self, group_id):
+         """Get meta-data for group by id."""
+         session = self.ResultSession()
+diff --git a/celery/backends/mongodb.py b/celery/backends/mongodb.py
+index 3bdea5e..50f0474 100644
+--- a/celery/backends/mongodb.py
++++ b/celery/backends/mongodb.py
+@@ -224,6 +224,9 @@ class MongoBackend(BaseBackend):
+             })
+         return {'status': states.PENDING, 'result': None}
+ 
++    def task_result_exists(self, task_id):
++        return self.collection.find_one({'_id': task_id}) is not None
++
+     def _save_group(self, group_id, result):
+         """Save the group result."""
+         meta = {

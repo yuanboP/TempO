@@ -1,0 +1,197 @@
+--- a/src/cowboy_req.erl
++++ b/src/cowboy_req.erl
+@@ -78,6 +78,7 @@
+ -export([has_body/1]).
+ -export([body_length/1]).
+ -export([init_stream/4]).
++-export([init_stream/5]).
+ -export([stream_body/1]).
+ -export([skip_body/1]).
+ -export([body/1]).
+@@ -152,7 +153,10 @@
+ 	meta = [] :: [{atom(), any()}],
+ 
+ 	%% Request body.
+-	body_state = waiting :: waiting | done | {stream, fun(), any(), fun()},
++	body_state = waiting :: waiting | done
++		| {stream, non_neg_integer(), non_neg_integer(), fun(), any(), fun()},
++	body_max = 1000000 :: non_neg_integer(),
++	body_pending = <<>> :: binary(),
+ 	multipart = undefined :: undefined | {non_neg_integer(), fun()},
+ 	buffer = <<>> :: binary(),
+ 
+@@ -605,8 +609,16 @@
+ %% Standard encodings can be found in cowboy_http.
+ -spec init_stream(fun(), any(), fun(), Req) -> {ok, Req} when Req::req().
+ init_stream(TransferDecode, TransferState, ContentDecode, Req) ->
++	init_stream(1000000, TransferDecode, TransferState, ContentDecode, Req).
++
++%% @doc Initialize body streaming with a maximum returned chunk size.
++-spec init_stream(non_neg_integer(), fun(), any(), fun(), Req)
++	-> {ok, Req} when Req::req().
++init_stream(MaxLength, TransferDecode, TransferState, ContentDecode, Req) ->
+ 	{ok, Req#http_req{body_state=
+-		{stream, TransferDecode, TransferState, ContentDecode}}}.
++		{stream, 0, MaxLength,
++		 TransferDecode, TransferState, ContentDecode},
++		body_max=MaxLength}}.
+ 
+ %% @doc Stream the request's body.
+ %%
+@@ -635,8 +647,9 @@
+ 	case parse_header(<<"transfer-encoding">>, Req1) of
+ 		{ok, [<<"chunked">>], Req2} ->
+ 			stream_body(Req2#http_req{body_state=
+-				{stream, fun cowboy_http:te_chunked/2, {0, 0},
+-				 fun cowboy_http:ce_identity/1}});
++				{stream, 0, 1000000,
++				 fun cowboy_http:te_chunked/2, {0, 0},
++				 fun cowboy_http:ce_identity/1}, body_max=1000000});
+ 		{ok, [<<"identity">>], Req2} ->
+ 			{Length, Req3} = body_length(Req2),
+ 			case Length of
+@@ -644,24 +657,34 @@
+ 					{done, Req3#http_req{body_state=done}};
+ 				Length ->
+ 					stream_body(Req3#http_req{body_state=
+-						{stream, fun cowboy_http:te_identity/2, {0, Length},
+-						 fun cowboy_http:ce_identity/1}})
++						{stream, 0, 1000000,
++						 fun cowboy_http:te_identity/2, {0, Length},
++						 fun cowboy_http:ce_identity/1}, body_max=1000000})
+ 			end
+ 	end;
+-stream_body(Req=#http_req{buffer=Buffer, body_state={stream, _, _, _}})
++stream_body(Req=#http_req{body_pending=Pending, body_max=MaxLength})
++		when Pending =/= <<>> ->
++	case byte_size(Pending) =< MaxLength of
++		true ->
++			{ok, Pending, Req#http_req{body_pending= <<>>}};
++		false ->
++			<< Data:MaxLength/binary, Rest/binary >> = Pending,
++			{ok, Data, Req#http_req{body_pending=Rest}}
++	end;
++stream_body(Req=#http_req{buffer=Buffer, body_state={stream, _, _, _, _, _}})
+ 		when Buffer =/= <<>> ->
+ 	transfer_decode(Buffer, Req#http_req{buffer= <<>>});
+-stream_body(Req=#http_req{body_state={stream, _, _, _}}) ->
+-	stream_body_recv(0, Req);
++stream_body(Req=#http_req{body_state={stream, _, _, _, _, _}}) ->
++	stream_body_recv(Req);
+ stream_body(Req=#http_req{body_state=done}) ->
+ 	{done, Req}.
+ 
+--spec stream_body_recv(non_neg_integer(), Req)
++-spec stream_body_recv(Req)
+ 	-> {ok, binary(), Req} | {error, atom()} when Req::req().
+-stream_body_recv(Length, Req=#http_req{
+-		transport=Transport, socket=Socket, buffer=Buffer}) ->
++stream_body_recv(Req=#http_req{transport=Transport, socket=Socket,
++		buffer=Buffer, body_state={stream, RequestedLength, MaxLength, _, _, _}}) ->
+ 	%% @todo Allow configuring the timeout.
+-	case Transport:recv(Socket, Length, 5000) of
++	case Transport:recv(Socket, erlang:min(RequestedLength, MaxLength), 5000) of
+ 		{ok, Data} -> transfer_decode(<< Buffer/binary, Data/binary >>,
+ 			Req#http_req{buffer= <<>>});
+ 		{error, Reason} -> {error, Reason}
+@@ -670,21 +693,31 @@
+ -spec transfer_decode(binary(), Req)
+ 	-> {ok, binary(), Req} | {error, atom()} when Req::req().
+ transfer_decode(Data, Req=#http_req{
+-		body_state={stream, TransferDecode, TransferState, ContentDecode}}) ->
++		body_state={stream, _, MaxLength,
++			TransferDecode, TransferState, ContentDecode}}) ->
+ 	case TransferDecode(Data, TransferState) of
+ 		{ok, Data2, TransferState2} ->
+ 			content_decode(ContentDecode, Data2, Req#http_req{body_state=
+-				{stream, TransferDecode, TransferState2, ContentDecode}});
++				{stream, 0, MaxLength,
++				 TransferDecode, TransferState2, ContentDecode}});
+ 		{ok, Data2, Rest, TransferState2} ->
+ 			content_decode(ContentDecode, Data2, Req#http_req{
+ 				buffer=Rest, body_state=
+-				{stream, TransferDecode, TransferState2, ContentDecode}});
++				{stream, 0, MaxLength,
++				 TransferDecode, TransferState2, ContentDecode}});
+ 		%% @todo {header(s) for chunked
+ 		more ->
+-			stream_body_recv(0, Req#http_req{buffer=Data});
+-		{more, Length, Rest, TransferState2} ->
+-			stream_body_recv(Length, Req#http_req{buffer=Rest, body_state=
+-				{stream, TransferDecode, TransferState2, ContentDecode}});
++			stream_body_recv(Req#http_req{buffer=Data, body_state=
++				{stream, 0, MaxLength,
++				 TransferDecode, TransferState, ContentDecode}});
++		{more, Length, <<>>, TransferState2} ->
++			stream_body_recv(Req#http_req{body_state=
++				{stream, Length, MaxLength,
++				 TransferDecode, TransferState2, ContentDecode}});
++		{more, Length, Data2, TransferState2} ->
++			content_decode(ContentDecode, Data2, Req#http_req{body_state=
++				{stream, Length, MaxLength,
++				 TransferDecode, TransferState2, ContentDecode}});
+ 		{done, Length, Rest} ->
+ 			Req2 = transfer_decode_done(Length, Rest, Req),
+ 			{done, Req2};
+@@ -714,7 +747,14 @@
+ 	-> {ok, binary(), Req} | {error, atom()} when Req::req().
+ content_decode(ContentDecode, Data, Req) ->
+ 	case ContentDecode(Data) of
+-		{ok, Data2} -> {ok, Data2, Req};
++		{ok, Data2} ->
++			MaxLength = Req#http_req.body_max,
++			case byte_size(Data2) =< MaxLength of
++				true -> {ok, Data2, Req};
++				false ->
++					<< Chunk:MaxLength/binary, Rest/binary >> = Data2,
++					{ok, Chunk, Req#http_req{body_pending=Rest}}
++			end;
+ 		{error, Reason} -> {error, Reason}
+ 	end.
+ 
+--- a/src/cowboy_http.erl
++++ b/src/cowboy_http.erl
+@@ -858,6 +858,16 @@
+ 	when Bin::binary(), TransferState::{non_neg_integer(), non_neg_integer()}.
+ te_chunked(<< "0\r\n\r\n", Rest/binary >>, {0, Streamed}) ->
+ 	{done, Streamed, Rest};
++te_chunked(<< "\r\n", Rest/binary >>, {crlf, Streamed}) ->
++	te_chunked(Rest, {0, Streamed});
++te_chunked(<< "\r" >>, {crlf, Streamed}) ->
++	{more, 1, <<>>, {lf, Streamed}};
++te_chunked(_, {crlf, _}) ->
++	{error, badarg};
++te_chunked(<< "\n", Rest/binary >>, {lf, Streamed}) ->
++	te_chunked(Rest, {0, Streamed});
++te_chunked(_, {lf, _}) ->
++	{error, badarg};
+ te_chunked(Data, {0, Streamed}) ->
+ 	%% @todo We are expecting an hex size, not a general token.
+ 	token(Data,
+@@ -874,8 +884,15 @@
+ te_chunked(Data, {ChunkRem, Streamed}) when byte_size(Data) >= ChunkRem + 2 ->
+ 	<< Chunk:ChunkRem/binary, "\r\n", Rest/binary >> = Data,
+ 	{ok, Chunk, Rest, {0, Streamed + byte_size(Chunk)}};
++te_chunked(Data, {ChunkRem, Streamed}) when byte_size(Data) < ChunkRem ->
++	Size = byte_size(Data),
++	{more, ChunkRem - Size + 2, Data,
++		{ChunkRem - Size, Streamed + Size}};
++te_chunked(Data, {ChunkRem, Streamed}) when byte_size(Data) =:= ChunkRem ->
++	{more, 2, Data, {crlf, Streamed + ChunkRem}};
+ te_chunked(Data, {ChunkRem, Streamed}) ->
+-	{more, ChunkRem + 2, Data, {ChunkRem, Streamed}}.
++	<< Chunk:ChunkRem/binary, "\r" >> = Data,
++	{more, 1, Chunk, {lf, Streamed + ChunkRem}}.
+ 
+ %% @doc Decode an identity stream.
+ -spec te_identity(Bin, TransferState)
+@@ -883,7 +900,8 @@
+ 	when Bin::binary(), TransferState::{non_neg_integer(), non_neg_integer()}.
+ te_identity(Data, {Streamed, Total})
+ 		when Streamed + byte_size(Data) < Total ->
+-	{ok, Data, {Streamed + byte_size(Data), Total}};
++	Streamed2 = Streamed + byte_size(Data),
++	{more, Total - Streamed2, Data, {Streamed2, Total}};
+ te_identity(Data, {Streamed, Total}) ->
+ 	Size = Total - Streamed,
+ 	<< Data2:Size/binary, Rest/binary >> = Data,

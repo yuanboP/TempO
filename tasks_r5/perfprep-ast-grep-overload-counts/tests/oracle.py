@@ -166,15 +166,28 @@ export function Shared(): void {}
 
 
 def llvm_tools():
+    """Where llvm-profdata is.
+
+    The image pins it on PATH at build time. The sysroot search stays as a fallback,
+    but it accepts the first match rather than insisting on exactly one: a toolchain
+    carrying two targets is not a reason to refuse to measure.
+    """
+    pinned = shutil.which("llvm-profdata")
+    if pinned:
+        return Path(pinned)
+    roots = []
     rustc = shutil.which("rustc")
-    if not rustc:
-        raise CorrectnessError("rustc is unavailable")
-    sysroot = run([rustc, "--print", "sysroot"], timeout=30)
-    require_success(sysroot, "rustc sysroot lookup")
-    candidates = list(Path(sysroot.stdout.strip()).glob("lib/rustlib/*/bin/llvm-profdata"))
-    if len(candidates) != 1:
-        raise CorrectnessError("llvm-profdata is unavailable")
-    return candidates[0]
+    if rustc:
+        sysroot = run([rustc, "--print", "sysroot"], timeout=30)
+        if sysroot.returncode == 0 and sysroot.stdout.strip():
+            roots.append(Path(sysroot.stdout.strip()))
+    roots += [Path("/usr/local/rustup"), Path("/root/.rustup")]
+    for root in roots:
+        if not root.exists():
+            continue
+        for found in root.glob("**/bin/llvm-profdata"):
+            return found
+    raise CorrectnessError("llvm-profdata is unavailable")
 
 
 def profile_metric(binary, arguments, profile_dir, label, profdata, timeout=120):

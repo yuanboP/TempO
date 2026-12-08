@@ -1,0 +1,18 @@
+harness: codex
+id: codex-qwen3.8-max
+model: qwen3.8-max
+
+config:
+  provider: openrouter
+  base_url: ${env:QWEN_OPENAI_BASE_URL}
+  api_key: ${env:QWEN_API_KEY}
+  sandbox_mode: danger-full-access
+  yolo: true
+  otel_enabled: true
+  reasoning_effort: xhigh
+  context_window: 1000000
+  auto_compact_token_limit: 1000000
+  coordinate_space: null
+  model_catalog_path: configs/agents/qwen/codex_model_catalog_qwen3.8-max.json
+  feature_overrides: {}
+  cli_version: "0.163.0"

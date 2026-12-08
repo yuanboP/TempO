@@ -1,0 +1,147 @@
+diff --git a/lib/grape/locale/en.yml b/lib/grape/locale/en.yml
+index 4e1da6fb..a084275a 100644
+--- a/lib/grape/locale/en.yml
++++ b/lib/grape/locale/en.yml
+@@ -43,6 +43,7 @@ en:
+           resolution: 'eg: version ''v1'', using: :header, vendor: ''twitter'''
+           summary: 'when version using header, you must specify :vendor option'
+         mutual_exclusion: 'are mutually exclusive'
++        oneof: 'does not match any of the allowed schemas'
+         presence: 'is missing'
+         regexp: 'is invalid'
+         same_as: 'is not the same as %{parameter}'
+diff --git a/lib/grape/validations/oneof_collector.rb b/lib/grape/validations/oneof_collector.rb
+new file mode 100644
+index 00000000..84fa32d0
+--- /dev/null
++++ b/lib/grape/validations/oneof_collector.rb
+@@ -0,0 +1,39 @@
++# frozen_string_literal: true
++
++module Grape
++  module Validations
++    # Stand-in for the +@api+ object that {ParamsScope} normally writes to.
++    # Used when evaluating a single variant block of a +oneof:+ schema so that
++    # the variant's validators are captured locally rather than registered on
++    # the real API. Exposes only the slice of the API surface that
++    # ParamsScope and its helpers touch during definition.
++    class OneofCollector
++      attr_reader :inheritable_setting
++
++      def initialize
++        @inheritable_setting = Grape::Util::InheritableSetting.new
++        @inheritable_setting.namespace_inheritable[:do_not_document] = true
++      end
++
++      def configuration
++        nil
++      end
++
++      def validators
++        inheritable_setting.namespace_stackable[:validations]
++      end
++
++      def declared_params
++        inheritable_setting.namespace_stackable[:declared_params]
++      end
++
++      # Evaluate +variant_block+ in a fresh +ParamsScope+ backed by a new
++      # collector and return the validators that the block registered.
++      def self.collect(variant_block)
++        collector = new
++        ParamsScope.new(api: collector, type: Hash, &variant_block)
++        collector.validators
++      end
++    end
++  end
++end
+diff --git a/lib/grape/validations/params_scope.rb b/lib/grape/validations/params_scope.rb
+index aa60b8de..aaeb5f5f 100644
+--- a/lib/grape/validations/params_scope.rb
++++ b/lib/grape/validations/params_scope.rb
+@@ -331,6 +331,7 @@ module Grape
+       end
+ 
+       def validates(attrs, validations)
++        process_oneof!(validations) if validations.key?(:oneof)
+         spec = ValidationsSpec.from(validations)
+ 
+         check_incompatible_option_values(spec.default, spec.values, spec.except_values)
+@@ -389,6 +390,22 @@ module Grape
+         raise Grape::Exceptions::IncompatibleOptionValues.new(:default, default, :except, except_values)
+       end
+ 
++      # Translate a `oneof: [proc, proc, ...]` declaration into a list of
++      # captured validator arrays — one array per variant. Each variant's
++      # block is evaluated in its own +ParamsScope+ backed by an
++      # {OneofCollector} so the full params DSL is available inside variants
++      # and the resulting validators are kept out of the real API's
++      # registration list.
++      def process_oneof!(validations)
++        raise ArgumentError, 'oneof: requires type: Hash' unless validations[:type] == Hash
++
++        variants = validations[:oneof]
++        raise ArgumentError, 'oneof: must be a non-empty Array of blocks' unless variants.is_a?(Array) && variants.any?
++        raise ArgumentError, 'oneof: each variant must be a Proc' unless variants.all?(Proc)
++
++        validations[:oneof] = variants.map { |block| OneofCollector.collect(block) }
++      end
++
+       def validate(type, options, attrs, required, opts)
+         validator_class = Validations.require_validator(type)
+         validator_instance = validator_class.new(
+diff --git a/lib/grape/validations/validators/oneof_validator.rb b/lib/grape/validations/validators/oneof_validator.rb
+new file mode 100644
+index 00000000..9cc9579e
+--- /dev/null
++++ b/lib/grape/validations/validators/oneof_validator.rb
+@@ -0,0 +1,49 @@
++# frozen_string_literal: true
++
++module Grape
++  module Validations
++    module Validators
++      # Validates that a Hash parameter matches at least one of a set of
++      # variant schemas. Each variant is a list of pre-built validators
++      # captured by evaluating the variant's block in a {Grape::Validations::OneofCollector}-backed
++      # {ParamsScope}. At request time we try each variant in order against
++      # a deep-dup of the value; the first variant that produces no errors
++      # wins and its (possibly coerced) hash replaces the original.
++      class OneofValidator < Base
++        default_message_key :oneof
++
++        def initialize(attrs, options, required, scope, opts)
++          super
++          @variants = Array(options)
++        end
++
++        def validate_param!(attr_name, params)
++          value = params[attr_name]
++          return if value.nil? && !@required
++
++          winning_candidate = nil
++          @variants.each do |variant_validators|
++            candidate = value.deep_dup
++            if variant_matches?(variant_validators, candidate)
++              winning_candidate = candidate
++              break
++            end
++          end
++
++          return params[attr_name] = winning_candidate if winning_candidate
++
++          validation_error!(attr_name)
++        end
++
++        private
++
++        def variant_matches?(variant_validators, candidate)
++          variant_validators.each { |v| v.validate!(candidate) }
++          true
++        rescue Grape::Exceptions::Validation, Grape::Exceptions::ValidationArrayErrors
++          false
++        end
++      end
++    end
++  end
++end

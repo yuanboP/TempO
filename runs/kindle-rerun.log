@@ -1,0 +1,45 @@
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/h │
+│ arbor/cli/jobs.py:1462 in start                                              │
+│                                                                              │
+│   1459 │   │   if task_ref is not None:                                      │
+│   1460 │   │   │   from harbor.models.package.reference import               │
+│        PackageReference                                                      │
+│   1461 │   │   │                                                             │
+│ ❱ 1462 │   │   │   ref = PackageReference.parse(task_ref)                    │
+│   1463 │   │   │   config.datasets = []                                      │
+│   1464 │   │   │   config.tasks = [                                          │
+│   1465 │   │   │   │   TaskConfig(                                           │
+│                                                                              │
+│ /Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/h │
+│ arbor/models/package/reference.py:69 in parse                                │
+│                                                                              │
+│   66 │   │   │   ValueError: If the format is invalid                        │
+│   67 │   │   """                                                             │
+│   68 │   │   if "@" not in ref_string:                                       │
+│ ❱ 69 │   │   │   return cls(name=ref_string, ref="latest")                   │
+│   70 │   │                                                                   │
+│   71 │   │   name, ref = ref_string.rsplit("@", 1)                           │
+│   72 │   │   return cls(name=name, ref=ref)                                  │
+│                                                                              │
+│ /Users/aaronpang/.local/share/uv/tools/harbor/lib/python3.13/site-packages/p │
+│ ydantic/main.py:263 in __init__                                              │
+│                                                                              │
+│    260 │   │   """                                                           │
+│    261 │   │   # `__tracebackhide__` tells pytest and some other tools to    │
+│        omit this function from tracebacks                                    │
+│    262 │   │   __tracebackhide__ = True                                      │
+│ ❱  263 │   │   validated_self =                                              │
+│        self.__pydantic_validator__.validate_python(data, self_instance=self) │
+│    264 │   │   if self is not validated_self:                                │
+│    265 │   │   │   warnings.warn(                                            │
+│    266 │   │   │   │   'A custom validator is returning a value other than   │
+│        `self`.\n'                                                            │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ValidationError: 1 validation error for PackageReference
+name
+  Value error, Package name must be in 'org/name' format with alphanumeric 
+characters, hyphens, underscores, and dots. Cannot start with a dot or contain 
+'..'. Got: vulnerable-secret [type=value_error, input_value='vulnerable-secret',
+input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/value_error

@@ -1,0 +1,3 @@
+Update Menu and MenuList so keyboard focus works when MenuItem elements are rendered conditionally, placed inside nested React Fragments, or wrapped by forwarding components. Non-interactive children such as dividers and list subheaders should be ignored automatically, without requiring muiSkipListHighlight.
+
+Preserve selected-item initial focus, disabledItemsFocusable, ArrowUp/ArrowDown, Home/End, and typeahead behavior. Add focused tests covering nested Fragments, conditional insertion/removal, forwarding wrappers, non-interactive children, disabled-item focusability, and item reordering/unmounting.

@@ -1,0 +1,50 @@
+schema_version = "1.3"
+
+# Preserve the agent's final source tree before Harbor tears down the sandbox.
+# Dependency/build caches are reproducible inputs, not agent work, and would
+# otherwise dominate retained artifact size.
+artifacts = [
+    { source = ".", destination = "workspace", exclude = [".git", "*/.git", "node_modules", "*/node_modules", "vendor", "*/vendor", ".venv", "*/.venv", "venv", "*/venv", "__pycache__", "*/__pycache__", ".gradle", "*/.gradle", ".m2", "*/.m2", "target", "*/target"] },
+]
+
+[task]
+name = "nodus/perfprep-sphinx-type-alias-xref"
+description = "Resolve Python class-style annotation cross-references to documented aliases."
+authors = [{ name = "Nodus", email = "benchmark@nodus.invalid" }]
+keywords = ["python", "sphinx", "cross-reference", "performance"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "medium"
+tags = ["sphinx", "python-domain", "cross-references"]
+expert_time_estimate_min = 45.0
+junior_time_estimate_min = 180.0
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = [
+  "x.ai",
+  "storage.googleapis.com",
+  "dashscope.aliyuncs.com",
+  "api.minimax.io",
+  "76.13.98.205",
+  "api.moonshot.ai",
+  "nodejs.org",
+  "raw.githubusercontent.com",
+  "github.com",
+  "objects.githubusercontent.com",
+  "100.85.157.102",
+  "sunyiyou-ms-7b94.tail8363db.ts.net","pangyuanbo--cliproxy-gemma-serve.modal.run", "registry.npmjs.org", "cli-chat-proxy.grok.com", "assets.grok.com", "accounts.x.ai", "auth.x.ai", "data-daclub--cliproxy-gemma-serve.modal.run", "api.moonshot.cn", "data-daclub--ep-kimi-k2-6-nvfp4-server.us-west.modal.direct", "api.openai.com", "api.anthropic.com", "api.x.ai", "25hackmit--sub2api-serve.modal.run", "chatgpt.com", "auth.openai.com"]
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[environment]
+network_mode = "public"
+os = "linux"
+build_timeout_sec = 1200.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 12288

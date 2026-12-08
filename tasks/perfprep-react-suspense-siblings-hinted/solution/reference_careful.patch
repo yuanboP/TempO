@@ -1,0 +1,308 @@
+--- a/packages/react-reconciler/src/ReactInternalTypes.js
++++ b/packages/react-reconciler/src/ReactInternalTypes.js
+@@ -256,6 +256,7 @@
+   pendingLanes: Lanes,
+   suspendedLanes: Lanes,
+   pingedLanes: Lanes,
++  warmLanes: Lanes,
+   expiredLanes: Lanes,
+   errorRecoveryDisabledLanes: Lanes,
+   shellSuspendCounter: number,
+--- a/packages/react-reconciler/src/ReactFiberRoot.js
++++ b/packages/react-reconciler/src/ReactFiberRoot.js
+@@ -75,6 +75,7 @@
+   this.pendingLanes = NoLanes;
+   this.suspendedLanes = NoLanes;
+   this.pingedLanes = NoLanes;
++  this.warmLanes = NoLanes;
+   this.expiredLanes = NoLanes;
+   this.finishedLanes = NoLanes;
+   this.errorRecoveryDisabledLanes = NoLanes;
+--- a/packages/react-reconciler/src/ReactFiberLane.js
++++ b/packages/react-reconciler/src/ReactFiberLane.js
+@@ -23,6 +23,7 @@
+   enableSchedulingProfiler,
+   enableTransitionTracing,
+   enableUpdaterTracking,
++  enableSiblingPrerendering,
+   syncLaneExpirationMs,
+   transitionLaneExpirationMs,
+   retryLaneExpirationMs,
+@@ -229,6 +230,7 @@
+ 
+   const suspendedLanes = root.suspendedLanes;
+   const pingedLanes = root.pingedLanes;
++  const warmLanes = root.warmLanes;
+ 
+   // Do not work on any idle work until all the non-idle work has finished,
+   // even if the work is suspended.
+@@ -241,6 +243,11 @@
+       const nonIdlePingedLanes = nonIdlePendingLanes & pingedLanes;
+       if (nonIdlePingedLanes !== NoLanes) {
+         nextLanes = getHighestPriorityLanes(nonIdlePingedLanes);
++      } else if (enableSiblingPrerendering) {
++        const nonIdleColdLanes = nonIdlePendingLanes & ~warmLanes;
++        if (nonIdleColdLanes !== NoLanes) {
++          nextLanes = getHighestPriorityLanes(nonIdleColdLanes);
++        }
+       }
+     }
+   } else {
+@@ -251,6 +258,11 @@
+     } else {
+       if (pingedLanes !== NoLanes) {
+         nextLanes = getHighestPriorityLanes(pingedLanes);
++      } else if (enableSiblingPrerendering) {
++        const coldLanes = pendingLanes & ~warmLanes;
++        if (coldLanes !== NoLanes) {
++          nextLanes = getHighestPriorityLanes(coldLanes);
++        }
+       }
+     }
+   }
+@@ -290,6 +302,18 @@
+   return nextLanes;
+ }
+ 
++export function checkIfRootIsPrerendering(
++  root: FiberRoot,
++  renderLanes: Lanes,
++): boolean {
++  const suspendedLanes = root.suspendedLanes;
++  const pingedLanes = root.pingedLanes;
++  return (
++    includesSomeLane(suspendedLanes, renderLanes) &&
++    !includesSomeLane(pingedLanes, renderLanes)
++  );
++}
++
+ export function getNextLanesToFlushSync(
+   root: FiberRoot,
+   extraLanesToForceSync: Lane | Lanes,
+@@ -670,6 +694,7 @@
+   if (updateLane !== IdleLane) {
+     root.suspendedLanes = NoLanes;
+     root.pingedLanes = NoLanes;
++    root.warmLanes = NoLanes;
+   }
+ }
+ 
+@@ -677,9 +702,13 @@
+   root: FiberRoot,
+   suspendedLanes: Lanes,
+   spawnedLane: Lane,
++  didAttemptEntireTree: boolean,
+ ) {
+   root.suspendedLanes |= suspendedLanes;
+   root.pingedLanes &= ~suspendedLanes;
++  if (didAttemptEntireTree) {
++    root.warmLanes |= suspendedLanes;
++  }
+ 
+   // The suspended lanes are no longer CPU-bound. Clear their expiration times.
+   const expirationTimes = root.expirationTimes;
+@@ -700,6 +729,7 @@
+ 
+ export function markRootPinged(root: FiberRoot, pingedLanes: Lanes) {
+   root.pingedLanes |= root.suspendedLanes & pingedLanes;
++  root.warmLanes &= ~pingedLanes;
+ }
+ 
+ export function markRootFinished(
+@@ -711,9 +741,15 @@
+ 
+   root.pendingLanes = remainingLanes;
+ 
+-  // Let's try everything again
+-  root.suspendedLanes = NoLanes;
+-  root.pingedLanes = NoLanes;
++  if (enableSiblingPrerendering) {
++    root.suspendedLanes &= remainingLanes;
++    root.pingedLanes &= remainingLanes;
++    root.warmLanes &= remainingLanes;
++  } else {
++    // Let's try everything again
++    root.suspendedLanes = NoLanes;
++    root.pingedLanes = NoLanes;
++  }
+ 
+   root.expiredLanes &= remainingLanes;
+ 
+--- a/packages/react-reconciler/src/ReactFiberWorkLoop.js
++++ b/packages/react-reconciler/src/ReactFiberWorkLoop.js
+@@ -137,6 +137,7 @@
+   includesSyncLane,
+   isSubsetOfLanes,
+   mergeLanes,
++  intersectLanes,
+   removeLanes,
+   pickArbitraryLane,
+   includesNonIdleWork,
+@@ -145,6 +146,7 @@
+   includesBlockingLane,
+   includesExpiredLane,
+   getNextLanes,
++  checkIfRootIsPrerendering,
+   getEntangledLanes,
+   getLanesToRetrySynchronouslyOnError,
+   upgradePendingLanesToSync,
+@@ -333,6 +335,9 @@
+ // different that whether something suspended, because we don't add multiple
+ // listeners to a promise we've already seen (per root and lane).
+ let workInProgressRootDidAttachPingListener: boolean = false;
++let workInProgressRootDidSkipSuspendedSiblings: boolean = false;
++let workInProgressRootSkippedSuspenseBoundaries: Array<Fiber> | null = null;
++let workInProgressRootIsPrerendering: boolean = false;
+ 
+ // A contextual version of workInProgressRootRenderLanes. It is a superset of
+ // the lanes that we started working on at the root. When we enter a subtree
+@@ -1102,7 +1107,12 @@
+       workInProgressRootRecoverableErrors = null;
+       break;
+     }
+-    case RootSuspended:
++    case RootSuspended: {
++      if (enableSiblingPrerendering) {
++        markRootSuspended(root, lanes, workInProgressDeferredLane);
++      }
++      break;
++    }
+     case RootCompleted: {
+       break;
+     }
+@@ -1341,7 +1351,12 @@
+     suspendedLanes,
+     workInProgressRootInterleavedUpdatedLanes,
+   );
+-  _markRootSuspended(root, suspendedLanes, spawnedLane);
++  _markRootSuspended(
++    root,
++    suspendedLanes,
++    spawnedLane,
++    !workInProgressRootDidSkipSuspendedSiblings,
++  );
+ }
+ 
+ // This is the entry point for synchronous tasks that don't go
+@@ -1637,6 +1652,10 @@
+   workInProgressSuspendedReason = NotSuspended;
+   workInProgressThrownValue = null;
+   workInProgressRootDidAttachPingListener = false;
++  workInProgressRootDidSkipSuspendedSiblings = false;
++  workInProgressRootSkippedSuspenseBoundaries = null;
++  workInProgressRootIsPrerendering =
++    enableSiblingPrerendering && checkIfRootIsPrerendering(root, lanes);
+   workInProgressRootExitStatus = RootInProgress;
+   workInProgressRootSkippedLanes = NoLanes;
+   workInProgressRootInterleavedUpdatedLanes = NoLanes;
+@@ -2625,15 +2644,9 @@
+   // sibling. If there are no more siblings, return to the parent fiber.
+   let completedWork: Fiber = unitOfWork;
+   do {
+-    if (__DEV__) {
+-      if ((completedWork.flags & Incomplete) !== NoFlags) {
+-        // NOTE: If we re-enable sibling prerendering in some cases, this branch
+-        // is where we would switch to the unwinding path.
+-        console.error(
+-          'Internal React error: Expected this fiber to be complete, but ' +
+-            "it isn't. It should have been unwound. This is a bug in React.",
+-        );
+-      }
++    if ((completedWork.flags & Incomplete) !== NoFlags) {
++      unwindUnitOfWork(completedWork);
++      return;
+     }
+ 
+     // The current, flushed, state of this fiber is the alternate. Ideally
+@@ -2699,6 +2712,7 @@
+ 
+ function unwindUnitOfWork(unitOfWork: Fiber): void {
+   let incompleteWork: Fiber = unitOfWork;
++  let didSkipSuspendedSiblings = false;
+   do {
+     // The current, flushed, state of this fiber is the alternate. Ideally
+     // nothing should rely on this, but relying on it here means that we don't
+@@ -2713,6 +2727,13 @@
+     // Because this fiber did not complete, don't reset its lanes.
+ 
+     if (next !== null) {
++      if (didSkipSuspendedSiblings) {
++        if (workInProgressRootSkippedSuspenseBoundaries === null) {
++          workInProgressRootSkippedSuspenseBoundaries = [next];
++        } else {
++          workInProgressRootSkippedSuspenseBoundaries.push(next);
++        }
++      }
+       // Found a boundary that can handle this exception. Re-renter the
+       // begin phase. This branch will return us to the normal work loop.
+       //
+@@ -2754,9 +2775,17 @@
+       returnFiber.deletions = null;
+     }
+ 
+-    // NOTE: If we re-enable sibling prerendering in some cases, here we
+-    // would switch to the normal completion path: check if a sibling
+-    // exists, and if so, begin work on it.
++    if (enableSiblingPrerendering) {
++      const siblingFiber = incompleteWork.sibling;
++      if (siblingFiber !== null) {
++        if (workInProgressRootIsPrerendering) {
++          workInProgress = siblingFiber;
++          return;
++        }
++        workInProgressRootDidSkipSuspendedSiblings = true;
++        didSkipSuspendedSiblings = true;
++      }
++    }
+ 
+     // Otherwise, return to the parent
+     // $FlowFixMe[incompatible-type] we bail out when we get a null
+@@ -2874,6 +2903,21 @@
+   root.callbackPriority = NoLane;
+   root.cancelPendingCommit = null;
+ 
++  // If the foreground render skipped suspended siblings, keep the captured
++  // boundary scheduled so a later prerender can reconstruct its primary tree.
++  const skippedSuspenseBoundaries = workInProgressRootSkippedSuspenseBoundaries;
++  if (enableSiblingPrerendering && skippedSuspenseBoundaries !== null) {
++    for (let index = 0; index < skippedSuspenseBoundaries.length; index++) {
++      let boundary: Fiber | null = skippedSuspenseBoundaries[index];
++      boundary.lanes = mergeLanes(boundary.lanes, lanes);
++      while (boundary.return !== null) {
++        const parent = boundary.return;
++        parent.childLanes = mergeLanes(parent.childLanes, lanes);
++        boundary = parent;
++      }
++    }
++  }
++
+   // Check which lanes no longer have any work scheduled on them, and mark
+   // those as finished.
+   let remainingLanes = mergeLanes(finishedWork.lanes, finishedWork.childLanes);
+@@ -2882,8 +2926,26 @@
+   // during the render phase; don't mark them as finished.
+   const concurrentlyUpdatedLanes = getConcurrentlyUpdatedLanes();
+   remainingLanes = mergeLanes(remainingLanes, concurrentlyUpdatedLanes);
++  if (
++    enableSiblingPrerendering &&
++    workInProgressRootDidSkipSuspendedSiblings
++  ) {
++    remainingLanes = mergeLanes(remainingLanes, lanes);
++  }
+ 
+   markRootFinished(root, remainingLanes, spawnedLane);
++  if (
++    enableSiblingPrerendering &&
++    (workInProgressRootDidSkipSuspendedSiblings ||
++      workInProgressRootIsPrerendering)
++  ) {
++    _markRootSuspended(
++      root,
++      intersectLanes(lanes, remainingLanes),
++      NoLane,
++      workInProgressRootIsPrerendering,
++    );
++  }
+ 
+   // Reset this before firing side effects so we can detect recursive updates.
+   didIncludeCommitPhaseUpdate = false;

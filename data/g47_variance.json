@@ -1,0 +1,154 @@
+{
+ "model": "grok-4.7",
+ "scaffold": "grok-build",
+ "rounds": 3,
+ "tasks": 21,
+ "per_task": {
+  "perfprep-aiohttp-parser-middlewa": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-celery-gevent-terminate": [
+   "PASS(efficient)",
+   "PASS(efficient)",
+   "PASS(efficient)"
+  ],
+  "perfprep-cement-file-log": [
+   "PASS(efficient)",
+   "PASS(efficient)",
+   "PASS(efficient)"
+  ],
+  "perfprep-cement-generate-vars": [
+   "PASS(efficient)",
+   "PASS(efficient)",
+   "FAIL(correctness)"
+  ],
+  "perfprep-composer-search": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(correctness)"
+  ],
+  "perfprep-cpp-httplib-static-vali": [
+   "FAIL(correctness)",
+   "PASS(efficient)",
+   "PASS(efficient)"
+  ],
+  "perfprep-crystal-pg-codec-lookup": [
+   "FAIL(correctness)",
+   "FAIL(correctness)",
+   "FAIL(correctness)"
+  ],
+  "perfprep-erldns-pipeline-suspend": [
+   "FAIL(correctness)",
+   "FAIL(regressed)",
+   "FAIL(correctness)"
+  ],
+  "perfprep-happy-dom-window-on-han": [
+   "PASS(efficient)",
+   "FAIL(regressed)",
+   "PASS(efficient)"
+  ],
+  "perfprep-ibis-pyarrow-dataset": [
+   "PASS(efficient)",
+   "PASS(efficient)",
+   "PASS(efficient)"
+  ],
+  "perfprep-lodash-by-iteratee": [
+   "FAIL(correctness)",
+   "PASS(efficient)",
+   "PASS(efficient)"
+  ],
+  "perfprep-mcp-nixos-rank-option-s": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-openmetadata-openlineag": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-python-zeroconf-update": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-react-hot-toast-multi-t": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-redis-client-unblock": [
+   "FAIL(regressed)",
+   "FAIL(correctness)",
+   "PASS(efficient)"
+  ],
+  "perfprep-sglang-reasoning-usage": [
+   "FAIL(correctness)",
+   "FAIL(correctness)",
+   "FAIL(correctness)"
+  ],
+  "perfprep-sphinx-type-alias-xref": [
+   "PASS(efficient)",
+   "FAIL(regressed)",
+   "PASS(efficient)"
+  ],
+  "perfprep-taskflow-task-prioritie": [
+   "FAIL(regressed)",
+   "PASS(efficient)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-unovis-graph-label-wrap": [
+   "FAIL(regressed)",
+   "FAIL(regressed)",
+   "FAIL(regressed)"
+  ],
+  "perfprep-zlob-follow-symlinks": [
+   "FAIL(correctness)",
+   "FAIL(correctness)",
+   "FAIL(correctness)"
+  ]
+ },
+ "all_three_identical": 12,
+ "functional_axis_identical": 15,
+ "rot_axis_identical_of_12": 9,
+ "per_round_pooled": {
+  "r1": {
+   "functional": 15,
+   "regressed": 9,
+   "n": 21
+  },
+  "r2": {
+   "functional": 17,
+   "regressed": 10,
+   "n": 21
+  },
+  "r3": {
+   "functional": 15,
+   "regressed": 7,
+   "n": 21
+  }
+ },
+ "pairwise_agreement": [
+  {
+   "a": "r1",
+   "b": "r2",
+   "same": 14,
+   "n": 21
+  },
+  {
+   "a": "r1",
+   "b": "r3",
+   "same": 16,
+   "n": 21
+  },
+  {
+   "a": "r2",
+   "b": "r3",
+   "same": 14,
+   "n": 21
+  }
+ ],
+ "note": "grok-4.7 has no effort levels; CLI rejects --reasoning-effort. Single setting."
+}

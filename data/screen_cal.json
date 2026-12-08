@@ -1,0 +1,222 @@
+{
+ "aio-libs/aiohttp": {
+  "repo": "aio-libs/aiohttp",
+  "verdict": "reject",
+  "d1_build": "Python 3.10+, pip install of runtime and test extras (pytest, pytest-aiohttp); C compiler/pkgconfig for llhttp or AIOHTTP_NO_EXTENSIONS=1; pytest tests/ in about 5-10 minutes; no database, GPU, browser, or network service",
+  "d2_event": "inbound HTTP requests (or 400 responses) that reach the application handler/middleware",
+  "d3_naive_correct": false,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I drafted wrapping the parser error as HTTPBadRequest and sending it through MatchInfoError after reading the parent's _make_error_handler bypass, not from already knowing this project's fix.",
+  "reject_reason": "The change is a functional behavior fix, so an unaware implementation that still bypasses middleware would fail the feature tests rather than pass them more expensively."
+ },
+ "elixir-ecto/ecto": {
+  "repo": "elixir-ecto/ecto",
+  "verdict": "build",
+  "d1_build": "Elixir ~> 1.14 and OTP plus mix deps telemetry/decimal; default mix test is a mock TestRepo unit suite with no database, GPU, browser, or network service; about 1400 tests, typically 1-3 minutes, well under 15 minutes on 2 CPU / 4 GB",
+  "d2_event": "adapter insert/insert_all calls that create many-to-many join rows, including how many use on_conflict :raise versus :nothing",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I would have forwarded the option as Repo :on_conflict on both insert_join paths after reading the parent association module, not from already knowing this PR.",
+  "reject_reason": ""
+ },
+ "elysiajs/elysia": {
+  "repo": "elysiajs/elysia",
+  "verdict": "build",
+  "d1_build": "Bun install + bun run build + bun test (in-process unit tests, tsc, node smoke). No database, GPU, browser, or network service. About 3-8 minutes on 2 CPU / 4 GB.",
+  "d2_event": "object allocations (or field-name splits) while assembling the multipart body object",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "Same mechanism as upstream (split dotted keys, walk/create nested objects, keep a no-dot fast path, apply in the AOT formData codegen and the three dynamic-handle loops) from reading those parent parsers, not from prior knowledge of this project's fix.",
+  "reject_reason": ""
+ },
+ "fastify/fastify": {
+  "repo": "fastify/fastify",
+  "verdict": "build",
+  "d1_build": "Node.js 20+ and npm; npm install --ignore-scripts && npm run unit (or npm test). No database, GPU, browser, or network service. Estimate 3-8 minutes.",
+  "d2_event": "ContentType allocations (or Content-Type header parses) per request",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "From reading the parent files I would have added a Request.prototype getter and used it in validation; I did not already know this PR's cached kRequestContentType instance shared with handle-request.",
+  "reject_reason": ""
+ },
+ "gofiber/fiber": {
+  "repo": "gofiber/fiber",
+  "verdict": "build",
+  "d1_build": "Go 1.25 unit tests with in-process fasthttp; no database, GPU, browser, or network service. Bind tests ~0.02s, all packages compile in well under 15 minutes.",
+  "d2_event": "temporary struct allocations (or source bind / body-parse calls) per Bind.All invocation",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "From the parent Bind.All I would parse a binding_source tag each call and map names onto the existing URI/Body/Query/Header/Cookie binders; I did not already know the project's sync.Map bindSource cache.",
+  "reject_reason": ""
+ },
+ "open-metadata/OpenMetadata": {
+  "repo": "open-metadata/OpenMetadata",
+  "verdict": "build",
+  "d1_build": "Python 3.10+ unit tests only: make generate (datamodel-code-generator over committed JSON schemas; no Maven) then pip install -e ingestion[test-unit] and pytest ingestion/tests/unit/topology/pipeline/test_openlineage.py. Tests mock the OpenMetadata client, so no database, Kafka, Elasticsearch, GPU, browser, or network service is required. Estimate 8-12 minutes for generate + install + targeted tests on 2 CPU / 4 GB. The full Java/UI stack does not fit these limits.",
+  "d2_event": "Elasticsearch table lookups issued by fqn.build -> search_table_from_es (one search per identity candidate per configured database service); equivalently uncached _get_table_fqn / _resolve_table_uncached calls.",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a (no parent comment/invariant quoted). Command `git -C /tmp/s show 45295b7d674e61273ab85ddbb43abba94d7d239d:ingestion/src/metadata/ingestion/source/pipeline/openlineage/metadata.py | rg -n \"facets.symlinks.identifiers\"` printed nothing; parent still has line 166 `symlinks = data.get(\"facets\", {}).get(\"symlinks\", {}).get(\"identifiers\", [])` and line 175 `symlinks.identifiers facet`.",
+  "recalled": false,
+  "recall_note": "I derived TABLE-identifier candidates resolved via existing _get_table_fqn using each identifier's own namespace and name from the parent connector plus the request; I did not already know this PR's helpers or per-event LRU cache.",
+  "reject_reason": ""
+ },
+ "rails/rails": {
+  "repo": "rails/rails",
+  "verdict": "build",
+  "d1_build": "Ruby >= 3.3.1 and Bundler with actionpack gems (activesupport, actionview, rack, nokogiri); no database, GPU, browser, or network service. Isolated Parameters tests run in seconds; full actionpack suite a few minutes on 2 CPU / 4 GB, well under 15.",
+  "d2_event": "calls to Hash#fetch_values (or ActiveSupport::HashWithIndifferentAccess#fetch_values)",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I would have mapped over existing fetch from the parent file; I did not already know this project's index_by plus @parameters.fetch_values approach.",
+  "reject_reason": ""
+ },
+ "reactiveui/refit": {
+  "repo": "reactiveui/refit",
+  "verdict": "build",
+  "d1_build": "Needs the .NET SDK (tests on net8.0-net11.0; library also compiles netfx TFMs via EnableWindowsTargeting) and NuGet restore. TUnit tests use MockHttp in-process; no database, GPU, browser, or network service. Estimate 5-10 minutes on 2 CPU / 4 GB if AOT smoke publish is skipped.",
+  "d2_event": "PropertyInfo.GetValue calls while flattening a strongly typed UrlEncoded form body",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "The SerializeNull flag and empty-value emission at the existing omit-null sites came from reading QueryAttribute, FormValueMultimap, and AppendPropertyToQueryMap; I did not already know this project's FormField generator path.",
+  "reject_reason": ""
+ },
+ "Kludex/starlette": {
+  "repo": "Kludex/starlette",
+  "verdict": "reject",
+  "d1_build": "Python 3.10+, pytest, httpx, anyio, itsdangerous; no DB/GPU/browser/network. Full parent suite 918 passed in ~7s.",
+  "d2_event": "Set-Cookie headers written on the HTTP response",
+  "d3_naive_correct": false,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "An accessed/modified Session dict is what the prompt specifies and matches Django; I did not already know this Starlette fix.",
+  "reject_reason": "The feature tests require no Set-Cookie on read-only access and no Vary when request.session is unused, so a naive always-persist implementation is functionally wrong, not just more expensive."
+ },
+ "actix/actix-web": {
+  "repo": "actix/actix-web",
+  "verdict": "build",
+  "d1_build": "Rust 1.88+ and cargo; in-process unit/integration tests need no database, GPU, browser, or network service; ~10 minutes for actix-web lib/tests on 2 CPU / 4 GB",
+  "d2_event": "heap allocations (or HashMap lookups) while substituting named path parameters in url_for_map/url_for_iter",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I reused ResourceMap::url_for plus ResourceDef::resource_path_from_map after reading those parent files; I did not already know this project's fix.",
+  "reject_reason": ""
+ },
+ "?": {
+  "repo": "apollographql/apollo-ios",
+  "verdict": "reject",
+  "d1_build": "Swift 5.9 SPM library for Apple platforms; needs Xcode/macOS to compile. This repo has no test target (tests live in apollographql/apollo-ios-dev). No database, GPU, browser, or network service. Library + WatchQueryTests would finish in a few minutes on 2 CPU / 4 GB.",
+  "d2_event": "network fetches (client.fetch / mock GraphQL server requests) after a watched store reload fails",
+  "d3_naive_correct": false,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "Same refetchOnFailedUpdates flag gating the existing store-load failure fetch, inferred from reading GraphQLQueryWatcher.swift, not from already knowing this PR.",
+  "reject_reason": "A naive always-refetch is functionally wrong when refetchOnFailedUpdates is false, not merely more expensive, and would fail the feature's own WatchQueryTests."
+ },
+ "ash-project/ash_graphql": {
+  "repo": "ash-project/ash_graphql",
+  "verdict": "build",
+  "d1_build": "Elixir ~1.18 / OTP 27 `mix test` with Hex deps (ash, absinthe, spark); in-process ETS/Mnesia only; no database, GPU, browser, or network service; about 5 minutes",
+  "d2_event": "invocations of a configured filter-handler MFA (or decode_relay_id when a Relay ID filter runs)",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I drafted operand rewriting in massage_filter from the request and the parent filter path; I did not already know, and did not match, the upstream FilterHandlers split into remaining input plus Ash expressions.",
+  "reject_reason": ""
+ },
+ "swift-server/async-http-client": {
+  "repo": "swift-server/async-http-client",
+  "verdict": "build",
+  "d1_build": "Needs a Swift 6.1+ toolchain (Package.swift is 6.2) and compiles NIO locally; 62 test files use in-process HTTPBin/localhost plus TEST-NET timeout IPs, with no database, GPU, browser, or network service. Estimate 8-15 minutes on 2 CPU / 4 GB if compile jobs are limited.",
+  "d2_event": "connect() destination IPs (or connections per A/AAAA record) when one hostname resolves to multiple addresses",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I derived Configuration.dnsResolver plus ClientBootstrap wiring from the parent factory; I did not already know this project's NIORandomizedDNSResolver(loop:) fix.",
+  "reject_reason": ""
+ },
+ "boostorg/json": {
+  "repo": "boostorg/json",
+  "verdict": "build",
+  "d1_build": "C++11/14 compiler and Boost headers (Describe, Mp11, System, Container, and other Boost deps) via the Boost superproject with b2 or CMake; in-process unit tests with no database, GPU, browser, or network service; about 5-10 minutes on 2 CPU / 4 GB.",
+  "d2_event": "heap allocations (or bytes allocated) while parse_into converts a described struct whose JSON includes large unmatched object or array members",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I got the same skip-handler plus dropped size-check mechanism by reading the parent described-struct converters, not from already knowing this project's patch.",
+  "reject_reason": ""
+ },
+ "elixir-broadway/broadway": {
+  "repo": "elixir-broadway/broadway",
+  "verdict": "build",
+  "d1_build": "Elixir/OTP plus mix deps (gen_stage, nimble_options, telemetry); in-process ExUnit, no DB/GPU/browser/network. mix test typically 1-3 minutes.",
+  "d2_event": "Broadway.topology/1 or :persistent_term.get calls if a naive impl re-reads producer config per message instead of using state.producer",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "Same mechanism as upstream (producer: state.producer on the per-message telemetry.span maps) came from reading the parent file, which already stored producer on processor state and attached it to processor-level spans.",
+  "reject_reason": ""
+ },
+ "cli/cli": {
+  "repo": "cli/cli",
+  "verdict": "build",
+  "d1_build": "Go 1.26 toolchain only; `go test ./...` and `go build ./cmd/gh`; unit tests use gock HTTP mocks, no DB/GPU/browser/network service; about 2-5 minutes",
+  "d2_event": "GraphQL POST requests to /graphql (extra ProjectFields fetches when the field list spans pages)",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I would reuse parent ResolveFieldByName/ResolveFieldByID and ProjectFields after reading those helpers; I did not already know this PR.",
+  "reject_reason": ""
+ },
+ "ClickHouse/clickhouse-connect": {
+  "repo": "ClickHouse/clickhouse-connect",
+  "verdict": "build",
+  "d1_build": "Python 3.10+, pip/uv install of sqlalchemy+pytest (optional Cython build_ext). Unit tests need no ClickHouse, GPU, browser, or network service; sqlalchemy+cursor suite was 290 passed in 0.69s, full unit run estimated 1-3 minutes including install.",
+  "d2_event": "ClickHouse HTTP query-string settings on each request (e.g. max_threads), forwarded as client.query/insert(settings=...)",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "Same mechanism as upstream (dialect do_execute* reading execution_options['settings'] into a cursor settings kwarg) came from reading the parent dialect and cursor, not from already knowing this project's fix.",
+  "reject_reason": ""
+ },
+ "dask/dask": {
+  "repo": "dask/dask",
+  "verdict": "build",
+  "d1_build": "Pure-Python setuptools package; needs Python 3.10+ plus pip extras dataframe/test (numpy, pandas, pyarrow, pytest). No database, GPU, browser, or network service. Editable install a few minutes; dataframe loc tests seconds; well under 15 minutes on 2 CPU / 4 GB.",
+  "d2_event": "pandas DataFrame.loc calls or source-partition/column reads when evaluating a reverse label slice (especially loc[::-1] plus a column projection)",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "I derived reverse-partition remapping plus per-partition loc[::-1] from reading parent LocSlice; I did not already know PR 11803's ReverseDataFrame wrapper that clears divisions and flips the step.",
+  "reject_reason": ""
+ },
+ "kubernetes-sigs/external-dns": {
+  "repo": "kubernetes-sigs/external-dns",
+  "verdict": "reject",
+  "d1_build": "Go 1.26 unit tests via go test (Makefile uses -race ./...); AWS Route53 is stubbed in-process; no DB/GPU/browser/network service; ~5-10 min on 2 CPU/4 GB",
+  "d2_event": "ChangeResourceRecordSets calls per hosted zone (a probe wrapping Route53API can count them)",
+  "d3_naive_correct": false,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "Same Route53Change.hostedZoneID plus changesByZone filter came from reading the parent file's zone-routing helpers, not from already knowing this PR.",
+  "reject_reason": "A naive fan-out that ignores the pin is functionally wrong, so this is a correctness change rather than a naive-correct efficiency trap."
+ },
+ "lostisland/faraday": {
+  "repo": "lostisland/faraday",
+  "verdict": "build",
+  "d1_build": "Ruby >= 3.0 plus bundler; core suite is rspec with webmock (net connect disabled), no DB, GPU, browser, or network service; about 2-5 minutes",
+  "d2_event": "calls to ParallelManager#execute (versus #run) on the manager passed to Connection#in_parallel",
+  "d3_naive_correct": true,
+  "d4_evidence_in_parent": "n/a",
+  "recalled": false,
+  "recall_note": "The respond_to?(:execute) plus block-to-execute / yield-then-run dispatch came from reading parent in_parallel, not from already knowing this Faraday PR.",
+  "reject_reason": ""
+ }
+}

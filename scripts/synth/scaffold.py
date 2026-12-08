@@ -57,7 +57,14 @@ timeout_sec = 1800.0
 network_mode = "allowlist"
 # Only what the coding agent needs to reach its own model. The task itself is
 # self-contained: nothing in the repository fetches anything.
-allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com", "api.anthropic.com", "api.x.ai"]
+# grok-cli talks to cli-chat-proxy.grok.com, not api.x.ai. Without those three
+# hosts the agent cannot reach its own model, writes nothing, and the oracle
+# reports FAIL(correctness) -- 89 forks were graded that way with no agent
+# having run at all.
+allowed_hosts = ["api.openai.com", "chatgpt.com", "auth.openai.com",
+  "api.anthropic.com", "api.x.ai", "auth.x.ai", "accounts.x.ai",
+  "cli-chat-proxy.grok.com", "assets.grok.com", "grok.com",
+  "api.moonshot.cn", "api.moonshot.ai"]
 
 [verifier]
 timeout_sec = 600.0
@@ -190,6 +197,11 @@ def build_task(slug, *, language, mechanism, category, tags, instruction,
     write(os.path.join(task, "solution", f"reference_naive.{ext}"), naive)
     for rel, body in repo_files.items():
         write(os.path.join(task, "environment", "repo", rel), body)
+    # `unittest discover -s tests` refuses a start directory it cannot import, so a
+    # package whose tests/ has no __init__.py reads as every test failing -- 25 forks
+    # looked red for this and none of them were.
+    if any(r.startswith("tests/") for r in repo_files) and "tests/__init__.py" not in repo_files:
+        write(os.path.join(task, "environment", "repo", "tests", "__init__.py"), "")
     return task
 
 

@@ -1,0 +1,326 @@
+diff --git a/packages/mobx/__tests__/decorators_20223/stage3-decorators.ts b/packages/mobx/__tests__/decorators_20223/stage3-decorators.ts
+index 9e75b77b..164bce15 100644
+--- a/packages/mobx/__tests__/decorators_20223/stage3-decorators.ts
++++ b/packages/mobx/__tests__/decorators_20223/stage3-decorators.ts
+@@ -1152,6 +1152,113 @@ test("#2159 - computed property keys", () => {
+     ])
+ })
+ 
++test("4661 - inherited @computed overrides can call super", () => {
++    class Base {
++        @observable accessor base = 1
++
++        @computed
++        get total() {
++            return this.base * 2
++        }
++    }
++
++    class Child extends Base {
++        @observable accessor child = 3
++
++        @computed
++        override get total() {
++            return super.total + this.child
++        }
++    }
++
++    const value = new Child()
++    t.equal(isComputedProp(value, "total"), true)
++    t.equal(isObservableProp(value, "total"), true)
++    const totals: number[] = []
++    const dispose = autorun(() => totals.push(value.total))
++
++    t.deepEqual(totals, [5])
++    runInAction(() => {
++        value.base = 2
++    })
++    t.deepEqual(totals, [5, 7])
++    runInAction(() => {
++        value.child = 4
++    })
++    t.deepEqual(totals, [5, 7, 8])
++    dispose()
++})
++
++test("4661 - three inherited @computed levels retain separate derivations", () => {
++    class Base {
++        @observable accessor base = 1
++
++        @computed
++        get total() {
++            return this.base
++        }
++    }
++
++    class Child extends Base {
++        @observable accessor child = 2
++
++        @computed
++        override get total() {
++            return super.total + this.child
++        }
++    }
++
++    class GrandChild extends Child {
++        @observable accessor grandChild = 3
++
++        @computed
++        override get total() {
++            return super.total + this.grandChild
++        }
++    }
++
++    const value = new GrandChild()
++    const totals: number[] = []
++    const dispose = autorun(() => totals.push(value.total))
++
++    t.deepEqual(totals, [6])
++    runInAction(() => {
++        value.base = 4
++        value.child = 5
++        value.grandChild = 6
++    })
++    t.deepEqual(totals, [6, 15])
++    dispose()
++})
++
++test("4661 - inherited @computed works with makeObservable", () => {
++    class Base {
++        @observable accessor base = 2
++
++        @computed
++        get total() {
++            return this.base
++        }
++    }
++
++    class Child extends Base {
++        @computed
++        override get total() {
++            return super.total * 3
++        }
++
++        constructor() {
++            super()
++            makeObservable(this)
++        }
++    }
++
++    const value = new Child()
++    t.equal(value.total, 6)
++    runInAction(() => (value.base = 4))
++    t.equal(value.total, 12)
++})
++
+ test("4616 - @computed decorator should be lazy", () => {
+     let computeCount = 0
+ 
+diff --git a/packages/mobx/src/api/iscomputed.ts b/packages/mobx/src/api/iscomputed.ts
+index 2a7d07e4..9770b14f 100644
+--- a/packages/mobx/src/api/iscomputed.ts
++++ b/packages/mobx/src/api/iscomputed.ts
+@@ -8,7 +8,7 @@ export function _isComputed(value, property?: PropertyKey): boolean {
+         return false
+     }
+     const adm = value[$mobx]
+-    if (adm.lazyComputedKeys_?.has(property)) {
++    if (adm.lazyComputedKeys_?.has(property) || adm.computedEntries_?.has(property)) {
+         return true
+     }
+     if (!adm.values_.has(property)) {
+diff --git a/packages/mobx/src/api/isobservable.ts b/packages/mobx/src/api/isobservable.ts
+index c4ec35cf..0de078e5 100644
+--- a/packages/mobx/src/api/isobservable.ts
++++ b/packages/mobx/src/api/isobservable.ts
+@@ -25,6 +25,7 @@ function _isObservable(value, property?: PropertyKey): boolean {
+             return (
+                 adm.values_.has(property) ||
+                 !!adm.lazyComputedKeys_?.has(property) ||
++                !!adm.computedEntries_?.has(property) ||
+                 !!adm.lazyObservableKeys_?.has(property)
+             )
+         }
+diff --git a/packages/mobx/src/types/computedannotation.ts b/packages/mobx/src/types/computedannotation.ts
+index 5426af70..48c42192 100644
+--- a/packages/mobx/src/types/computedannotation.ts
++++ b/packages/mobx/src/types/computedannotation.ts
+@@ -6,9 +6,12 @@ import {
+     assert20223DecoratorType,
+     $mobx,
+     asObservableObject,
+-    ComputedValue
++    ComputedValue,
++    getDescriptor
+ } from "../internal"
+ 
++const mobxGetter = "__mobx_get"
++
+ export function createComputedAnnotation(name: string, options?: object): Annotation {
+     return {
+         annotationType_: name,
+@@ -59,8 +62,8 @@ function decorate_20223_(this: Annotation, get, context: ClassGetterDecoratorCon
+     // The factory is materialised by ObservableObjectAdministration on demand.
+     addInitializer(function () {
+         const adm: ObservableObjectAdministration = asObservableObject(this)[$mobx]
+-        const target = this
+-        ;(adm.lazyComputedKeys_ ??= new Map()).set(key, () => {
++        const target = this as object
++        const factory = () => {
+             const options = {
+                 ...ann.options_,
+                 get,
+@@ -70,12 +73,49 @@ function decorate_20223_(this: Annotation, get, context: ClassGetterDecoratorCon
+                 ? `${adm.name_}.${key.toString()}`
+                 : `ObservableObject.${key.toString()}`
+             return new ComputedValue(options)
+-        })
++        }
++
++        const currentEntry = adm.computedEntries_?.get(key)
++        const currentFactory = adm.lazyComputedKeys_?.get(key)
++        if (currentEntry || currentFactory) {
++            const parentGetter = currentEntry?.getter ?? getParentGetter(target, key, get)
++            const parentEntry =
++                currentEntry || (parentGetter && { getter: parentGetter, factory: currentFactory! })
++            if (parentEntry) {
++                ;(adm.computedGetterEntries_ ??= new Map()).set(parentEntry.getter, parentEntry)
++            }
++            ;(adm.computedEntries_ ??= new Map()).set(key, { getter: get, factory })
++            adm.lazyComputedKeys_?.delete(key)
++            if (adm.lazyComputedKeys_?.size === 0) {
++                adm.lazyComputedKeys_ = undefined
++            }
++        } else {
++            ;(adm.lazyComputedKeys_ ??= new Map()).set(key, factory)
++        }
+     })
+ 
+-    return function () {
+-        return this[$mobx].getObservablePropValue_(key)
++    function decoratedGetter() {
++        return this[$mobx].readComputed_(key, get)
++    }
++    decoratedGetter[mobxGetter] = get
++    return decoratedGetter
++}
++
++function getParentGetter(target: object, key: PropertyKey, getter: Function) {
++    let prototype = Object.getPrototypeOf(target)
++    let foundCurrent = false
++    while (prototype) {
++        const decoratedGetter = getDescriptor(prototype, key)?.get
++        const originalGetter = decoratedGetter?.[mobxGetter]
++        if (foundCurrent && originalGetter) {
++            return originalGetter
++        }
++        if (originalGetter === getter) {
++            foundCurrent = true
++        }
++        prototype = Object.getPrototypeOf(prototype)
+     }
++    return undefined
+ }
+ 
+ function assertComputedDescriptor(
+diff --git a/packages/mobx/src/types/observableobject.ts b/packages/mobx/src/types/observableobject.ts
+index 6e7e6002..545cb868 100644
+--- a/packages/mobx/src/types/observableobject.ts
++++ b/packages/mobx/src/types/observableobject.ts
+@@ -99,6 +99,8 @@ export class ObservableObjectAdministration
+     appliedAnnotations_?: object
+     private pendingKeys_: undefined | Map<PropertyKey, ObservableValue<boolean>>
+     lazyComputedKeys_: undefined | Map<PropertyKey, () => ComputedValue<any>>
++    computedEntries_: undefined | Map<PropertyKey, ComputedEntry>
++    computedGetterEntries_: undefined | Map<Function, ComputedEntry>
+     lazyObservableKeys_: undefined | Map<PropertyKey, () => ObservableValue<any>>
+ 
+     constructor(
+@@ -125,10 +127,54 @@ export class ObservableObjectAdministration
+         const observable =
+             this.values_.get(key) ??
+             this.materializeLazyComputed_(key) ??
++            this.materializeComputedEntryForKey_(key) ??
+             this.materializeLazyObservable_(key)
+         return observable!.get()
+     }
+ 
++    readComputed_(key: PropertyKey, getter: Function): any {
++        const current = this.values_.get(key)
++        if (current instanceof ComputedValue) {
++            if (current.derivation === getter) {
++                return current.get()
++            }
++            return this.materializeComputedEntry_(
++                this.computedGetterEntries_?.get(getter)
++            )?.get()
++        }
++
++        const activeEntry = this.computedEntries_?.get(key)
++        if (activeEntry) {
++            const entry =
++                activeEntry.getter === getter
++                    ? activeEntry
++                    : this.computedGetterEntries_?.get(getter)
++            const computed =
++                entry === activeEntry
++                    ? this.materializeComputedEntryForKey_(key)
++                    : this.materializeComputedEntry_(entry)
++            return computed?.get()
++        }
++
++        return this.getObservablePropValue_(key)
++    }
++
++    materializeComputedEntryForKey_(key: PropertyKey) {
++        const entry = this.computedEntries_?.get(key)
++        const computed = this.materializeComputedEntry_(entry)
++        if (computed) {
++            this.values_.set(key, computed)
++        }
++        return computed
++    }
++
++    private materializeComputedEntry_(entry: ComputedEntry | undefined) {
++        if (entry && !entry.computed) {
++            entry.computed = entry.factory()
++        }
++        return entry?.computed
++    }
++
+     materializeLazyComputed_(key: PropertyKey): ComputedValue<any> | undefined {
+         const factory = this.lazyComputedKeys_?.get(key)
+         if (!factory) {
+@@ -161,6 +207,7 @@ export class ObservableObjectAdministration
+         const observable =
+             this.values_.get(key) ??
+             this.materializeLazyComputed_(key) ??
++            this.materializeComputedEntryForKey_(key) ??
+             this.materializeLazyObservable_(key)
+         if (observable instanceof ComputedValue) {
+             observable.set(newValue)
+@@ -684,6 +731,12 @@ export class ObservableObjectAdministration
+     }
+ }
+ 
++export type ComputedEntry = {
++    getter: Function
++    factory: () => ComputedValue<any>
++    computed?: ComputedValue<any>
++}
++
+ export interface IIsObservableObject {
+     [$mobx]: ObservableObjectAdministration
+ }
+diff --git a/packages/mobx/src/types/type-utils.ts b/packages/mobx/src/types/type-utils.ts
+index c48ddf26..7f184e7f 100644
+--- a/packages/mobx/src/types/type-utils.ts
++++ b/packages/mobx/src/types/type-utils.ts
+@@ -51,6 +51,7 @@ export function getAtom(thing: any, property?: PropertyKey): IDepTreeNode {
+             const observable =
+                 adm.values_.get(property) ??
+                 adm.materializeLazyComputed_(property) ??
++                adm.materializeComputedEntryForKey_(property) ??
+                 adm.materializeLazyObservable_(property)
+             if (!observable) {
+                 die(27, property, getDebugName(thing))

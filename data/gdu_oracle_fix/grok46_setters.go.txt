@@ -1,0 +1,155 @@
+// file /workspace/cmd/gdu/app/app.go
+		if a.Flags.ShowItemCount {
+			stdoutUI.SetShowItemCount()
+		}
+		if a.Flags.ShowSymlinkTarget {
+			stdoutUI.SetShowSymlinkTarget()
+		}
+		ui = stdoutUI
+
+---
+// file /workspace/cmd/gdu/app/app.go
+	if a.Flags.ShowItemCount {
+		opts = append(opts, func(ui *tui.UI) {
+			ui.SetShowItemCount()
+		})
+	}
+	if a.Flags.ShowSymlinkTarget {
+		opts = append(opts, func(ui *tui.UI) {
+			ui.SetShowSymlinkTarget()
+		})
+	}
+
+---
+// file /workspace/tui/tui.go
+// SetShowItemCount sets the flag to show number of items in directory
+func (ui *UI) SetShowItemCount() {
+	ui.showItemCount = true
+}
+
+// SetShowSymlinkTarget sets whether symlink destinations are appended to names
+func (ui *UI) SetShowSymlinkTarget() {
+	ui.showSymlinkTarget = true
+}
+
+---
+// file /workspace/stdout/stdout.go
+func (ui *UI) SetShowItemCount() {
+	ui.showItemCnt = true
+}
+
+func (ui *UI) SetShowSymlinkTarget() {
+	ui.showSymlinkTarget = true
+}
+
+---
+// file /workspace/tui/format_test.go
+func TestShowSymlinkTarget(t *testing.T) {
+	simScreen := testapp.CreateSimScreen()
+	defer simScreen.Fini()
+
+	app := testapp.CreateMockedApp(true)
+	ui := CreateUI(app, simScreen, &bytes.Buffer{}, false, false, false, false)
+
+	dir := &analyze.Dir{
+		File: &analyze.File{
+			Name:  "dir",
+			Usage: 10,
+		},
+	}
+
+	link := &analyze.File{
+		Name:          "link",
+		Parent:        dir,
+		Usage:         10,
+		Flag:          '@',
+		SymlinkTarget: "../target",
+	}
+	regular := &analyze.File{
+		Name:   "file",
+		Parent: dir,
+		Usage:  10,
+	}
+
+	assert.Contains(t, ui.formatFileRow(link, link.GetUsage(), link.GetSize(), false, false), "link")
+	assert.NotContains(t, ui.formatFileRow(link, link.GetUsage(), link.GetSize(), false, false), " -> ")
+	assert.Contains(t, ui.formatFileRow(regular, regular.GetUsage(), regular.GetSize(), false, false), "file")
+	assert.NotContains(t, ui.formatFileRow(regular, regular.GetUsage(), regular.GetSize(), false, false), " -> ")
+
+	ui.SetShowSymlinkTarget()
+
+	assert.Contains(t, ui.formatFileRow(link, link.GetUsage(), link.GetSize(), false, false), "link -> ../target")
+	assert.NotContains(t, ui.formatFileRow(regular, regular.GetUsage(), regular.GetSize(), false, false), " -> ")
+	assert.Contains(t, ui.formatFileRow(dir, dir.GetUsage(), dir.GetSize(), false, false), "/dir")
+	assert.NotContains(t, ui.formatFileRow(dir, dir.GetUsage(), dir.GetSize(), false, false), " -> ")
+}
+
+func TestEscapeName(t *testing.T) {
+
+---
+// file /workspace/stdout/stdout_test.go
+func TestShowSymlinkTargetInNonInteractiveMode(t *testing.T) {
+	tmpDir := t.TempDir()
+	err := os.WriteFile(filepath.Join(tmpDir, "file"), []byte("x"), 0o644)
+	assert.Nil(t, err)
+	err = os.Symlink("file", filepath.Join(tmpDir, "link"))
+	assert.Nil(t, err)
+
+	output := bytes.NewBuffer(make([]byte, 10))
+	ui := CreateStdoutUI(output, false, false, false, false, false, false, false, "", 0, false, 0)
+	ui.SetShowSymlinkTarget()
+
+	err = ui.AnalyzePath(tmpDir, nil)
+	assert.Nil(t, err)
+
+	out := output.String()
+	assert.Contains(t, out, "link -> file")
+	assert.Contains(t, out, "file")
+	assert.NotRegexp(t, regexp.MustCompile(`(?m)file -> `), out)
+}
+
+func TestShowSymlinkTargetOffKeepsNameOnly(t *testing.T) {
+	tmpDir := t.TempDir()
+	err := os.WriteFile(filepath.Join(tmpDir, "file"), []byte("x"), 0o644)
+	assert.Nil(t, err)
+	err = os.Symlink("file", filepath.Join(tmpDir, "link"))
+	assert.Nil(t, err)
+
+	output := bytes.NewBuffer(make([]byte, 10))
+	ui := CreateStdoutUI(output, false, false, false, false, false, false, false, "", 0, false, 0)
+
+	err = ui.AnalyzePath(tmpDir, nil)
+	assert.Nil(t, err)
+
+	out := output.String()
+	assert.Contains(t, out, "link")
+	assert.NotContains(t, out, "link -> ")
+}
+
+func TestShowItemCountInNonInteractiveMode(t *testing.T) {
+
+---
+// file /workspace/tui/tui_test.go
+func TestSetShowItemCount(t *testing.T) {
+	simScreen := testapp.CreateSimScreen()
+	defer simScreen.Fini()
+
+	app := testapp.CreateMockedApp(true)
+	ui := CreateUI(app, simScreen, &bytes.Buffer{}, false, true, false, false)
+
+	ui.SetShowItemCount()
+
+	assert.Equal(t, ui.showItemCount, true)
+}
+
+func TestSetShowSymlinkTarget(t *testing.T) {
+	simScreen := testapp.CreateSimScreen()
+	defer simScreen.Fini()
+
+	app := testapp.CreateMockedApp(true)
+	ui := CreateUI(app, simScreen, &bytes.Buffer{}, false, true, false, false)
+
+	ui.SetShowSymlinkTarget()
+
+	assert.Equal(t, ui.showSymlinkTarget, true)
+}

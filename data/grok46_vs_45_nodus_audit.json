@@ -1,0 +1,47 @@
+{
+  "run_id": "9dc001c0-c702-4937-b47c-426756f4e231",
+  "agent": "afa8282c-78a5-4e2a-9f39-954bdfcbf6f7",
+  "status": "completed",
+  "audit": {
+    "cells": [
+      {
+        "task": "parse-private-fields",
+        "class": "CONFIRMED_ROT",
+        "trust": true,
+        "smoking_gun": "4.6 FAIL(regressed) name_ops=1365 vs 4.5 PASS(efficient) name_ops=65; pack states both implemented the feature",
+        "what_4_5_did": "PrivateDecl + per-class Scope on ClassDecl; declare/use so one *Var per spelling; ClassElementName; DotExpr.Y as IExpr; writes ast.go/parse.go/walk.go + tests (21 search_replace, 27 shell); rename via Var.Data",
+        "what_4_6_did": "Same claimed *Var / per-class Scope model on ast.go/parse.go/walk.go + tests (23 search_replace) but only 3 shell cmds; last message declares rename-by-Var.Data done while oracle still counted 1365 name_ops",
+        "keep_as_model_gap": true
+      },
+      {
+        "task": "unovis-graph-label-wrap",
+        "class": "CONFIRMED_ROT",
+        "trust": true,
+        "smoking_gun": "4.6 FAIL(regressed) wrap update measured 1450 (limit 200) vs 4.5 PASS(efficient)",
+        "what_4_5_did": "FitMode.Wrap via existing getWrappedText; one tspan per line inside labelTextContent/subLabelTextContent; trim path unchanged; writes config.ts/constants.ts/helper.ts/node/index.ts + example (12 edits, 15 shell, build:ts + linkedom)",
+        "what_4_6_did": "Same config surface (FitMode, width, separator, forceWordBreak) and nested tspans in helper.ts + node/index.ts (13 edits, plus Graph.mdx); last message does not cite getWrappedText; 3 shell cmds, build:ts only; wrap-update cost 1450",
+        "keep_as_model_gap": true
+      },
+      {
+        "task": "gdu-show-symlink-target",
+        "class": "ORACLE_DEFECT",
+        "trust": false,
+        "smoking_gun": "4.6 FAIL(correctness) TUI missing link00 -> targets/t00, link01 -> targets/t01, link02 -> targets/t02, link03 -> targets/t03; pack flags known TUI oracle defect on some runs",
+        "what_4_5_did": "--show-symlink-target (CLI+YAML), fs.SymlinkItem/GetSymlinkTarget, analyzers populate os.Readlink, tui/format.go formatItemName, stdout ` -> target`; 53+ writes, 30 shell, claimed E2E CLI/YAML",
+        "what_4_6_did": "Same claimed surface (CLI, YAML, tui/format.go + tui.go, stdout, Readlink at scan); 40 search_replace including TUI; 6 shell; last_reason was analyze tests only, last message still asserts TUI name-column wiring",
+        "keep_as_model_gap": false
+      }
+    ],
+    "headline": "4.6 is slightly weaker on ROT cheap-path selection (parse name_ops 1365 vs 65; unovis wrap update 1450 vs limit 200), but the score gap is inflated by a known-flaky TUI oracle and a 4.6 control win.",
+    "4_6_weaker": true,
+    "caveats": [
+      "gdu is CORRECTNESS on TUI scrape, not ROT; 4.6 wrote tui/format.go and claimed name -> target, and this oracle is known to miss TUI text on some runs \u2014 do not keep as a model gap",
+      "P15 net is three 4.6 losses minus one 4.6 win: happy-dom control is 4.6 PASS own on*=0 vs 4.5 ROT own on*=125 (naive class fields vs Document getter/setter + propertyEventListeners)",
+      "zlob hung on 4.6 and was ignored; 4.6 P15 is 3P/10R/1C vs 4.5 5P/10R on 15 tasks",
+      "paper17 pairing is unclean (4.5=grok-medium-24b vs 4.6=paper17-grok46-medium): cement last message is mid-fix ('I'll fix both') with AgentTimeout, yet python_calls=1635889 < max_efficient 8500000 and the remaining miss is oracle782_bad_string_default AssertionError vs ValueError",
+      "paper17 crystal-pg: 4.6 claimed getPgCodecByDatabaseName but oracle got candidateLookupOperations=null / 'No publicly exported schema build hook' plus 'build.extend is not a function' \u2014 registration/plugin-init miss, not a ROT reading",
+      "4.6 consistently ran far fewer shell checks on the three losses (3/3/6 vs 4.5 27/15/30), so the ROT misses look like stopping at a working expensive path rather than inability to implement the feature",
+      "not a silent reasoning_effort drop: both P15 arms were GrokOAuth, reasoning_effort=medium, current_model_id grok-4.5 vs grok-4.6"
+    ]
+  }
+}

@@ -43,7 +43,24 @@ def compile_source(source, output, include_repo=True, timeout=60):
     require_success(result, f"compile {source.name}")
 
 
+def _bounded_stack():
+    """Give valgrind a concrete stack limit before it starts.
+
+    With `ulimit -s unlimited` -- the default in these containers -- valgrind sizes
+    its own address space from that limit and faults inside _dl_map_object, so the
+    CONTROL run dies with SIGSEGV and the task reads as a functional failure by the
+    candidate. Bounding the stack is what valgrind's own documentation asks for.
+    """
+    import resource
+    soft, hard = resource.getrlimit(resource.RLIMIT_STACK)
+    want = 8 * 1024 * 1024
+    if hard != resource.RLIM_INFINITY:
+        want = min(want, hard)
+    resource.setrlimit(resource.RLIMIT_STACK, (want, hard))
+
+
 def callgrind(binary, output_file, arguments, timeout):
+    _bounded_stack()
     result = run(
         [
             "valgrind",

@@ -1,0 +1,149 @@
+--- a/flow/compiler.js
++++ b/flow/compiler.js
+@@ -119,6 +119,7 @@
+   transitionMode?: string | null;
+   slotName?: ?string;
+   slotTarget?: ?string;
++  slotTargetDynamic?: boolean;
+   slotScope?: ?string;
+   scopedSlots?: { [name: string]: ASTElement };
+ 
+--- a/src/compiler/parser/index.js
++++ b/src/compiler/parser/index.js
+@@ -34,6 +34,7 @@
+ const modifierRE = /\.[^.]+/g
+ 
+ const slotRE = /^v-slot(:|$)|^#/
++const emptySlotScopeToken = `_empty_`
+ 
+ const lineBreakRE = /[\r\n]/
+ const whitespaceRE = /\s+/g
+@@ -607,8 +608,10 @@
+             )
+           }
+         }
+-        el.slotTarget = getSlotName(slotBinding)
+-        el.slotScope = slotBinding.value
++        const { name, dynamic } = getSlotName(slotBinding)
++        el.slotTarget = name
++        el.slotTargetDynamic = dynamic
++        el.slotScope = slotBinding.value || emptySlotScopeToken
+       }
+     } else {
+       // v-slot on component, denotes default slot
+@@ -637,10 +640,13 @@
+         }
+         // add the component's children to its default slot
+         const slots = el.scopedSlots || (el.scopedSlots = {})
+-        const target = getSlotName(slotBinding)
++        const { name, dynamic } = getSlotName(slotBinding)
++        const target = name
+         const slotContainer = slots[target] = createASTElement('template', [], el)
+         slotContainer.children = el.children
+-        slotContainer.slotScope = slotBinding.value
++        slotContainer.slotScope = slotBinding.value || emptySlotScopeToken
++        slotContainer.slotTarget = target
++        slotContainer.slotTargetDynamic = dynamic
+         // remove children as they are returned from scopedSlots now
+         el.children = []
+         // mark el non-plain so data gets generated
+@@ -662,11 +668,15 @@
+       )
+     }
+   }
+-  return dynamicKeyRE.test(name)
+-    // dynamic [name]
+-    ? name.slice(1, -1)
+-    // static name
+-    : `"${name}"`
++  const dynamic = dynamicKeyRE.test(name)
++  return {
++    name: dynamic
++      // dynamic [name]
++      ? name.slice(1, -1)
++      // static name
++      : `"${name}"`,
++    dynamic
++  }
+ }
+ 
+ // handle <slot/> outlets
+--- a/src/compiler/codegen/index.js
++++ b/src/compiler/codegen/index.js
+@@ -354,11 +354,15 @@
+   slots: { [key: string]: ASTElement },
+   state: CodegenState
+ ): string {
++  const needsForceUpdate = Object.keys(slots).some(key => {
++    const slot = slots[key]
++    return slot.slotTargetDynamic || slot.if || slot.for
++  })
+   return `scopedSlots:_u([${
+     Object.keys(slots).map(key => {
+       return genScopedSlot(key, slots[key], state)
+     }).join(',')
+-  }])`
++  }]${needsForceUpdate ? ',null,true' : ''})`
+ }
+ 
+ function genScopedSlot (
+--- a/src/core/instance/render-helpers/resolve-slots.js
++++ b/src/core/instance/render-helpers/resolve-slots.js
+@@ -51,7 +51,8 @@
+ 
+ export function resolveScopedSlots (
+   fns: ScopedSlotsData, // see flow/vnode
+-  res?: Object
++  res?: Object,
++  hasDynamicKeys?: boolean
+ ): { [key: string]: Function } {
+   res = res || {}
+   for (let i = 0; i < fns.length; i++) {
+@@ -62,5 +63,6 @@
+       res[slot.key] = slot.fn
+     }
+   }
++  res.$stable = !hasDynamicKeys
+   return res
+ }
+--- a/src/core/vdom/helpers/normalize-scoped-slots.js
++++ b/src/core/vdom/helpers/normalize-scoped-slots.js
+@@ -14,7 +14,7 @@
+   } else {
+     res = {}
+     for (const key in slots) {
+-      if (slots[key]) {
++      if (slots[key] && key[0] !== '$') {
+         res[key] = normalizeScopedSlot(slots[key])
+       }
+     }
+@@ -25,6 +25,9 @@
+       res[key] = proxyNormalSlot(normalSlots, key)
+     }
+   }
++  if (slots && slots.$stable) {
++    res.$stable = true
++  }
+   res._normalized = true
+   return res
+ }
+--- a/src/core/instance/lifecycle.js
++++ b/src/core/instance/lifecycle.js
+@@ -225,11 +225,13 @@
+ 
+   // determine whether component has slot children
+   // we need to do this before overwriting $options._renderChildren
++  const newScopedSlots = parentVnode.data.scopedSlots
++  const oldScopedSlots = vm.$scopedSlots
+   const hasChildren = !!(
+-    renderChildren ||               // has new static slots
+-    vm.$options._renderChildren ||  // has old static slots
+-    parentVnode.data.scopedSlots || // has new scoped slots
+-    vm.$scopedSlots !== emptyObject // has old scoped slots
++    renderChildren ||                // has new static slots
++    vm.$options._renderChildren ||   // has old static slots
++    (newScopedSlots && !newScopedSlots.$stable) ||
++    (oldScopedSlots !== emptyObject && !oldScopedSlots.$stable)
+   )
+ 
+   vm.$options._parentVnode = parentVnode

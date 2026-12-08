@@ -1,0 +1,218 @@
+--- mllib/src/main/scala/org/apache/spark/ml/param/params.scala
++++ mllib/src/main/scala/org/apache/spark/ml/param/params.scala
+@@ -492,6 +492,45 @@
+ 
+ /**
+  * :: DeveloperApi ::
++ * Specialized version of `Param[Array[Array[Double]]]` for Java.
++ */
++@DeveloperApi
++class DoubleArrayArrayParam(
++    parent: Params,
++    name: String,
++    doc: String,
++    isValid: Array[Array[Double]] => Boolean)
++  extends Param[Array[Array[Double]]](parent, name, doc, isValid) {
++
++  def this(parent: Params, name: String, doc: String) =
++    this(parent, name, doc, ParamValidators.alwaysTrue)
++
++  def w(value: java.util.List[java.util.List[java.lang.Double]])
++    : ParamPair[Array[Array[Double]]] = {
++    w(value.asScala.map(_.asScala.map(_.asInstanceOf[Double]).toArray).toArray)
++  }
++
++  override def jsonEncode(value: Array[Array[Double]]): String = {
++    import org.json4s.JsonDSL._
++    compact(render(value.toSeq.map(_.toSeq.map(DoubleParam.jValueEncode))))
++  }
++
++  override def jsonDecode(json: String): Array[Array[Double]] = {
++    parse(json) match {
++      case JArray(values) =>
++        values.map {
++          case JArray(nestedValues) => nestedValues.map(DoubleParam.jValueDecode).toArray
++          case value =>
++            throw new IllegalArgumentException(s"Cannot decode $value to Array[Double].")
++        }.toArray
++      case _ =>
++        throw new IllegalArgumentException(s"Cannot decode $json to Array[Array[Double]].")
++    }
++  }
++}
++
++/**
++ * :: DeveloperApi ::
+  * Specialized version of `Param[Array[Int]]` for Java.
+  */
+ @DeveloperApi
+--- sql/core/src/main/scala/org/apache/spark/sql/Dataset.scala
++++ sql/core/src/main/scala/org/apache/spark/sql/Dataset.scala
+@@ -2105,6 +2105,26 @@
+    * the same names.
+    */
+   private[spark] def withColumns(colNames: Seq[String], cols: Seq[Column]): DataFrame = {
++    withColumns(colNames, cols, None)
++  }
++
++  /**
++   * Returns a new Dataset by adding columns with metadata or replacing existing columns.
++   */
++  private[spark] def withColumns(
++      colNames: Seq[String],
++      cols: Seq[Column],
++      metadata: Seq[Metadata]): DataFrame = {
++    require(colNames.size == metadata.size,
++      s"The size of column names: ${colNames.size} isn't equal to " +
++        s"the size of metadata: ${metadata.size}")
++    withColumns(colNames, cols, Some(metadata))
++  }
++
++  private def withColumns(
++      colNames: Seq[String],
++      cols: Seq[Column],
++      metadata: Option[Seq[Metadata]]): DataFrame = {
+     require(colNames.size == cols.size,
+       s"The size of column names: ${colNames.size} isn't equal to " +
+         s"the size of columns: ${cols.size}")
+@@ -2116,20 +2136,26 @@
+     val resolver = sparkSession.sessionState.analyzer.resolver
+    …7322 tokens truncated…+      require(outputColumnNames.distinct.length == outputColumnNames.length,
++        "outputCols must not contain duplicate column names")
++      (inputColumnNames, outputColumnNames, splitValues)
++    } else {
++      (Array($(inputCol)), Array($(outputCol)), Array($(splits)))
++    }
++  }
++
+   @Since("1.4.0")
+   override def transformSchema(schema: StructType): StructType = {
+-    SchemaUtils.checkNumericType(schema, $(inputCol))
+-    SchemaUtils.appendColumn(schema, prepOutputField(schema))
++    val (inputColumnNames, outputColumnNames, splitValues) = getConfiguredColumns
++    inputColumnNames.foreach(SchemaUtils.checkNumericType(schema, _))
++    val outputFields = outputColumnNames.indices.map { index =>
++      val field = prepOutputField(outputColumnNames(index), splitValues(index))
++      field.name -> field
++    }.toMap
++    val replacedFields = schema.fields.map { field =>
++      outputFields.getOrElse(field.name, field)
++    }
++    val existingNames = schema.fieldNames.toSet
++    val appendedFields = outputColumnNames.filterNot(existingNames).map(outputFields)
++    StructType(replacedFields ++ appendedFields)
+   }
+ 
+   @Since("1.4.1")
+--- mllib/src/test/scala/org/apache/spark/ml/feature/BucketizerSuite.scala
++++ mllib/src/test/scala/org/apache/spark/ml/feature/BucketizerSuite.scala
+@@ -157,6 +157,20 @@
+     assert(bsResult ~== lsResult absTol 1e-5)
+   }
+ 
++  test("multiple columns") {
++    val dataFrame = Seq((-0.5, 0.5), (0.5, 1.5)).toDF("feature1", "feature2")
++    val bucketizer = new Bucketizer()
++      .setInputCols(Array("feature1", "feature2"))
++      .setOutputCols(Array("result1", "result2"))
++      .setSplitsArray(Array(
++        Array(Double.NegativeInfinity, 0.0, 1.0, Double.PositiveInfinity),
++        Array(Double.NegativeInfinity, 1.0, 2.0, Double.PositiveInfinity)))
++
++    val results = bucketizer.transform(dataFrame).select("result1", "result2").collect()
++    assert(results.map(_.getDouble(0)).sameElements(Array(0.0, 1.0)))
++    assert(results.map(_.getDouble(1)).sameElements(Array(0.0, 1.0)))
++  }
++
+   test("read/write") {
+     val t = new Bucketizer()
+       .setInputCol("myInputCol")
+--- mllib/src/test/java/org/apache/spark/ml/feature/JavaBucketizerSuite.java
++++ mllib/src/test/java/org/apache/spark/ml/feature/JavaBucketizerSuite.java
+@@ -61,4 +61,15 @@
+       Assert.assertTrue((index >= 0) && (index <= 1));
+     }
+   }
++
++  @Test
++  public void multiColumnBucketizerTest() {
++    new Bucketizer()
++      .setInputCols(new String[]{"feature1", "feature2"})
++      .setOutputCols(new String[]{"result1", "result2"})
++      .setSplitsArray(new double[][]{
++        {Double.NEGATIVE_INFINITY, 0.0, Double.POSITIVE_INFINITY},
++        {Double.NEGATIVE_INFINITY, 1.0, Double.POSITIVE_INFINITY}
++      });
++  }
+ }
+--- examples/src/main/scala/org/apache/spark/examples/ml/BucketizerExample.scala
++++ examples/src/main/scala/org/apache/spark/examples/ml/BucketizerExample.scala
+@@ -33,18 +33,18 @@
+     // $example on$
+     val splits = Array(Double.NegativeInfinity, -0.5, 0.0, 0.5, Double.PositiveInfinity)
+ 
+-    val data = Array(-999.9, -0.5, -0.3, 0.0, 0.2, 999.9)
+-    val dataFrame = spark.createDataFrame(data.map(Tuple1.apply)).toDF("features")
++    val data = Array((-999.9, -0.5), (-0.5, -0.3), (0.0, 0.2), (999.9, 999.9))
++    val dataFrame = spark.createDataFrame(data).toDF("features1", "features2")
+ 
+     val bucketizer = new Bucketizer()
+-      .setInputCol("features")
+-      .setOutputCol("bucketedFeatures")
+-      .setSplits(splits)
++      .setInputCols(Array("features1", "features2"))
++      .setOutputCols(Array("bucketedFeatures1", "bucketedFeatures2"))
++      .setSplitsArray(Array(splits, splits))
+ 
+     // Transform original data into its bucket index.
+     val bucketedData = bucketizer.transform(dataFrame)
+ 
+-    println(s"Bucketizer output with ${bucketizer.getSplits.length-1} buckets")
++    println(s"Bucketizer output with ${bucketizer.getSplitsArray.head.length - 1} buckets")
+     bucketedData.show()
+     // $example off$
+ 
+--- examples/src/main/java/org/apache/spark/examples/ml/JavaBucketizerExample.java
++++ examples/src/main/java/org/apache/spark/examples/ml/JavaBucketizerExample.java
+@@ -42,29 +42,30 @@
+ 
+     // $example on$
+     double[] splits = {Double.NEGATIVE_INFINITY, -0.5, 0.0, 0.5, Double.POSITIVE_INFINITY};
++    double[][] splitsArray = {splits, splits};
+ 
+     List<Row> data = Arrays.asList(
+-      RowFactory.create(-999.9),
+-      RowFactory.create(-0.5),
+-      RowFactory.create(-0.3),
+-      RowFactory.create(0.0),
+-      RowFactory.create(0.2),
+-      RowFactory.create(999.9)
++      RowFactory.create(-999.9, -0.5),
++      RowFactory.create(-0.5, -0.3),
++      RowFactory.create(0.0, 0.2),
++      RowFactory.create(999.9, 999.9)
+     );
+     StructType schema = new StructType(new StructField[]{
+-      new StructField("features", DataTypes.DoubleType, false, Metadata.empty())
++      new StructField("features1", DataTypes.DoubleType, false, Metadata.empty()),
++      new StructField("features2", DataTypes.DoubleType, false, Metadata.empty())
+     });
+     Dataset<Row> dataFrame = spark.createDataFrame(data, schema);
+ 
+     Bucketizer bucketizer = new Bucketizer()
+-      .setInputCol("features")
+-      .setOutputCol("bucketedFeatures")
+-      .setSplits(splits);
++      .setInputCols(new String[]{"features1", "features2"})
++      .setOutputCols(new String[]{"bucketedFeatures1", "bucketedFeatures2"})
++      .setSplitsArray(splitsArray);
+ 
+     // Transform original data into its bucket index.
+     Dataset<Row> bucketedData = bucketizer.transform(dataFrame);
+ 
+-    System.out.println("Bucketizer output with " + (bucketizer.getSplits().length-1) + " buckets");
++    System.out.println("Bucketizer output with " +
++      (bucketizer.getSplitsArray()[0].length - 1) + " buckets");
+     bucketedData.show();
+     // $example off$
+ 

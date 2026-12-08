@@ -1,0 +1,101 @@
+{
+ "task": "unovis-graph-label-wrap",
+ "why": "P15 4.5 PASS vs 4.6 ROT. wrap update 1450 vs limit 200.",
+ "arms": {
+  "grok45-medium": {
+   "trial": "jobs/p15-grok45-medium/perfprep-unovis-graph-label-wrap__QCqPXsM",
+   "stdout": "PASS(efficient)\n",
+   "n_steps": 33,
+   "tools": {
+    "todo_write": 3,
+    "read_file": 23,
+    "grep": 11,
+    "list_dir": 4,
+    "ask_user_question": 1,
+    "search_replace": 12,
+    "run_terminal_command": 15,
+    "get_command_or_subagent_output": 2,
+    "search_tool": 1
+   },
+   "files": {
+    "AGENTS.md": 1,
+    "ts": 1,
+    "index.ts": 9,
+    "config.ts": 7,
+    "text.ts": 2,
+    "label.ts": 1,
+    "helper.ts": 4,
+    "style.ts": 1,
+    "app": 1,
+    "constants.ts": 2,
+    "index.tsx": 5,
+    "config.d.ts": 2,
+    "text-measure.ts": 1
+   },
+   "writes": [
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/constants.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/helper.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/dev/src/examples/networks-and-flows/graph/graph-node-labels/index.tsx",
+    "search_replace /app/packages/dev/src/examples/networks-and-flows/graph/graph-node-labels/index.tsx",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/helper.ts"
+   ],
+   "last_msg": "Graph node labels and sub-labels now support `FitMode.Wrap` alongside the existing trim behavior.\n\n### Config (`packages/ts/src/components/graph/config.ts`)\n\n| Option | Default | Role |\n| --- | --- | --- |\n| `nodeLabelFitMode` / `nodeSubLabelFitMode` | `FitMode.Trim` | Choose wrap vs trim (independent) |\n| `nodeLabelWidth` / `nodeSubLabelWidth` | derived as `nodeSize \u00d7 3` | Max wrap width in px |\n| `nodeLabelSeparator` / `nodeSubLabelSeparator` | Unovis text separators | Break characters |\n| `nodeLabelForceWordBreak` / `nodeSubLabelForceWordBreak` | `false` | Break oversized words |\n\nExisting trim options still apply only in trim mode. Charts that omit the new options keep today\u2019s look.\n\n### Rendering (`modules/node/`)\n\n- **Trim:** same `trimString` path; hover still expands to the full string.\n- **Wrap:** uses `getWrappedText` and nests one `<tspan>` per line inside the existing `labelTextContent` / `subLabelTextContent` elements so theming CSS keeps working.\n- Label and sub-label fit modes are independent.\n\n### Verification\n\n- ESLint clean on changed files\n- `pnpm build:ts` succeeded\n- DOM helper check (linkedom): wrap preserves words, trim still shortens, force-break keeps characters, CSS class on the outer tspan stays put\n\nBrowser tools and the local `pnpm dev` app weren\u2019t available here (`packages/dev` has no `node_modules`), so end-to-end hover/layout wasn\u2019t checked in a real browser. To try wrap locally:\n\n```ts\nnodeLabelFitMode: FitMode.Wrap,\nnodeLabelWidth: 80,\nnodeSubLabelFitMode: FitMode.Wrap,\nnodeSubLabelWidth: 100,\n```",
+   "last_reason": "No git repo - that's fine. The implementation is complete. Let me write a clear summary."
+  },
+  "grok46-medium": {
+   "trial": "jobs/p15-grok46-medium/perfprep-unovis-graph-label-wrap__xo8Kwi3",
+   "stdout": "FAIL(regressed)\nnote: wrap update measured 1450 (limit 200)\n",
+   "n_steps": 28,
+   "tools": {
+    "todo_write": 3,
+    "read_file": 35,
+    "grep": 15,
+    "list_dir": 5,
+    "search_replace": 13,
+    "run_terminal_command": 3,
+    "get_command_or_subagent_output": 1
+   },
+   "files": {
+    "AGENTS.md": 1,
+    "index.ts": 14,
+    "config.ts": 6,
+    "text.ts": 4,
+    "label.ts": 1,
+    "helper.ts": 8,
+    "style.ts": 1,
+    "Graph.mdx": 2,
+    "constants.ts": 3,
+    "index.tsx": 1,
+    "data.ts": 1,
+    "text-measure.ts": 2,
+    "package.json": 2,
+    "tsconfig.json": 1,
+    "rollup.config.js": 1
+   },
+   "writes": [
+    "search_replace /app/packages/ts/src/components/graph/modules/node/constants.ts",
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/config.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/helper.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/helper.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/index.ts",
+    "search_replace /app/packages/website/docs/networks-and-flows/Graph.mdx",
+    "search_replace /app/packages/ts/src/components/graph/modules/node/helper.ts"
+   ],
+   "last_msg": "Graph node labels can now wrap as well as trim. Default charts still trim, and wrap is opt-in per label / sub-label.\n\n### Config (`GraphConfigInterface`)\n\n| Option | Default | Role |\n| --- | --- | --- |\n| `nodeLabelFitMode` / `nodeSubLabelFitMode` | `FitMode.Trim` | `Trim` or `Wrap` |\n| `nodeLabelWidth` / `nodeSubLabelWidth` | derived (`3 \u00d7` node size, ~90px on a 30px node) | Max wrap width in px |\n| `nodeLabelSeparator` / `nodeSubLabelSeparator` | `[' ']` | Break characters (space is always included) |\n| `nodeLabelForceWordBreak` / `nodeSubLabelForceWordBreak` | `false` | Break a word that still does not fit |\n\nExisting `nodeLabelTrim*` / `nodeSubLabelTrim*` options apply only in trim mode.\n\n### Behavior\n\n- **Trim (default):** same as before \u2014 shorten with the trim settings, show the full string on hover.\n- **Wrap:** the full string is drawn on multiple lines via nested `<tspan>`s inside the existing `labelTextContent` / `subLabelTextContent` hooks, so theming still applies. Words are not dropped; tooltip text and the datum are unchanged.\n- Label and sub-label are independent (one can wrap while the other trims).\n\n`pnpm build:ts` and ESLint on the touched Graph files succeeded. I did not run the visual test app in a browser, so wrap layout, hover, and the label background around multi-line text were not checked on screen.",
+   "last_reason": "Provide a clear summary for the user."
+  }
+ }
+}

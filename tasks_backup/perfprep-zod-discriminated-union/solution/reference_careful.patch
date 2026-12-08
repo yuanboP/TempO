@@ -1,0 +1,288 @@
+--- a/src/ZodError.ts
++++ b/src/ZodError.ts
+@@ -1,10 +1,12 @@
+ import { ZodParsedType } from "./helpers/parseUtil";
++import type { Primitive } from "./types";
+ import { util } from "./helpers/util";
+ 
+ export const ZodIssueCode = util.arrayToEnum([
+   "invalid_type",
+   "custom",
+   "invalid_union",
++  "invalid_union_discriminator",
+   "invalid_enum_value",
+   "unrecognized_keys",
+   "invalid_arguments",
+@@ -41,6 +43,11 @@
+   unionErrors: ZodError[];
+ }
+ 
++export interface ZodInvalidUnionDiscriminatorIssue extends ZodIssueBase {
++  code: typeof ZodIssueCode.invalid_union_discriminator;
++  options: Primitive[];
++}
++
+ export interface ZodInvalidEnumValueIssue extends ZodIssueBase {
+   code: typeof ZodIssueCode.invalid_enum_value;
+   options: (string | number)[];
+@@ -101,6 +108,7 @@
+   | ZodInvalidTypeIssue
+   | ZodUnrecognizedKeysIssue
+   | ZodInvalidUnionIssue
++  | ZodInvalidUnionDiscriminatorIssue
+   | ZodInvalidEnumValueIssue
+   | ZodInvalidArgumentsIssue
+   | ZodInvalidReturnTypeIssue
+@@ -290,6 +298,11 @@
+     case ZodIssueCode.invalid_union:
+       message = `Invalid input`;
+       break;
++    case ZodIssueCode.invalid_union_discriminator:
++      message = `Invalid discriminator value. Expected ${issue.options
++        .map((val) => (typeof val === "string" ? `'${val}'` : val))
++        .join(" | ")}`;
++      break;
+     case ZodIssueCode.invalid_enum_value:
+       message = `Invalid enum value. Expected ${issue.options
+         .map((val) => (typeof val === "string" ? `'${val}'` : val))
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -1907,6 +1907,108 @@
+   };
+ }
+ 
++export type ZodDiscriminatedUnionOption<Discriminator extends string> =
++  ZodObject<
++    { [key in Discriminator]: ZodLiteral<Primitive> } & ZodRawShape,
++    UnknownKeysParam,
++    ZodTypeAny
++  >;
++
++export interface ZodDiscriminatedUnionDef<
++  Discriminator extends string,
++  Options extends readonly ZodDiscriminatedUnionOption<Discriminator>[]
++> extends ZodTypeDef {
++  discriminator: Discriminator;
++  options: Options;
++  optionValues: Primitive[];
++  optionsMap: Map<Primitive, ZodDiscriminatedUnionOption<Discriminator>>;
++  typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion;
++}
++
++export class ZodDiscriminatedUnion<
++  Discriminator extends string,
++  Options extends readonly ZodDiscriminatedUnionOption<Discriminator>[]
++> extends ZodType<
++  Options[number]["_output"],
++  ZodDiscriminatedUnionDef<Discriminator, Options>,
++  Options[number]["_input"]
++> {
++  _parse(input: ParseInput): ParseReturnType<this["_output"]> {
++    const { ctx } = this._processInputParams(input);
++    const discriminatorValue =
++      ctx.data && typeof ctx.data === "object"
++        ? ctx.data[this._def.discriminator]
++        : undefined;
++
++    if (this._def.optionValues.indexOf(discriminatorValue) === -1) {
++      addIssueToContext(ctx, {
++        code: ZodIssueCode.invalid_union_discriminator,
++        options: this._def.optionValues,
++        path: [this._def.discriminator],
++      });
++      return INVALID;
++    }
++
++    const option = this._def.optionsMap.get(discriminatorValue);
++    if (!option) {
++      return INVALID;
++    }
++    return ctx.async ? option._parseAsync(input) : option._parseSync(input);
++  }
++
++  get discriminator() {
++    return this._def.discriminator;
++  }
++
++  get options() {
++    return this._def.options;
++  }
++
++  static create = <
++    Discriminator extends string,
++    Options extends readonly [
++      ZodDiscriminatedUnionOption<Discriminator>,
++      ...ZodDiscriminatedUnionOption<Discriminator>[]
++    ]
++  >(
++    discriminator: Discriminator,
++    options: Options,
++    params?: RawCreateParams
++  ): ZodDiscriminatedUnion<Discriminator, Options> => {
++    const optionValues: Primitive[] = [];
++    const optionsMap = new Map<
++      Primitive,
++      ZodDiscriminatedUnionOption<Discriminator>
++    >();
++    for (const option of options) {
++      const discriminatorSchema = option.shape[discriminator];
++      if (!(discriminatorSchema instanceof ZodLiteral)) {
++        throw new Error(
++          `A discriminator value for key \`${discriminator}\` could not be extracted from every option`
++        );
++      }
++      if (optionValues.indexOf(discriminatorSchema.value) !== -1) {
++        throw new Error(
++          `Discriminator property ${String(
++            discriminator
++          )} has duplicate value ${String(discriminatorSchema.value)}`
++        );
++      }
++      optionValues.push(discriminatorSchema.value);
++      optionsMap.set(discriminatorSchema.value, option);
++    }
++
++    return new ZodDiscriminatedUnion({
++      discriminator,
++      options,
++      optionValues,
++      optionsMap,
++      typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
++      ...processCreateParams(params),
++    });
++  };
++}
++
+ ///////////////////////////////////////////////
+ ///////////////////////////////////////////////
+ //////////                           //////////
+@@ -3325,6 +3427,7 @@
+   ZodArray = "ZodArray",
+   ZodObject = "ZodObject",
+   ZodUnion = "ZodUnion",
++  ZodDiscriminatedUnion = "ZodDiscriminatedUnion",
+   ZodIntersection = "ZodIntersection",
+   ZodTuple = "ZodTuple",
+   ZodRecord = "ZodRecord",
+@@ -3356,6 +3459,7 @@
+   | ZodArray<any, any>
+   | ZodObject<any, any, any, any, any>
+   | ZodUnion<any>
++  | ZodDiscriminatedUnion<any, any>
+   | ZodIntersection<any, any>
+   | ZodTuple<any, any>
+   | ZodRecord<any, any>
+@@ -3394,6 +3498,7 @@
+ const objectType = ZodObject.create;
+ const strictObjectType = ZodObject.strictCreate;
+ const unionType = ZodUnion.create;
++const discriminatedUnionType = ZodDiscriminatedUnion.create;
+ const intersectionType = ZodIntersection.create;
+ const tupleType = ZodTuple.create;
+ const recordType = ZodRecord.create;
+@@ -3447,6 +3552,7 @@
+   tupleType as tuple,
+   undefinedType as undefined,
+   unionType as union,
++  discriminatedUnionType as discriminatedUnion,
+   unknownType as unknown,
+   voidType as void,
+ };
+--- a/README.md
++++ b/README.md
+@@ -872,6 +872,17 @@
+ 
+ Zod will test the input against each of the "options" in order and return the first value that validates successfully.
+ 
++For unions of objects with a shared literal discriminator property, use
++`z.discriminatedUnion`. It reports a focused discriminator error when the input
++does not select one of the options.
++
++```ts
++const result = z.discriminatedUnion("status", [
++  z.object({ status: z.literal("success"), data: z.string() }),
++  z.object({ status: z.literal("failed"), error: z.instanceof(Error) }),
++]);
++```
++
+ For convenience, you can also use the `.or` method:
+ 
+ ```ts
+--- a/src/__tests__/firstparty.test.ts
++++ b/src/__tests__/firstparty.test.ts
+@@ -36,6 +36,8 @@
+       break;
+     case z.ZodFirstPartyTypeKind.ZodUnion:
+       break;
++    case z.ZodFirstPartyTypeKind.ZodDiscriminatedUnion:
++      break;
+     case z.ZodFirstPartyTypeKind.ZodIntersection:
+       break;
+     case z.ZodFirstPartyTypeKind.ZodTuple:
+--- /dev/null
++++ b/src/__tests__/discriminated-unions.test.ts
+@@ -0,0 +1,64 @@
++import { expect, test } from "@jest/globals";
++
++import * as z from "../index";
++
++test("valid discriminated union options", async () => {
++  const schema = z.discriminatedUnion("kind", [
++    z.object({ kind: z.literal("text"), value: z.string() }),
++    z.object({ kind: z.literal("count"), value: z.number() }),
++  ]);
++
++  expect(schema.parse({ kind: "text", value: "ok" })).toEqual({
++    kind: "text",
++    value: "ok",
++  });
++  expect(await schema.parseAsync({ kind: "count", value: 12 })).toEqual({
++    kind: "count",
++    value: 12,
++  });
++});
++
++test("invalid discriminator issue", () => {
++  const schema = z.discriminatedUnion("kind", [
++    z.object({ kind: z.literal("text"), value: z.string() }),
++    z.object({ kind: z.literal("count"), value: z.number() }),
++  ]);
++  const result = schema.safeParse({ kind: "other", value: null });
++
++  expect(result.success).toEqual(false);
++  if (!result.success) {
++    expect(result.error.issues[0].code).toEqual(
++      z.ZodIssueCode.invalid_union_discriminator
++    );
++  }
++});
++
++test("invalid and duplicate discriminator options", () => {
++  expect(() =>
++    z.discriminatedUnion("kind", [
++      z.object({ kind: z.string(), value: z.string() }) as any,
++      z.object({ kind: z.literal("count"), value: z.number() }),
++    ])
++  ).toThrow();
++
++  expect(() =>
++    z.discriminatedUnion("kind", [
++      z.object({ kind: z.literal("same"), value: z.string() }),
++      z.object({ kind: z.literal("same"), value: z.number() }),
++    ])
++  ).toThrow();
++});
++
++test("input and output inference", () => {
++  const schema = z.discriminatedUnion("kind", [
++    z.object({
++      kind: z.literal("text"),
++      value: z.string().transform((value) => value.length),
++    }),
++    z.object({ kind: z.literal("flag"), value: z.boolean() }),
++  ]);
++
++  const input: z.input<typeof schema> = { kind: "text", value: "hello" };
++  const output: z.output<typeof schema> = { kind: "text", value: 5 };
++  expect(schema.parse(input)).toEqual(output);
++});

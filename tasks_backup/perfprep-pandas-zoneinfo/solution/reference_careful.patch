@@ -1,0 +1,145 @@
+diff --git a/pandas/_libs/tslibs/timezones.pyx b/pandas/_libs/tslibs/timezones.pyx
+index 93b13bc4ea..fe4006cb3c 100644
+--- a/pandas/_libs/tslibs/timezones.pyx
++++ b/pandas/_libs/tslibs/timezones.pyx
+@@ -307,6 +307,8 @@ cdef tuple _get_zoneinfo_trans_and_deltas(tzinfo tz):
+     is_fixed : bint
+         True if this is a fixed-offset timezone with no transitions.
++    has_tz_rule : bint
++        True if transitions continue beyond the cached table.
+@@ -319,7 +321,7 @@ cdef tuple _get_zoneinfo_trans_and_deltas(tzinfo tz):
+-        return trans, deltas, True
++        return trans, deltas, True, False
+@@ -378,7 +380,7 @@ cdef tuple _get_zoneinfo_trans_and_deltas(tzinfo tz):
+-    return trans, deltas, False
++    return trans, deltas, False, has_future_dst
+@@ -391,6 +393,8 @@ cdef object get_dst_info(tzinfo tz):
+     str
+         Describing the type of tzinfo object.
++    bool
++        Whether the timezone has a future transition rule.
+@@ -401,7 +405,8 @@ cdef object get_dst_info(tzinfo tz):
+-                "unknown")
++                "unknown",
++                False)
+@@ -411,6 +416,7 @@ cdef object get_dst_info(tzinfo tz):
+             typ = "pytz"
++            has_tz_rule = False
+@@ -428,12 +434,14 @@ cdef object get_dst_info(tzinfo tz):
+                 typ = "dateutil"
++                has_tz_rule = False
+@@
+                 typ = "fixed"
++                has_tz_rule = False
+@@ -445,7 +453,9 @@ cdef object get_dst_info(tzinfo tz):
+-            trans, deltas, is_fixed = _get_zoneinfo_trans_and_deltas(tz)
++            trans, deltas, is_fixed, has_tz_rule = (
++                _get_zoneinfo_trans_and_deltas(tz)
++            )
+@@ -455,8 +465,9 @@ cdef object get_dst_info(tzinfo tz):
+             typ = "static"
++            has_tz_rule = False
+ 
+-        dst_cache[cache_key] = (trans, deltas, typ)
++        dst_cache[cache_key] = (trans, deltas, typ, has_tz_rule)
+diff --git a/pandas/_libs/tslibs/tzconversion.pxd b/pandas/_libs/tslibs/tzconversion.pxd
+index 7c1dd04e2b..d6c6fb3159 100644
+--- a/pandas/_libs/tslibs/tzconversion.pxd
++++ b/pandas/_libs/tslibs/tzconversion.pxd
+@@ -24,11 +24,12 @@ cdef class Localizer:
+-        bint use_utc, use_fixed, use_tzlocal, use_dst, use_pytz
++        bint use_utc, use_fixed, use_tzlocal, use_dst, use_pytz, has_tz_rule
+@@
+         int64_t delta
++        int64_t last_trans
+diff --git a/pandas/_libs/tslibs/tzconversion.pyx b/pandas/_libs/tslibs/tzconversion.pyx
+index 4c1332d75a..146f0bc469 100644
+--- a/pandas/_libs/tslibs/tzconversion.pyx
++++ b/pandas/_libs/tslibs/tzconversion.pyx
+@@ -58,11 +58,12 @@ cdef class Localizer:
+-    #    bint use_utc, use_fixed, use_tzlocal, use_dst, use_pytz
++    #    bint use_utc, use_fixed, use_tzlocal, use_dst, use_pytz, has_tz_rule
+@@
+     #    int64_t delta
++    #    int64_t last_trans
+@@ -73,8 +74,10 @@ cdef class Localizer:
+         self.use_dst = self.use_pytz = False
++        self.has_tz_rule = False
+@@
+         self.delta = -1  # placeholder
++        self.last_trans = -1  # placeholder
+@@ -85,7 +88,7 @@ cdef class Localizer:
+-            trans, deltas, typ = get_dst_info(tz)
++            trans, deltas, typ, self.has_tz_rule = get_dst_info(tz)
+@@ -106,6 +109,8 @@ cdef class Localizer:
+             self.deltas = deltas
++            if self.has_tz_rule:
++                self.last_trans = trans[self.ntrans - 1] - periods_per_day(creso) // 2
+@@ -130,6 +135,10 @@ cdef class Localizer:
+         elif self.use_fixed:
+             return utc_val + self.delta
++        elif self.has_tz_rule and utc_val > self.last_trans:
++            return utc_val + _tz_localize_using_tzinfo_api(
++                utc_val, self.tz, to_utc=False, creso=self._creso, fold=fold
++            )
+@@ -162,7 +171,7 @@ cdef int64_t tz_localize_to_utc_single(
+-        _, deltas, _ = get_dst_info(tz)
++        _, deltas, _, _ = get_dst_info(tz)
+@@ -309,7 +318,14 @@ timedelta-like}
+-        vals, info.tdata, info.ntrans, info.deltas, creso=creso
++        vals,
++        info.tdata,
++        info.ntrans,
++        info.deltas,
++        tz,
++        info.has_tz_rule,
++        info.last_trans,
++        creso=creso,
+@@ -388,6 +404,12 @@ timedelta-like}
++                if info.has_tz_rule and new_local > info.last_trans:
++                    result[i] = new_local - _tz_localize_using_tzinfo_api(
++                        new_local, tz, to_utc=True, creso=creso
++                    )
++                    continue
++
+@@ -458,6 +480,9 @@ cdef _get_utc_bounds(
++    tzinfo tz,
++    bint has_tz_rule,
++    int64_t last_trans,
+@@ -466,7 +491,7 @@ cdef _get_utc_bounds(
+-        int64_t val, v_left, v_right
++        int64_t val, v_left, v_right, delta
+@@ -483,6 +508,31 @@ cdef _get_utc_bounds(
++        if has_tz_rule and val > last_trans:
++            delta = _tz_localize_using_tzinfo_api(
++                val, tz, to_utc=True, creso=creso
++            )
++            v_left = val - delta
++            if v_left + _tz_localize_using_tzinfo_api(
++                v_left, tz, to_utc=False, creso=creso
++            ) == val:
++                result_a[i] = v_left
++
++            delta = _tz_localize_using_tzinfo_api(
++                val, tz, to_utc=True, creso=creso, fold=NULL, fold_value=1
++            )
++            v_right = val - delta
++            if v_right + _tz_localize_using_tzinfo_api(
++                v_right, tz, to_utc=False, creso=creso
++            ) == val:
++                result_b[i] = v_right
++
++            if result_a[i] > result_b[i] and result_b[i] != NPY_NAT:
++                v_left = result_a[i]
++                result_a[i] = result_b[i]
++                result_b[i] = v_left
++            continue
++
+@@ -628,6 +678,7 @@ cdef int64_t _tz_localize_using_tzinfo_api(
++    int fold_value=0,
+@@ -646,6 +697,8 @@ cdef int64_t _tz_localize_using_tzinfo_api(
++    fold_value : int, default 0
++        Fold value to use when interpreting wall time.
+@@ -677,6 +730,8 @@ cdef int64_t _tz_localize_using_tzinfo_api(
++        if fold_value:
++            dt = dt.replace(fold=fold_value)

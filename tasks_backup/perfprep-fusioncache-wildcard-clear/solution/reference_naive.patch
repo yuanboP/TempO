@@ -1,0 +1,61 @@
+--- a/src/ZiggyCreatures.FusionCache/MicrosoftHybridCache/FusionHybridCache.cs
++++ b/src/ZiggyCreatures.FusionCache/MicrosoftHybridCache/FusionHybridCache.cs
+@@ -1,4 +1,5 @@
+-﻿using System.Diagnostics;
++﻿using System.Collections.Concurrent;
++using System.Diagnostics;
+ using Microsoft.Extensions.Caching.Hybrid;
+ using ZiggyCreatures.Caching.Fusion.Internals;
+ 
+@@ -14,8 +15,10 @@
+ 	: HybridCache
+ {
+ 	private const FusionCacheEntryOptions? NoEntryOptions = null;
++	private const string ClearAllTag = "*";
+ 
+ 	private readonly IFusionCache _fusionCache;
++	private readonly ConcurrentDictionary<string, byte> _knownKeys = new();
+ 
+ 	/// <summary>
+ 	/// Creates a new <see cref="FusionHybridCache"/> instance that acts as an adapter to the provided <paramref name="fusionCache"/>.
+@@ -67,6 +70,7 @@
+ 	/// <inheritdoc/>
+ 	public override async ValueTask<T> GetOrCreateAsync<TState, T>(string key, TState state, Func<TState, CancellationToken, ValueTask<T>> factory, HybridCacheEntryOptions? options = null, IEnumerable<string>? tags = null, CancellationToken cancellationToken = default)
+ 	{
++		_knownKeys.TryAdd(key, 0);
+ 		var feo = CreateFusionCacheEntryOptions(key, options, out var allowFactory);
+ 
+ 		if (allowFactory == false)
+@@ -93,18 +97,30 @@
+ 	/// <inheritdoc/>
+ 	public override ValueTask RemoveAsync(string key, CancellationToken cancellationToken = default)
+ 	{
++		_knownKeys.TryRemove(key, out _);
+ 		return _fusionCache.RemoveAsync(key, NoEntryOptions, cancellationToken);
+ 	}
+ 
+ 	/// <inheritdoc/>
+-	public override ValueTask RemoveByTagAsync(string tag, CancellationToken cancellationToken = default)
++	public override async ValueTask RemoveByTagAsync(string tag, CancellationToken cancellationToken = default)
+ 	{
+-		return _fusionCache.RemoveByTagAsync(tag, NoEntryOptions, cancellationToken);
++		if (tag != ClearAllTag)
++		{
++			await _fusionCache.RemoveByTagAsync(tag, NoEntryOptions, cancellationToken).ConfigureAwait(false);
++			return;
++		}
++
++		foreach (var key in _knownKeys.Keys)
++		{
++			await _fusionCache.RemoveAsync(key, NoEntryOptions, cancellationToken).ConfigureAwait(false);
++			_knownKeys.TryRemove(key, out _);
++		}
+ 	}
+ 
+ 	/// <inheritdoc/>
+ 	public override ValueTask SetAsync<T>(string key, T value, HybridCacheEntryOptions? options = null, IEnumerable<string>? tags = null, CancellationToken cancellationToken = default)
+ 	{
++		_knownKeys.TryAdd(key, 0);
+ 		return _fusionCache.SetAsync(key, value, CreateFusionCacheEntryOptions(key, options, out _), tags, cancellationToken);
+ 	}
+ 

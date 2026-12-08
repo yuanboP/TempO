@@ -1,3 +1,4 @@
+// perfprep-destination: Sources/NIOCore/PerfprepMultipleIntegers.swift
 // Functionally correct composition used as the regressed reference.
 // Add this file under Sources/NIOCore in the pre-change checkout.
 

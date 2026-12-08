@@ -1,0 +1,40 @@
+--- a/lib/tokenize.es6
++++ b/lib/tokenize.es6
+@@ -45,7 +45,9 @@
+     return returned.length === 0 && pos >= length
+   }
+ 
+-  function nextToken () {
++  function nextToken (opts = {}) {
++    let ignoreUnclosed = opts.ignoreUnclosed || false
++
+     if (returned.length) return returned.pop()
+     if (pos >= length) return
+ 
+@@ -109,7 +111,7 @@
+             escaped = false
+             next = css.indexOf(')', next + 1)
+             if (next === -1) {
+-              if (ignore) {
++              if (ignore || ignoreUnclosed) {
+                 next = pos
+                 break
+               } else {
+@@ -154,7 +156,7 @@
+           escaped = false
+           next = css.indexOf(quote, next + 1)
+           if (next === -1) {
+-            if (ignore) {
++            if (ignore || ignoreUnclosed) {
+               next = pos + 1
+               break
+             } else {
+@@ -247,7 +249,7 @@
+         if (code === SLASH && css.charCodeAt(pos + 1) === ASTERISK) {
+           next = css.indexOf('*/', pos + 2) + 1
+           if (next === 0) {
+-            if (ignore) {
++            if (ignore || ignoreUnclosed) {
+               next = css.length
+             } else {
+               unclosed('comment')
